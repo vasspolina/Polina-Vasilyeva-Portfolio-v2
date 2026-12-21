@@ -54,7 +54,7 @@ body {
   text-align: left;
   hanging-punctuation: first allow-end last;
 }
-p { margin: 0; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3; text-wrap: pretty; widows: 2; orphans: 2; }
+p { margin: 0; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; widows: 2; orphans: 2; }
 h1, h2, h3, .title { text-wrap: balance; hyphens: manual; }
 a[href^="tel"], .contact-block { font-variant-numeric: lining-nums tabular-nums; hyphens: manual; }
 a { color: inherit; }

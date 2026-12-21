@@ -148,6 +148,14 @@
       scale(bView); scale(pView);
     };
     const lib = $("[data-page]", site), ifrs = $$("iframe", site);
+    // the prototype still scrolls, but without a scrollbar, which would show as a stripe down the frame
+    const noBar = f => { try {
+      const d = f.contentDocument; if (!d || d.getElementById("no-bar")) return;
+      const st = d.createElement("style"); st.id = "no-bar";
+      st.textContent = "html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}";
+      d.head.appendChild(st);
+    } catch (e) {} };
+    ifrs.forEach(f => { f.addEventListener("load", () => noBar(f)); noBar(f); });
     if (lib) lib.addEventListener("click", () => {
       const on = lib.getAttribute("aria-pressed") !== "true";
       lib.setAttribute("aria-pressed", on); lib.classList.toggle("is-on", on);
