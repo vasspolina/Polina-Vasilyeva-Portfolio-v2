@@ -82,6 +82,9 @@ for p in P:
 PICK = {"verizon": 1, "haworth": 6, "alexander-wang": 64, "compass": 9, "wsj": 0, "lenka-ilic": 0,
         "clinique": 5, "chobani": 0, "furniture": 0, "florida-blue": 4, "pratt": 6, "literature-paper": 0,
         "sarah-crowner": 4, "isaac-howell": 0, "sasha-sedelnikov": 0, "indoor-plant-care": 2, "van-meekren": 2}
+# Covers that are already a white ground: shown on white, without the grey card background.
+BARE = {"bts-advocaten", "lenka-ilic"}
+def media_cls(p): return "card-media is-bare" if p["slug"] in BARE else "card-media"
 for p in P:
     if p["slug"] in PICK and PICK[p["slug"]] < len(p["figs"]):
         p["cover"] = p["figs"][PICK[p["slug"]]]["src"]
@@ -162,7 +165,7 @@ def card(p, root, size, want=1600):
     c = img(p["cover"], want)
     return f"""<article class="card card-{size}" data-tags="{' '.join(p['tags'])}">
   <a href="{root}projects/{p['slug']}.html">
-    <div class="card-media"><img src="{root}{c}" srcset="{srcset(p['cover'], root)}" sizes="{SIZES[size]}" alt="{esc(p['name'])}" loading="lazy" decoding="async"></div>
+    <div class="{media_cls(p)}"><img src="{root}{c}" srcset="{srcset(p['cover'], root)}" sizes="{SIZES[size]}" alt="{esc(p['name'])}" loading="lazy" decoding="async"></div>
     <h3 class="card-title">{esc(p['name'])}</h3>
   </a>
   <ul class="chips">{chips(p['tags'])}</ul>
@@ -536,7 +539,7 @@ for i, p in enumerate(P):
 <a class="next-project" href="{r}projects/{nxt['slug']}.html">
   <span class="next-label">Next Project</span>
   <span class="display">{esc(nxt['name'])}</span>
-  <div class="card-media"><img src="{r}{img(nxt['cover'], 1600)}" srcset="{srcset(nxt['cover'], r)}" sizes="100vw" alt="" loading="lazy"></div>
+  <div class="{media_cls(nxt)}"><img src="{r}{img(nxt['cover'], 1600)}" srcset="{srcset(nxt['cover'], r)}" sizes="100vw" alt="" loading="lazy"></div>
 </a>
 </main>
 """ + footer(r))
