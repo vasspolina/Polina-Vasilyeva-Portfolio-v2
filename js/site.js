@@ -120,10 +120,13 @@
   $$(".site").forEach(site => {
     const stage = $(".site-stage", site), browser = $(".site-browser", site), phone = $(".site-phone", site);
     const bView = $(".site-view", browser), pView = $(".site-view", phone);
-    const C = 36, B = 10, GAP = 40, DR = 900 / 1440, PR = 390 / 844, PH = 0.92;
+    const C = 36, B = 6, SAFE = 54, GAP = 40, DR = 900 / 1440, PR = 390 / 844, PH = 0.92;
     const scale = view => {
       const f = $(".site-frame", view), w = +f.dataset.w, k = view.clientWidth / w;
-      f.style.width = w + "px"; f.style.height = (view.clientHeight / k) + "px"; f.style.transform = `scale(${k})`;
+      // on the phone the page starts below the status bar, as in Safari, so the Dynamic Island sits clear of it
+      const top = view === pView ? SAFE * k : 0;
+      f.style.top = top + "px";
+      f.style.width = w + "px"; f.style.height = ((view.clientHeight - top) / k) + "px"; f.style.transform = `scale(${k})`;
     };
     const fit = () => {
       const cs = getComputedStyle(stage);
@@ -141,6 +144,7 @@
       }
       bView.style.width = bw + "px"; bView.style.height = bw * DR + "px";
       pView.style.height = (ph - 2 * B) + "px"; pView.style.width = (ph - 2 * B) * PR + "px";
+      phone.style.setProperty("--pw", (ph - 2 * B) * PR + "px");
       scale(bView); scale(pView);
     };
     const lib = $("[data-page]", site), ifrs = $$("iframe", site);

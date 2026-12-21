@@ -300,7 +300,7 @@ SECTIONS = {
     "clinique": [("Product", R(0, 2)), ("Online store", [3, 4]), ("Campaign", R(5, 7))],
     "chobani": [("Website", "site"), ("Website", []), ("Design library", []), ("Modules", R(0, 8))],
     "pratt": [("Website", "site"), ("Website screens", [0, 1, 2]), ("Video", [3, 4]), ("Print", R(5, 12))],
-    "bts-advocaten": [("Website", "site"), ("Identity", [0]), ("Business cards", [1, 2], "row")],
+    "bts-advocaten": [("Website", "site"), ("Identity", [0]), ("Business cards", [1, 2], "row-small")],
     "van-meekren": [("Website", "site"), ("Identity", [0, 1]), ("Website screens", R(2, 7))],
     "indoor-plant-care": [("Website", "site"), ("Identity", R(0, 4)), ("Website screens", [5])],
     "sasha-sedelnikov": [("Poster series", R(0, 5), "row",
@@ -389,8 +389,8 @@ def deck_html(title, figs, r, first):
 </section>"""
 
 def flow_html(title, figs, idx, slug, r, kind, note):
-    cls = {"row": "flow-row", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair"}[kind]
-    sizes = {"row": "(max-width: 900px) 100vw, 34vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
+    cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair"}[kind]
+    sizes = {"row": "(max-width: 900px) 100vw, 34vw", "row-small": "(max-width: 900px) 82vw, 28vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
              "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw"}[kind]
     items = "".join(f'<figure class="piece{" is-small" if (slug, k) in SMALL else ""}">' + media_tag(f, r, 2, sizes)
                     + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for k, f in zip(idx, figs))
