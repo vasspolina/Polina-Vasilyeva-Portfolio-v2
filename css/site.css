@@ -182,6 +182,7 @@ main { padding: 0 var(--pad); }
 .deck.is-all .deck-stage { height: auto; background: none; display: grid; grid-template-columns: 1fr 1fr; gap: 50px var(--gap); overflow: visible; }
 .deck.is-all .slide { position: static; opacity: 1; transform: none; padding: 0; pointer-events: auto; display: block; }
 .deck.is-all .slide img, .slide video { width: 100%; box-shadow: none; border-radius: var(--r); }
+.deck.is-all .slide img { width: auto; max-width: 100%; }
 .deck.is-all .slide figcaption { display: block; margin-top: 10px; font-size: 14px; color: var(--muted); }
 .deck.is-all .hit, .deck.is-all .deck-progress, .deck.is-all .deck-thumbs, .deck.is-all .deck-prev, .deck.is-all .deck-next, .deck.is-all .deck-full, .deck.is-all .deck-count, .deck.is-all .deck-cap { display: none; }
 

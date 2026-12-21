@@ -274,7 +274,10 @@ for i, p in enumerate(P):
             media = (f'<video src="{r}assets/{f["video"]}" poster="{r}{s}" muted playsinline loop preload="none" '
                      f'aria-label="{esc(f["cap"])}"></video>')
         else:
-            media = f'<img src="{r}{s}" srcset="{srcset(f["src"], r)}" sizes="(max-width: 900px) 100vw, 92vw" alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">'
+            # Never show a slide wider than its largest file, or the browser stretches it soft.
+            mx = variants(re.sub(r"-\d+\.webp$", "", f["src"]))[-1]
+            media = f'<img src="{r}{s}" srcset="{srcset(f["src"], r)}" sizes="(max-width: 900px) min(100vw, {mx}px), min(92vw, {mx}px)"'
+            media += f' alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">'
         slides.append(f'<figure class="slide{" is-on" if n == 0 else ""}" data-n="{n}">' + media +
                       f'<figcaption>{esc(f["cap"])}</figcaption></figure>')
         thumbs.append(f'<button type="button" class="thumb{" is-on" if n == 0 else ""}" data-n="{n}" aria-label="Slide {n+1}: {esc(f["cap"])}">'
