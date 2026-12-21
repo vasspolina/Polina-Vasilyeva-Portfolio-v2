@@ -116,24 +116,38 @@
     if (e.key === "ArrowLeft") { d._show(-1); e.preventDefault(); }
   });
 
-  /* Website prototypes: desktop is laid out at 1440px and scaled to fit, mobile at 390px */
+  /* Website prototypes: a 1440x900 desktop in a browser window beside a 390x844 phone, both scaled to fit */
   $$(".site").forEach(site => {
-    const stage = $(".site-stage", site), frame = $(".site-frame", site), ifr = $("iframe", site);
-    const fit = () => {
-      if (stage.dataset.device !== "desktop") { frame.style.transform = ""; frame.style.height = ""; return; }
-      const k = Math.min(1, stage.clientWidth / 1440);
-      frame.style.transform = `scale(${k})`;
-      frame.style.height = (stage.clientHeight / k) + "px";
+    const stage = $(".site-stage", site), browser = $(".site-browser", site), phone = $(".site-phone", site);
+    const bView = $(".site-view", browser), pView = $(".site-view", phone);
+    const C = 36, B = 10, GAP = 40, DR = 900 / 1440, PR = 390 / 844, PH = 0.92;
+    const scale = view => {
+      const f = $(".site-frame", view), w = +f.dataset.w, k = view.clientWidth / w;
+      f.style.width = w + "px"; f.style.height = (view.clientHeight / k) + "px"; f.style.transform = `scale(${k})`;
     };
-    $$("[data-device]", site).filter(b => b.tagName === "BUTTON").forEach(b => b.addEventListener("click", () => {
-      $$("[data-device]", site).filter(x => x.tagName === "BUTTON").forEach(x => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", x === b); });
-      stage.dataset.device = b.dataset.device; fit();
-    }));
-    const lib = $("[data-page]", site);
+    const fit = () => {
+      const cs = getComputedStyle(stage);
+      const W = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const maxH = Math.max(360, innerHeight - 220);
+      const stacked = W < 640;
+      stage.classList.toggle("is-stacked", stacked);
+      let bw, ph;
+      if (stacked) { bw = W; ph = Math.min(640, maxH); }
+      else {
+        // the phone is PH of the browser's height; solve browser + gap + phone = W
+        const a = PH * DR * PR, c0 = PR * (PH * C - 2 * B) + 2 * B;
+        bw = Math.min((W - GAP - c0) / (1 + a), (maxH - C) / DR);
+        ph = PH * (C + bw * DR);
+      }
+      bView.style.width = bw + "px"; bView.style.height = bw * DR + "px";
+      pView.style.height = (ph - 2 * B) + "px"; pView.style.width = (ph - 2 * B) * PR + "px";
+      scale(bView); scale(pView);
+    };
+    const lib = $("[data-page]", site), ifrs = $$("iframe", site);
     if (lib) lib.addEventListener("click", () => {
       const on = lib.getAttribute("aria-pressed") !== "true";
       lib.setAttribute("aria-pressed", on); lib.classList.toggle("is-on", on);
-      ifr.src = on ? ifr.dataset.home.replace(/index\.html$/, lib.dataset.page) : ifr.dataset.home;
+      ifrs.forEach(f => f.src = on ? f.dataset.home.replace(/index\.html$/, lib.dataset.page) : f.dataset.home);
     });
     addEventListener("resize", fit); fit();
   });

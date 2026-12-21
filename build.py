@@ -300,7 +300,7 @@ SECTIONS = {
     "clinique": [("Product", R(0, 2)), ("Online store", [3, 4]), ("Campaign", R(5, 7))],
     "chobani": [("Website", "site"), ("Website", []), ("Design library", []), ("Modules", R(0, 8))],
     "pratt": [("Website", "site"), ("Website screens", [0, 1, 2]), ("Video", [3, 4]), ("Print", R(5, 12))],
-    "bts-advocaten": [("Website", "site"), ("Identity", R(0, 2)), ("Website screens", R(3, 6))],
+    "bts-advocaten": [("Website", "site"), ("Identity", [0]), ("Business cards", [1, 2], "row")],
     "van-meekren": [("Website", "site"), ("Identity", [0, 1]), ("Website screens", R(2, 7))],
     "indoor-plant-care": [("Website", "site"), ("Identity", R(0, 4)), ("Website screens", [5])],
     "sasha-sedelnikov": [("Poster series", R(0, 5), "row",
@@ -317,6 +317,8 @@ SECTIONS = {
 }
 # Pieces shown smaller than the rest of their section.
 SMALL = {("isaac-howell", 11)}
+# Figs left out of a project page altogether (not even in "More").
+DROP = {"bts-advocaten": set(R(3, 6))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
     man = os.path.join(OUT, "_incoming", p["slug"] + ".json")
@@ -405,14 +407,17 @@ def site_html(slug, name, r):
     return f"""<section class="sec site" aria-label="{esc(name)} website prototype">
   <h2 class="sec-h">Website, live prototype</h2>
   <div class="site-bar">
-    <div class="site-views" role="group" aria-label="Device">
-      <button type="button" class="pill-btn is-on" data-device="desktop" aria-pressed="true">Desktop</button>
-      <button type="button" class="pill-btn" data-device="mobile" aria-pressed="false">Mobile</button>{extra}
-    </div>
+    <div class="site-views">{extra}</div>
     <a class="pill-btn" href="{src}" target="_blank" rel="noopener">Open in new tab ↗</a>
   </div>
-  <div class="site-stage" data-device="desktop">
-    <div class="site-frame"><iframe src="{src}" data-home="{src}" title="{esc(name)} website prototype" loading="lazy"></iframe></div>
+  <div class="site-stage">
+    <div class="site-browser">
+      <div class="site-chrome" aria-hidden="true"><span class="site-dots"><i></i><i></i><i></i></span><span class="site-url">{esc(name)}</span></div>
+      <div class="site-view"><div class="site-frame" data-w="1440"><iframe src="{src}" data-home="{src}" title="{esc(name)} website prototype, desktop" loading="lazy"></iframe></div></div>
+    </div>
+    <div class="site-phone">
+      <div class="site-view"><div class="site-frame" data-w="390"><iframe src="{src}" data-home="{src}" title="{esc(name)} website prototype, mobile" loading="lazy"></iframe></div></div>
+    </div>
   </div>
 </section>"""
 
@@ -497,7 +502,7 @@ for i, p in enumerate(P):
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
     used = {k for s in secs if s[1] != "site" for k in s[1]}
-    rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used]
+    rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
     for s in secs:

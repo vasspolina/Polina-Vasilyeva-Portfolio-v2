@@ -7,7 +7,7 @@
 <meta name="description" content="Indoor Plant Care, Identity">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/PPTelegraf-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/site.css?v=1797889102">
+<link rel="stylesheet" href="../css/site.css?v=1797889289">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,14 +47,17 @@
 <section class="sec site" aria-label="Indoor Plant Care website prototype">
   <h2 class="sec-h">Website, live prototype</h2>
   <div class="site-bar">
-    <div class="site-views" role="group" aria-label="Device">
-      <button type="button" class="pill-btn is-on" data-device="desktop" aria-pressed="true">Desktop</button>
-      <button type="button" class="pill-btn" data-device="mobile" aria-pressed="false">Mobile</button>
-    </div>
+    <div class="site-views"></div>
     <a class="pill-btn" href="../prototypes/indoor-plant-care/index.html" target="_blank" rel="noopener">Open in new tab ↗</a>
   </div>
-  <div class="site-stage" data-device="desktop">
-    <div class="site-frame"><iframe src="../prototypes/indoor-plant-care/index.html" data-home="../prototypes/indoor-plant-care/index.html" title="Indoor Plant Care website prototype" loading="lazy"></iframe></div>
+  <div class="site-stage">
+    <div class="site-browser">
+      <div class="site-chrome" aria-hidden="true"><span class="site-dots"><i></i><i></i><i></i></span><span class="site-url">Indoor Plant Care</span></div>
+      <div class="site-view"><div class="site-frame" data-w="1440"><iframe src="../prototypes/indoor-plant-care/index.html" data-home="../prototypes/indoor-plant-care/index.html" title="Indoor Plant Care website prototype, desktop" loading="lazy"></iframe></div></div>
+    </div>
+    <div class="site-phone">
+      <div class="site-view"><div class="site-frame" data-w="390"><iframe src="../prototypes/indoor-plant-care/index.html" data-home="../prototypes/indoor-plant-care/index.html" title="Indoor Plant Care website prototype, mobile" loading="lazy"></iframe></div></div>
+    </div>
   </div>
 </section>
 <section class="sec deck" aria-label="Identity" data-total="5">
@@ -97,6 +100,6 @@
     <p>New York / Madrid<br>Senior Product and Interaction Designer</p>
   </div>
 </footer>
-<script src="../js/site.js?v=1797887557" defer></script>
+<script src="../js/site.js?v=1797889289" defer></script>
 </body>
 </html>
