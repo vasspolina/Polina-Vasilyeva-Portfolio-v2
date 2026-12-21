@@ -67,14 +67,14 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .menu-list a { display: block; font-size: 25px; font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; transition: color .2s; }
 .menu-list ul:hover a { color: var(--muted); }
 .menu-list ul a:hover { color: var(--fg); }
-.menu-preview { padding: 16px; border-radius: 9px; overflow: hidden; aspect-ratio: 4 / 3; background: #fff; }
+.menu-preview { padding: 16px; border-radius: 9px; overflow: hidden; aspect-ratio: 4 / 3; background: #ebebe9; }
 .menu-preview img { width: 100%; height: 100%; object-fit: contain; transition: opacity .25s; }
 
 /* ---------- hero ---------- */
 main { padding: 0 var(--pad); }
 .hero { padding-top: 190px; }
 .hero-h { max-width: 15.5em; font-size: clamp(40px, 5.2vw, 76px); margin-bottom: 34px; }
-.hero-stage { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: #fff; }
+.hero-stage { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: #ebebe9; }
 .hero-slide { position: absolute; inset: 0; padding: clamp(16px, 3.5%, 56px); opacity: 0; transition: opacity 1.1s var(--ease); }
 .hero-slide.is-on { opacity: 1; z-index: 1; }
 .hero-slide img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.04); transition: transform 7s linear; }
@@ -96,7 +96,7 @@ main { padding: 0 var(--pad); }
 .card-sm .card-media { aspect-ratio: 4 / 5; }
 .card-center { grid-column: 3 / span 8; }
 .card-half { grid-column: span 6; }
-.card-media { border-radius: var(--r); overflow: hidden; background: #fff; padding: clamp(16px, 4.5%, 56px); aspect-ratio: 4 / 3; }
+.card-media { border-radius: var(--r); overflow: hidden; background: #ebebe9; padding: clamp(16px, 4.5%, 56px); aspect-ratio: 4 / 3; }
 .card-lg .card-media { aspect-ratio: 3 / 2; }
 .card-center .card-media { aspect-ratio: 16 / 9; }
 .card-media img { width: 100%; height: 100%; object-fit: contain; transition: transform .9s var(--ease); }
