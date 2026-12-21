@@ -158,9 +158,10 @@ main { padding: 0 var(--pad); }
 .deck-ctrls .pill-btn { padding: 9px 14px; font-size: 14px; }
 .deck-mode[aria-pressed="true"] { background: #000; color: #fff; }
 .deck { scroll-margin-top: 104px; }
-.deck-stage { position: relative; height: min(62.5vw, calc(100vh - 250px)); min-height: 320px; background: #ebebe9; border-radius: var(--r); overflow: hidden; outline: none; }
+.deck:not(.is-all):not(:fullscreen) { width: 70%; margin-inline: auto; }
+.deck-stage { position: relative; height: min(43.75vw, calc((100vh - 250px) * .7)); min-height: 224px; background: #ebebe9; border-radius: var(--r); overflow: hidden; outline: none; }
 .deck-stage:focus-visible { box-shadow: 0 0 0 2px #000; }
-.slide { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 4%; opacity: 0; transform: translateX(var(--from, 30px)); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
+.slide { position: absolute; inset: 0; margin: 0; display: grid; grid-template: 100% / 100%; place-items: center; padding: 4%; opacity: 0; transform: translateX(var(--from, 30px)); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
 .slide.is-on { opacity: 1; transform: none; }
 .slide img, .slide video { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 4px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 20px 50px -24px rgba(0,0,0,.25); }
 .slide figcaption { display: none; }
@@ -213,6 +214,7 @@ main { padding: 0 var(--pad); }
   .selected { padding-top: 90px; }
   .section-head { align-items: center; }
   .deck { margin-bottom: 90px; }
+  .deck:not(.is-all):not(:fullscreen) { width: auto; }
   .nav-pill a, .contact-pill span { padding: 9px 11px; font-size: 14px; }
   .menu { display: none; }
   .hero, .page { padding-top: 130px; }
