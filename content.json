@@ -2862,16 +2862,22 @@
   "meta": "Pratt Institute, Adjunct Professor, 2017 to 2020, Website and Publication Design",
   "figs": [
    {
-    "src": "pratt/b087-1377.webp",
-    "w": 1377,
-    "h": 742,
+    "src": "pratt/web-home-600.webp",
+    "w": 0,
+    "h": 0,
     "cap": "Pratt Shows, programme index"
    },
    {
-    "src": "pratt/b088-1377.webp",
-    "w": 1377,
-    "h": 768,
-    "cap": "Exhibition page"
+    "src": "pratt/web-msaud-600.webp",
+    "w": 0,
+    "h": 0,
+    "cap": "Pratt Shows, exhibition page"
+   },
+   {
+    "src": "pratt/web-painting-600.webp",
+    "w": 0,
+    "h": 0,
+    "cap": "Pratt Shows, the homepage with the painting"
    },
    {
     "src": "pratt/b089-1-1772.webp",

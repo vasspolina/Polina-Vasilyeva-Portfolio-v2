@@ -6,6 +6,7 @@ content.json holds every project (title, tags, year, description, slides).
 Images are copied from <src>/assets at three widths: thumb, slide, cover.
 """
 import json, os, re, shutil, sys, html, argparse, importlib.util, time
+from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
 
 ap = argparse.ArgumentParser()
@@ -17,6 +18,18 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("data", os.path.join(SRC, "data.py"))
 D = importlib.util.module_from_spec(spec); spec.loader.exec_module(D)
 P = json.load(open(os.path.join(OUT, "content.json")))
+# New projects arrive as manifests in _incoming/<slug>.json with a "project" block; their slides are
+# merged into sections further down.
+_seen = {p["slug"] for p in P}
+_inc = os.path.join(OUT, "_incoming")
+for _f in sorted(os.listdir(_inc)) if os.path.isdir(_inc) else []:
+    if not _f.endswith(".json"): continue
+    _m = json.load(open(os.path.join(_inc, _f))); _pr = _m.get("project"); _slug = _f[:-5]
+    if not _pr or _slug in _seen or not _m.get("slides"): continue
+    _meta = ", ".join(x for x in [_pr.get("client", _pr["name"]), _pr.get("role", ""), _pr.get("scope", "")] if x)
+    P.append({"slug": _slug, "name": _pr["name"], "tags": _pr.get("tags", []), "work": _pr.get("scope", ""),
+              "year": str(_pr.get("year", "")), "group": "", "cover": _m["slides"][0]["src"],
+              "desc": _pr.get("desc", []), "meta": _meta, "figs": [], "_new": True})
 BY = {p["slug"]: p for p in P}
 esc = html.escape
 
@@ -58,7 +71,7 @@ def srcset(src, root=""):
 
 # Specimen projects have no figures on the old site: take their folder.
 for p in P:
-    if not p["figs"]:
+    if not p["figs"] and not p.get("_new"):
         d = os.path.join(SRC, "assets", p["slug"])
         stems = sorted({re.sub(r"-\d+\.webp$", "", f) for f in os.listdir(d) if f.endswith(".webp")})
         stems.sort(key=lambda s: (s != os.path.basename(p["cover"]).rsplit("-", 1)[0], s))
@@ -67,8 +80,8 @@ for p in P:
 
 # Card and hero imagery: a piece of the work rather than the wordmark slide.
 PICK = {"verizon": 1, "haworth": 6, "alexander-wang": 64, "compass": 9, "wsj": 0, "lenka-ilic": 0,
-        "clinique": 5, "chobani": 0, "furniture": 0, "florida-blue": 4, "pratt": 5, "literature-paper": 0,
-        "sarah-crowner": 4, "isaac-howell": 11, "sasha-sedelnikov": 0, "indoor-plant-care": 2, "van-meekren": 2}
+        "clinique": 5, "chobani": 0, "furniture": 0, "florida-blue": 4, "pratt": 6, "literature-paper": 0,
+        "sarah-crowner": 4, "isaac-howell": 0, "sasha-sedelnikov": 0, "indoor-plant-care": 2, "van-meekren": 2}
 for p in P:
     if p["slug"] in PICK and PICK[p["slug"]] < len(p["figs"]):
         p["cover"] = p["figs"][PICK[p["slug"]]]["src"]
@@ -166,7 +179,7 @@ def write(path, s):
 HERO = ["furniture", "verizon", "clinique", "haworth", "chobani", "alexander-wang"]
 SELECTED = ["verizon", "wsj", "furniture", "compass", "haworth", "clinique", "chobani",
             "alexander-wang", "florida-blue", "lenka-ilic", "pratt", "literature-paper"]
-LAYOUT = ["lg", "sm", "center", "sm", "lg", "half", "half", "center", "lg", "sm", "half", "half"]
+LAYOUT = ["half"] * len(SELECTED)
 
 slides = "".join(
     f'<a class="hero-slide{" is-on" if i == 0 else ""}" href="projects/{s}.html" aria-hidden="{"false" if i == 0 else "true"}">'
@@ -256,49 +269,105 @@ body = re.sub(r'<h1 class="about-role">(.*?)</h1>', r'<p class="about-role">\1</
 write("resume.html", head(f"Resume, {D.NAME}", "") + header("", "resume") +
       f'<main id="main" class="page resume">\n<h1 class="display page-h">Resume</h1>\n<div class="resume-body">{body}</div>\n</main>\n' + footer(""))
 
-# ---------- projects: click-through presentations ----------
-for i, p in enumerate(P):
-    r = "../"
-    nxt = P[(i + 1) % len(P)]
-    meta_parts = [x.strip() for x in p["meta"].split(",")]
-    role = ", ".join(meta_parts[1:-1]) if len(meta_parts) > 2 else ""
-    figs = p["figs"]
-    slides = []
-    thumbs = []
-    for n, f in enumerate(figs):
-        s = img(f["src"], 2400)
-        t = img(f["src"], 600)
-        if f.get("video"):
-            v = os.path.join(OUT, "assets", f["video"])
-            if not os.path.exists(v): shutil.copy2(os.path.join(SRC, "assets", f["video"]), v)
-            media = (f'<video src="{r}assets/{f["video"]}" poster="{r}{s}" muted playsinline loop preload="none" '
-                     f'aria-label="{esc(f["cap"])}"></video>')
-        else:
-            # Never show a slide wider than its largest file, or the browser stretches it soft.
-            mx = variants(re.sub(r"-\d+\.webp$", "", f["src"]))[-1]
-            media = f'<img src="{r}{s}" srcset="{srcset(f["src"], r)}" sizes="(max-width: 900px) min(100vw, {mx}px), min(92vw, {mx}px)"'
-            media += f' alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">'
-        slides.append(f'<figure class="slide{" is-on" if n == 0 else ""}" data-n="{n}">' + media +
-                      f'<figcaption>{esc(f["cap"])}</figcaption></figure>')
-        thumbs.append(f'<button type="button" class="thumb{" is-on" if n == 0 else ""}" data-n="{n}" aria-label="Slide {n+1}: {esc(f["cap"])}">'
-                      f'<img src="{r}{t}" alt="" loading="lazy" decoding="async"></button>')
-    desc = "".join(f"<p>{esc(x)}</p>" for x in p["desc"])
-    total = len(figs)
-    write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"]) + header(r, "work") + f"""<main id="main" class="page project">
-<a class="back" href="{r}work.html">← All Work</a>
-<h1 class="display page-h">{esc(p['name'])}</h1>
-<div class="project-intro">
-  <dl class="facts">
-    <div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div>
-    {f'<div><dt>Role</dt><dd>{esc(role)}</dd></div>' if role else ''}
-    <div><dt>Year</dt><dd>{esc(p['year'])}</dd></div>
-    <div><dt>Scope</dt><dd>{esc(meta_parts[-1])}</dd></div>
-    <div><dt>Disciplines</dt><dd><ul class="chips">{chips(p['tags'])}</ul></dd></div>
-  </dl>
-  <div class="project-desc">{desc}</div>
-</div>
+# ---------- projects: themed sections ----------
+# Each project is split into sections by theme. A section is a carousel ("deck"), a scroll-down
+# stack ("scroll"), a row of pieces side by side ("row"), or a live website prototype ("site").
+# Indices point into the project's figs; any fig no section names lands in a closing "More" deck.
+def R(a, b): return list(range(a, b + 1))
+SECTIONS = {
+    "verizon": [("Digital", [1, 2, 7, 34, 88, 91]), ("Retail banners and pricing", R(3, 14)),
+                ("The checkmark", [0] + R(15, 24)), ("Typography", R(25, 29)),
+                ("Diagrid, network and colour", R(30, 38)), ("Retail SEM system", R(39, 68)),
+                ("Retail strategy and future state", [x for x in R(69, 94) if x not in (88, 91)])],
+    "haworth": [("Identity", R(0, 3)), ("Website", [4, 5]), ("Social media", [6]),
+                ("Art direction and events", R(7, 15)), ("Research and motion", R(16, 20)),
+                ("Brand book, strategy and identity", R(21, 47)),
+                ("Brand book, layout and art direction", R(48, 79)),
+                ("Brand book, materials and templates", R(80, 114))],
+    "alexander-wang": [("Identity and packaging", R(0, 11)), ("Retail displays", R(12, 20)),
+                       ("Campaigns, social and out of home", R(21, 31)),
+                       ("Flagship installations and animation", R(32, 47)),
+                       ("Ecommerce and email", [48, 49, 50, 51, 57, 58, 62]),
+                       ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
+                       ("Stores and story cards", [60, 61] + R(63, 70))],
+    "furniture": [("Campaign", [0, 1, 5, 6]), ("Website", R(7, 10) + R(19, 23)), ("Mobile", [2, 3, 4]),
+                  ("Colour and type", R(11, 18)), ("Social media", R(24, 34)), ("Out of home", [35, 36])],
+    "florida-blue": [("Loom, the concept", [0, 11, 7, 8]), ("Health Hub", [1, 2, 3, 4, 6, 13]),
+                     ("Promise Card", [10]), ("Voice and sentiment", [9, 12, 14, 15]), ("Marketing site", [5])],
+    "compass": [("Digital and data", R(2, 5)), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
+    "wsj": [("Subscription offers", [0, 1, 2, 3, 6, 7, 9, 10, 15]), ("Podcasts and email", [4, 5, 8, 11, 12, 13, 14])],
+    "lenka-ilic": [("Website", "site"), ("Website screens", [14, 15, 16]), ("Identity", R(0, 5)),
+                   ("Furniture photography", R(6, 13))],
+    "clinique": [("Product", R(0, 2)), ("Online store", [3, 4]), ("Campaign", R(5, 7))],
+    "chobani": [("Website", "site"), ("Website", []), ("Design library", []), ("Modules", R(0, 8))],
+    "pratt": [("Website", "site"), ("Website screens", [0, 1, 2]), ("Video", [3, 4]), ("Print", R(5, 12))],
+    "bts-advocaten": [("Website", "site"), ("Identity", R(0, 2)), ("Website screens", R(3, 6))],
+    "van-meekren": [("Website", "site"), ("Identity", [0, 1]), ("Website screens", R(2, 7))],
+    "indoor-plant-care": [("Website", "site"), ("Identity", R(0, 4)), ("Website screens", [5])],
+    "sasha-sedelnikov": [("Poster series", R(0, 5), "row",
+        "A poster series for the show that takes part in the exhibition itself, out on the city streets. "
+        "The citizens on the posters are the participants of the show, in the pictures that hang in it, "
+        "so the campaign works as a preview of the exhibition.")],
+    "sarah-crowner": [("The book", R(0, 3), "scroll")],
+    "isaac-howell": [("Audiovisual", [0, 1], "pair"), ("Malign Influence", [2, 3], "pair"),
+                     ("A rabid dog has no choice but to bite", [6, 7], "pair"),
+                     ("By order from above", [8, 9], "pair"),
+                     ("The Man Who Turned into a Wall", [4, 5], "pair"),
+                     ("Quite an Afternoon", [10, 12, 11], "pair-small")],
+    "literature-paper": [("The paper", R(0, 4), "row")],
+}
+# Pieces shown smaller than the rest of their section.
+SMALL = {("isaac-howell", 11)}
+# Optional sections whose figs come from a manifest written next to the build (new work).
+for p in P:
+    man = os.path.join(OUT, "_incoming", p["slug"] + ".json")
+    if os.path.exists(man) and p["slug"] not in ("lenka-ilic", "pratt"):
+        m = json.load(open(man))
+        if m.get("slides"):
+            base = len(p["figs"])
+            groups = {}
+            for s in m["slides"]:
+                p["figs"].append({"src": s["src"], "w": 0, "h": 0, "cap": s["cap"]})
+                groups.setdefault(s.get("group") or "More", []).append(len(p["figs"]) - 1)
+            secs = SECTIONS.setdefault(p["slug"], [])
+            for g, ix in groups.items():
+                hit = next((k for k, s in enumerate(secs) if s[0] == g and s[1] != "site"), None)
+                if hit is None: secs.append((g, ix))
+                else: secs[hit] = (g, list(secs[hit][1]) + ix) + tuple(secs[hit][2:])
 
-<section class="deck" aria-label="Presentation" data-total="{total}">
+# Every project with a prototype opens on it.
+for p in P:
+    if os.path.exists(os.path.join(OUT, "prototypes", p["slug"], "index.html")):
+        secs = SECTIONS.setdefault(p["slug"], [])
+        if not any(x[1] == "site" for x in secs): secs.insert(0, ("Website", "site"))
+
+def media_tag(f, r, n, sizes):
+    s = img(f["src"], 2400)
+    if f.get("video"):
+        v = os.path.join(OUT, "assets", f["video"])
+        if not os.path.exists(v): shutil.copy2(os.path.join(SRC, "assets", f["video"]), v)
+        return (f'<video src="{r}assets/{f["video"]}" poster="{r}{s}" muted playsinline loop preload="none" '
+                f'aria-label="{esc(f["cap"])}"></video>')
+    mx = variants(re.sub(r"-\d+\.webp$", "", f["src"]))[-1]
+    return (f'<img src="{r}{s}" srcset="{srcset(f["src"], r)}" sizes="{sizes.replace("MX", str(mx))}" '
+            f'alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">')
+
+def deck_html(title, figs, r, first):
+    total = len(figs)
+    if total == 1:
+        f = figs[0]
+        return (f'<section class="sec sec-single"><h2 class="sec-h">{esc(title)}</h2><figure class="single">'
+                + media_tag(f, r, 2, "(max-width: 900px) min(100vw, MXpx), min(92vw, MXpx)")
+                + f'<figcaption>{esc(f["cap"])}</figcaption></figure></section>')
+    slides, thumbs = [], []
+    for n, f in enumerate(figs):
+        slides.append(f'<figure class="slide{" is-on" if n == 0 else ""}" data-n="{n}">'
+                      + media_tag(f, r, n if first else n + 2, "(max-width: 900px) min(100vw, MXpx), min(96vw, MXpx)")
+                      + f'<figcaption>{esc(f["cap"])}</figcaption></figure>')
+        thumbs.append(f'<button type="button" class="thumb{" is-on" if n == 0 else ""}" data-n="{n}" aria-label="Slide {n+1}: {esc(f["cap"])}">'
+                      f'<img src="{r}{img(f["src"], 600)}" alt="" loading="lazy" decoding="async"></button>')
+    return f"""<section class="sec deck" aria-label="{esc(title)}" data-total="{total}">
+  <h2 class="sec-h">{esc(title)}</h2>
   <div class="deck-bar">
     <span class="deck-count"><span class="deck-n">01</span> / {total:02d}</span>
     <span class="deck-cap"></span>
@@ -316,7 +385,148 @@ for i, p in enumerate(P):
   </div>
   <div class="deck-progress"><span></span></div>
   <div class="deck-thumbs">{''.join(thumbs)}</div>
-</section>
+</section>"""
+
+def flow_html(title, figs, idx, slug, r, kind, note):
+    cls = {"row": "flow-row", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair"}[kind]
+    sizes = {"row": "(max-width: 900px) 100vw, 34vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
+             "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw"}[kind]
+    items = "".join(f'<figure class="piece{" is-small" if (slug, k) in SMALL else ""}">' + media_tag(f, r, 2, sizes)
+                    + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for k, f in zip(idx, figs))
+    return (f'<section class="sec flow {cls}"><h2 class="sec-h">{esc(title)}</h2>'
+            + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + f'<div class="flow-items">{items}</div></section>')
+
+def site_html(slug, name, r):
+    pdir = os.path.join(OUT, "prototypes", slug)
+    if not os.path.exists(os.path.join(pdir, "index.html")): return ""
+    extra = ""
+    if os.path.exists(os.path.join(pdir, "library.html")):
+        extra = '<button type="button" class="pill-btn" data-page="library.html" aria-pressed="false">Design library</button>'
+    src = f"{r}prototypes/{slug}/index.html"
+    return f"""<section class="sec site" aria-label="{esc(name)} website prototype">
+  <h2 class="sec-h">Website, live prototype</h2>
+  <div class="site-bar">
+    <div class="site-views" role="group" aria-label="Device">
+      <button type="button" class="pill-btn is-on" data-device="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" class="pill-btn" data-device="mobile" aria-pressed="false">Mobile</button>{extra}
+    </div>
+    <a class="pill-btn" href="{src}" target="_blank" rel="noopener">Open in new tab ↗</a>
+  </div>
+  <div class="site-stage" data-device="desktop">
+    <div class="site-frame"><iframe src="{src}" data-home="{src}" title="{esc(name)} website prototype" loading="lazy"></iframe></div>
+  </div>
+</section>"""
+
+# ---------- typefaces: specimen, tester, waterfall, glyphs ----------
+# Dada is drawn over Helvetica Neue LT Com outlines owned by Linotype, so it is shown but not offered
+# for download. Spiritual Labour is Polina's own drawing and downloads as OTF + WOFF2.
+import zipfile
+TYPEFACES = {
+    "dada": {"family": "Dada", "file": "Dada-Regular", "download": False,
+             "hero": "DADA", "lines": ["QUARTZ", "ARP AND TAEUBER ARP", "A CRY AGAINST REASON", "CAPITALS AND FIGURES 0123456789"],
+             "glyphs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&!?@#$%*+=()[]{}/:;,.",
+             "note": "Built on Helvetica Neue LT Com, whose outlines belong to Linotype, so it is shown here and not released."},
+    "spiritual-labour": {"family": "Spiritual Labour", "file": "SpiritualLabour-Regular", "download": True,
+             "hero": "SPIRITUAL LABOUR", "lines": ["SPIRITUAL LABOUR", "BOWLS SWELL AND CLOSE", "TERMINALS TURN BACK", "CAPITALS AND FIGURES 0123456789"],
+             "glyphs": None, "note": ""},
+}
+WATERFALL = [200, 140, 96, 64, 40, 24]
+
+def type_assets(slug, t):
+    fdir = os.path.join(OUT, "fonts")
+    w2 = os.path.join(fdir, t["file"] + ".woff2")
+    if not os.path.exists(w2): shutil.copy2(os.path.join(SRC, "fonts", t["file"] + ".woff2"), w2)
+    src = next(os.path.join(SRC, "fonts", t["file"] + e) for e in (".otf", ".ttf") if os.path.exists(os.path.join(SRC, "fonts", t["file"] + e)))
+    tt = TTFont(src); cmap = tt.getBestCmap()
+    glyphs = t["glyphs"] or "".join(chr(c) for c in sorted(cmap) if 32 < c < 0x2100 and not chr(c).islower())
+    z = None
+    if t["download"]:
+        os.makedirs(os.path.join(fdir, "download"), exist_ok=True)
+        z = f"fonts/download/{t['file']}.zip"
+        with zipfile.ZipFile(os.path.join(OUT, z), "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.write(src, os.path.basename(src)); zf.write(w2, os.path.basename(w2))
+            zf.writestr("README.txt", f"{t['family']}, a display typeface by {D.NAME}.\nCapitals and figures, one weight.\n"
+                        f"Free for personal and commercial use. Credit is appreciated.\n")
+    return len(cmap), glyphs, z
+
+def type_html(p, r):
+    t = TYPEFACES[p["slug"]]
+    n, glyphs, z = type_assets(p["slug"], t)
+    fam = f"'{t['family']}'"
+    dl = (f'<a class="pill-btn type-dl" href="{r}{z}" download>Download {esc(t["family"])}, OTF and WOFF2</a>' if z
+          else f'<p class="type-note">{esc(t["note"])}</p>')
+    rows = "".join(f'<div class="wf-row"><span class="wf-size">{s}px</span>'
+                   f'<p class="wf-line" style="font-size:{s}px" contenteditable spellcheck="false">{esc(t["lines"][k % len(t["lines"])])}</p></div>'
+                   for k, s in enumerate(WATERFALL))
+    cells = "".join(f'<button type="button" class="glyph">{esc(g)}</button>' for g in glyphs)
+    return f"""<style>@font-face {{ font-family: {fam}; src: url("{r}fonts/{t['file']}.woff2") format("woff2"); font-display: block; }}</style>
+<section class="sec type" style="--face: {fam}">
+  <h2 class="sec-h">The typeface</h2>
+  <div class="type-hero" contenteditable spellcheck="false">{esc(t['hero'])}</div>
+  <div class="type-meta">
+    <dl class="type-facts">
+      <div><dt>Family</dt><dd>{esc(t['family'])}</dd></div>
+      <div><dt>Styles</dt><dd>Regular</dd></div>
+      <div><dt>Glyphs</dt><dd>{n}</dd></div>
+      <div><dt>Formats</dt><dd>OTF, WOFF2</dd></div>
+      <div><dt>Year</dt><dd>{esc(p['year'])}</dd></div>
+      <div><dt>Design</dt><dd>{esc(D.NAME)}</dd></div>
+    </dl>
+    <div class="type-act">{dl}</div>
+  </div>
+  <div class="tester">
+    <div class="tester-bar">
+      <label>Size <input type="range" min="16" max="320" value="120" class="tester-size"> <output>120px</output></label>
+      <label>Leading <input type="range" min="80" max="140" value="95" class="tester-lh"> <output>0.95</output></label>
+      <span class="muted">Type to try it</span>
+    </div>
+    <p class="tester-text" contenteditable spellcheck="false">{esc(t['lines'][0])}</p>
+  </div>
+  <div class="waterfall">{rows}</div>
+  <div class="glyphs-wrap">
+    <div class="glyph-big" aria-live="polite">{esc(glyphs[0])}</div>
+    <div class="glyphs">{cells}</div>
+  </div>
+</section>"""
+
+for i, p in enumerate(P):
+    r = "../"
+    nxt = P[(i + 1) % len(P)]
+    meta_parts = [x.strip() for x in p["meta"].split(",")]
+    role = ", ".join(meta_parts[1:-1]) if len(meta_parts) > 2 else ""
+    figs = p["figs"]
+    secs = SECTIONS.get(p["slug"], [("Specimens" if p["slug"] in TYPEFACES else "Presentation", list(range(len(figs))))])
+    used = {k for s in secs if s[1] != "site" for k in s[1]}
+    rest = [k for k in range(len(figs)) if k not in used]
+    if rest: secs = secs + [("More", rest)]
+    out, first = [], True
+    for s in secs:
+        title, idx = s[0], s[1]
+        kind = s[2] if len(s) > 2 else "deck"
+        note = s[3] if len(s) > 3 else ""
+        if idx == "site":
+            out.append(site_html(p["slug"], p["name"], r)); continue
+        fs = [figs[k] for k in idx if k < len(figs)]
+        if not fs: continue
+        out.append(deck_html(title, fs, r, first) if kind == "deck" else flow_html(title, fs, idx, p["slug"], r, kind, note))
+        first = False
+    desc = "".join(f"<p>{esc(x)}</p>" for x in p["desc"])
+    write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"]) + header(r, "work") + f"""<main id="main" class="page project">
+<a class="back" href="{r}work.html">← All Work</a>
+<h1 class="display page-h">{esc(p['name'])}</h1>
+<div class="project-intro">
+  <dl class="facts">
+    <div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div>
+    {f'<div><dt>Role</dt><dd>{esc(role)}</dd></div>' if role else ''}
+    <div><dt>Year</dt><dd>{esc(p['year'])}</dd></div>
+    <div><dt>Scope</dt><dd>{esc(meta_parts[-1])}</dd></div>
+    <div><dt>Disciplines</dt><dd><ul class="chips">{chips(p['tags'])}</ul></dd></div>
+  </dl>
+  <div class="project-desc">{desc}</div>
+</div>
+
+{type_html(p, r) if p["slug"] in TYPEFACES else ""}
+{chr(10).join(o for o in out if o)}
 
 <a class="next-project" href="{r}projects/{nxt['slug']}.html">
   <span class="next-label">Next Project</span>
@@ -325,10 +535,7 @@ for i, p in enumerate(P):
 </a>
 </main>
 """ + footer(r))
-
 # fonts + favicon
-os.makedirs(os.path.join(OUT, "fonts"), exist_ok=True)
-from fontTools.ttLib import TTFont
 for w in ("Regular", "Medium"):
     dst = os.path.join(OUT, "fonts", f"PPTelegraf-{w}.woff2")
     if not os.path.exists(dst):

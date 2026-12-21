@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppleCare One prototype — Polina Vasilyeva</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Clickable iPhone prototype of the AppleCare One purchase and device management flows in Settings.">
+<meta name="theme-color" content="#ffffff">
+<!-- AppleCare One (working name Nautilus) as a clickable prototype. The screens are cut from the
+     "AppleCare Digital Use Case Flows" keynote into img/; FLOWS below says which screen follows
+     which and where the tap is (x, y, w, h in % of the screen).
+     ?embed shows the phone only; the case page picks a flow with postMessage({opt}) and plays it through window.__tour. -->
+<script>(function(){var h=document.documentElement;if(location.search.indexOf("embed")!==-1)h.classList.add("embed")})()</script>
+<style>
+@font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"PP Fraktion Mono";src:url("fonts/PPFraktionMono-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{--ground:#fff;--ink:#121212;--ink-2:#5c5b57;--line:rgba(18,18,18,.3);--mark:#f59cf6;--link:#054eed;--bezel:#121212;--frame:#054eed}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font-family:"PP Telegraf","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.01em;line-height:1.2;padding:40px 56px 64px}
+.mono{font-family:"PP Telegraf","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:14px;letter-spacing:.3px;text-transform:uppercase}
+.backlink{display:inline-block;color:var(--ink);text-decoration:none;margin-bottom:28px}
+.backlink:hover{color:var(--link)}
+.stage{display:grid;grid-template-columns:minmax(260px,380px) auto;gap:64px;align-items:start;max-width:1000px;margin:0 auto}
+.rail h1{font-size:40px;font-weight:400;letter-spacing:-.3px;margin:0 0 8px;text-wrap:balance}
+.rail .eyebrow{margin:0 0 16px}
+.rail .lede{font-size:18px;margin:0 0 32px;max-width:36ch}
+.rail h2{font-weight:400;margin:0 0 10px}
+.flows{display:grid;gap:8px;margin:0 0 28px}
+.flows button{font:inherit;font-size:15px;text-align:left;color:var(--ink);background:none;padding:11px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.flows button:hover{border-color:var(--ink)}
+.flows button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flows button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.steps{list-style:none;margin:0 0 24px;padding:0}
+.steps button{font:inherit;font-size:15px;text-align:left;color:var(--ink-2);background:none;border:0;padding:6px 0;cursor:pointer}
+.steps button:hover,.steps li.on button{color:var(--ink)}
+.steps button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.btn{font:inherit;font-size:15px;padding:10px 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--ground)}
+.btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+#phone{position:relative;width:403px;height:840px;border-radius:58px;border:4px solid var(--frame);background:var(--bezel);flex:none;overflow:hidden}
+#phone::after{content:"";position:absolute;inset:0;border:10px solid var(--bezel);border-radius:54px;pointer-events:none;z-index:5}
+.screen{position:absolute;inset:10px;border-radius:44px;overflow:hidden;background:#000}
+.screen .shot{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.7,.2,1);transform:translateY(14px);user-select:none;-webkit-user-drag:none}
+.screen .shot.on{opacity:1;transform:none;z-index:1}
+.screen .shot.was{opacity:1;transform:none;z-index:0;transition:none}
+/* screens whose list runs past the fixed footer: the keynote image is cut in three (status bar, page, footer)
+   and the page scrolls under the footer, carrying on with the rows the keynote hid behind a mask */
+.long>div{position:absolute;left:0;right:0;background-size:375px 812px;background-repeat:no-repeat}
+.l-top{top:0;height:70px;z-index:2}
+.l-body{top:70px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;z-index:1;background:none!important}
+.l-body::-webkit-scrollbar{display:none}
+.l-img{background-size:375px 812px;background-repeat:no-repeat}
+.l-more{overflow:hidden;background:#fff;padding-bottom:32px}
+.l-more.edge{box-shadow:inset .5px 0 #3b3b3b}
+.l-card{margin:0 0 0 25px;width:330px;background:#f2f2f6;border-radius:0 0 10px 10px;font:600 15px/1.2 -apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;color:#000}
+.l-row{position:relative;display:flex;align-items:center;gap:15px;height:52.5px;padding-left:25px}
+.l-row+.l-row::before{content:"";position:absolute;left:66.5px;right:0;top:0;height:1px;transform:scaleY(.5);transform-origin:top;background:#bcbcc1}
+.l-row svg{width:25px;height:25px;flex:none}
+.l-foot{bottom:0;z-index:2}
+.hot{position:absolute;z-index:3;border:0;padding:0;background:transparent;border-radius:12px;cursor:pointer}
+.hot:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.hot.show{animation:show 1s ease}
+@keyframes show{0%,100%{box-shadow:inset 0 0 0 0 rgba(5,78,237,0)}30%{box-shadow:inset 0 0 0 3px rgba(5,78,237,.9);background:rgba(5,78,237,.12)}}
+.tap{position:absolute;z-index:4;left:50%;top:60%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(120,120,128,.32);border:2px solid rgba(255,255,255,.8);pointer-events:none;opacity:0;transform:scale(.6);transition:left .7s cubic-bezier(.65,0,.35,1),top .7s cubic-bezier(.65,0,.35,1),opacity .2s,transform .2s}
+.tap.on{opacity:1;transform:scale(1);animation:tap-rest 1.8s ease-in-out infinite}
+.tap.on.press{animation:tour-press .32s ease-out}
+@keyframes tap-rest{50%{transform:scale(.86)}}
+@keyframes tour-press{50%{transform:scale(.78);background:rgba(120,120,128,.5)}}
+.done{position:absolute;z-index:3;left:50%;bottom:34px;transform:translateX(-50%);white-space:nowrap;font:inherit;font-size:14px;padding:9px 16px;border-radius:999px;border:0;background:rgba(18,18,18,.86);color:#fff;cursor:pointer}
+.done[hidden]{display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+html.embed body{background:transparent;padding:0}
+html.embed .rail,html.embed .backlink,html.embed .done{display:none}
+html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
+@media (max-width:860px){
+  body{padding:24px 16px 48px}
+  .stage{grid-template-columns:1fr;gap:32px;justify-items:center}
+  .rail{width:100%;max-width:403px}
+  #phone{transform-origin:top center}
+}
+@media (prefers-reduced-motion:reduce){.screen .shot{transition:none;transform:none}.tap,.tap.on,.tap.on.press,.hot.show{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="rail">
+    <p class="eyebrow mono">iOS Settings</p>
+    <h1>AppleCare One</h1>
+    <p class="lede">One plan for several Apple devices. Pick a flow and tap through it.</p>
+    <h2 class="mono" id="flows-t">Flow</h2>
+    <div class="flows" id="flows" role="group" aria-labelledby="flows-t"></div>
+    <ol class="steps" id="steps"></ol>
+    <button class="btn" id="restart" type="button">Start over</button>
+  </div>
+  <div id="phone">
+    <div class="screen" id="screen">
+      <button class="hot" id="hot" type="button"></button>
+      <span class="tap" id="tap"></span>
+      <button class="done" id="done" type="button" hidden>End of flow · start over</button>
+    </div>
+    <p class="vh" id="live" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var DIR = "img/";
+  var CTA = [6, 82.5, 88, 8], ROW = [3, 30.5, 94, 7], PAY = [18, 85, 64, 13];
+  var CLOSE = [86, 8.5, 13, 7], SCROLL = [0, 55, 100, 45];
+  // where the tap circle rests on each screen (% of the screen): the control the finger presses
+  var MARK = {"p07-1":[90.9,34.0],"p07-2":[87.6,67.1],"p07-3":[50,86.5],"p07-4":[99.6,38.2],"p08-1":[50,86.5],"p08-2":[50,86.5],"p10-1":[73.5,55.1],"p10-2":[90.6,38.2],"p10-3":[50,87.3],"p10-4":[50,87.3],"p14-1":[83.1,17.4],"p14-2":[50,86.7],"p14-3":[99.0,38.3],"p14-4":[50,86.7],"p15-1":[50,86.0],"p17-1":[90.8,34.0],"p17-2":[50,86.7],"p17-3":[50,86.7],"p21-1":[73.5,73.5],"p21-2":[90.5,38.2],"p21-3":[50,87.3],"p21-4":[99.4,36.0],"p22-1":[50,85.9],"p26-1":[73.3,72.1],"p26-2":[50,86.0],"p26-3":[50,85.0],"p52-1":[71.0,37.4]};
+  // each step: [screen, caption, tap target or null on the last screen]
+  var FLOWS = [
+    { id: "buy", name: "Buy on a new iPhone", steps: [
+      ["p07-1", "Settings offers coverage on a new iPhone", ROW],
+      ["p07-2", "Choose a plan: AppleCare One or AppleCare+", [6, 57, 88, 21]],
+      ["p07-3", "AppleCare One selected", CTA],
+      ["p07-4", "Payment sheet: confirm with the side button", PAY],
+      ["p08-1", "Welcome: add the suggested devices", CTA],
+      ["p08-2", "Devices added", CTA],
+      ["p08-3", "Manage devices: three covered, add-ons from here", null]] },
+    { id: "add", name: "Add a device, open slot", steps: [
+      ["p08-4", "Settings: add devices to your plan", ROW],
+      ["p10-1", "Manage devices: two slots open", [52, 48.5, 44, 17]],
+      ["p10-2", "Choose a device that is ready to add", [4, 31, 92, 13.5]],
+      ["p10-3", "What changes: coverage and savings", CTA],
+      ["p10-4", "Device added", CTA],
+      ["p17-4", "Manage devices: iPad is in the plan", null]] },
+    { id: "addon", name: "Add a device, no slots left", steps: [
+      ["p21-1", "Manage devices: all slots used, $6 add-on", [51, 66.5, 45, 17]],
+      ["p21-2", "Choose a device", [4, 31, 92, 13.5]],
+      ["p21-3", "Switch from AppleCare+ and save", CTA],
+      ["p21-4", "Payment sheet for the add-on", PAY],
+      ["p22-1", "Device added, old plan cancelled", CTA],
+      ["p22-2", "Manage devices: four covered", null]] },
+    { id: "remove", name: "Remove a device", steps: [
+      ["p26-1", "Manage devices: pick a device", [51, 65, 45, 17.5]],
+      ["p26-2", "Device details and benefits", [6, 81.5, 88, 8.5]],
+      ["p26-3", "Confirm removal", [6, 80.5, 88, 8.5]],
+      ["p26-4", "Manage devices: the add-on slot is free", null]] },
+    { id: "upgrade", name: "Upgrade from AppleCare+", steps: [
+      ["p14-1", "Coverage details: an upgrade offer", [3, 12, 94, 11]],
+      ["p14-2", "Upgrade to AppleCare One", CTA],
+      ["p14-3", "Payment sheet: confirm", PAY],
+      ["p14-4", "Welcome: add the suggested devices", CTA],
+      ["p15-1", "Devices added, refund on the old plan", CTA],
+      ["p15-2", "Manage devices", null]] },
+    // one use case per keynote slide, and the two reference sheets: shown only when asked for with ?flows=
+    { id: "new", name: "Buy on a new device", steps: [
+      ["p07-1", "Settings offers coverage on a new iPhone", ROW],
+      ["p07-2", "Choose a plan: AppleCare One or AppleCare+", [6, 57, 88, 21]],
+      ["p07-3", "AppleCare One selected", CTA],
+      ["p07-4", "Payment sheet: confirm with the side button", null]] },
+    { id: "after", name: "After purchase: suggested devices, then manage", steps: [
+      ["p08-1", "Welcome: add the suggested devices", CTA],
+      ["p08-2", "Devices added", CTA],
+      ["p08-3", "Manage devices: three covered", CLOSE],
+      ["p08-4", "Settings follow-up, shown if no devices were added", null]] },
+    { id: "setup", name: "First device setup", steps: [
+      ["p10-1", "Manage devices: two slots open", [52, 48.5, 44, 17]],
+      ["p10-2", "Choose a device that is ready to add", [4, 31, 92, 13.5]],
+      ["p10-3", "What changes: coverage and savings", CTA],
+      ["p10-4", "Device added", null]] },
+    { id: "open", name: "Add a device, open slot", steps: [
+      ["p17-1", "Settings: cover your iPad with the plan", [3, 31, 94, 7]],
+      ["p17-2", "Cover iPad Pro: the plan has room", [6, 83.5, 88, 8]],
+      ["p17-3", "Covered", [6, 83.5, 88, 8]],
+      ["p17-4", "Manage devices: iPad is in the plan", null]] },
+    { id: "learn", name: "Learn more", steps: [
+      ["p51-1", "Learn more: key plan differences", SCROLL],
+      ["p51-2", "Scrolled: theft and loss, shared benefits", SCROLL],
+      ["p51-3", "Scrolled: service, replacement, Find My", null]] },
+    { id: "eligible", name: "Eligible devices", steps: [
+      ["p52-1", "Learn more: the eligible devices link", [43, 35.5, 38, 5]],
+      ["p52-2", "Three eligible devices: the plan saves money", [4, 14, 92, 72]],
+      ["p52-3", "One eligible device: AppleCare+ is recommended", null]] }
+  ];
+  // the full-screen page plays the five journeys; ?flows=a,b picks others, in that order
+  var want = (/[?&]flows=([\w,-]+)/.exec(location.search) || [, "buy,add,addon,remove,upgrade"])[1].split(",");
+  FLOWS = want.map(function (id) { return FLOWS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var screen = $("screen"), hot = $("hot"), tap = $("tap"), done = $("done"), live = $("live");
+  var flowsEl = $("flows"), stepsEl = $("steps");
+  var imgs = {}, f = 0, s = 0, timer = 0;
+  // screens cut off by a fixed footer: y of the cut in image pixels (750 x 1624, so half that in points).
+  // The rows are the keynote's own list under "Benefits Included"; the first is already on the image.
+  var LONG = { "p21-3": { cut: 1244 }, "p10-3": { cut: 1296, edge: true } };
+  var CARD_TOP = 1165;
+  var ICON = {
+    inf: '<svg viewBox="0 0 25 25" fill="none" stroke="#000" stroke-width="1.6"><circle cx="12.5" cy="12.5" r="11.2"/><path d="M12.5 12.5c-1.6-2-2.9-3-4.4-3a3 3 0 0 0 0 6c1.5 0 2.8-1 4.4-3zm0 0c1.6 2 2.9 3 4.4 3a3 3 0 0 0 0-6c-1.5 0-2.8 1-4.4 3z"/></svg>',
+    bat: '<svg viewBox="0 0 25 25" fill="none" stroke="#000" stroke-width="1.6"><rect x="1.5" y="7" width="19" height="11" rx="3"/><path d="M23 10.5v4" stroke-linecap="round"/><path d="M12.4 9 8.6 13h3.6l-1.6 3.4 4-4.4h-3.6z" fill="#000" stroke-width=".8" stroke-linejoin="round"/></svg>'
+  };
+  var ROWS = [null, ["inf", "Unlimited Incidents"], ["bat", "Battery Support"]];
+  function longShot(name, o) {
+    var url = "url(" + DIR + name + ".webp)", cut = o.cut / 2, skip = (o.cut - CARD_TOP) / 2;
+    var el = document.createElement("div"); el.className = "shot long";
+    var rows = ROWS.map(function (r) { return '<div class="l-row">' + (r ? ICON[r[0]] + "<span>" + r[1] + "</span>" : "") + "</div>"; }).join("");
+    el.innerHTML = '<div class="l-top"></div><div class="l-body"><div class="l-img"></div><div class="l-more' + (o.edge ? " edge" : "") +
+      '"><div class="l-card" style="margin-top:-' + skip + 'px">' + rows + '</div></div></div><div class="l-foot"></div>';
+    var top = el.children[0], body = el.children[1], pic = body.children[0], foot = el.children[2];
+    top.style.backgroundImage = pic.style.backgroundImage = foot.style.backgroundImage = url;
+    body.style.height = (cut - 70) + "px"; pic.style.height = (cut - 70) + "px"; pic.style.backgroundPosition = "0 -70px";
+    foot.style.top = cut + "px"; foot.style.backgroundPosition = "0 -" + cut + "px";
+    el.setAttribute("aria-hidden", "true");
+    return el;
+  }
+
+  FLOWS.forEach(function (fl, k) {
+    fl.steps.forEach(function (st) {
+      if (imgs[st[0]]) return;
+      var im;
+      if (LONG[st[0]]) im = longShot(st[0], LONG[st[0]]);
+      else {
+        im = new Image(); im.alt = ""; im.decoding = "async"; im.draggable = false; im.className = "shot";
+        if (k > 0) im.loading = "lazy";
+        im.src = DIR + st[0] + ".webp";
+      }
+      imgs[st[0]] = im; screen.insertBefore(im, hot);
+    });
+    var b = document.createElement("button");
+    b.type = "button"; b.value = k; b.textContent = fl.name; flowsEl.appendChild(b);
+  });
+
+  function show() {
+    var st = FLOWS[f].steps[s], cur = screen.querySelector(".shot.on"), nx = imgs[st[0]];
+    screen.querySelectorAll(".shot.was").forEach(function (i) { i.classList.remove("was"); });
+    if (cur && cur !== nx) { cur.classList.remove("on"); cur.classList.add("was"); }
+    nx.loading = "eager"; nx.classList.add("on");
+    var lb = nx.querySelector(".l-body"); if (lb && nx !== cur) lb.scrollTop = 0;
+    var t = st[2];
+    hot.hidden = !t; done.hidden = !!t;
+    if (t) {
+      hot.style.cssText = "left:" + t[0] + "%;top:" + t[1] + "%;width:" + t[2] + "%;height:" + t[3] + "%";
+      var mk = MARK[st[0]] || [t[0] + t[2] / 2, t[1] + t[3] / 2];
+      tap.style.left = mk[0] + "%"; tap.style.top = mk[1] + "%";
+    }
+    tap.classList.toggle("on", !!t); tap.classList.remove("press");
+    var nextCap = t ? FLOWS[f].steps[s + 1][1] : "";
+    hot.setAttribute("aria-label", t ? "Continue to: " + nextCap : "");
+    live.textContent = FLOWS[f].name + ", step " + (s + 1) + " of " + FLOWS[f].steps.length + ": " + st[1];
+    stepsEl.innerHTML = "";
+    FLOWS[f].steps.forEach(function (x, k) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.value = k; b.textContent = x[1]; li.appendChild(b);
+      if (k === s) { li.className = "on"; b.setAttribute("aria-current", "step"); }
+      stepsEl.appendChild(li);
+    });
+    flowsEl.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", +b.value === f); });
+  }
+  function start(k) { clearTimeout(timer); f = k; s = 0; show(); }
+  function advance() { if (FLOWS[f].steps[s][2]) { s++; show(); } }
+  // the circle rests on the next tap target; a press dips it before the screen changes
+  function finger() { tap.classList.remove("press"); void tap.offsetWidth; tap.classList.add("press"); }
+
+  var pressing = 0;
+  hot.addEventListener("click", function (e) { e.stopPropagation(); if (pressing) return; clearTimeout(timer); if (tour.onuser) tour.onuser(); finger(); pressing = setTimeout(function () { pressing = 0; advance(); }, 200); });
+  done.addEventListener("click", function (e) { e.stopPropagation(); start(f); });
+  screen.addEventListener("click", function () { hot.classList.remove("show"); void hot.offsetWidth; hot.classList.add("show"); });
+  flowsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) start(+b.value); });
+  stepsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    clearTimeout(timer); if (tour.onuser) tour.onuser();
+    s = +b.value; show(); var n = stepsEl.querySelectorAll("button")[s]; if (n) n.focus();
+  });
+  $("restart").addEventListener("click", function () { start(f); });
+  addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("button")) return;
+    if (e.key === "ArrowRight") advance();
+    if (e.key === "ArrowLeft" && s > 0) { s--; show(); }
+  });
+
+  // the case page: option chips pick a flow, and the tour plays each flow by itself until the visitor taps
+  var PACE = 1.3;    // the self-play tempo: every pause and tap below is stretched by this
+  var listeners = [];
+  var tour = {
+    steps: FLOWS.map(function (x) { return x.name; }),
+    // how long step(k) takes to play flow k through, plus a beat on its last screen (used by js/autoplay.js)
+    dur: function (k) {
+      return FLOWS[k].steps.reduce(function (t, st) { return t + PACE * (st[2] ? 1520 + (LONG[st[0]] ? 1300 : 0) : 2600); }, PACE * 900);
+    },
+    onuser: null,
+    onstep: function (fn) { listeners.push(fn); },
+    jump: function (k) { start(k); listeners.forEach(function (fn) { fn(k); }); },
+    step: function (k) {
+      tour.jump(k);
+      var play = function () {
+        var t = FLOWS[f].steps[s][2]; if (!t) return;
+        // a long screen scrolls to the end of its list first, then the finger taps
+        var lb = imgs[FLOWS[f].steps[s][0]].querySelector(".l-body");
+        if (lb && lb.scrollTop < lb.scrollHeight - lb.clientHeight - 2) {
+          lb.scrollTo({ top: lb.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          timer = setTimeout(play, PACE * 1300); return;
+        }
+        finger(t);
+        timer = setTimeout(function () { advance(); timer = setTimeout(play, PACE * 1100); }, PACE * 420);
+      };
+      timer = setTimeout(play, PACE * 900);
+    }
+  };
+  window.__tour = tour;
+  $("phone").addEventListener("pointerdown", function () { clearTimeout(timer); if (tour.onuser) tour.onuser(); });
+  addEventListener("message", function (e) {
+    if (e.source !== parent || !e.data || !e.data.opt) return;
+    var k = FLOWS.findIndex(function (x) { return x.id === e.data.opt; });
+    if (k >= 0 && k !== f) start(k);
+  });
+
+  // small windows: scale the phone down to fit the width
+  var phone = $("phone");
+  function fit() {
+    var emb = document.documentElement.classList.contains("embed");
+    var sc = Math.min(1, (innerWidth - (emb ? 8 : 32)) / 403);
+    phone.style.transform = sc < 1 ? "scale(" + sc + ")" : "";
+    phone.style.transformOrigin = "top center";
+    phone.style.marginBottom = sc < 1 ? Math.round(-840 * (1 - sc)) + "px" : "";
+  }
+  fit(); addEventListener("resize", fit);
+  show();
+})();
+</script>
+<!-- bridge:start (lets the case page play this prototype when frames cannot reach each other, as on file://) -->
+<script>(function(){if(parent===window)return;function say(m){try{parent.postMessage(m,"*")}catch(e){}}
+addEventListener("message",function(e){if(e.source!==parent)return;var d=e.data||{},T=window.__tour;
+if(d.pv==="hello"){var p=document.querySelector("#phone, #device, .dev");
+if(p&&p.offsetHeight)say({pv:"phone",w:p.offsetWidth,h:p.offsetHeight,y:Math.max(0,p.getBoundingClientRect().top+scrollY)});
+if(T){T.onstep(function(k){say({pv:"step",k:k})});T.onuser=function(){say({pv:"user"})};say({pv:"tour",steps:[].slice.call(T.steps)})}}
+else if(d.pv==="go"&&T&&(d.fn==="step"||d.fn==="jump"))T[d.fn](d.k)})})();</script>
+<!-- bridge:end -->
+<script src="js/autoplay.js"></script>
+</body>
+</html>
