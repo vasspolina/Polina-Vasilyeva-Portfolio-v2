@@ -141,7 +141,6 @@ def footer(root):
     <h2 class="display">Get in Touch</h2>
     <a class="display muted-link" href="mailto:{D.EMAIL}">{D.EMAIL}</a>
   </div>
-  <div class="footer-mark" aria-hidden="true">PV.</div>
   <div class="footer-cols">
     <p>©2026 {esc(D.NAME)}</p>
     <p><a href="{root}work.html">Work</a><br><a href="{root}about.html">About</a><br><a href="{root}resume.html">Resume</a></p>
@@ -495,9 +494,10 @@ for i, p in enumerate(P):
     meta_parts = [x.strip() for x in p["meta"].split(",")]
     role = ", ".join(meta_parts[1:-1]) if len(meta_parts) > 2 else ""
     figs = p["figs"]
-    secs = SECTIONS.get(p["slug"], [("Specimens" if p["slug"] in TYPEFACES else "Presentation", list(range(len(figs))))])
+    # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
+    secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
     used = {k for s in secs if s[1] != "site" for k in s[1]}
-    rest = [k for k in range(len(figs)) if k not in used]
+    rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
     for s in secs:

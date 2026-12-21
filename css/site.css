@@ -195,8 +195,7 @@ main { padding: 0 var(--pad); }
 .site-footer { padding: 190px var(--pad) 30px; }
 .footer-touch { border-top: 1px solid #000; padding-top: 22px; }
 .footer-touch a { display: block; word-break: break-all; }
-.footer-mark { font-weight: 500; font-size: 64vw; line-height: .74; letter-spacing: -0.075em; margin: 70px 0 34px -0.04em; white-space: nowrap; }
-.footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); font-size: 15px; font-weight: 500; line-height: 1.25; }
+.footer-cols { margin-top: 90px; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); font-size: 15px; font-weight: 500; line-height: 1.25; }
 .footer-cols p { margin: 0; }
 .footer-cols p:last-child { text-align: right; }
 .footer-cols a:hover { color: var(--muted); }
@@ -213,7 +212,7 @@ main { padding: 0 var(--pad); }
 .piece img { width: 100%; height: auto; }
 /* posters side by side on a ground, square corners and a cast shadow, as presented */
 .flow-row .flow-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 3%; background: #e6e5e1; border-radius: var(--r); padding: 6% 5%; }
-.flow-row .piece { flex: 0 1 calc((100% - 6%) / 3); }
+.flow-row .piece { flex: 0 1 calc((100% - 3%) / 2); }
 .flow-row .piece img { box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 30px 60px -20px rgba(0,0,0,.35); }
 .flow-scroll .flow-items { display: grid; gap: 60px; max-width: 1200px; margin-inline: auto; }
 .flow-pair .flow-items { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); align-items: start; }
