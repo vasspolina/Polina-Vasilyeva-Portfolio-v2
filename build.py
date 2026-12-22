@@ -357,39 +357,21 @@ def media_tag(f, r, n, sizes):
             f'alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">')
 
 def deck_html(title, figs, r, first):
-    total = len(figs)
-    if total == 1:
-        f = figs[0]
-        return (f'<section class="sec sec-single"><h2 class="sec-h">{esc(title)}</h2><figure class="single">'
-                + media_tag(f, r, 2, "(max-width: 900px) min(100vw, MXpx), min(92vw, MXpx)")
-                + f'<figcaption>{esc(f["cap"])}</figcaption></figure></section>')
-    slides, thumbs = [], []
-    for n, f in enumerate(figs):
-        slides.append(f'<figure class="slide{" is-on" if n == 0 else ""}" data-n="{n}">'
-                      + media_tag(f, r, n if first else n + 2, "(max-width: 900px) min(100vw, MXpx), min(96vw, MXpx)")
-                      + f'<figcaption>{esc(f["cap"])}</figcaption></figure>')
-        thumbs.append(f'<button type="button" class="thumb{" is-on" if n == 0 else ""}" data-n="{n}" aria-label="Slide {n+1}: {esc(f["cap"])}">'
-                      f'<img src="{r}{img(f["src"], 600)}" alt="" loading="lazy" decoding="async"></button>')
-    return f"""<section class="sec deck" aria-label="{esc(title)}" data-total="{total}">
-  <h2 class="sec-h">{esc(title)}</h2>
-  <div class="deck-bar">
-    <span class="deck-count"><span class="deck-n">01</span> / {total:02d}</span>
-    <span class="deck-cap"></span>
-    <div class="deck-ctrls">
-      <button type="button" class="pill-btn deck-prev" aria-label="Previous slide">←</button>
-      <button type="button" class="pill-btn deck-next" aria-label="Next slide">→</button>
-      <button type="button" class="pill-btn deck-mode" aria-pressed="false">View all</button>
-      <button type="button" class="pill-btn deck-full" aria-label="Full screen">Full screen</button>
-    </div>
-  </div>
-  <div class="deck-stage" tabindex="0" aria-roledescription="carousel" aria-live="polite">
-    {''.join(slides)}
-    <button type="button" class="hit hit-prev" tabindex="-1" aria-hidden="true"></button>
-    <button type="button" class="hit hit-next" tabindex="-1" aria-hidden="true"></button>
-  </div>
-  <div class="deck-progress"><span></span></div>
-  <div class="deck-thumbs">{''.join(thumbs)}</div>
-</section>"""
+    """Stacked media, the way the reference case study runs: one full-width frame, then a pair side by side."""
+    rows, k = [], 0
+    while k < len(figs):
+        take = 1 if (len(rows) % 2 == 0 or len(figs) - k == 1) else 2
+        rows.append(figs[k:k + take]); k += take
+    out, n = [], 0
+    for row in rows:
+        cls = "stack-full" if len(row) == 1 else "stack-pair"
+        sizes = "(max-width: 900px) 100vw, min(96vw, MXpx)" if len(row) == 1 else "(max-width: 900px) 100vw, 48vw"
+        items = "".join('<figure class="stack-item"><div class="stack-frame">'
+                        + media_tag(f, r, n + j if first else n + j + 2, sizes)
+                        + f'</div><figcaption>{esc(f["cap"])}</figcaption></figure>' for j, f in enumerate(row))
+        out.append(f'<div class="stack-row {cls}">{items}</div>'); n += len(row)
+    return (f'<section class="sec stack" aria-label="{esc(title)}"><h2 class="sec-h">{esc(title)}</h2>'
+            + "".join(out) + "</section>")
 
 def flow_html(title, figs, idx, slug, r, kind, note):
     cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair"}[kind]
