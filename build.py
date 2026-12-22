@@ -304,9 +304,7 @@ SECTIONS = {
                  "and follows the brand guidelines.")],
     "haworth": [("Identity", R(0, 3)), ("Website", [4, 5]), ("Social media", [6]),
                 ("Art direction and events", R(7, 15)), ("Research and motion", [16, 17, 18, 20]),
-                ("Brand book, strategy and identity", R(21, 47)),
-                ("Brand book, layout and art direction", R(48, 79)),
-                ("Brand book, materials and templates", R(80, 114))],
+                ("Brand guidelines, interactive", "guide")],
     "alexander-wang": [("Identity and packaging", R(0, 4) + R(7, 11)), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
                        ("Campaigns, social and out of home", R(21, 31)),
                        ("Flagship installations and animation", [32, 71] + R(33, 47)),
@@ -354,7 +352,7 @@ DROP = {"verizon": {61, 62, 63, 64, 66, 68}, "bts-advocaten": set(R(3, 6)), "ale
         # and the website screens are all in the live prototype
         "lenka-ilic": {0, 1, 13, 14, 15, 16},
         # the opening title repeats the first minute of the CoLab motion piece
-        "haworth": {19}}
+        "haworth": {19} | set(R(21, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
     man = os.path.join(OUT, "_incoming", p["slug"] + ".json")
@@ -603,16 +601,16 @@ def cards_html(slug, title, r):
             f'<div class="stack-row stack-full"><figure class="stack-item"><div class="stack-frame bcards">{items}</div>'
             f'<figcaption>{esc(title)}</figcaption></figure></div></section>')
 
-def site_html(slug, name, r):
+def site_html(slug, name, r, page="index.html", heading="Website, live prototype", what="website prototype"):
     pdir = os.path.join(OUT, "prototypes", slug)
-    if not os.path.exists(os.path.join(pdir, "index.html")): return ""
+    if not os.path.exists(os.path.join(pdir, page)): return ""
     extra = ""
-    if os.path.exists(os.path.join(pdir, "library.html")):
+    if page == "index.html" and os.path.exists(os.path.join(pdir, "library.html")):
         extra = '<button type="button" class="pill-btn" data-page="library.html" aria-pressed="false">Design library</button>'
-    src = f"{r}prototypes/{slug}/index.html"
+    src = f"{r}prototypes/{slug}/{page}"
     tall = " site-tall" if slug in SITE_TALL else ""
-    return f"""<section class="sec site{tall}" aria-label="{esc(name)} website prototype">
-  <h2 class="sec-h">Website, live prototype</h2>
+    return f"""<section class="sec site{tall}" aria-label="{esc(name)} {what}">
+  <h2 class="sec-h">{esc(heading)}</h2>
   <div class="site-bar">
     <div class="site-views">{extra}</div>
     <a class="pill-btn" href="{src}?v={VER}" target="_blank" rel="noopener">Open in new tab ↗</a>
@@ -620,10 +618,10 @@ def site_html(slug, name, r):
   <div class="site-stage">
     <div class="site-browser">
       <div class="site-chrome" aria-hidden="true"><span class="site-dots"><i></i><i></i><i></i></span><span class="site-url">{esc(name)}</span></div>
-      <div class="site-view"><div class="site-frame" data-w="1440"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} website prototype, desktop" loading="lazy"></iframe></div></div>
+      <div class="site-view"><div class="site-frame" data-w="1440"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} {what}, desktop" loading="lazy"></iframe></div></div>
     </div>
     <div class="site-phone">
-      <div class="site-view"><div class="site-frame" data-w="390"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} website prototype, mobile" loading="lazy"></iframe></div></div>
+      <div class="site-view"><div class="site-frame" data-w="390"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} {what}, mobile" loading="lazy"></iframe></div></div>
     </div>
   </div>
 </section>"""
@@ -708,7 +706,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -718,6 +716,8 @@ for i, p in enumerate(P):
         note = s[3] if len(s) > 3 else ""
         if idx == "site":
             out.append(site_html(p["slug"], p["name"], r)); continue
+        if idx == "guide":
+            out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
         if idx == "cards":
             out.append(cards_html(p["slug"], title, r)); continue
         fs = [figs[k] for k in idx if k < len(figs)]
