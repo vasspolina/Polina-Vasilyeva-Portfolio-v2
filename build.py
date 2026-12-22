@@ -6,6 +6,7 @@ content.json holds every project (title, tags, year, description, slides).
 Images are copied from <src>/assets at three widths: thumb, slide, cover.
 """
 import json, os, re, shutil, sys, html, argparse, importlib.util, time
+import haworth_brief  # the short native guidelines section on the Haworth page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
 
@@ -304,7 +305,7 @@ SECTIONS = {
                  "and follows the brand guidelines.")],
     "haworth": [("Identity", R(0, 3)), ("Website", [4, 5]), ("Social media", [6]),
                 ("Art direction and events", R(7, 15)), ("Research and motion", [16, 17, 18, 20]),
-                ("Brand guidelines, interactive", "guide")],
+                ("Brand guidelines, interactive", "guide"), ("Brand guidelines, in brief", "brief")],
     "alexander-wang": [("Identity and packaging", R(0, 4) + R(7, 11)), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
                        ("Campaigns, social and out of home", R(21, 31)),
                        ("Flagship installations and animation", [32, 71] + R(33, 47)),
@@ -706,7 +707,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -718,6 +719,8 @@ for i, p in enumerate(P):
             out.append(site_html(p["slug"], p["name"], r)); continue
         if idx == "guide":
             out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
+        if idx == "brief":
+            out.append(haworth_brief.html(r, VER)); continue
         if idx == "cards":
             out.append(cards_html(p["slug"], title, r)); continue
         fs = [figs[k] for k in idx if k < len(figs)]
