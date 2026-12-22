@@ -181,6 +181,6 @@
   /* Reveal cards as they enter */
   if (!reduced && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-    $$(".card, .next-project, .about-grid, .sec").forEach(el => { el.classList.add("reveal"); io.observe(el); });
+    $$(".card, .case-pn, .about-grid, .sec").forEach(el => { el.classList.add("reveal"); io.observe(el); });
   }
 })();

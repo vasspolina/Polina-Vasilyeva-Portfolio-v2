@@ -519,28 +519,30 @@ for i, p in enumerate(P):
         out.append(deck_html(title, fs, r, first) if kind == "deck" else flow_html(title, fs, idx, p["slug"], r, kind, note))
         first = False
     desc = "".join(f"<p>{esc(x)}</p>" for x in p["desc"])
+    prv = P[(i - 1) % len(P)]
+    out = [o for o in out if o]
+    overview = f'<section class="sec overview"><h2 class="sec-h">Overview</h2><div class="overview-body">{desc}</div></section>' if desc else ""
+    # Overview sits after the first piece of work, the way the case study opens on the work itself.
+    body = out[:1] + [overview] + out[1:]
+    services = "".join(f"<li>{esc(TAGNAME.get(t, t))}</li>" for t in p["tags"])
     write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"]) + header(r, "work") + f"""<main id="main" class="page project">
-<a class="back" href="{r}work.html">← All Work</a>
-<h1 class="display page-h">{esc(p['name'])}</h1>
-<div class="project-intro">
-  <dl class="facts">
-    <div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div>
-    {f'<div><dt>Role</dt><dd>{esc(role)}</dd></div>' if role else ''}
-    <div><dt>Year</dt><dd>{esc(p['year'])}</dd></div>
-    <div><dt>Scope</dt><dd>{esc(meta_parts[-1])}</dd></div>
-    <div><dt>Disciplines</dt><dd><ul class="chips">{chips(p['tags'])}</ul></dd></div>
-  </dl>
-  <div class="project-desc">{desc}</div>
-</div>
+<section class="case-hero">
+  <h1 class="display case-h">{esc(p['name'])},<br><span>{esc(meta_parts[-1])}</span></h1>
+</section>
+<dl class="case-meta">
+  <div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div>
+  <div><dt>Year</dt><dd>{esc(p['year'])}</dd></div>
+  {f'<div><dt>Role</dt><dd>{esc(role)}</dd></div>' if role else '<div><dt>Scope</dt><dd>' + esc(meta_parts[-1]) + '</dd></div>'}
+  <div class="case-services"><dt>Services</dt><dd><ul>{services}</ul></dd></div>
+</dl>
 
 {type_html(p, r) if p["slug"] in TYPEFACES else ""}
-{chr(10).join(o for o in out if o)}
+{chr(10).join(o for o in body if o)}
 
-<a class="next-project" href="{r}projects/{nxt['slug']}.html">
-  <span class="next-label">Next Project</span>
-  <span class="display">{esc(nxt['name'])}</span>
-  <div class="{media_cls(nxt)}"><img src="{r}{img(nxt['cover'], 1600)}" srcset="{srcset(nxt['cover'], r)}" sizes="100vw" alt="" loading="lazy"></div>
-</a>
+<nav class="case-pn" aria-label="More projects">
+  <a class="case-prev" href="{r}projects/{prv['slug']}.html"><span>Prev:</span>{esc(prv['name'])}</a>
+  <a class="case-next" href="{r}projects/{nxt['slug']}.html"><span>Next:</span>{esc(nxt['name'])}</a>
+</nav>
 </main>
 """ + footer(r))
 # fonts + favicon
