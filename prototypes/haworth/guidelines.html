@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haworth Brand Guidelines</title>
+<link rel="preload" href="fonts/FoundersXCond-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Founders-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gl.css">
+</head>
+<body class="is-loading">
+<a class="sr" href="#idea">Skip to the guidelines</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="wm" viewBox="0 0 409.60 49.51"><path fill="currentColor" d="M409.60 48.09L409.60 1.41L401.84 1.41L401.84 19.28L372.95 19.28L372.95 1.41L365.18 1.41L365.18 48.09L372.95 48.09L372.95 26.15L401.84 26.15L401.84 48.09L409.60 48.09M334.83 8.37L354.20 8.37L354.20 1.41L307.68 1.41L307.68 8.37L327.14 8.37L327.14 48.09L334.83 48.09L334.83 8.37M300.24 48.09L288.19 28.71C295.040 26.98 299.43 21.89 299.43 15.65C299.43 12.28 298.10 9.08 295.58 6.40C292.10 2.95 287.59 1.41 280.96 1.41L253.42 1.41L253.42 48.09L261.18 48.09L261.18 29.890L280.21 29.89L291.37 48.09L300.24 48.09M282.55 23.02L261.18 23.02L261.18 8.37L280.96 8.37C284.82 8.37 287.51 8.83 289.81 11.19C290.99 12.44 291.67 14.06 291.67 15.65C291.67 19.78 287.66 23.02 282.55 23.02M241.18 24.71C241.18 11.09 228.83 0.00 213.64 0.00C198.59 0.00 186.35 11.09 186.35 24.71C186.35 38.61 198.34 49.51 213.64 49.51C229.09 49.51 241.18 38.61 241.18 24.71M233.08 24.71C233.08 34.60 224.36 42.64 213.64 42.64C203.06 42.64 194.46 34.60 194.46 24.71C194.46 14.87 203.06 6.87 213.64 6.87C224.36 6.87 233.08 14.87 233.08 24.71M162.64 48.09L181.30 1.41L173.38 1.41L158.83 37.90L146.79 1.60L146.72 1.41L141.11 1.41L129.03 37.90L114.32 1.41L105.99 1.41L124.72 47.91L124.78 48.09L132.35 48.09L143.70 14.35L155.16 48.09L162.64 48.09M107.34 48.09L84.08 1.57L84.00 1.41L76.95 1.41L53.80 47.69L53.60 48.09L61.68 48.09L68.14 34.96L92.30 34.96L98.76 47.94L98.84 48.09L107.34 48.09M89.25 28.76L71.18 28.76L80.22 10.44L80.30 10.44L89.25 28.76M36.66 48.09L44.42 48.09L44.42 1.41L36.66 1.41L36.66 19.28L7.77 19.28L7.77 1.41L0.00 1.41L0.00 48.09L7.77 48.09L7.77 26.15L36.66 26.15L36.66 48.09"/></symbol>
+    <linearGradient id="bad-grad" x1="0" x2="1"><stop offset="0" stop-color="#363d4d"/><stop offset="1" stop-color="#363d4d" stop-opacity="0"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- loader: a single tile flips through the brand, then opens onto the canvas -->
+<div class="loader" aria-hidden="true">
+  <div class="loader-tile"></div>
+  <p class="loader-n">0</p>
+</div>
+
+<div class="cursor" aria-hidden="true"><i></i></div>
+<svg class="trail" aria-hidden="true"><path/></svg>
+
+<header class="bar">
+  <a class="bar-mark" href="#top" aria-label="Haworth Brand Guidelines, top"><svg><use href="#wm"/></svg></a>
+  <a class="bar-title" href="#top">Brand Guidelines</a>
+  <nav class="bar-nav" aria-label="Sections">
+    <div class="dd">
+      <button type="button" class="dd-b" aria-expanded="false">Strategy <i class="chev"></i></button>
+      <div class="dd-m"><a href="#idea">Brand Idea</a><a href="#idea" data-sub="personality">Personality</a><a href="#architecture">Architecture</a></div>
+    </div>
+    <div class="dd">
+      <button type="button" class="dd-b" aria-expanded="false">Identity <i class="chev"></i></button>
+      <div class="dd-m"><a href="#story">Brand Story</a><a href="#logo">Logotype</a><a href="#type">Typography</a><a href="#color">Color</a><a href="#system">System</a></div>
+    </div>
+    <div class="dd">
+      <button type="button" class="dd-b" aria-expanded="false">Art Direction <i class="chev"></i></button>
+      <div class="dd-m"><a href="#photo">Photography</a><a href="#illus">Illustration</a><a href="#icons">Icons</a></div>
+    </div>
+    <div class="dd">
+      <button type="button" class="dd-b" aria-expanded="false">In Use <i class="chev"></i></button>
+      <div class="dd-m"><a href="#cards">Business Card</a><a href="#use">Applications</a></div>
+    </div>
+    <a class="bar-link" href="#voice">Voice &amp; Tone <i class="chev chev-r"></i></a>
+  </nav>
+  <button type="button" class="bar-burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+</header>
+<div class="menu" id="menu">
+  <div class="menu-col"><p>Strategy</p><a href="#idea">Brand Idea</a><a href="#architecture">Architecture</a></div>
+  <div class="menu-col"><p>Identity</p><a href="#story">Brand Story</a><a href="#logo">Logotype</a><a href="#type">Typography</a><a href="#color">Color</a><a href="#system">System</a></div>
+  <div class="menu-col"><p>Art Direction</p><a href="#photo">Photography</a><a href="#illus">Illustration</a><a href="#icons">Icons</a></div>
+  <div class="menu-col"><p>In Use</p><a href="#cards">Business Card</a><a href="#use">Applications</a><a href="#voice">Voice &amp; Tone</a></div>
+</div>
+
+<main id="main">
+
+<!-- 00 opening: an endless, draggable field of the brand's pieces -->
+<section class="sc sc-open" id="top" aria-label="Haworth brand, overview">
+  <div class="field" tabindex="0" aria-label="Brand assets, drag to explore, select one to go to its section"></div>
+  <div class="open-copy">
+    <h1 class="open-h">Haworth<br>Brand Guidelines</h1>
+    <p class="open-p">The tools and assets that help us create distinctive and elevated brand experiences for our audiences.</p>
+  </div>
+  <p class="open-hint"><span>Drag to explore</span><span>Scroll to read</span></p>
+</section>
+
+<!-- 01 brand idea: design and intelligence, dialed up or down -->
+<section class="sc sc-idea" id="idea" data-scene="idea" style="--len:3">
+  <div class="stage">
+    <div class="desc">
+      <p class="desc-k">Brand Strategy <span>01</span></p>
+      <h2 class="desc-h">Design Intelligence</h2>
+      <p class="desc-p">The combination of aesthetic and creative intangibles with rigorous research and thinking, expressed through two sets of qualities always in interplay. Dial them up or down for the context, the audience or the business need.</p>
+      <p class="desc-note">An aspirational idea, not public facing. It never appears as advertising copy.</p>
+    </div>
+    <div class="dial">
+      <div class="dial-words">
+        <div class="dial-side dial-a"><p class="dial-big">Design</p><ul><li>Creative</li><li>Holistic</li><li>Intuitive</li><li>Considered</li></ul></div>
+        <div class="dial-side dial-b"><p class="dial-big">Intelligence</p><ul><li>Actionable</li><li>Insightful</li><li>Clear</li><li>Rigorous</li></ul></div>
+      </div>
+      <div class="dial-track" role="slider" tabindex="0" aria-label="Balance between design and intelligence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <span class="dial-l">More design</span><div class="dial-rail"><i class="dial-fill"></i><b class="dial-knob"></b></div><span class="dial-r">More intelligence</span>
+      </div>
+      <p class="dial-read" aria-live="polite"></p>
+    </div>
+    <div class="persona" id="personality" aria-label="Personality">
+      <p class="persona-k">Personality, what we are like</p>
+      <div class="persona-row"><span>Creative</span><span>Confident</span><span>Knowledgeable</span><span>Collaborative</span><span>Warm</span><span>Visionary</span><span>Dynamic</span><span>Insightful</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 architecture -->
+<section class="sc sc-arch" id="architecture" aria-label="Brand architecture">
+  <div class="arch">
+    <div class="desc desc-static">
+      <p class="desc-k">Brand Strategy <span>02</span></p>
+      <h2 class="desc-h">Our Brand Architecture</h2>
+      <p class="desc-p">One parent and three families. Sub-brands lead with the Haworth logotype and need no extra design to tell them apart.</p>
+    </div>
+    <div class="tree">
+      <p class="tree-root">Haworth, Inc.</p>
+      <div class="tree-cols">
+        <div class="tree-col"><p class="tree-h">Commercial Interiors</p><ul><li>Haworth</li><li>Haworth Collection</li><li>Haworth Health</li></ul></div>
+        <div class="tree-col"><p class="tree-h">Performance Technology</p><ul><li>Bluescape</li></ul></div>
+        <div class="tree-col"><p class="tree-h">Lifestyle Design</p><ul><li>Cappellini</li><li>Cassina</li><li>JANUS et Cie</li><li>Karakter</li><li>Luminaire</li><li>Poltrona Frau</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 brand story and logo colour: a rolodex of marks -->
+<section class="sc sc-story" id="story" data-scene="story" style="--len:4.2">
+  <div class="stage">
+    <div class="desc">
+      <p class="desc-k">Visual Identity <span>03</span></p>
+      <h2 class="desc-h" data-swap></h2>
+      <p class="desc-p" data-swap></p>
+    </div>
+    <div class="rolo" aria-live="polite"></div>
+    <p class="rolo-n"></p>
+  </div>
+</section>
+
+<!-- 04 logotype rules -->
+<section class="sc sc-logo" id="logo" aria-label="Logotype">
+  <div class="wrap">
+    <div class="head">
+      <p class="desc-k">Visual Identity <span>04</span></p>
+      <h2 class="h2">Our Logo</h2>
+      <p class="lede">Based on mid-century letterforms with a geometric cut, the wordmark is confident and elegant: a nod to Haworth’s heritage with an eye to the future. It is the primary frame of reference for the brand and the unifying element across all communications.</p>
+    </div>
+    <div class="lab">
+      <div class="lab-tabs" role="tablist" aria-label="Logo rules">
+        <button role="tab" aria-selected="true" data-mode="clear">Clearspace</button>
+        <button role="tab" aria-selected="false" data-mode="min">Minimum Size</button>
+        <button role="tab" aria-selected="false" data-mode="place">Placement</button>
+        <button role="tab" aria-selected="false" data-mode="sub">Sub-Brands</button>
+        <button role="tab" aria-selected="false" data-mode="tm">Trademark</button>
+      </div>
+      <div class="lab-stage" data-mode="clear">
+        <div class="lab-page"><div class="lab-m3"></div></div>
+        <div class="lab-logo">
+          <div class="lab-box"><i class="x x-t">2X</i><i class="x x-r">2X</i><i class="x x-b">2X</i><i class="x x-l">2X</i></div>
+          <svg class="lab-wm"><use href="#wm"/></svg>
+          <span class="lab-sub" aria-hidden="true"><span>collection</span><span>health</span></span>
+          <span class="lab-tm">®</span>
+          <i class="lab-xh">X</i>
+        </div>
+        <p class="lab-min"><span class="lab-rule"></span>1.764 mm minimum height</p>
+        <p class="lab-legal">© 2019 Haworth, Inc., Holland, Michigan. All rights reserved. <svg><use href="#wm"/></svg>® is a registered trademark of Haworth, Inc.</p>
+      </div>
+      <p class="lab-note" aria-live="polite"></p>
+    </div>
+
+    <div class="head head-sm">
+      <h3 class="h3">Do Not Change the Logo</h3>
+      <p class="lede">Use the logotype correctly and consistently. Each of these breaks a rule. Hover or tap one to put it right.</p>
+    </div>
+    <ul class="donts"></ul>
+  </div>
+</section>
+
+<!-- 05 typography -->
+<section class="sc sc-type" id="type" aria-label="Typography">
+  <div class="wrap">
+    <div class="head">
+      <p class="desc-k">Visual Identity <span>05</span></p>
+      <h2 class="h2">Typography</h2>
+      <p class="lede">Founders Grotesk paired with Plantin: modern design and heritage in combination. The interplay of the two is unique to Haworth and communicates design leadership.</p>
+    </div>
+    <div class="fams">
+      <button class="fam" data-fam="xc" aria-pressed="true"><span class="fam-aa">Aa</span><span class="fam-n">Founders Grotesk Bold XCnd</span><span class="fam-r">Headlines, titles and top level short messages</span></button>
+      <button class="fam" data-fam="fg" aria-pressed="false"><span class="fam-aa">Aa</span><span class="fam-n">Founders Grotesk</span><span class="fam-r">Titles, technical copy, captions and information</span></button>
+      <button class="fam" data-fam="pl" aria-pressed="false"><span class="fam-aa">Aa</span><span class="fam-n">Plantin MT Pro</span><span class="fam-r">Body copy, pull quotes and messaging</span></button>
+    </div>
+    <div class="tester">
+      <div class="tester-bar">
+        <div class="styles" role="radiogroup" aria-label="Type style"></div>
+      </div>
+      <div class="tester-stage">
+        <div class="baseline" aria-hidden="true"></div>
+        <p class="tester-t" contenteditable="true" spellcheck="false" aria-label="Type tester, editable">Inspired Design</p>
+      </div>
+      <div class="tester-foot">
+        <p class="tester-spec"></p>
+        <label class="track"><span>Tracking</span><input type="range" min="-40" max="40" value="0" step="1" aria-label="Tracking"><output>0</output><b class="track-v">Just right</b></label>
+        <label class="grid-t"><input type="checkbox" checked> 12 pt baseline</label>
+      </div>
+      <p class="tester-use"></p>
+    </div>
+    <div class="glyphs" aria-hidden="true"><p>ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789!?.;“”$&amp;#%(){}*</p></div>
+  </div>
+</section>
+
+<!-- 06 colour: a deck of swatch cards -->
+<section class="sc sc-color" id="color" data-scene="color" style="--len:4.4">
+  <div class="stage">
+    <div class="desc">
+      <p class="desc-k">Visual Identity <span>06</span></p>
+      <h2 class="desc-h">Our Color Palette Is Designed for Harmony</h2>
+      <p class="desc-p">Flexible and harmonious, drawn with the furniture palette in mind: complementary darks and brights against a neutral, so photography and information stand out. Select a card to copy its value.</p>
+    </div>
+    <div class="deck3"></div>
+    <p class="deck-n"></p>
+  </div>
+</section>
+
+<!-- 07 colour formula -->
+<section class="sc sc-formula" id="formula" aria-label="Color formula">
+  <div class="wrap">
+    <div class="head">
+      <p class="desc-k">Visual Identity <span>07</span></p>
+      <h2 class="h2">Neutral + Dark + Bright</h2>
+      <p class="lede">We use colors in the right proportions to create harmony. Pick a mode, then build a composition. The rules for each mode are applied as you choose.</p>
+    </div>
+    <div class="fx">
+      <div class="fx-ctl">
+        <div class="fx-modes" role="tablist" aria-label="Color mode">
+          <button role="tab" data-m="core" aria-selected="false">Core</button>
+          <button role="tab" data-m="standard" aria-selected="false">Standard</button>
+          <button role="tab" data-m="expressive" aria-selected="true">Expressive</button>
+        </div>
+        <p class="fx-mode-d"></p>
+        <div class="fx-row" data-g="neutral"><p>Neutral <span>choose 1</span></p><div class="fx-chips"></div></div>
+        <div class="fx-row" data-g="dark"><p>Dark <span>choose 1</span></p><div class="fx-chips"></div></div>
+        <div class="fx-row" data-g="bright"><p>Bright <span>choose 1</span></p><div class="fx-chips"></div></div>
+        <div class="fx-combos"><p>Recommended combinations</p><div></div></div>
+        <ul class="fx-rules" aria-live="polite"></ul>
+      </div>
+      <div class="fx-out">
+        <div class="invite">
+          <div class="inv-a"><svg class="inv-wm"><use href="#wm"/></svg><p class="inv-h">You’re<br>Invited</p><p class="inv-f">Design Miami 2020</p></div>
+          <div class="inv-b"><p class="inv-d">Thursday, December 6<br>8 pm Reception<br>8:30 pm Dinner</p><p class="inv-d">The Lido Deck at<br>The Standard Hotel<br>40 Island Ave<br>Miami Beach, Florida</p><p class="inv-m">A private reception and dinner celebrating design with Patricia Urquiola and Giulio Cappellini.</p></div>
+        </div>
+        <p class="fx-cap">Invite, 5 × 7 in, half-half without margins</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 layout system -->
+<section class="sc sc-system" id="system" aria-label="Layout system">
+  <div class="wrap">
+    <div class="head">
+      <p class="desc-k">Visual Identity <span>08</span></p>
+      <h2 class="h2">Modular Fourths</h2>
+      <p class="lede">A unified system on a letter format and a 12 pt baseline grid. The page is divided into fourths, with a 12 pt gutter, and compositions are made by placing content inside the modules.</p>
+    </div>
+    <div class="sys">
+      <div class="sys-ctl">
+        <div class="sys-fmt" role="tablist" aria-label="Format">
+          <button role="tab" data-f="letter" aria-selected="true">Letter, 8.5 × 11 in</button>
+          <button role="tab" data-f="wide" aria-selected="false">Widescreen, 16:9</button>
+        </div>
+        <div class="sys-lay" role="radiogroup" aria-label="Module layout"></div>
+        <p class="sys-d" aria-live="polite"></p>
+        <label class="grid-t"><input type="checkbox" checked class="sys-g"> Show grid</label>
+      </div>
+      <div class="sys-out">
+        <div class="sheet" data-f="letter">
+          <div class="sheet-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="blk blk-img"><img src="img/social.webp" alt="" loading="lazy"></div>
+          <div class="blk blk-col"></div>
+          <svg class="blk blk-wm"><use href="#wm"/></svg>
+          <p class="blk blk-h">Welcome to<br>Social Spaces</p>
+          <p class="blk blk-p">Bring warmth and comfort to your space. Flexible and communal, social spaces inspire us.</p>
+          <p class="blk blk-s">Haworth Customer Story, 2019</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 photography: zoom through -->
+<section class="sc sc-photo" id="photo" data-scene="photo" style="--len:7">
+  <div class="stage stage-photo">
+    <div class="zoom"></div>
+    <div class="desc desc-on-img">
+      <p class="desc-k">Art Direction <span>09</span></p>
+      <h2 class="desc-h" data-swap></h2>
+      <ul class="desc-ul" data-swap></ul>
+    </div>
+    <p class="zoom-n"></p>
+  </div>
+</section>
+
+<!-- 10 illustration: cover flow -->
+<section class="sc sc-illus" id="illus" data-scene="illus" style="--len:4.6">
+  <div class="stage">
+    <div class="desc">
+      <p class="desc-k">Art Direction <span>10</span></p>
+      <h2 class="desc-h">Align Your Message with the Right Style</h2>
+      <p class="desc-p">From informational, telling a story or a specific point, to abstract, setting a mood or standing in for a concept.</p>
+    </div>
+    <div class="flow"></div>
+    <div class="flow-cap" aria-live="polite"><p class="flow-s"></p><p class="flow-c"></p><p class="flow-d"></p></div>
+  </div>
+</section>
+
+<!-- 11 icons: a flight through the set -->
+<section class="sc sc-icons" id="icons" data-scene="icons" style="--len:3.6">
+  <div class="stage">
+    <div class="tunnel"></div>
+    <div class="desc">
+      <p class="desc-k">Art Direction <span>11</span></p>
+      <h2 class="desc-h">Icons for All Occasions</h2>
+      <p class="desc-p">Ideas crystallised in a single abstract image, used as a shorthand where illustration tells the longer story.</p>
+    </div>
+  </div>
+</section>
+<section class="sc sc-onegrid" aria-label="Icon grid">
+  <div class="wrap">
+    <div class="head">
+      <h3 class="h3">One Grid</h3>
+      <p class="lede">Every icon is drawn on a grid of 2.5 pt squares, with all lines at 90° and curves made from perfect circles. Line weights stay consistent and grow in proportion when scaled. Hover an icon to see its grid.</p>
+    </div>
+    <div class="ic-tint" role="radiogroup" aria-label="Icon color"></div>
+    <ul class="ic-grid"></ul>
+  </div>
+</section>
+
+<!-- 12 voice -->
+<section class="sc sc-voice" id="voice" aria-label="Voice and tone">
+  <div class="wrap">
+    <div class="head">
+      <p class="desc-k">Verbal Identity <span>12</span></p>
+      <h2 class="h2">Our Voice Is Confident, Considerate and Insightful</h2>
+      <p class="lede">Just as you get a sense of a brand from the way it looks, you understand it from the way it speaks. We are never all three at once: tone shifts by application and audience.</p>
+    </div>
+    <div class="voices"></div>
+
+    <div class="check">
+      <div class="head head-sm">
+        <h3 class="h3">Headline Checker</h3>
+        <p class="lede">Write a headline. It is set in Founders Grotesk Bold XCnd, stacked the way the guidelines ask, and checked against the rules as you type.</p>
+      </div>
+      <div class="check-in">
+        <input type="text" value="Workplace Design Shapes Culture" maxlength="80" aria-label="Headline" spellcheck="false">
+      </div>
+      <div class="check-out">
+        <p class="check-h" aria-live="polite"></p>
+        <ul class="check-r"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 business cards -->
+<section class="sc sc-cards" id="cards" aria-label="Business cards">
+  <div class="wrap">
+    <div class="head">
+      <p class="desc-k">Alignment in Action <span>13</span></p>
+      <h2 class="h2">Business Card</h2>
+      <p class="lede">Designed for bilingual use in global regions and for sub-brand color. The logotype is set in a signature shade of red. Select a card to turn it over.</p>
+    </div>
+    <div class="bcards"></div>
+    <dl class="specs">
+      <div><dt>Dimensions</dt><dd>3.5 × 2 in</dd></div>
+      <div><dt>Logo</dt><dd>11 pt height, Bright Red</dd></div>
+      <div><dt>Margins</dt><dd>13 pt</dd></div>
+      <div><dt>Name</dt><dd>Founders Grotesk Medium, 8.25/9.5 pt, tracking 5</dd></div>
+      <div><dt>Title and contact</dt><dd>Founders Grotesk Regular, 8/9.5 pt, tracking 5</dd></div>
+      <div><dt>Paper</dt><dd>Mohawk Superfine Eggshell Cover, Ultrawhite 130 lb</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 14 applications: a curved ribbon -->
+<section class="sc sc-use" id="use" data-scene="use" style="--len:4.4">
+  <div class="stage">
+    <div class="desc">
+      <p class="desc-k">Alignment in Action <span>14</span></p>
+      <h2 class="desc-h" data-swap></h2>
+      <p class="desc-p" data-swap></p>
+    </div>
+    <div class="ribbon"></div>
+  </div>
+</section>
+
+<!-- 15 close: the screensaver -->
+<section class="sc sc-end" id="end" aria-label="Contact">
+  <div class="saver-box" aria-hidden="true"><svg class="dvd"><use href="#wm"/></svg></div>
+  <div class="end-copy">
+    <h2 class="h2">A Work in Progress</h2>
+    <p class="lede">Our brand identity is constantly being refined and improved.</p>
+    <p class="legal">© 2019 Haworth, Inc., Holland, Michigan. All rights reserved. Haworth® is a registered trademark of Haworth, Inc.<br>Brand guidelines designed with Apartamento Studios.</p>
+  </div>
+</section>
+</main>
+
+<button type="button" class="gv" aria-pressed="false"><i class="gv-i"><b></b><b></b><b></b><b></b></i><span>Grid View</span></button>
+<div class="gridv" role="dialog" aria-modal="true" aria-label="Grid view" hidden>
+  <div class="gridv-in"><p class="gridv-h"></p><ul></ul></div>
+</div>
+<div class="toast" role="status" aria-live="polite"></div>
+<div class="saver" aria-hidden="true"><svg class="dvd"><use href="#wm"/></svg></div>
+
+<script src="gl.js"></script>
+</body>
+</html>

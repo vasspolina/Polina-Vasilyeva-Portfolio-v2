@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alexanderwang vault, archive sale</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="fonts/AWChinatownGrotesque-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/AWChinatownGrotesque-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="is-locked">
+
+<header class="hd" id="top">
+  <a class="hd-mark" href="#top" aria-label="alexanderwang vault, home"><span>alexanderwang</span> <span>vault</span></a>
+  <nav class="hd-nav" aria-label="main">
+    <a href="#shop" data-filter="all">vault</a>
+    <a href="#shop" data-go="holding">holding</a>
+    <a href="#shop" data-filter="women">women</a>
+    <a href="#shop" data-filter="men">men</a>
+    <a href="#shop" data-filter="bodywear">projects</a>
+    <a href="#shop" data-go="search">search</a>
+  </nav>
+  <nav class="hd-util" aria-label="account">
+    <a href="#top" data-go="region">usa / eng</a>
+    <a href="#foot">help</a>
+    <a href="#top" class="js-account">account</a>
+    <a href="#bag" class="js-bag">bag<span class="bag-n" hidden></span></a>
+  </nav>
+  <button class="hd-menu" type="button" aria-expanded="false" aria-controls="menu">menu</button>
+  <a href="#bag" class="hd-bag js-bag">bag<span class="bag-n" hidden></span></a>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="mobile">
+    <a href="#shop" data-filter="all">vault</a>
+    <a href="#shop" data-filter="women">women</a>
+    <a href="#shop" data-filter="men">men</a>
+    <a href="#shop" data-filter="bodywear">bodywear</a>
+    <a href="#shop" data-filter="accessories">accessories</a>
+  </nav>
+  <nav class="menu-small" aria-label="mobile account">
+    <a href="#top">usa / eng</a>
+    <a href="#foot">help</a>
+    <a href="#top" class="js-account">account</a>
+  </nav>
+</div>
+
+<!-- the gate: the vault opens to signed-in customers only -->
+<section class="gate" id="gate" aria-label="sign in">
+  <div class="gate-in">
+    <h1 class="gate-h">
+      <span class="ln l1"><span>vault is open</span></span>
+      <span class="ln l2"><span>archive sale</span></span>
+      <span class="ln l3"><span>login to shop</span></span>
+    </h1>
+    <p class="gate-copy">the alexanderwang vault is a 72-hour online pop-up. this is your chance to buy archive pieces at 75% off.</p>
+    <form class="gate-form" id="login" autocomplete="off" novalidate>
+      <label class="vh" for="em">email</label>
+      <input id="em" name="em" type="text" inputmode="email" placeholder="email" spellcheck="false" autocapitalize="off">
+      <label class="vh" for="pw">password</label>
+      <input id="pw" name="pw" type="password" placeholder="password">
+      <button class="gate-btn" type="submit"><span>login</span><i class="gate-bar"></i></button>
+      <a class="gate-forgot" href="#top">forgot password?</a>
+    </form>
+    <p class="gate-note" aria-live="polite"></p>
+  </div>
+</section>
+
+<main class="shop" id="shop" aria-label="the vault">
+  <section class="clock" aria-label="time left">
+    <p class="clock-k">the vault closes in</p>
+    <p class="clock-t" id="clock"><span>71</span><i>:</i><span>59</span><i>:</i><span>59</span></p>
+    <p class="clock-u"><span>hours</span><span>minutes</span><span>seconds</span></p>
+    <p class="clock-s">archive pieces at 75% off. all sales final. ships within 5 days.</p>
+  </section>
+
+  <div class="bar" id="bar">
+    <div class="bar-f" role="tablist" aria-label="filter">
+      <button type="button" class="is-on" data-filter="all">all <sup class="n"></sup></button>
+      <button type="button" data-filter="women">women <sup class="n"></sup></button>
+      <button type="button" data-filter="men">men <sup class="n"></sup></button>
+      <button type="button" data-filter="accessories">accessories <sup class="n"></sup></button>
+      <button type="button" data-filter="bodywear">bodywear <sup class="n"></sup></button>
+    </div>
+    <p class="bar-r"><span class="bar-count">16 pieces</span><button type="button" class="bar-sort" data-sort="0">sort: featured</button></p>
+  </div>
+
+  <ul class="grid" id="grid"></ul>
+
+  <section class="hold" id="holding" aria-label="holding">
+    <p class="hold-k">holding</p>
+    <p class="hold-h">pieces in your bag are held for 15 minutes.</p>
+    <p class="hold-s">after that they go back to the vault.</p>
+  </section>
+</main>
+
+<footer class="ft" id="foot">
+  <div class="ft-cols">
+    <ul><li>client services</li><li>shipping</li><li>returns</li><li>track an order</li></ul>
+    <ul><li>vault terms</li><li>all sales final</li><li>limit 3 per style</li><li>privacy</li></ul>
+    <ul><li>instagram</li><li>twitter</li><li>wechat</li><li>newsletter</li></ul>
+    <p class="ft-c">the vault is open for 72 hours or while archive stock lasts.</p>
+  </div>
+  <p class="ft-w" aria-hidden="true">alexanderwang vault</p>
+</footer>
+
+<!-- product view -->
+<div class="pv" id="pv" hidden>
+  <div class="pv-scrim" data-close></div>
+  <article class="pv-card" role="dialog" aria-modal="true" aria-labelledby="pv-name">
+    <button class="pv-x" type="button" data-close aria-label="close">close</button>
+    <figure class="pv-img"><img id="pv-img" alt=""></figure>
+    <div class="pv-txt">
+      <p class="pv-k" id="pv-k"></p>
+      <h2 class="pv-name" id="pv-name"></h2>
+      <p class="pv-p" id="pv-p"></p>
+      <p class="pv-d" id="pv-d"></p>
+      <div class="pv-sizes" id="pv-sizes" role="radiogroup" aria-label="size"></div>
+      <button class="pv-add" id="pv-add" type="button">add to bag</button>
+      <p class="pv-s">archive piece. final sale, no returns or exchanges.</p>
+    </div>
+  </article>
+</div>
+
+<!-- bag -->
+<aside class="bag" id="bag" hidden aria-label="bag">
+  <div class="bag-scrim" data-close></div>
+  <div class="bag-card">
+    <div class="bag-hd"><p>bag <span class="bag-hn"></span></p><button type="button" data-close>close</button></div>
+    <ul class="bag-list" id="bag-list"></ul>
+    <p class="bag-empty">your bag is empty. the vault is open.</p>
+    <div class="bag-ft"><p><span>subtotal</span><span id="bag-sub">$0</span></p><button type="button" class="bag-go">checkout</button><p class="bag-hold">held for <span id="bag-hold">15:00</span></p></div>
+  </div>
+</aside>
+
+<p class="toast" id="toast" aria-live="polite"></p>
+
+<script src="site.js"></script>
+</body>
+</html>

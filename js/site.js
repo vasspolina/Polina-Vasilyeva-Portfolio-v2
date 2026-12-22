@@ -132,10 +132,18 @@
       const cs = getComputedStyle(stage);
       const W = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const maxH = Math.max(360, innerHeight - 220);
-      const stacked = W < 640;
+      // .site-tall: desktop 15% larger and centred, phone underneath, at every width
+      const tall = site.classList.contains("site-tall");
+      const stacked = tall || W < 640;
       stage.classList.toggle("is-stacked", stacked);
       let bw, ph;
-      if (stacked) { bw = W; ph = Math.min(640, maxH); }
+      if (tall && W >= 640) {
+        const a = PH * DR * PR, c0 = PR * (PH * C - 2 * B) + 2 * B;
+        const base = Math.min((W - GAP - c0) / (1 + a), (maxH - C) / DR);
+        ph = PH * (C + base * DR);
+        bw = Math.min(W, base * 1.15);
+      }
+      else if (stacked) { bw = W; ph = Math.min(640, maxH); }
       else {
         // the phone is PH of the browser's height; solve browser + gap + phone = W
         const a = PH * DR * PR, c0 = PR * (PH * C - 2 * B) + 2 * B;
@@ -182,5 +190,44 @@
   if (!reduced && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
     $$(".card, .case-pn, .about-grid, .sec").forEach(el => { el.classList.add("reveal"); io.observe(el); });
+  }
+  // slideshow frames inside the stacked case-study layout
+  document.querySelectorAll(".show").forEach(sh => {
+    const slides = [...sh.querySelectorAll(".show-slide")], total = slides.length;
+    const n = sh.querySelector(".show-n"), cap = sh.querySelector(".show-cap");
+    let i = 0;
+    // the outgoing slide drifts out one way while the next comes in from the other
+    const go = d => {
+      const out = slides[i];
+      i = (i + d + total) % total;
+      const inn = slides[i];
+      if (!reduced) {
+        inn.style.transition = "none"; inn.style.transform = `translateX(${d * 4}%)`;
+        void inn.offsetWidth; inn.style.transition = "";
+        out.style.transform = `translateX(${-d * 4}%)`;
+      }
+      out.classList.remove("is-on");
+      inn.classList.add("is-on"); inn.style.transform = "";
+      n.textContent = String(i + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+      cap.textContent = slides[i].dataset.cap;
+    };
+    // data-auto: step forward slowly on its own while on screen; a click restarts the wait,
+    // hovering holds it, and reduced motion turns it off
+    let timer = 0, seen = false, held = false;
+    const wait = () => { clearTimeout(timer); if (sh.hasAttribute("data-auto") && !reduced && seen && !held) timer = setTimeout(() => { go(1); wait(); }, 6000); };
+    const step = d => { go(d); wait(); };
+    sh.querySelector(".show-next").onclick = sh.querySelector(".hit-next").onclick = () => step(1);
+    sh.querySelector(".show-prev").onclick = sh.querySelector(".hit-prev").onclick = () => step(-1);
+    if (sh.hasAttribute("data-auto") && "IntersectionObserver" in window) {
+      new IntersectionObserver(es => { seen = es[0].isIntersecting; seen ? wait() : clearTimeout(timer); }, { threshold: 0.4 }).observe(sh);
+      sh.addEventListener("mouseenter", () => { held = true; clearTimeout(timer); });
+      sh.addEventListener("mouseleave", () => { held = false; wait(); });
+    }
+  });
+  // videos in the stacked layout run while they are on screen
+  const vids = [...document.querySelectorAll(".stack video")];
+  if (vids.length && "IntersectionObserver" in window) {
+    const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !reduced ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: 0.25 });
+    vids.forEach(v => vio.observe(v));
   }
 })();

@@ -30,6 +30,9 @@ for _f in sorted(os.listdir(_inc)) if os.path.isdir(_inc) else []:
     P.append({"slug": _slug, "name": _pr["name"], "tags": _pr.get("tags", []), "work": _pr.get("scope", ""),
               "year": str(_pr.get("year", "")), "group": "", "cover": _m["slides"][0]["src"],
               "desc": _pr.get("desc", []), "meta": _meta, "figs": [], "_new": True})
+# Work-page order: these lead, in this order; every other project follows in content.json order.
+LEAD = ["verizon", "alexander-wang", "applecare-one", "literature-paper", "isaac-howell", "lenka-ilic"]
+P.sort(key=lambda p: LEAD.index(p["slug"]) if p["slug"] in LEAD else len(LEAD))
 BY = {p["slug"]: p for p in P}
 esc = html.escape
 
@@ -43,10 +46,12 @@ def variants(base):
     d, stem = os.path.split(base)
     key = (d, stem)
     if key not in _variants:
-        out = []
-        for f in os.listdir(os.path.join(SRC, "assets", d)):
-            m = re.fullmatch(re.escape(stem) + r"-(\d+)\.webp", f)
-            if m: out.append(int(m.group(1)))
+        out = set()
+        for root in (SRC, OUT):  # pieces added here sit only in the site's own assets
+            folder = os.path.join(root, "assets", d)
+            for f in os.listdir(folder) if os.path.isdir(folder) else []:
+                m = re.fullmatch(re.escape(stem) + r"-(\d+)\.webp", f)
+                if m: out.add(int(m.group(1)))
         _variants[key] = sorted(out)
     return _variants[key]
 
@@ -179,8 +184,9 @@ def write(path, s):
 
 # ---------- home ----------
 HERO = ["furniture", "verizon", "clinique", "haworth", "chobani", "alexander-wang"]
-SELECTED = ["verizon", "wsj", "furniture", "compass", "haworth", "clinique", "chobani",
-            "alexander-wang", "florida-blue", "lenka-ilic", "pratt", "literature-paper"]
+# Home grid opens with the same lead as the Work page, then the other picks.
+SELECTED = LEAD + [s for s in ["wsj", "furniture", "compass", "haworth", "clinique", "chobani",
+                               "florida-blue", "pratt"] if s not in LEAD]
 LAYOUT = ["half"] * len(SELECTED)
 
 slides = "".join(
@@ -191,9 +197,20 @@ slides = "".join(
 dots = "".join(f'<button type="button" class="dot{" is-on" if i == 0 else ""}" aria-label="Slide {i+1}"></button>' for i in range(len(HERO)))
 grid = "\n".join(card(BY[s], "", LAYOUT[i]) for i, s in enumerate(SELECTED))
 
+# Words in the home intro that link to a filtered work list or a project page.
+INTRO_LINKS = [("product", "work.html#product"), ("web", "work.html#web"), ("brand", "work.html#brand"),
+               ("editorial", "work.html#editorial"), ("Verizon", "projects/verizon.html"), ("Haworth", "projects/haworth.html"),
+               ("Alexander Wang", "projects/alexander-wang.html"), ("Chobani", "projects/chobani.html"),
+               ("Florida Blue", "projects/florida-blue.html")]
+def intro_html(text):
+    out = esc(text)
+    for word, href in INTRO_LINKS:
+        out = re.sub(r"\b" + re.escape(esc(word)) + r"\b", f'<a class="intro-link" href="{href}">{esc(word)}</a>', out, count=1)
+    return out
+
 write("index.html", head(f"{D.NAME}, {D.ROLE}", "") + header("", "home") + f"""<main id="main">
 <section class="hero">
-  <h1 class="display hero-h">{esc(D.INTRO)}</h1>
+  <h1 class="display hero-h">{intro_html(D.INTRO)}</h1>
   <div class="hero-stage" data-autoplay>
     {slides}
     <div class="hero-dots">{dots}</div>
@@ -276,30 +293,34 @@ write("resume.html", head(f"Resume, {D.NAME}", "") + header("", "resume") +
 # stack ("scroll"), a row of pieces side by side ("row"), or a live website prototype ("site").
 # Indices point into the project's figs; any fig no section names lands in a closing "More" deck.
 def R(a, b): return list(range(a, b + 1))
+# Verizon's retail presentations (the SEM system, then the strategy and future-state deck) play as one slideshow.
+VZ_RETAIL_DECK = R(39, 55) + [x for x in R(69, 94) if x not in (88, 91)]
 SECTIONS = {
-    "verizon": [("Digital", [1, 2, 7, 34, 88, 91]), ("Retail banners and pricing", R(3, 14)),
+    "verizon": [("Digital", [1, 2, 7, 34, 88, 91]), ("Retail banners and pricing", R(3, 6) + [95] + R(8, 12) + [60, 65, 67, 13, 14]),
                 ("The checkmark", [0] + R(15, 24)), ("Typography", R(25, 29)),
-                ("Diagrid, network and colour", R(30, 38)), ("Retail SEM system", R(39, 68)),
-                ("Retail strategy and future state", [x for x in R(69, 94) if x not in (88, 91)])],
+                ("Diagrid, network and colour", R(30, 33) + R(35, 38)), ("Retail SEM, strategy and future state", VZ_RETAIL_DECK),
+                ("The Ultra campaign in store", R(56, 59), "deck",
+                 "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible "
+                 "and follows the brand guidelines.")],
     "haworth": [("Identity", R(0, 3)), ("Website", [4, 5]), ("Social media", [6]),
-                ("Art direction and events", R(7, 15)), ("Research and motion", R(16, 20)),
+                ("Art direction and events", R(7, 15)), ("Research and motion", [16, 17, 18, 20]),
                 ("Brand book, strategy and identity", R(21, 47)),
                 ("Brand book, layout and art direction", R(48, 79)),
                 ("Brand book, materials and templates", R(80, 114))],
-    "alexander-wang": [("Identity and packaging", R(0, 11)), ("Retail displays", R(12, 20)),
+    "alexander-wang": [("Identity and packaging", R(0, 4) + R(7, 11)), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
                        ("Campaigns, social and out of home", R(21, 31)),
-                       ("Flagship installations and animation", R(32, 47)),
-                       ("Ecommerce and email", [48, 49, 50, 51, 57, 58, 62]),
+                       ("Flagship installations and animation", [32, 71] + R(33, 47)),
+                       ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78, 57, 58]),
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
-                       ("Stores and story cards", [60, 61] + R(63, 70))],
+                       ("Stores and story cards", [60, 61] + R(63, 68) + [72, 73, 74, 70])],
     "furniture": [("Campaign", [0, 1, 5, 6]), ("Website", R(7, 10) + R(19, 23)), ("Mobile", [2, 3, 4]),
                   ("Colour and type", R(11, 18)), ("Social media", R(24, 34)), ("Out of home", [35, 36])],
     "florida-blue": [("Loom, the concept", [0, 11, 7, 8]), ("Health Hub", [1, 2, 3, 4, 6, 13]),
                      ("Promise Card", [10]), ("Voice and sentiment", [9, 12, 14, 15]), ("Marketing site", [5])],
     "compass": [("Digital and data", R(2, 5)), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
     "wsj": [("Subscription offers", [0, 1, 2, 3, 6, 7, 9, 10, 15]), ("Podcasts and email", [4, 5, 8, 11, 12, 13, 14])],
-    "lenka-ilic": [("Website", "site"), ("Website screens", [14, 15, 16]), ("Identity", R(0, 5)),
-                   ("Furniture photography", R(6, 13))],
+    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("Identity", R(2, 5)),
+                   ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
     "clinique": [("Product", R(0, 2)), ("Online store", [3, 4]), ("Campaign", R(5, 7))],
     "chobani": [("Website", "site"), ("Website", []), ("Design library", []), ("Modules", R(0, 8))],
     "pratt": [("Website", "site"), ("Website screens", [0, 1, 2]), ("Video", [3, 4]), ("Print", R(5, 12))],
@@ -311,17 +332,29 @@ SECTIONS = {
         "The citizens on the posters are the participants of the show, in the pictures that hang in it, "
         "so the campaign works as a preview of the exhibition.")],
     "sarah-crowner": [("The book", R(0, 3), "scroll")],
-    "isaac-howell": [("Audiovisual", [0, 1], "pair"), ("Malign Influence", [2, 3], "pair"),
-                     ("A rabid dog has no choice but to bite", [6, 7], "pair"),
-                     ("By order from above", [8, 9], "pair"),
-                     ("The Man Who Turned into a Wall", [4, 5], "pair"),
-                     ("Quite an Afternoon", [10, 12, 11], "pair-small")],
+    "isaac-howell": [("Audiovisual", [0, 1], "duo"), ("Malign Influence", [2, 3], "duo"),
+                     ("A rabid dog has no choice but to bite", [6, 7], "duo"),
+                     ("By order from above", [8, 9], "duo"),
+                     ("The Man Who Turned into a Wall", [4, 5], "duo"),
+                     ("Quite an Afternoon", [10, 12, 11, 13], "duo")],
     "literature-paper": [("The paper", R(0, 4), "row")],
 }
 # Pieces shown smaller than the rest of their section.
-SMALL = {("isaac-howell", 11)}
+SMALL = set()
+# Front and back (or a set of pieces) on one grey ground, side by side at one height, sized to the
+# screen: scale 1 is 80% of the window's height. Keyed by the row's first index; figures of a "duo"
+# section that start no row here fall back to the two-up grid.
+DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: ((8, 9), .625),
+                        11: ((11, 13), 1), 10: ((10, 12), 1)}}
+# Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
+STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"bts-advocaten": set(R(3, 6))}
+DROP = {"verizon": {61, 62, 63, 64, 66, 68}, "bts-advocaten": set(R(3, 6)), "alexander-wang": {14, 15, 51},
+        # the wordmark is set live in the page's opening, and the card sheet is split into single cards
+        # and the website screens are all in the live prototype
+        "lenka-ilic": {0, 1, 13, 14, 15, 16},
+        # the opening title repeats the first minute of the CoLab motion piece
+        "haworth": {19}}
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
     man = os.path.join(OUT, "_incoming", p["slug"] + ".json")
@@ -356,24 +389,190 @@ def media_tag(f, r, n, sizes):
     return (f'<img src="{r}{s}" srcset="{srcset(f["src"], r)}" sizes="{sizes.replace("MX", str(mx))}" '
             f'alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">')
 
-def deck_html(title, figs, r, first):
-    """Stacked media, the way the reference case study runs: one full-width frame, then a pair side by side."""
+# Runs of pieces shown as one slideshow frame inside the stacked layout, by figure index.
+SHOWS = {"verizon": [list(range(30, 34)) + list(range(35, 39)), VZ_RETAIL_DECK],
+         "alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17, 20]],
+         # Haworth's research slides from the strategy deck click through as one deck
+         "haworth": [[16, 17, 18]]}
+# Slideshows that also step forward on their own, slowly, while on screen.
+AUTOSHOW = {"verizon"}
+# Pieces whose frame is white with no shadow (the piece already sits on white).
+WHITE = {("alexander-wang", 0), ("alexander-wang", 1), ("alexander-wang", 2),
+         # the Hall of Fame invitation, cut off its slide and set on white
+         ("haworth", 13)}
+# Slideshow runs drawn on a white ground with no shadow, by the run's first figure index.
+WHITESHOW = {("alexander-wang", 3)}
+# Pieces scaled inside their frame (1 = fit). The two bodywear logos are scaled so the
+# word "bodywear" comes out the same width in both: it is 32.2% of the lockup image's
+# width and 45.8% of the a mark image's width.
+FIT = {("alexander-wang", 0): 1.1, ("alexander-wang", 1): 0.807, ("alexander-wang", 2): 1.15}
+# Pieces forced to share one row, listed left to right by figure index.
+PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(2, 3), (18, 19)]}
+# Explicit rows (left to right, by figure index) that override the automatic two/three-up grouping.
+ROWS = {"alexander-wang": [(21, 22, 23), (24, 25, 26), (27, 31, 28), (29, 30), (50, 62, 75), (76, 77, 78), (72, 73, 74, 70)]}
+# Rows whose pieces share one grey ground, side by side at a common height (by the row's first index).
+ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 72), ("alexander-wang", 76), ("lenka-ilic", 2)}
+# Rows drawn a little smaller than the column, by the first figure index of the row.
+SMALLROW = {("alexander-wang", 29)}
+# Pieces that run edge to edge across their row: no grey ground, no padding.
+BLEED = {("alexander-wang", 46), ("alexander-wang", 71)}
+# Rows drawn at a share of the column's width, by the first figure index of the row: the Hall of Fame
+# invites 30% under their old size (the 1:1 pair frame already takes 20% off), the CoLab film 20% smaller.
+SCALE = {("haworth", 11): .875, ("haworth", 20): .8}
+# Pieces drawn a little smaller inside their frame.
+INSET = set()
+
+from PIL import Image as _PIL
+_dims = {}
+def portrait(f):
+    """True when a piece is taller than wide; such pieces never get a full row to themselves."""
+    src = f["src"]
+    if src not in _dims:
+        base = re.sub(r"-\d+\.webp$", "", src)
+        vs = variants(base)
+        try:
+            path = os.path.join(SRC, "assets", f"{base}-{vs[0]}.webp")
+            if not os.path.exists(path): path = os.path.join(OUT, "assets", f"{base}-{vs[0]}.webp")
+            with _PIL.open(path) as im: _dims[src] = im.size
+        except Exception: _dims[src] = (16, 9)
+    w, h = _dims[src]
+    return h > w * 1.08
+
+def chunk(n):
+    """Split a run of n tall pieces into rows of three, never leaving one alone."""
+    if n <= 3: return [n]
+    out = [3] * (n // 3)
+    if n % 3 == 2: out.append(2)
+    elif n % 3 == 1: out[-1] = 2; out.append(2)
+    return out
+
+def group(items, slug=""):
+    """items: list of (fig, key). Wide pieces stand alone; runs of tall ones share a row, two or three up.
+    A lone tall piece shares its row with the next piece. PAIRS rows keep their given left-to-right order."""
     rows, k = [], 0
-    while k < len(figs):
-        take = 1 if (len(rows) % 2 == 0 or len(figs) - k == 1) else 2
-        rows.append(figs[k:k + take]); k += take
+    bykey = {key: (f, key) for f, key in items}
+    forced = {}
+    for pair in PAIRS.get(slug, []) + ROWS.get(slug, []):
+        if all(key in bykey for key in pair):
+            for key in pair: forced[key] = pair
+    done = set()
+    while k < len(items):
+        key = items[k][1]
+        if key in forced:
+            pair = forced[key]
+            if pair not in done:
+                rows.append([bykey[x] for x in pair]); done.add(pair)
+            k += 1; continue
+        if not portrait(items[k][0]):
+            rows.append(items[k:k + 1]); k += 1; continue
+        j = k
+        while j < len(items) and portrait(items[j][0]) and items[j][1] not in forced: j += 1
+        n = j - k
+        if n == 1:
+            take = 2 if k + 1 < len(items) else 1
+            rows.append(items[k:k + take]); k += take; continue
+        for c in chunk(n):
+            rows.append(items[k:k + c]); k += c
+    return rows
+
+def frame(f, r, n, sizes, slug, key):
+    white = " is-white" if (slug, key) in WHITE else ""
+    white += " is-inset" if (slug, key) in INSET else ""
+    white += " is-bleed" if (slug, key) in BLEED else ""
+    fit = f' style="--fit:{FIT[(slug, key)]}"' if (slug, key) in FIT else ""
+    white += " is-fit" if fit else ""
+    return f'<div class="stack-frame{white}"{fit}>' + media_tag(f, r, n, sizes) + '</div>'
+
+def show_html(items, r, slug=""):
+    slides = []
+    for row in group(items):
+        cap = ", ".join(f["cap"] for f, _ in row)
+        inner = "".join(media_tag(f, r, 2, "(max-width: 900px) 100vw, min(96vw, MXpx)" if len(row) == 1 else "(max-width: 900px) 50vw, 30vw")
+                        for f, _ in row)
+        slides.append((len(row), cap, inner))
+    html = "".join(f'<figure class="show-slide show-{c}{" is-on" if n == 0 else ""}" data-cap="{esc(cap)}">{inner}</figure>'
+                   for n, (c, cap, inner) in enumerate(slides))
+    return (f'<div class="stack-row stack-full"><div class="stack-item show"{" data-auto" if slug in AUTOSHOW else ""} aria-roledescription="carousel">'
+            f'<div class="stack-frame show-frame{" is-white" if (slug, items[0][1]) in WHITESHOW else ""}">{html}'
+            '<button type="button" class="hit hit-prev" aria-label="Previous image"></button>'
+            '<button type="button" class="hit hit-next" aria-label="Next image"></button></div>'
+            f'<div class="show-bar"><span class="show-n">01 / {len(slides):02d}</span><span class="show-cap">{esc(slides[0][1])}</span>'
+            '<span class="show-ctrls"><button type="button" class="pill-btn show-prev" aria-label="Previous image">←</button>'
+            '<button type="button" class="pill-btn show-next" aria-label="Next image">→</button></span></div></div></div>')
+
+def deck_html(title, figs, r, first, idx=(), slug="", note=""):
+    """Stacked media, the way the reference case study runs: wide pieces get a full-width frame,
+    tall ones sit two or three to a row, and set runs play as one slideshow frame."""
+    idx = list(idx) or list(range(len(figs)))
+    items = list(zip(figs, idx))
+    runs = {run[0]: set(run) for run in SHOWS.get(slug, [])}
+    blocks, k, plain = [], 0, []
+    while k < len(items):
+        if items[k][1] in runs:
+            if plain: blocks.append(("rows", plain)); plain = []
+            run = runs[items[k][1]]; j = k
+            while j < len(items) and items[j][1] in run: j += 1
+            blocks.append(("show", items[k:j])); k = j; continue
+        plain.append(items[k]); k += 1
+    if plain: blocks.append(("rows", plain))
     out, n = [], 0
-    for row in rows:
-        cls = "stack-full" if len(row) == 1 else "stack-pair"
-        sizes = "(max-width: 900px) 100vw, min(96vw, MXpx)" if len(row) == 1 else "(max-width: 900px) 100vw, 48vw"
-        items = "".join('<figure class="stack-item"><div class="stack-frame">'
-                        + media_tag(f, r, n + j if first else n + j + 2, sizes)
-                        + f'</div><figcaption>{esc(f["cap"])}</figcaption></figure>' for j, f in enumerate(row))
-        out.append(f'<div class="stack-row {cls}">{items}</div>'); n += len(row)
+    for kind, its in blocks:
+        if kind == "show":
+            out.append(show_html(its, r, slug)); n += len(its); continue
+        for row in group(its, slug):
+            cls = {1: "stack-full", 2: "stack-pair", 3: "stack-trio"}.get(len(row), "stack-full")
+            if len(row) == 1 and portrait(row[0][0]): cls += " is-tall"
+            if len(row) > 1 and not any(portrait(f) for f, _ in row): cls += " is-wide"
+            if (slug, row[0][1]) in SMALLROW: cls += " is-small"
+            if len(row) == 1 and (slug, row[0][1]) in BLEED: cls += " is-bleed"
+            sc = SCALE.get((slug, row[0][1]))
+            sizes = {1: "(max-width: 900px) 100vw, min(96vw, MXpx)", 2: "(max-width: 900px) 100vw, 48vw", 3: "(max-width: 900px) 100vw, 32vw"}.get(len(row), "(max-width: 900px) 50vw, 24vw")
+            if (slug, row[0][1]) in ONEFRAME:
+                for f, _ in row: portrait(f)
+                ar = [_dims[f["src"]][0] / _dims[f["src"]][1] for f, _ in row]
+                imgs = "".join(f'<span class="grp-cell" style="flex:{a:.4f} 1 0">'
+                               + media_tag(f, r, n + 2, f"(max-width: 900px) {round(100 * a / sum(ar))}vw, {round(86 * a / sum(ar))}vw") + '</span>'
+                               for (f, _), a in zip(row, ar))
+                cap = ", ".join(f["cap"] for f, _ in row if f["cap"])
+                out.append(f'<div class="stack-row stack-full is-group"><figure class="stack-item"><div class="stack-frame is-group">{imgs}</div>'
+                           f'<figcaption>{esc(cap)}</figcaption></figure></div>'); n += len(row); continue
+            body = "".join('<figure class="stack-item">' + frame(f, r, n + j if first else n + j + 2, sizes, slug, key)
+                           + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for j, (f, key) in enumerate(row))
+            out.append(f'<div class="stack-row {cls}{" is-scaled" if sc else ""}"{f" style=--w:{sc}" if sc else ""}>{body}</div>'); n += len(row)
     return (f'<section class="sec stack" aria-label="{esc(title)}"><h2 class="sec-h">{esc(title)}</h2>'
-            + "".join(out) + "</section>")
+            + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + "".join(out) + "</section>")
+
+def duo_html(figs, row, scale, r):
+    """One grey ground holding the row's pieces at a shared height that fits the screen."""
+    ar = sum((f["w"] / f["h"]) if f.get("h") else 1 for f in figs)
+    imgs = "".join(media_tag(f, r, 2, "(max-width: 900px) 60vw, 50vw").replace("<img ", f'<img style="aspect-ratio:{f["w"]}/{f["h"]}" ', 1)
+                   for f in figs)
+    cap = ", ".join(f["cap"] for f in figs if f["cap"])
+    return (f'<figure class="piece duo" style="--s:{scale};--ar:{ar:.4f};--n:{len(figs)}">'
+            f'<div class="duo-ground">{imgs}</div><figcaption>{esc(cap)}</figcaption></figure>')
 
 def flow_html(title, figs, idx, slug, r, kind, note):
+    if kind == "duo":
+        rows, plain, by, k = DUO.get(slug, {}), [], dict(zip(idx, figs)), 0
+        blocks, seen = [], set()
+        def flush():
+            if plain:
+                st = " is-stacked" if (slug, plain_keys[0]) in STACKED else ""
+                blocks.append(f'<div class="flow-items duo-grid{st}">' + "".join(
+                    '<figure class="piece">' + media_tag(f, r, 2, "(max-width: 900px) 100vw, " + ("64vw" if st else "48vw"))
+                    + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for f in plain) + '</div>')
+                plain.clear(); plain_keys.clear()
+        plain_keys = []
+        for k in idx:
+            if k in seen: continue
+            if k in rows and all(x in by for x in rows[k][0]):
+                flush(); row, sc = rows[k]; seen.update(row)
+                blocks.append(duo_html([by[x] for x in row], row, sc, r))
+            else:
+                plain.append(by[k]); plain_keys.append(k); seen.add(k)
+        flush()
+        return (f'<section class="sec flow flow-duo"><h2 class="sec-h">{esc(title)}</h2>'
+                + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + "".join(blocks) + "</section>")
     cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair"}[kind]
     sizes = {"row": "(max-width: 900px) 100vw, 34vw", "row-small": "(max-width: 900px) 82vw, 28vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
              "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw"}[kind]
@@ -382,6 +581,28 @@ def flow_html(title, figs, idx, slug, r, kind, note):
     return (f'<section class="sec flow {cls}"><h2 class="sec-h">{esc(title)}</h2>'
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + f'<div class="flow-items">{items}</div></section>')
 
+# prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
+SITE_TALL = {"lenka-ilic"}
+
+# Projects whose page opens on the client's wordmark, set live in its own typeface, on white.
+LOGO_HERO = {"lenka-ilic": ("Lenka Ilic", "prototypes/lenka-ilic/fonts/Roobert-Regular.woff2")}
+
+def logo_hero_html(slug, r):
+    word, font = LOGO_HERO[slug]
+    return (f'<section class="logo-hero" aria-label="{esc(word)} wordmark" style="--logo-font:url({r}{font})">'
+            f'<p class="logo-hero-w" aria-hidden="true">{esc(word)}</p></section>')
+
+# Business cards cut from a sheet into single cards, shown side by side at one size.
+CARDS = {"lenka-ilic": [("card-lenka", "Lenka Ilic, Principal Designer"), ("card-william", "William Schmidt, Managing Director")]}
+
+def cards_html(slug, title, r):
+    items = "".join(f'<figure class="bcard"><img src="{r}assets/{slug}/{n}-1158.webp" srcset="{r}assets/{slug}/{n}-600.webp 600w, '
+                    f'{r}assets/{slug}/{n}-1158.webp 1158w" sizes="(max-width: 900px) 60vw, 26vw" width="1158" height="681" '
+                    f'alt="Business card, {esc(cap)}" loading="lazy" decoding="async"></figure>' for n, cap in CARDS[slug])
+    return (f'<section class="sec stack" aria-label="{esc(title)}"><h2 class="sec-h">{esc(title)}</h2>'
+            f'<div class="stack-row stack-full"><figure class="stack-item"><div class="stack-frame bcards">{items}</div>'
+            f'<figcaption>{esc(title)}</figcaption></figure></div></section>')
+
 def site_html(slug, name, r):
     pdir = os.path.join(OUT, "prototypes", slug)
     if not os.path.exists(os.path.join(pdir, "index.html")): return ""
@@ -389,19 +610,20 @@ def site_html(slug, name, r):
     if os.path.exists(os.path.join(pdir, "library.html")):
         extra = '<button type="button" class="pill-btn" data-page="library.html" aria-pressed="false">Design library</button>'
     src = f"{r}prototypes/{slug}/index.html"
-    return f"""<section class="sec site" aria-label="{esc(name)} website prototype">
+    tall = " site-tall" if slug in SITE_TALL else ""
+    return f"""<section class="sec site{tall}" aria-label="{esc(name)} website prototype">
   <h2 class="sec-h">Website, live prototype</h2>
   <div class="site-bar">
     <div class="site-views">{extra}</div>
-    <a class="pill-btn" href="{src}" target="_blank" rel="noopener">Open in new tab ↗</a>
+    <a class="pill-btn" href="{src}?v={VER}" target="_blank" rel="noopener">Open in new tab ↗</a>
   </div>
   <div class="site-stage">
     <div class="site-browser">
       <div class="site-chrome" aria-hidden="true"><span class="site-dots"><i></i><i></i><i></i></span><span class="site-url">{esc(name)}</span></div>
-      <div class="site-view"><div class="site-frame" data-w="1440"><iframe src="{src}" data-home="{src}" title="{esc(name)} website prototype, desktop" loading="lazy"></iframe></div></div>
+      <div class="site-view"><div class="site-frame" data-w="1440"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} website prototype, desktop" loading="lazy"></iframe></div></div>
     </div>
     <div class="site-phone">
-      <div class="site-view"><div class="site-frame" data-w="390"><iframe src="{src}" data-home="{src}" title="{esc(name)} website prototype, mobile" loading="lazy"></iframe></div></div>
+      <div class="site-view"><div class="site-frame" data-w="390"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} website prototype, mobile" loading="lazy"></iframe></div></div>
     </div>
   </div>
 </section>"""
@@ -486,7 +708,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] != "site" for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -496,21 +718,31 @@ for i, p in enumerate(P):
         note = s[3] if len(s) > 3 else ""
         if idx == "site":
             out.append(site_html(p["slug"], p["name"], r)); continue
+        if idx == "cards":
+            out.append(cards_html(p["slug"], title, r)); continue
         fs = [figs[k] for k in idx if k < len(figs)]
         if not fs: continue
-        out.append(deck_html(title, fs, r, first) if kind == "deck" else flow_html(title, fs, idx, p["slug"], r, kind, note))
+        out.append(deck_html(title, fs, r, first, [k for k in idx if k < len(figs)], p["slug"], note) if kind == "deck" else flow_html(title, fs, idx, p["slug"], r, kind, note))
         first = False
     desc = "".join(f"<p>{esc(x)}</p>" for x in p["desc"])
     prv = P[(i - 1) % len(P)]
     out = [o for o in out if o]
-    overview = f'<section class="sec overview"><h2 class="sec-h">Overview</h2><div class="overview-body">{desc}</div></section>' if desc else ""
+    sub = role or meta_parts[-1]
+    items = "".join(f"<li>{esc(x)}</li>" for x in p["desc"])
+    overview = (f'<section class="sec overview"><div class="overview-head"><h2 class="sec-h">Overview</h2>'
+                f'<p class="overview-sub">{esc(sub)}</p></div><ul class="overview-body">{items}</ul></section>') if p["desc"] else ""
     # Overview sits after the first piece of work, the way the case study opens on the work itself.
-    body = out[:1] + [overview] + out[1:]
+    # (a site prototype followed by its business cards counts as that first piece)
+    lead = 2 if len(secs) > 1 and secs[0][1] == "site" and secs[1][1] == "cards" else 1
+    body = out[:lead] + [overview] + out[lead:]
     services = "".join(f"<li>{esc(TAGNAME.get(t, t))}</li>" for t in p["tags"])
+    h1 = f'<h1 class="display case-h">{esc(p["name"])},<br><span>{esc(meta_parts[-1])}</span></h1>'
+    if p["slug"] in LOGO_HERO:
+        hero = logo_hero_html(p["slug"], r).replace("</section>", f'<h1 class="vh">{esc(p["name"])}, {esc(meta_parts[-1])}</h1></section>')
+    else:
+        hero = f'<section class="case-hero">\n  {h1}\n</section>'
     write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"]) + header(r, "work") + f"""<main id="main" class="page project">
-<section class="case-hero">
-  <h1 class="display case-h">{esc(p['name'])},<br><span>{esc(meta_parts[-1])}</span></h1>
-</section>
+{hero}
 <dl class="case-meta">
   <div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div>
   <div><dt>Year</dt><dd>{esc(p['year'])}</dd></div>

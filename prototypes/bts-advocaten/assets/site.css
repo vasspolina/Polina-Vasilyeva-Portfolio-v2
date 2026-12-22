@@ -19,8 +19,8 @@
   --t: clamp(50px, 3.28vw, 63px);         /* Figma sizes; used sizes below are x --s */
   --sm: clamp(26px, 1.72vw, 33px);
   --fr: clamp(96px, 6.25vw, 120px);
-  --text: calc(var(--t) * var(--s));
-  --small: calc(var(--sm) * var(--s));
+  --text: max(18px, calc(var(--t) * var(--s)));
+  --small: max(18px, calc(var(--sm) * var(--s)));   /* nothing reads below 18px */
   --front: calc(var(--fr) * var(--s));
   --lead: 1.2;                            /* text leading */
   --small-lead: 1.3;
@@ -61,21 +61,23 @@ a { color: inherit; }
 .e { font-family: "PP Eiko", Georgia, serif; }
 .blue { color: var(--blue); }
 .red { color: var(--red); }
-.u { text-decoration: underline; text-underline-position: from-font; }
+.u { text-decoration: underline; text-underline-position: under; text-underline-offset: 1px; }  /* sits 1px under the letters, clear of descenders */
 
 /* ---------- Header (sticky, desktop) ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 10;
   height: clamp(90px, 9.8vw, 188px);
-  background: url("header.png") center / cover no-repeat;
+  background: rgba(255,255,255,.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: start;
   padding: clamp(16px, 2.73vw, 52.5px) var(--pad) 0 calc(var(--pad) - 1px);
 }
-.logo { display: inline-flex; flex-direction: column; gap: 8px; text-decoration: none; justify-self: start; }
+.logo { display: inline-flex; flex-direction: column; gap: 0; text-decoration: none; justify-self: start; }
 .logo .name { font-size: var(--small); line-height: 1.1; letter-spacing: var(--caps); color: var(--wine); }
-.logo .adv { font-family: "PP Eiko", Georgia, serif; font-size: calc(clamp(17px, 1.56vw, 30px) * var(--s)); letter-spacing: var(--caps); text-transform: uppercase; color: var(--red); line-height: 1; }
+.logo .adv { font-family: "PP Eiko", Georgia, serif; font-size: calc(clamp(17px, 1.56vw, 30px) * var(--s)); letter-spacing: var(--caps); text-transform: uppercase; color: var(--red); line-height: 1; margin-top: .12em; }  /* ink gap under TER STEEG matches the gap between the two name lines */
 .nav { display: flex; gap: 2em; font-family: "PP Eiko", Georgia, serif; font-size: var(--small); letter-spacing: 0; line-height: 24px; }
 .nav a { text-decoration: none; color: var(--wine); }
 .nav a:hover, .nav a:active, .nav a[aria-current="page"] { color: var(--red); text-decoration: none; }
@@ -87,7 +89,8 @@ a { color: inherit; }
 /* ---------- Sections ---------- */
 .section { padding: var(--pad); }
 .sky { background: var(--sky); }
-.prose { font-size: var(--text); line-height: var(--lead); letter-spacing: 0; max-width: 60ch; }  /* measure: about 60 characters */
+.prose { font-size: var(--text); line-height: var(--lead); letter-spacing: 0; }
+.prose > * { max-width: 60ch; }  /* measure: about 60 characters; the section itself runs full width */
 .prose p { text-indent: var(--indent); }
 .prose .noindent { text-indent: 0; }
 .prose .e { font-size: 0.984em; } /* 62 vs 63 in the design */
@@ -113,14 +116,14 @@ a { color: inherit; }
 
 /* ---------- Contact ---------- */
 .map { display: block; width: 100%; aspect-ratio: 1680 / 638; object-fit: cover; }
-.map-link { display: inline-block; margin-top: 16px; font-family: "PP Eiko", Georgia, serif; font-size: calc(18px * var(--s)); color: var(--blue); }
+.map-link { display: inline-block; margin-top: 16px; font-family: "PP Eiko", Georgia, serif; font-size: 18px; color: var(--blue); }
 .blank { min-height: calc(var(--text) * var(--lead)); }
 
 /* ---------- Footer ---------- */
-.site-footer { padding: var(--pad); display: flex; flex-direction: column; gap: calc(var(--small) * var(--small-lead) * 3); font-size: var(--small); line-height: var(--small-lead); }
+.site-footer { padding: 50px var(--pad); display: flex; flex-direction: column; gap: calc(var(--small) * var(--small-lead) * 3); font-size: var(--small); line-height: var(--small-lead); }
 .site-footer .cols { display: grid; grid-template-columns: repeat(3, 1fr); }
 .site-footer a { text-decoration: none; }
-.site-footer .legal span { font-family: "PP Eiko", Georgia, serif; text-decoration: underline; text-underline-position: from-font; }
+.site-footer .legal span { font-family: "PP Eiko", Georgia, serif; text-decoration: underline; text-underline-position: under; text-underline-offset: 1px; }
 
 /* ---------- Tablet spacing ---------- */
 @media (max-width: 1199px) {
@@ -132,7 +135,7 @@ a { color: inherit; }
 
 /* ---------- Mobile (390px frames) ---------- */
 @media (max-width: 760px) {
-  :root { --s: 0.8; --t: 20px; --lead: 1.4; --small-lead: 1.4; --sm: 20px; --fr: clamp(40px, 12.4vw, 64px); --pad: var(--pad-m); }
+  :root { --s: 0.9; --t: 20px; --lead: 1.4; --small-lead: 1.4; --sm: 20px; --fr: clamp(40px, 12.4vw, 64px); --pad: var(--pad-m); }
   .prose, .list, .contact-block { letter-spacing: 0.01em; }
   .section { padding: 60px var(--pad-m); }
   .site-header { display: contents; }
@@ -142,9 +145,10 @@ a { color: inherit; }
   .mobile-bar {
     position: sticky; top: 0; z-index: 10;
     display: flex; align-items: center;
-    padding: 20px var(--pad-m) 37px;
-    background: linear-gradient(to bottom, rgba(255,255,255,.63) 60%, rgba(255,255,255,0) 75%);
-    margin-bottom: -24px;
+    padding: 20px var(--pad-m);
+    background: rgba(255,255,255,.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
   }
   .mobile-bar .nav { flex: 1; gap: 0; font-size: var(--small); }
   .mobile-bar .nav a { flex: 1; }
@@ -157,9 +161,32 @@ a { color: inherit; }
   .contact-block .name { font-size: calc(26px * var(--s)); line-height: 1.3; }
   .box { padding: 60px var(--pad-m); gap: 40px; }
   .lawyers-rest { gap: 60px; padding-top: 0; padding-bottom: 0; }
-  .site-footer { padding: 60px var(--pad-m); gap: 70px; }
+  .site-footer { padding: 50px var(--pad-m); gap: 70px; }
   .site-footer .cols { grid-template-columns: 1fr; gap: 26px; }
 }
 @media (min-width: 761px) {
   .mobile-bar { display: contents; }
 }
+
+/* ---------- Motion, Apple style ----------
+   Pages cross-fade with a slight lift when you click through; sections rise into place as they scroll in.
+   Easing is Apple's ease-out (0.22, 1, 0.36, 1). Off for anyone who asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: bts-out .28s cubic-bezier(.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: bts-in .6s cubic-bezier(.22, 1, .36, 1) both; }
+  .site-header, .mobile-bar { view-transition-name: bts-header; }   /* the header holds still */
+  ::view-transition-group(bts-header) { animation: none; }
+  main > *, .site-footer { animation: bts-rise .9s cubic-bezier(.22, 1, .36, 1) both; }
+  main > :nth-child(2) { animation-delay: .08s; }
+  main > :nth-child(3) { animation-delay: .16s; }
+  @supports (animation-timeline: view()) {
+    main > :nth-child(n+2), .site-footer {
+      animation: bts-rise linear both; animation-delay: 0s;
+      animation-timeline: view(); animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes bts-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes bts-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes bts-rise { from { opacity: 0; transform: translateY(40px); } }

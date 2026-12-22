@@ -12,6 +12,34 @@
     });
   });
 
+  // landing logotype: fit the word to the full column width
+  var logo = document.querySelector('.logo-t');
+  if (logo) {
+    var fit = function () {
+      var box = logo.parentElement, cs = getComputedStyle(box);
+      var avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      logo.style.fontSize = '100px';
+      logo.style.display = 'inline-block';
+      var w = logo.getBoundingClientRect().width;
+      logo.style.display = '';
+      if (w) logo.style.fontSize = (100 * avail / w) + 'px';
+    };
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    window.addEventListener('resize', fit);
+    // once the wordmark has scrolled out of view it stays closed: take it out of the page
+    // and shift the scroll by its height, so nothing jumps and scrolling up ends at the menu
+    var box = logo.parentElement;
+    var closeLogo = function () {
+      if (box.hidden || box.getBoundingClientRect().bottom > 0) return;
+      var h = box.offsetHeight;
+      box.hidden = true;
+      window.scrollTo({ top: Math.max(0, window.scrollY - h), behavior: 'instant' });
+      window.removeEventListener('scroll', closeLogo);
+    };
+    window.addEventListener('scroll', closeLogo, { passive: true });
+  }
+
   // scroll reveal
   var items = document.querySelectorAll('.rv');
   if (!('IntersectionObserver' in window) || reduce) {
@@ -119,10 +147,10 @@
     pics.forEach(function (p, i) {
       p.addEventListener('click', function () { if (window.matchMedia('(min-width: 768px)').matches) open(i); });
     });
-    lb.querySelector('.lb-x').addEventListener('click', close);
     lb.querySelector('.lb-p').addEventListener('click', function () { show(idx - 1, -1); });
     lb.querySelector('.lb-n').addEventListener('click', function () { show(idx + 1, 1); });
-    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    // a click anywhere but the arrows closes it: the photo, the white around it, or Close
+    lb.addEventListener('click', function (e) { if (!e.target.closest('.lb-p, .lb-n')) close(); });
     document.addEventListener('keydown', function (e) {
       if (lb.hidden) return;
       if (e.key === 'Escape') close();
