@@ -107,6 +107,13 @@ const APP_G = {
   "Premium Products": "Meaningful, memorable, a personal connection with the receiver. The logotype embossed or embroidered, or applied as a surface treatment.",
 };
 
+// Haworth's own photography, art directed for the brand (kept apart from the reference images above)
+const SHOOT = [
+  { src: AS + "b065-1-927.webp", ar: .99, cap: "Apartamento Studios, art direction", rot: -7, dy: 18 },
+  { src: AS + "b064-2-782.webp", ar: .67, cap: "New York headquarters, art direction", rot: 2, dy: -10 },
+  { src: AS + "b065-2-891.webp", ar: .79, cap: "Apartamento Studios, art direction", rot: 8, dy: 12 },
+];
+
 /* ---------------- cursor and trail ---------------- */
 const cursor = $(".cursor"), trail = $(".trail path");
 let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
@@ -182,23 +189,23 @@ const swap = (els, fill) => {
 
 /* ---------------- 00 opening field ---------------- */
 const FIELD = [
-  { img: "gl/p51-4.webp", ar: 1.5, to: "photo", l: "Photography, natural" }, { img: "gl/p62-2.webp", ar: .76, to: "illus", l: "Illustration, abstract" },
+  { img: AS + "b064-2-600.webp", ar: .67, to: "shoot", l: "Photography, New York headquarters" }, { img: AS + "b068-2-600.webp", ar: .71, to: "use", l: "Invite, Hall of Fame Awards" },
   { tile: "wm", bg: "red", fg: "gray", to: "story", l: "Logotype, corporate" }, { icon: "fern-front", bg: "bblue", fg: "petrol", to: "icons", l: "Icon, Fern chair" },
   { img: "gl/p113-1.webp", ar: .73, to: "use", l: "Social, NeoCon ’19" }, { sw: "petrol", to: "color", l: "Petrol Black" },
-  { img: "gl/p53-1.webp", ar: 1.5, to: "photo", l: "Photography, people" }, { aa: "xc", bg: "gray", fg: "petrol", to: "type", l: "Founders Grotesk Bold XCnd" },
-  { img: "gl/p61-4.webp", ar: 1.41, to: "illus", l: "Illustration, collage" }, { word: "Come Together", bg: "bgreen", fg: "dgreen", to: "voice", l: "Voice, warm" },
+  { img: AS + "b065-1-600.webp", ar: .99, to: "shoot", l: "Photography, Apartamento Studios" }, { aa: "xc", bg: "gray", fg: "petrol", to: "type", l: "Founders Grotesk Bold XCnd" },
+  { img: AS + "b066-600.webp", ar: .77, to: "use", l: "White paper" }, { word: "Come Together", bg: "bgreen", fg: "dgreen", to: "voice", l: "Voice, warm" },
   { img: "gl/p110-1.webp", ar: 1.08, to: "use", l: "Premium products" }, { sw: "borange", to: "color", l: "Bright Orange" },
-  { icon: "ideas", bg: "dgreen", fg: "bgreen", to: "icons", l: "Icon, ideas" }, { img: "gl/p52-3.webp", ar: 1.5, to: "photo", l: "Photography, spaces" },
-  { tile: "old", to: "story", l: "Logotype, 1976" }, { img: "gl/p60-1.webp", ar: 1.43, to: "illus", l: "Illustration, sketch" },
-  { aa: "pl", bg: "bcream", fg: "petrol", to: "type", l: "Plantin MT Pro" }, { img: "gl/p54-1.webp", ar: 1.33, to: "photo", l: "Photography, materiality" },
+  { icon: "ideas", bg: "dgreen", fg: "bgreen", to: "icons", l: "Icon, ideas" }, { img: AS + "a059-600.webp", ar: 1.73, to: "use", l: "Haworth.com homepage" },
+  { tile: "old", to: "story", l: "Logotype, 1976" }, { img: "gl/p113-3.webp", ar: .52, to: "use", l: "Social, event story" },
+  { aa: "pl", bg: "bcream", fg: "petrol", to: "type", l: "Plantin MT Pro" }, { img: AS + "b065-2-600.webp", ar: .79, to: "shoot", l: "Photography, Apartamento Studios" },
   { tile: "wm", bg: "dblue", fg: "bblue", to: "story", l: "Logotype, expressive" }, { img: "gl/p113-2.webp", ar: .52, to: "use", l: "Social, story" },
-  { sw: "bgreen", to: "color", l: "Bright Green" }, { img: "gl/p62-3.webp", ar: .76, to: "illus", l: "Illustration, abstract" },
-  { icon: "collaboration", bg: "cream", fg: "petrol", to: "icons", l: "Icon, collaboration", wide: 1 }, { img: "gl/p57-3.webp", ar: 1.35, to: "photo", l: "Photography, sub-brands" },
+  { sw: "bgreen", to: "color", l: "Bright Green" }, { img: AS + "drop04-600.webp", ar: .77, to: "use", l: "Product sheet" },
+  { icon: "collaboration", bg: "cream", fg: "petrol", to: "icons", l: "Icon, collaboration", wide: 1 }, { img: "gl/p110-2.webp", ar: 1.1, to: "use", l: "Premium products, tag" },
   { img: "gl/p112-1.webp", ar: 1.83, to: "use", l: "Haworth.com" }, { tile: "wm", bg: "cream", fg: "petrol", to: "logo", l: "Logotype, standard" },
-  { img: "gl/p61-7.webp", ar: 1.41, to: "illus", l: "Illustration, line art" }, { icon: "global", bg: "terra", fg: "bcream", to: "icons", l: "Icon, global" },
-  { img: "gl/p53-5.webp", ar: .67, to: "photo", l: "Photography, people" }, { sw: "cream", to: "color", l: "Cream Tint" },
+  { img: "gl/p113-4.webp", ar: .52, to: "use", l: "Social, Orgatec" }, { icon: "global", bg: "terra", fg: "bcream", to: "icons", l: "Icon, global" },
+  { img: "gl/p112-3.webp", ar: 1.43, to: "use", l: "Haworth.com, workplace story" }, { sw: "cream", to: "color", l: "Cream Tint" },
   { img: "gl/p110-6.webp", ar: .48, to: "use", l: "Premium products" }, { word: "See What’s Next", bg: "dblue", fg: "bcream", to: "voice", l: "Voice, confident" },
-  { img: "gl/p54-4.webp", ar: .9, to: "photo", l: "Photography, product" }, { icon: "well-being", bg: "dred", fg: "borange", to: "icons", l: "Icon, well-being" },
+  { img: "gl/p110-5.webp", ar: 1, to: "use", l: "Premium products, embossed" }, { icon: "well-being", bg: "dred", fg: "borange", to: "icons", l: "Icon, well-being" },
 ];
 function fieldItem(f) {
   const el = h("button", "fi"); el.type = "button"; el.dataset.to = f.to; el.setAttribute("aria-label", f.l);
@@ -279,7 +286,7 @@ function tickField() {
 /* ---------------- loader ---------------- */
 function runLoader() {
   const tile = $(".loader-tile"), num = $(".loader-n"), L = $(".loader");
-  const srcs = ["gl/p62-2.webp", "gl/p51-4.webp", "gl/p61-4.webp", "gl/p53-5.webp", "gl/p62-3.webp", "gl/p54-1.webp", "gl/p60-1.webp", "gl/p113-1.webp", "gl/p52-3.webp", "gl/p62-1.webp"];
+  const srcs = [AS + "b064-2-600.webp", "gl/p113-1.webp", AS + "b065-1-600.webp", AS + "a059-600.webp", AS + "b068-2-600.webp", "gl/p113-3.webp", AS + "b065-2-600.webp", AS + "b066-600.webp", "gl/p110-1.webp", "gl/p113-4.webp"];
   let loaded = 0, i = 0, shown = 0; const t0 = performance.now();
   srcs.forEach(s => { const im = new Image(); im.onload = im.onerror = () => loaded++; im.src = s; });
   const step = () => {
@@ -688,6 +695,36 @@ scene("illus", {
   },
 });
 
+/* ---------------- 12 our photography: prints dealt from a stack into a row ---------------- */
+scene("shoot", {
+  init(s) {
+    s.box = $(".shoot", s.el);
+    s.items = SHOOT.map(it => {
+      const f = h("figure", "sh", `<img src="${it.src}" alt="${it.cap}" loading="lazy" decoding="async"><figcaption>${it.cap}</figcaption>`);
+      s.box.appendChild(f); return f;
+    });
+  },
+  update(p, s) {
+    const n = SHOOT.length, W = innerWidth, H = innerHeight, small = W < 900;
+    const e = easeIO(clamp(p / .55)), cap = clamp((p - .42) / .18);
+    const maxH = H * (small ? .36 : .52);
+    const w0 = Math.min(small ? W * .44 : W * .2, 340);
+    const ws = SHOOT.map(it => Math.min(w0 * Math.sqrt(it.ar / .8), maxH * it.ar));
+    const gap = small ? 10 : 34, total = ws.reduce((a, b) => a + b, 0) + gap * (n - 1);
+    const fit = Math.min(1, (W - (small ? 24 : 120)) / total);
+    let x = -total * fit / 2;
+    s.items.forEach((el, j) => {
+      const it = SHOOT[j], w = ws[j] * fit, cx = x + w / 2; x += w + gap * fit;
+      const tx = lerp((j - 1) * 14, cx, e), ty = lerp(it.dy, 0, e) + (small ? -H * .1 : -H * .04), r = lerp(it.rot, 0, e);
+      const drift = (p - .55) * (j - 1) * 36;
+      el.style.width = w + "px";
+      el.style.transform = `translate3d(${tx - w / 2 + drift}px,calc(-50% + ${ty}px),0) rotate(${r}deg) scale(${lerp(.86, 1, e)})`;
+      el.style.zIndex = j === 1 ? 3 : 2;
+      el.style.setProperty("--o", cap);
+    });
+  },
+});
+
 /* ---------------- 11 icons tunnel and grid ---------------- */
 const TINTS = ["bblue", "bgreen", "borange", "bcream", "cream", "red"];
 scene("icons", {
@@ -864,11 +901,12 @@ let idle = 0, lastAct = performance.now();
 
 /* ---------------- grid view ---------------- */
 const GRIDS = {
-  top: { h: "All Pieces", items: () => FIELD.map(f => ({ th: f.img ? `<img src="${f.img}" alt="">` : f.icon ? `<i class="fi-icon" style="--m:${iconUrl(f.icon)};color:${hex(f.fg)}"></i>` : f.sw ? `<span style="width:100%;height:100%;background:${hex(f.sw)}"></span>` : f.tile === "old" ? `<img src="gl/logo-1976.webp" alt="" style="object-fit:contain;background:#fff;padding:14%">` : f.tile ? `<span style="width:100%;height:100%;display:grid;place-items:center;background:${hex(f.bg)};color:${hex(f.fg)}">${WM("fi-wm")}</span>` : `<span style="width:100%;height:100%;display:grid;place-items:center;background:${hex(f.bg)};color:${hex(f.fg)};font:700 34px/1 var(--head)">${f.word || "Aa"}</span>`, l: f.l, go: () => document.getElementById(f.to).scrollIntoView({ behavior: "smooth" }) })) },
+  top: { h: "All Pieces, Design & Photography", items: () => FIELD.map(f => ({ th: f.img ? `<img src="${f.img}" alt="">` : f.icon ? `<i class="fi-icon" style="--m:${iconUrl(f.icon)};color:${hex(f.fg)}"></i>` : f.sw ? `<span style="width:100%;height:100%;background:${hex(f.sw)}"></span>` : f.tile === "old" ? `<img src="gl/logo-1976.webp" alt="" style="object-fit:contain;background:#fff;padding:14%">` : f.tile ? `<span style="width:100%;height:100%;display:grid;place-items:center;background:${hex(f.bg)};color:${hex(f.fg)}">${WM("fi-wm")}</span>` : `<span style="width:100%;height:100%;display:grid;place-items:center;background:${hex(f.bg)};color:${hex(f.fg)};font:700 34px/1 var(--head)">${f.word || "Aa"}</span>`, l: f.l, go: () => document.getElementById(f.to).scrollIntoView({ behavior: "smooth" }) })) },
   story: { h: "The Logotype", items: () => ROLO.map((t, j) => ({ th: t.old ? `<img src="${t.old}" alt="" style="object-fit:contain;background:#fff;padding:14%">` : `<span style="width:100%;height:100%;display:grid;place-items:center;background:${t.bg};color:${t.fg}">${WM("fi-wm")}</span>`, l: `${t.k}${t.u ? ", " + t.u : ""}`, go: () => toStep(scenes.story.el, j, ROLO.length) })) },
   color: { h: "Color Palette", items: () => DECK.map((k, j) => ({ th: `<span style="width:100%;height:100%;background:${hex(k)};display:flex;align-items:flex-end;padding:10px;color:${onColor(hex(k))};font-size:12px">${hex(k)}</span>`, l: `${C[k].n}, ${C[k].g}`, go: () => toStep(scenes.color.el, j, DECK.length) })) },
-  photo: { h: "Photography", items: () => PHOTOS.map((ph, j) => ({ th: `<img src="${ph.src}" alt="">`, l: ph.cap, go: () => toStep(scenes.photo.el, j, PHOTOS.length) })) },
-  illus: { h: "Illustration", items: () => ILLUS.map((it, j) => ({ th: `<img src="${it.src}" alt="">`, l: `${it.s}, ${it.c}`, go: () => toStep(scenes.illus.el, j, ILLUS.length) })) },
+  photo: { h: "Inspiration · Photography references", items: () => PHOTOS.map((ph, j) => ({ th: `<img src="${ph.src}" alt="">`, l: ph.cap, go: () => toStep(scenes.photo.el, j, PHOTOS.length) })) },
+  illus: { h: "Inspiration · Illustration references", items: () => ILLUS.map((it, j) => ({ th: `<img src="${it.src}" alt="">`, l: `${it.s}, ${it.c}`, go: () => toStep(scenes.illus.el, j, ILLUS.length) })) },
+  shoot: { h: "Our Photography", items: () => SHOOT.map((it, j) => ({ th: `<img src="${it.src}" alt="">`, l: it.cap, go: () => toStep(scenes.shoot.el, j, SHOOT.length) })) },
   icons: { h: "Icons", items: () => ICONS.map(([nm, l]) => ({ th: `<i class="fi-icon" style="--m:${iconUrl(nm)};color:var(--cream)"></i>`, l, go: () => $(".sc-onegrid").scrollIntoView({ behavior: "smooth" }) })) },
   use: { h: "Applications", items: () => APPS.map((a, j) => ({ th: `<img src="${a.src}" alt="">`, l: a.g, go: () => toStep(scenes.use.el, j, APPS.length) })) },
 };
@@ -895,7 +933,7 @@ function tickGridBtn() {
 }
 
 /* ---------------- reveals ---------------- */
-$$(".head, .lab, .donts, .fams, .tester, .fx, .sys, .voices, .check-out, .bcards, .specs, .ic-grid").forEach(e => e.classList.add("rv"));
+$$(".chap, .infog, .head, .lab, .donts, .fams, .tester, .fx, .sys, .voices, .check-out, .bcards, .specs, .ic-grid").forEach(e => e.classList.add("rv"));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: .12 });
 $$(".rv, .tree").forEach(e => io.observe(e));
 

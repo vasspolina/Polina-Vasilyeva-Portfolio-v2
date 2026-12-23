@@ -506,3 +506,32 @@ body.is-ready .open-hint{opacity:1}
   .glyphs p{animation:none}
   *{scroll-behavior:auto!important}
 }
+
+/* ---------- inspiration vs design & photography ---------- */
+.sc-chap{min-height:92vh;display:flex;align-items:center;border-top:1px solid var(--line)}
+.chap{padding:clamp(90px,12vh,140px) var(--pad);max-width:1180px}
+.chap-k{margin-bottom:26px}
+.chap-h{font:700 clamp(64px,10.5vw,176px)/.86 var(--head);text-wrap:balance}
+.chap-p{font:400 clamp(18px,1.55vw,22px)/1.42 var(--serif);color:rgba(245,240,223,.84);max-width:640px;margin-top:30px}
+.chap-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chap-links a{font-size:14px;padding:10px 16px;border-radius:99px;border:1px solid rgba(245,240,223,.3);transition:background .3s,color .3s,border-color .3s}
+.chap-links a:hover{background:var(--cream);color:var(--petrol);border-color:var(--cream)}
+.sc-chap-work{background:var(--petrol)}
+.tag{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--sans);letter-spacing:.02em;padding:8px 12px 8px 10px;border-radius:99px;border:1px dashed rgba(245,240,223,.55);color:var(--cream)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--bcream)}
+.tag-solid{border-style:solid;background:var(--cream);color:var(--petrol);border-color:var(--cream)}
+.tag-solid::before{background:var(--red)}
+.tag-fix{position:absolute;z-index:8;top:calc(var(--bar) + 16px);right:var(--pad);background:rgba(43,49,62,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.shoot{position:absolute;inset:0}
+.sh{position:absolute;left:50%;top:50%;margin:0;will-change:transform}
+.sh img{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 44px 60px -32px rgba(0,0,0,.75)}
+.sh figcaption{margin-top:12px;font-size:13px;line-height:1.3;color:var(--mute);opacity:var(--o,0);transition:opacity .2s}
+.infog-head{margin-top:clamp(70px,9vw,120px)}
+.infog{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,28px);margin-top:26px}
+.infog figure{margin:0;border-radius:14px;overflow:hidden;background:#fff}
+.infog img{display:block;width:100%;height:auto}
+@media (max-width:900px){
+  .tag-fix{top:calc(var(--bar) + 10px);font-size:11px}
+  .infog{grid-template-columns:1fr}
+  .sh figcaption{font-size:11px}
+}
