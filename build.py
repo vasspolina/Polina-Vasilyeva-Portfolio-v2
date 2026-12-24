@@ -321,7 +321,9 @@ SECTIONS = {
     "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("Identity", R(2, 5)),
                    ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
     "clinique": [("Product", R(0, 2)), ("Online store", [3, 4]), ("Campaign", R(5, 7))],
-    "chobani": [("Website", "site"), ("Website", []), ("Design library", []), ("Modules", R(0, 8))],
+    "chobani": [("Website", "site"), ("Website", []), ("Design library", []),
+                # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
+                ("Modules", R(0, 8), "live", "impact.html")],
     "pratt": [("Website", "site"), ("Website screens", [0, 1, 2]), ("Video", [3, 4]), ("Print", R(5, 12))],
     "bts-advocaten": [("Website", "site"), ("Identity", [0]), ("Business cards", [1, 2], "row-small")],
     "van-meekren": [("Website", "site"), ("Identity", [0, 1]), ("Website screens", R(2, 7))],
@@ -419,7 +421,7 @@ BLEED = {("alexander-wang", 46), ("alexander-wang", 71)}
 # invites 30% under their old size (the 1:1 pair frame already takes 20% off), the CoLab film 20% smaller.
 SCALE = {("haworth", 11): .875, ("haworth", 20): .8}
 # Pieces drawn a little smaller inside their frame.
-INSET = set()
+INSET = {("verizon", 1)}  # the homepage is a GIF frame: drawn smaller so it is not stretched past its pixels
 
 from PIL import Image as _PIL
 _dims = {}
@@ -717,6 +719,8 @@ for i, p in enumerate(P):
         note = s[3] if len(s) > 3 else ""
         if idx == "site":
             out.append(site_html(p["slug"], p["name"], r)); continue
+        if kind == "live":
+            out.append(site_html(p["slug"], p["name"], r, note, f"{title}, live prototype", f"{title.lower()} prototype")); continue
         if idx == "guide":
             out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
         if idx == "brief":
