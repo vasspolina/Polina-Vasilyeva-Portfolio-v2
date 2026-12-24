@@ -1,0 +1,102 @@
+/* The brand book's infographics as live charts. Shapes are SVG and boxes, every word is text at 16px or more. */
+.ig{--ig-main:#F5F0DF;--ig-red:#F6424B;--ig-orange:#FF7F41;--ig-blue:#00A3E1;--ig-blue2:#6CC5EA;--ig-blue3:#B4E0F2;--ig-deep:#F5F0DF;--ig-soft:#5F6A82;--ig-soft-t:#A3ADC2;--ig-green:#1FE78F;
+  --ig-m1:#7A86A0;--ig-m2:#939DB2;--ig-m3:#ADB4C2;--ig-m4:#C5C8CC;--ig-note:rgba(245,240,223,.62);--ig-line:rgba(245,240,223,.5);--ig-on:#363D4D;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(72px,11vh,120px) clamp(32px,6vw,96px)}
+.ig.is-light{--ig-main:#363D4D;--ig-red:#8C1D29;--ig-blue:#00A3E1;--ig-deep:#004677;--ig-soft:#363D4D;--ig-soft-t:#363D4D;--ig-green:#00A868;--ig-orange:#E8622A;
+  --ig-m1:#A4A8B2;--ig-m2:#8B909C;--ig-m3:#7B808D;--ig-m4:#585E6D;--ig-note:rgba(54,61,77,.8);--ig-line:rgba(54,61,77,.6)}
+.ig-f{margin:0;min-width:0;display:flex;flex-direction:column}
+.ig .is-wide{grid-column:1/-1}
+.ig ul{list-style:none;margin:0;padding:0}
+.ig p,.ig h3{margin:0;letter-spacing:0}
+.ig figcaption{margin:0 0 30px;max-width:620px;color:inherit;font-size:16px}
+.ig-h{font:500 21px/1.25 var(--sans);text-wrap:balance}
+.ig-src{margin-top:6px!important;font:400 16px/1.25 var(--sans);color:var(--ig-note)}
+.ig-k{color:var(--c,var(--ig-main))}
+.ig-k b{display:block;font:700 clamp(36px,3.3vw,50px)/1 var(--head);letter-spacing:0}
+.ig-k span{display:block;font:400 16px/1.25 var(--sans);margin-top:3px;max-width:230px}
+
+/* the average cost of a building */
+.ig-top{margin-bottom:12px}
+.ig-cols{display:flex;gap:14px}
+.ig-col{flex:var(--w) 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
+.ig-col i{display:block;height:clamp(240px,40vh,400px);background:var(--c);transform-origin:50% 100%;position:relative}
+.ig-col u{position:absolute;inset:0 0 auto;height:9px;background:var(--ig-orange);box-shadow:0 9px 0 var(--ig-back,#2B313E)}
+.is-light .ig-col u{--ig-back:#F5F0DF}
+
+/* one trillion */
+.ig-area{position:relative;flex:1;min-height:340px;overflow:hidden;container-type:inline-size;border-radius:4px;background:#363D4D}
+.ig-area svg{position:absolute;inset:0;width:100%;height:100%;fill:#1FE78F}
+.ig-area p{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:#363D4D}
+.ig-area b{display:block;font:700 13.2cqw/1 var(--head)}
+.ig-area span{display:block;font:500 max(16px,3.900cqw)/1.2 var(--sans);margin-top:4px}
+
+/* benefits: up from the line, down from the line */
+.ig-benefits ul{--u:3.4px;flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 8px}
+.ig-benefits li{display:flex;flex-direction:column}
+.ig-benefits li i{display:block;height:calc(var(--v) * var(--u));background:var(--ig-orange)}
+.ig-benefits .is-up{height:calc(21 * var(--u) + 104px);justify-content:flex-end;flex-direction:column-reverse;justify-content:flex-start}
+.ig-benefits .is-up .ig-k{margin-bottom:10px}
+.ig-benefits .is-up i{transform-origin:50% 100%}
+.ig-benefits .is-down{margin-top:calc(21 * var(--u) + 104px + 2px)}
+.ig-benefits .is-down i{transform-origin:50% 0}
+.ig-benefits .is-down .ig-k{margin-top:10px}
+.ig-benefits .ig-k b{font-size:clamp(30px,2.6vw,38px)}
+
+/* culture */
+.ig-fan{display:block;width:100%;height:auto;margin-top:auto}
+.ig-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+
+/* office costs */
+.ig-stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr) minmax(0,1.45fr);height:560px}
+.ig-bar{display:flex;flex-direction:column}
+.ig-bar i{flex:var(--v) 1 0;transform-origin:0 50%}
+.ig-stack svg{width:100%;height:100%;fill:none;stroke:var(--ig-line);stroke-width:1.2px}
+.ig-stack path{vector-effect:non-scaling-stroke;fill:none}
+.ig-stack .ig-list{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));align-items:center;padding-left:14px}
+.ig-stack .ig-k b{font-size:36px}
+.ig-stack .ig-k span{max-width:none}
+
+/* time indoors and outdoors */
+.ig-pie{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:end;flex:1}
+.ig-pie svg{display:block;width:100%;height:auto}
+.ig-pie>div:first-child>.ig-k{margin:0 0 6px 50%}
+.ig-pie .ig-list span{color:var(--ig-main)}
+.ig-pie .ig-list{display:grid;gap:18px}
+.ig-pie .ig-list .ig-k b{font-size:38px}
+
+/* employee experience */
+.ig-experience ul{flex:1;display:grid;grid-template-rows:repeat(3,auto);align-content:space-between;gap:24px}
+.ig-experience li{display:flex;align-items:center;gap:22px}
+.ig-experience li>div{position:relative;flex:none;width:clamp(124px,11.6vw,168px)}
+.ig-experience svg{display:block;width:100%;height:auto;fill:none;stroke:var(--ig-soft);stroke-width:4;overflow:visible}
+.ig-experience .is-v{stroke:var(--ig-blue);stroke-dasharray:var(--v) 100}
+.ig-experience b{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(36px,3.3vw,50px)/1 var(--head);color:var(--ig-blue)}
+.ig-experience li p{font:400 17px/1.25 var(--sans);max-width:320px;color:inherit}
+
+/* each chart draws itself once, when it comes into view */
+@media (prefers-reduced-motion:no-preference){
+  .ig-js .ig-col i,.ig-js .ig-benefits i,.ig-js .ig-bar i{transition:transform .7s cubic-bezier(.2,.75,.1,1)}
+  .ig-js .ig-area svg{transition:transform .8s cubic-bezier(.2,.75,.1,1)}
+  .ig-js .ig-experience .is-v{transition:stroke-dasharray .9s cubic-bezier(.2,.75,.1,1)}
+  .ig-js .ig-fan,.ig-js .ig-pie svg{transition:clip-path .8s cubic-bezier(.2,.75,.1,1);clip-path:inset(0)}
+  .ig-js .ig-f:not(.is-in) .ig-col i,.ig-js .ig-f:not(.is-in) .ig-benefits i,.ig-js .ig-benefits:not(.is-in) i{transform:scaleY(0)}
+  .ig-js .ig-f:not(.is-in) .ig-bar i{transform:scaleX(0)}
+  .ig-js .ig-f:not(.is-in) .ig-area svg{transform:translateY(60%)}
+  .ig-js .ig-f:not(.is-in) .is-v{stroke-dasharray:0 100}
+  .ig-js .ig-f:not(.is-in) .ig-fan,.ig-js .ig-f:not(.is-in) .ig-pie svg{clip-path:inset(0 100% 0 0)}
+}
+
+@media (max-width:900px){
+  .ig{grid-template-columns:minmax(0,1fr);gap:72px}
+  .ig-cols{gap:8px}
+  .ig-building .ig-cols{display:grid;gap:12px}
+  .ig-building .ig-col{display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:center;gap:14px}
+  .ig-building .ig-col i{height:calc(var(--w) * .62px);min-height:46px}
+  .ig-area{min-height:250px}
+  .ig-benefits ul{display:grid;grid-template-columns:1fr;gap:10px}
+  .ig-benefits li,.ig-benefits .is-up,.ig-benefits .is-down{display:grid;grid-template-columns:minmax(0,1fr) 136px;gap:14px;align-items:center;height:auto;margin:0}
+  .ig-benefits li i{width:calc(var(--v) / 70 * 100%);height:56px;order:0}
+  .ig-benefits .is-up .ig-k,.ig-benefits .is-down .ig-k{margin:0;order:1}
+  .ig-js .ig-benefits:not(.is-in) i{transform:none}
+  .ig-stack{grid-template-columns:minmax(0,.7fr) minmax(0,.45fr) minmax(0,1.6fr);height:600px}
+}
