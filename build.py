@@ -6,6 +6,7 @@ content.json holds every project (title, tags, year, description, slides).
 Images are copied from <src>/assets at three widths: thumb, slide, cover.
 """
 import json, os, re, shutil, sys, html, argparse, importlib.util, time
+import furniture_guide  # the digitised brand guidelines on the Furniture.com page
 import haworth_brief  # the short native guidelines section on the Haworth page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
@@ -92,6 +93,8 @@ PICK = {"verizon": 1, "haworth": 6, "alexander-wang": 64, "compass": 9, "wsj": 0
 BARE = {"bts-advocaten", "lenka-ilic"}
 def media_cls(p): return "card-media is-bare" if p["slug"] in BARE else "card-media"
 for p in P:
+    if p["slug"] == "furniture":  # the opening banner, cropped clear of its black bars
+        p["figs"][0].update(src="furniture/find-it-3600.webp", w=3600, h=1734)
     if p["slug"] in PICK and PICK[p["slug"]] < len(p["figs"]):
         p["cover"] = p["figs"][PICK[p["slug"]]]["src"]
 
@@ -312,8 +315,7 @@ SECTIONS = {
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
                        ("Stores and story cards", [60, 61] + R(63, 68) + [72, 73, 74, 70])],
-    "furniture": [("Campaign", [0, 1, 5, 6]), ("Website", R(7, 10) + R(19, 23)), ("Mobile", [2, 3, 4]),
-                  ("Colour and type", R(11, 18)), ("Social media", R(24, 34)), ("Out of home", [35, 36])],
+    "furniture": [("Website", "site"), ("Brand guidelines", "fguide"), ("Campaign", [0, 5, 6]), ("Social media", "fwork")],
     "florida-blue": [("Loom, the concept", [0, 11, 7, 8]), ("Health Hub", [1, 2, 3, 4, 6, 13]),
                      ("Promise Card", [10]), ("Voice and sentiment", [9, 12, 14, 15]), ("Marketing site", [5])],
     "compass": [("Digital and data", R(2, 5)), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
@@ -354,6 +356,9 @@ DROP = {"verizon": {61, 62, 63, 64, 66, 68}, "bts-advocaten": set(R(3, 6)), "ale
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": {0, 1, 13, 14, 15, 16},
+        # the website and phone screens are the live prototype, the color and type slides the live guidelines
+        # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
+        "furniture": set(R(1, 4)) | set(R(7, 36)),
         # the opening title repeats the first minute of the CoLab motion piece
         "haworth": {19} | set(R(21, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
@@ -416,7 +421,7 @@ ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 72), ("alexander-wang", 7
 # Rows drawn a little smaller than the column, by the first figure index of the row.
 SMALLROW = {("alexander-wang", 29)}
 # Pieces that run edge to edge across their row: no grey ground, no padding.
-BLEED = {("alexander-wang", 46), ("alexander-wang", 71)}
+BLEED = {("alexander-wang", 46), ("alexander-wang", 71), ("furniture", 0), ("furniture", 5), ("furniture", 6)}
 # Rows drawn at a share of the column's width, by the first figure index of the row: the Hall of Fame
 # invites 30% under their old size (the 1:1 pair frame already takes 20% off), the CoLab film 20% smaller.
 SCALE = {("haworth", 11): .875, ("haworth", 20): .8}
@@ -583,7 +588,9 @@ def flow_html(title, figs, idx, slug, r, kind, note):
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + f'<div class="flow-items">{items}</div></section>')
 
 # prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
-SITE_TALL = {"lenka-ilic"}
+SITE_TALL = {"lenka-ilic", "furniture"}
+# prototypes whose phone opens on another page than the browser, so the two never show the same pictures
+SITE_PHONE = {"furniture": "sofa.html"}
 
 # Projects whose page opens on the client's wordmark, set live in its own typeface, on white.
 LOGO_HERO = {"lenka-ilic": ("Lenka Ilic", "prototypes/lenka-ilic/fonts/Roobert-Regular.woff2")}
@@ -612,6 +619,7 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
         extra = '<button type="button" class="pill-btn" data-page="library.html" aria-pressed="false">Design library</button>'
     src = f"{r}prototypes/{slug}/{page}"
     tall = " site-tall" if slug in SITE_TALL else ""
+    phone = f"{r}prototypes/{slug}/{SITE_PHONE[slug]}" if slug in SITE_PHONE and page == "index.html" else src
     return f"""<section class="sec site{tall}" aria-label="{esc(name)} {what}">
   <h2 class="sec-h">{esc(heading)}</h2>
   <div class="site-bar">
@@ -624,7 +632,7 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
       <div class="site-view"><div class="site-frame" data-w="1440"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} {what}, desktop" loading="lazy"></iframe></div></div>
     </div>
     <div class="site-phone">
-      <div class="site-view"><div class="site-frame" data-w="390"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} {what}, mobile" loading="lazy"></iframe></div></div>
+      <div class="site-view"><div class="site-frame" data-w="390"><iframe src="{phone}?v={VER}" data-home="{phone}" title="{esc(name)} {what}, mobile" loading="lazy"></iframe></div></div>
     </div>
   </div>
 </section>"""
@@ -709,7 +717,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "fguide", "fwork") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -725,6 +733,10 @@ for i, p in enumerate(P):
             out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
         if idx == "brief":
             out.append(haworth_brief.html(r, VER)); continue
+        if idx == "fguide":
+            out.append(furniture_guide.html(r, VER)); continue
+        if idx == "fwork":
+            out.append(furniture_guide.work(r)); continue
         if idx == "cards":
             out.append(cards_html(p["slug"], title, r)); continue
         fs = [figs[k] for k in idx if k < len(figs)]
