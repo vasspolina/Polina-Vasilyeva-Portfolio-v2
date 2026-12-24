@@ -1,0 +1,58 @@
+"""Indoor Plant Care brand book: a live section on the project page.
+
+The logo is the vector from the identity file (indoor_outlines.json), text is live PP Radio Grotesk, and the
+print is drawn over blank shirts, a bag and an apron, so every piece can move or change colour.
+
+    import indoor_guide; indoor_guide.html("../", VER)
+"""
+import json, os
+OL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indoor_outlines.json")))
+GREEN = "#027725"
+COLORS = [("Fern", GREEN), ("Leaf", "#009C1F"), ("Moss", "#837A02"), ("Bloom", "#F37702"), ("Water", "#0589CA")]
+# the four drops: colour, then the tip measured from the centre of the mark
+DROPS = [("#837A02", 0, -6.13), ("#F37702", 0, 88.6), ("#0589CA", -47.38, 41.22), ("#009C1F", 47.38, 41.24)]
+GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@(){}!?+/.,"
+
+def mark(cls, fill=None, attrs=""):
+    d = "".join(f'<path fill="{fill or c}" transform="translate({x} {y})" d="{OL["drop"]}"/>' for c, x, y in DROPS)
+    return f'<svg class="{cls}" viewBox="-76.9 -88.7 153.8 177.4" {attrs or "aria-hidden=true"}>{d}</svg>'
+
+def html(r, ver):
+    a = f"{r}assets/indoor-plant-care/guide/"
+    drops = "".join(f'<g class="ig-d" style="--x:{x}px;--y:{y}px;--i:{i}"><g class="ig-grow"><g class="ig-lean"><path fill="{c}" d="{OL["drop"]}"/></g></g></g>'
+                    for i, (c, x, y) in enumerate(DROPS))
+    steps = "".join(f'<button type="button" data-s="{k}" aria-pressed="{"true" if k == "logo" else "false"}">{t}</button>'
+                    for k, t in (("drop", "Drop"), ("mark", "Mark"), ("logo", "Logotype")))
+    cols = "".join(f'<button type="button" class="ig-c" style="background:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><span>{n}</span>'
+                   f'<span class="ig-v">{h}<br>{", ".join(str(int(h[i:i+2], 16)) for i in (1, 3, 5))}</span></button>' for n, h in COLORS)
+    gl = "".join(f'<button type="button">{g.replace("&", "&amp;")}</button>' for g in GLYPHS)
+    ink = "".join(f'<button type="button" style="--c:{h}" data-hex="{h}" aria-label="Print in {n.lower()}" aria-pressed="{"true" if h == GREEN else "false"}"></button>' for n, h in COLORS)
+    # print positions are the ones in the identity file: page units, the photo sits at 223, 100.6
+    def ink_mark(cx, cy, k):
+        return "".join(f'<path transform="translate({cx + x * k:.2f} {cy + y * k:.2f}) scale({k})" d="{OL["drop"]}"/>' for _, x, y in DROPS)
+    def ink_text(x, y, k=1.0):   # the service and contact lines from the back of the shirt
+        return (f'<g transform="translate({x} {y}) scale({k})"><text y="0">Weekly service for office</text><text y="41.05">and home plants.</text>'
+                '<text y="123.2">info@IndoorPlantCare.de</text><rect y="130.9" width="390" height="2"/><text y="164.25">+49 (0) 176 371 46 271</text></g>')
+    def blank(name, ink, label, x, w):   # rendered blanks, drawn to the same scale as the shirts
+        return (f'<svg class="is-{name}" style="flex-grow:{w}" viewBox="{x} 0 {w} 875.8" role="img" aria-label="{label}"><image href="{a}{name}.webp" width="742.4" height="875.8"/>'
+                f'<g class="ig-ink">{ink}</g></svg>')
+    front = ink_mark(591.15, 498.1, 1.8962)
+    return f"""<section class="sec ig" aria-label="Indoor Plant Care brand book"><link rel="stylesheet" href="{r}css/indoor-guide.css?v={ver}">
+<h2 class="sec-h">Brand book</h2>
+<div class="ig-book">
+<div class="ig-ch ig-logo"><h3>Logo</h3>
+  <button type="button" class="ig-stage" data-s="logo" aria-label="Indoor Plant Care logo, play the next step"><svg viewBox="-504.5 -270 1009 540" aria-hidden="true"><g class="ig-all">{drops}</g><g class="ig-word"><path fill="{GREEN}" d="{OL["word"]}"/></g></svg></button>
+  <div class="ig-steps" role="group" aria-label="Logo, step by step">{steps}</div></div>
+<div class="ig-ch"><h3>Color</h3><div class="ig-cols">{cols}</div><p class="ig-say" role="status">Select a color to copy it</p></div>
+<div class="ig-ch ig-type"><h3>Type</h3><div class="ig-spec"><p class="ig-big" aria-hidden="true">a</p><div><p class="ig-name">PP Radio Grotesk Regular</p><div class="ig-gl">{gl}</div></div></div></div>
+<div class="ig-ch"><h3>Business cards</h3><div class="ig-cards">
+  <div class="ig-card"><p class="ig-say1">We are an Indoor Plant Care,<br>a service that maintains and<br>styles your business office<br>and residential interior space<br>with plants.</p></div>
+  <div class="ig-card">{mark("ig-m")}<p class="ig-who"><span class="n">Anna Wang</span><br>Managing Director<br><span class="e">info@IndoorPlantCare.de</span><br>+49 (0) 176 371 46 271</p></div></div></div>
+<div class="ig-ch ig-shirt" style="--ink:{GREEN}"><h3>Merchandise</h3><div class="ig-shirts">
+  <svg viewBox="223 100.6 742.4 875.8" role="img" aria-label="White shirt, the mark on the front"><image href="{a}shirt-front.webp" x="223" y="100.6" width="742.4" height="875.8"/><g class="ig-ink">{front}</g></svg>
+  <svg viewBox="965.4 100.6 742.4 875.8" role="img" aria-label="White shirt, service and contact details on the back"><image href="{a}shirt-back.webp" x="965.4" y="100.6" width="742.4" height="875.8"/><g class="ig-ink">{ink_text(1120, 272)}</g></svg>
+  {blank("bag-front", f'<g transform="rotate(-2 374 590)">{ink_mark(374, 590, 1.4)}</g>', "Cotton tote bag, the mark on the front", 131, 480)}
+  {blank("bag-back", f'<g transform="rotate(2 371 520)">{ink_text(204, 480, .82)}</g>', "Cotton tote bag, service and contact details on the back", 131, 480)}
+  {blank("apron", ink_mark(371, 400, .95) + ink_text(180, 672, .7), "Cotton apron, the mark on the chest and the contact details at the bottom", 0, 662)}</div>
+  <div class="ig-inks" role="group" aria-label="Print color">{ink}</div></div>
+</div><script src="{r}js/indoor-guide.js?v={ver}" defer></script></section>"""

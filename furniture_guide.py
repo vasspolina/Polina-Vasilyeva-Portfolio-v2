@@ -1,6 +1,7 @@
 """Furniture.com brand guidelines (September 2022), digitised: a live section on the Furniture.com page.
 
-Text is live in Axiforma; the logo, icons, patterns and colour are vector. Only photographs come from the
+Every line of text is the deck's own wording (Furniture.com final design presentation, slides 5 to 56); add nothing
+that is not on a slide. Text is live in Axiforma; the logo, icons, patterns and colour are vector. Only photographs come from the
 slides. FK Roman is on hand as a trial copy only, so its specimen lines are outlines traced from the slides.
 Motion (js/furniture-guide.js) follows sui.io/security: a dot-matrix mark, headlines that rise line by line,
 dotted rules, cards that arrive once.
@@ -14,8 +15,8 @@ NAMES = dict(sofa="Sofas", armchair="Armchairs", chair="Chairs", divan="Divans",
              desk="Desks", console="Consoles", sideboard="Sideboards", nightstand="Nightstands", lamp="Floor lamps", mushroom="Table lamps", pendant="Pendants")
 ORDER = [k for k in NAMES if k in ICONS]
 FAB = ["Midnight blue", "Orchid violet", "Burgundy red", "Rusty orange", "Off-white", "Forest green", "Olive green", "Teal blue", "Sky blue", "Amber yellow"]
-VIVID = [("Iris", "#6B59FF", "Primary action"), ("Orchid violet", "#B47FF3", ""), ("Sky blue", "#65CAD0", ""), ("Amber yellow", "#FFA903", ""), ("Red", "#E9014D", "Promotion and sale"),
-         ("Midnight blue", "#01336F", ""), ("Teal blue", "#008085", ""), ("Forest green", "#254001", ""), ("Olive green", "#5F7800", ""), ("Rusty orange", "#D44405", ""), ("Burgundy red", "#7B002D", "")]
+FABHEX = ["#01336F", "#B47FF3", "#7B002D", "#D44405", "#EBE0D8", "#254001", "#5F7800", "#008085", "#65CAD0", "#FFA903"]
+VIVID = ["#6B59FF", "#65CAD0", "#5F7800", "#E9014D", "#FFA903", "#B47FF3", "#01336F", "#008085", "#254001", "#7B002D", "#D44405"]
 SOFT = ["#D3EADC", "#C9E2E9", "#E7D7E3", "#EBE0D8", "#B6D6C0", "#ACD3DF", "#E3C6DA", "#D0B8B2"]
 WEB = ["#010101", "#2A2522", "#57534D", "#D8D3D0", "#E6E7E1", "#F7F8F2"]
 
@@ -33,52 +34,52 @@ def head(t, *ps):
     return (f'<header class="fg-head"><h3 class="fg-h" data-split>{esc(t)}</h3><i class="fg-rule"></i>'
             + (f'<div class="fg-intro">{"".join(f"<p data-split>{esc(p)}</p>" for p in ps)}</div>' if ps else "") + "</header>")
 def band(inner, cls=""): return f'<div class="fg-band {cls}">{inner}</div>'
-def card(t, p): return f'<div class="fg-card fg-note"><h4><i></i>{esc(t)}</h4><p>{esc(p)}</p></div>'
-def sw(h, name="", role="", cls=""):
-    return (f'<button type="button" class="fg-sw {cls}" data-hex="{h}" style="background:{h};color:{ink(h)}" aria-label="Copy {(name + " ") if name else ""}{h}">'
-            f'<span>{name}{f"<small>{role}</small>" if role else ""}</span><b>{h}</b></button>')
+def sws(cls, *hexes): return f'<div class="fg-sws {cls}" aria-hidden="true">' + "".join(f'<i style="background:{h}"></i>' for h in hexes) + "</div>"
 
 def html(r, ver):
     g = f"{r}assets/furniture/guide/"
     def img(k, w, h, alt): return f'<img src="{g}{k}.webp" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async">'
     hero = f"""<div class="fg-hero"><canvas class="fg-dots" data-mark="{MARK}" aria-hidden="true"></canvas>
   <h3 class="fg-title">{line("The home")}{line("of furniture")}</h3></div>"""
-    idea = band(head("Trusted as the place to find", "Furniture.com is the home of furniture, trusted as the place to find. The F mark visualizes this by suggesting a reaching movement, and invites action.",
-                     "The visual direction makes use of iconography that truly represents furniture.")
-        + '<div class="fg-grid is-3">' + card("Inviting action", "Search comes first. Every page opens with a way to start looking.")
-        + card("Trust to find", "A calm base in black and white lets the products be found.")
-        + card("A household name", "The ambition is to become a household name in furniture.") + "</div>")
-    lg = band(head("Logo", "A single line logo. The F and its dot form a recognizable brand mark, and the word mark matches it in style and weight.")
+    prism = (("Leading principle", "Inviting action"), ("Positioning", "Trust to find"), ("Strategic objective", "Become a household name in furniture"))
+    idea = band(head("Inviting action", "Furniture.com is the home of furniture, trusted as the place to find. The ‘F’ mark visualizes this by suggesting a reaching movement (trust to find) and invites action. The visual direction makes use of iconography that truly represents furniture.")
+        + '<div class="fg-grid is-3">' + "".join(f'<div class="fg-card fg-note"><h4><i></i>{a}</h4><p>{b}</p></div>' for a, b in prism) + "</div>")
+    lg = band(head("Logo", "Single line logo", "Recognizable ‘F’ + dot as the brand mark", "The ‘F’ visualizes a reaching movement; inviting action", "A matching word mark in both style and weight")
         + f'<div class="fg-card fg-pane is-wide is-white">{logo("fg-logo")}</div>', "is-gray")
-    col = band(head("Color", "The palette is drawn from the world of interior design. Black and white give it a solid base.",
-                    "Bright tones bring energy. A smaller set of soft tones adjusts the mood, for a base that is neutral yet warm.")
-        + '<div class="fg-fabs">' + "".join(f'<figure class="fg-card">{img(f"fab{i}", 153, 325, "")}<figcaption>{n}</figcaption></figure>' for i, n in enumerate(FAB, 1) if i not in (3, 7)) + "</div>"  # 3 and 7 are seen elsewhere on the page
-        + '<h4 class="fg-sub">Vibrant</h4><div class="fg-sws is-v">' + "".join(sw(h, n, ro) for n, h, ro in VIVID) + "</div>"
-        + '<h4 class="fg-sub">Soft</h4><div class="fg-sws is-8">' + "".join(sw(h) for h in SOFT) + "</div>"
-        + '<h4 class="fg-sub">Base</h4><div class="fg-sws is-7">' + "".join(sw(h) for h in WEB + ["#FFFFFF"]) + '</div><p class="fg-say" role="status">Select a color to copy its value.</p>')
-    ty = band(head("Typography", "Axiforma leads. It is a modern sans with enough character to stand out large and small, and its details echo the forms of the logo.",
-                   "FK Roman is the second voice, a serif that contrasts with Axiforma and widens the range.")
-        + f"""<div class="fg-grid is-2 fg-faces"><div class="fg-card fg-face is-white"><p class="fg-aa">Aa</p><p class="fg-fn">Axiforma</p>
-    <div class="fg-wts"><p style="font-weight:400">Regular</p><p style="font-weight:500">Medium</p><p style="font-weight:600">SemiBold</p><p style="font-weight:700">Bold</p></div></div>
-  <div class="fg-card fg-face is-mauve"><div class="fg-fk">{spec("fk-regular", "FK Roman Regular specimen")}{spec("fk-medium", "FK Roman Medium specimen")}{spec("fk-bold", "FK Roman Bold specimen")}{spec("fk-black", "FK Roman Black specimen")}</div><p class="fg-fn">FK Roman</p><div class="fg-wts"><p>Regular</p><p>Medium</p><p>Bold</p><p>Black</p></div></div></div>
-<div class="fg-card fg-hier is-white"><dl>
-  <div><dt>FK Roman Regular</dt><dd class="s1">New</dd></div>
+    # the violet pillow (2) is in the social stories, so that color is shown without its photo
+    fabs = "".join(f'<figure class="fg-card fg-fab" style="background:{h};color:{ink(h) if n != "Amber yellow" else "#111"}"><figcaption>{n}</figcaption>{img(f"fab{i}", 153, 325, "") if i != 2 else ""}</figure>' for i, (n, h) in enumerate(zip(FAB, FABHEX), 1))
+    col = band(head("Color", "The color palette is drawn from the world of interior design", "Black and white forming a solid base", "A set of bright tones that are vibrant and provide the brand with energy",
+                    "A smaller set of soft tones to adjust the tone where necessary or to provide a neutral yet warm base")
+        + f'<h4 class="fg-sub">Drawing from the world of interior design</h4><div class="fg-fabs">{fabs}</div>'
+        + '<h4 class="fg-sub">Primary colors</h4>' + sws("is-p", "#010101", "#FFFFFF")
+        + '<h4 class="fg-sub">Secondary colors: vibrant tones</h4>' + sws("is-v", *VIVID)
+        + '<h4 class="fg-sub">Secondary colors: soft tones</h4>' + sws("is-s", *SOFT)
+        + '<h4 class="fg-sub">Website specific colors</h4><div class="fg-web">'
+        + f'<figure>{sws("", "#6B59FF")}<figcaption>Primary action color</figcaption></figure><figure>{sws("", "#E9014D")}<figcaption>Promotional colors (sale)</figcaption></figure>'
+        + f'<figure class="is-grey">{sws("is-w", *WEB)}<figcaption>Warm grey tones for UI based on McKinsey design</figcaption></figure></div>')
+    ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz"
+    ax = "".join(f'<div><p class="fg-wt">Axiforma {n}</p><p class="fg-abc" style="font-weight:{w}">{ABC}</p></div>' for n, w in (("Extra Bold", 800), ("Bold", 700), ("Semi Bold", 600), ("Medium", 500), ("Regular", 400)))
+    fk = "".join(f'<div><p class="fg-wt">FK Roman {n}</p>{spec("fk-" + n.lower(), "FK Roman " + n + " alphabet")}</div>' for n in ("Black", "Bold", "Medium", "Regular"))
+    ty = band(head("Typography", "Axiforma is the primary typeface", "Axiforma is a modern sans-serif design with enough character to stand out in large and smaller sizes", "The details of Axiforma reference forms of the logo",
+                   "FK Roman is the secondary typeface", "FK Roman is a serif design that can contrast the Axiforma and provide a wider range for communication")
+        + f"""<div class="fg-grid is-2 fg-faces"><div class="fg-card fg-face is-white"><h4>Primary typeface: Axiforma</h4>{ax}</div><div class="fg-card fg-face is-mauve"><h4>Secondary typeface: FK Roman</h4>{fk}</div></div>
+<div class="fg-card fg-hier is-white"><h4>Example hierarchy</h4><dl>
   <div><dt>Axiforma Medium</dt><dd class="s2">The place for all your furniture</dd></div>
-  <div><dt>Axiforma Book</dt><dd class="s3">Search one place for sofas, tables, beds and lighting, then see what is near you.</dd></div>
-  <div><dt>FK Roman Regular</dt><dd class="s4">Find the perfect piece</dd></div>
-  <div><dt>Axiforma Medium</dt><dd><span class="fg-btn">Start shopping</span></dd></div></dl></div>""", "is-gray")
+  <div><dt>Axiforma Book</dt><dd class="s3">Aenean lacinia bibendum nulla sed consectetur. Sociis late nat oque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Aenean lacinia bibum nulla sed consectetur. Nulla vitae elit libero, a phare.</dd></div>
+  <div><dt>FK Roman Regular /<br>Axiforma Book</dt><dd><p class="s4">Example subheading</p><p class="s5">Nullam quis risus eget urna mollis ornare vel eu leo. Curabitur blandit tempus porttitor. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Praesent commodo cursus magna, vel scelerisque nisl consectetur et.</p></dd></div></dl></div>""", "is-gray")
     pals = [("#B47FF3", "#fff"), ("#FFA903", "#111"), ("#01336F", "#fff"), ("#65CAD0", "#111"), ("#7B002D", "#fff"), ("#D3EADC", "#111"), ("#D44405", "#fff")]
-    disc = "".join(f'<li><button type="button" class="fg-disc" style="--b:{pals[i % 7][0]};--c:{pals[i % 7][1]}" aria-pressed="false" aria-label="{NAMES[k]}">{icon(k)}</button>{NAMES[k]}</li>' for i, k in enumerate(ORDER))
-    ic = band(head("Iconography", "Icons illustrate products and categories. Rounded lines draw sophisticated forms, and each icon sits in a circle.")
+    disc = "".join(f'<li><button type="button" class="fg-disc" style="--b:{pals[i % 7][0]};--c:{pals[i % 7][1]}" aria-pressed="false" aria-label="{NAMES[k]} icon">{icon(k)}</button></li>' for i, k in enumerate(ORDER))
+    ic = band(head("Iconography", "A set of icons that illustrate products and product categories", "The iconography is characterized by rounded lines", "The sophisticated forms and elegant lines contribute to a recognizable brand")
         + f'<ul class="fg-icons">{disc}</ul>')
     # Each picture appears once on the whole page: anything used by the website, campaign or social work is left out here.
-    def photos(t, p, w, h, items): return (f'<div class="fg-strip"><h4>{t}</h4><p>{p}</p><div class="fg-grid is-2 fg-photos">' + "".join(f'<div class="fg-card">{img(k, w, h, a)}</div>' for k, a in items) + "</div></div>")
-    ph = band(head("Photography")
-        + photos("In context", "Furniture in the rooms it belongs to.", 817, 688, [("ctx1", "Mustard velvet armchair"), ("ctx2", "White floor lamp by a window"), ("ctx4", "Red velvet sofa in a red room"), ("ctx5", "Leather headboard with striped cushions")])
-        + photos("Cut out", "A single piece on a color from the palette.", 817, 457, [("cut1", "Cream armchair on sand"), ("cut3", "Wishbone chair on forest green"), ("cut5", "Round table on violet"), ("cut6", "Arc lamp on olive")])
-        + photos("People", "People at ease with their furniture.", 817, 688, [("ppl2", "Woman standing by a bookcase"), ("ppl6", "Man leaning back on a sofa")]), "is-gray")
+    # (the website prototype's own pictures don't count: they sit further down its pages)
+    def strip(t, w, h, items): return (f'<div class="fg-strip"><h4>{t}</h4><div class="fg-row" tabindex="0" role="group" aria-label="{t}">' + "".join(img(k, w, h, a) for k, a in items) + "</div></div>")
+    ph = band(head("Photography", "There are three kinds of photography:")
+        + strip("Furniture in context", 817, 688, [("ctx1", "Mustard velvet armchair"), ("ctx2", "White floor lamp by a window"), ("ctx4", "Red velvet sofa in a red room"), ("ctx5", "Leather headboard with striped cushions")])
+        + strip("Cut out furniture", 817, 457, [("cut1", "Cream armchair on sand"), ("cut2", "Pink shell chair on violet"), ("cut3", "Wishbone chair on forest green"), ("cut4", "Yellow sofa on amber"), ("cut5", "Round table on violet"), ("cut6", "Arc lamp on olive"), ("cut8", "Pendant lights on midnight blue")])
+        + strip("People interacting with furniture", 817, 688, [("ppl2", "Woman standing by a bookcase"), ("ppl3", "Two children on a patterned rug"), ("ppl5", "Child lying on a bed"), ("ppl6", "Man leaning back on a sofa")]), "is-gray")
     seq = "".join(f'<span class="fg-f" style="background:{b};color:{c}">{icon(k)}</span>' for k, (b, c) in zip(["sofa", "lamp", "armchair", "sideboard", "pendant"], pals))
-    mo = band(head("Motion", "The animation reaches out from the mark and shows the range of products by turning into the icons.")
+    mo = band(head("Motion", "The logo animation evolves around reaching out and showing the broad range of products by transforming into the brand’s colorful iconography.")
         + f'<div class="fg-stage"><div class="fg-morph">{seq}<span class="fg-f is-mark on">{mark()}</span></div><button type="button" class="fg-play">Play again</button></div>')
     return f"""<section class="sec fg" aria-label="Furniture.com brand guidelines">
 <link rel="stylesheet" href="{r}css/furniture-guide.css?v={ver}">
@@ -89,15 +90,21 @@ def html(r, ver):
 <script src="{r}js/furniture-guide.js?v={ver}" defer></script>
 </section>"""
 
-STORIES = ["Search it, woman on her phone", "Find it, search field on teal", "Buy it, green velvet sofa", "Search it, woman by a doorway", "Search it, woman with a tablet",
-           "Buy it, violet bedding", "Buy it, white armchair", "Build your space", "Search it. Find it. Buy it., violet sofa"]
+STORIES = [[("11", "Search it, woman on her phone"), ("12", "Find it, search field on teal"), ("13", "Buy it, green velvet sofa"), ("14", "Search it. Find it. Buy it., violet sofa")],
+           [("21", "Search it, woman by a doorway"), ("22", "Find it, search field on violet"), ("23", "Buy it, violet bedding"), ("24", "Build your space")],
+           [("31", "Search it, woman with a tablet"), ("32", "Find it, search field on sand"), ("33", "Buy it, white sofa")]]
+PROMOS = [("home", "Everything for your home", 1350), ("chair", "The chair for you", 1350), ("find-chair", "Find it, orange armchair", 1154), ("find-lamp", "Find it, arc lamp", 1154),
+          ("living-room", "Everything for your living room", 1350), ("family", "Room for the whole family", 1350), ("search-find-buy", "Search it, Find it, Buy it", 1350), ("place", "The place for all your furniture", 1350),
+          ("bedroom", "Everything for your bedroom", 1350), ("billboard", "Search it, Find it, Buy it on a city billboard", 1350)]
 
 def work(r):
-    """Social, display and billboard work, cut out of the presentation slides: no black ground, no page numbers."""
+    """Campaign pieces two in a row (each opens large) and social stories on three phones (tap or swipe through),
+    cut out of the presentation slides: no black ground, no page numbers. Interaction: js/furniture-guide.js."""
     a = f"{r}assets/furniture/work/"
-    def im(n, w, h, alt): return f'<img src="{a}{n}.webp" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async">'
-    phones = "".join(f'<div class="fw-phone">{im(f"story-{i}", 815, 1666, t)}</div>' for i, t in enumerate(STORIES, 1))
-    return f"""<section class="sec fw" aria-label="Social media"><h2 class="sec-h">Social media</h2><div class="fw-phones">{phones}</div></section>
-<section class="sec fw" aria-label="Posts, display and out of home"><h2 class="sec-h">Posts, display and out of home</h2>
-<div class="fw-ad">{im("display", 2997, 749, "Your new chair is waiting, display banner")}</div>
-<div class="fw-pair"><div class="fw-bill">{im("billboard", 2400, 1602, "Search it, Find it, Buy it on a city billboard")}</div><div class="fw-post">{im("post", 1336, 1737, "Everything for your bedroom, social post")}</div></div></section>"""
+    promos = "".join(f'<button type="button" class="fw-promo" data-full="{a}{n}-2400.webp" aria-label="Enlarge: {esc(t)}"><img src="{a}{n}-1200.webp" srcset="{a}{n}-1200.webp 1200w, {a}{n}-2400.webp 2400w" sizes="(max-width: 700px) 96vw, 48vw" width="2400" height="{h}" alt="{esc(t)}" loading="lazy" decoding="async"></button>' for n, t, h in PROMOS)
+    phones = "".join(f'<div class="fw-story"><div class="fw-phone"><div class="fw-screen" tabindex="0" role="group" aria-label="Story {i}, swipe or tap for the next screen">'
+                     + "".join(f'<img src="{a}story-{n}.webp" width="814" height="1664" alt="{esc(t)}" loading="lazy" decoding="async">' for n, t in st)
+                     + '</div></div><div class="fw-dots">' + "".join(f'<button type="button" aria-label="Screen {k}"{" aria-current=true" if k == 1 else ""}></button>' for k in range(1, len(st) + 1)) + "</div></div>" for i, st in enumerate(STORIES, 1))
+    return f"""<section class="sec fw" aria-label="Campaign"><h2 class="sec-h">Campaign</h2><div class="fw-promos">{promos}</div>
+<dialog class="fw-big" aria-label="Campaign piece, enlarged"><img alt=""><button type="button" class="fw-x" aria-label="Close">×</button></dialog></section>
+<section class="sec fw" aria-label="Social media"><h2 class="sec-h">Social media</h2><div class="fw-phones">{phones}</div></section>"""

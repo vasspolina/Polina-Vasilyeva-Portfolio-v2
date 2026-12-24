@@ -9,6 +9,7 @@
   if (btn && menu) {
     btn.addEventListener('click', function () {
       var open = menu.classList.toggle('open');
+      root.classList.toggle('menu-open', open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       btn.textContent = open ? 'CLOSE' : 'MENU';
     });

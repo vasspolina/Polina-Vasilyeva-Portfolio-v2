@@ -1,0 +1,48 @@
+/* Indoor Plant Care brand book: the logo grows from a drop, colours copy, glyphs enlarge, the shirt reprints. */
+(() => {
+  const book = document.querySelector(".ig-book");
+  if (!book) return;
+  const $$ = s => [...book.querySelectorAll(s)], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const press = (all, on) => all.forEach(b => b.setAttribute("aria-pressed", b === on));
+
+  /* logo: drop, mark, logotype. Plays once when reached; the buttons, or the logo itself, step through it */
+  const stage = book.querySelector(".ig-stage"), steps = $$(".ig-steps button"), order = steps.map(b => b.dataset.s);
+  let timers = [];
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
+  const set = s => { stage.dataset.s = s; press(steps, steps[order.indexOf(s)]); };
+  const seed = () => { stage.classList.remove("is-up"); stage.classList.add("is-seed"); set("drop"); };
+  const grow = () => { stage.getBoundingClientRect(); stage.classList.add("is-up"); stage.classList.remove("is-seed"); };
+  steps.forEach(b => b.addEventListener("click", () => { stop(); grow(); set(b.dataset.s); }));
+  stage.addEventListener("click", () => { stop(); grow(); set(order[(order.indexOf(stage.dataset.s) + 1) % 3]); });
+  if (!still && "IntersectionObserver" in window) {
+    seed();
+    const io = new IntersectionObserver(es => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect(); timers = [setTimeout(grow, 200), setTimeout(() => set("mark"), 1500), setTimeout(() => set("logo"), 3300)];
+    }, { threshold: .4 });
+    io.observe(stage);
+    /* the drops lean away from the pointer, each about its own tip */
+    const leans = $$(".ig-lean");
+    stage.addEventListener("pointermove", e => {
+      if (e.pointerType === "touch") return;
+      leans.forEach(g => {
+        const b = g.getBoundingClientRect(), dx = b.left + b.width / 2 - e.clientX, dy = b.top + b.height / 2 - e.clientY, reach = Math.max(120, b.width * 2);
+        g.style.setProperty("--lean", (Math.sign(dx || 1) * 16 * Math.max(0, 1 - Math.hypot(dx, dy) / reach)).toFixed(1) + "deg");
+      });
+    });
+    stage.addEventListener("pointerleave", () => leans.forEach(g => g.style.setProperty("--lean", "0deg")));
+  }
+
+  const say = book.querySelector(".ig-say"), first = say.textContent; let t;
+  $$(".ig-c").forEach(b => b.addEventListener("click", async () => {
+    let ok = true; try { await navigator.clipboard.writeText(b.dataset.hex); } catch (e) { ok = false; }
+    say.textContent = ok ? b.dataset.hex + " copied" : b.dataset.hex;
+    clearTimeout(t); t = setTimeout(() => { say.textContent = first; }, 2200);
+  }));
+
+  const big = book.querySelector(".ig-big");
+  $$(".ig-gl button").forEach(b => ["pointerenter", "focus", "click"].forEach(ev => b.addEventListener(ev, () => { big.textContent = b.textContent; })));
+
+  const shirt = book.querySelector(".ig-shirt"), inks = $$(".ig-inks button");
+  inks.forEach(b => b.addEventListener("click", () => { shirt.style.setProperty("--ink", b.dataset.hex); press(inks, b); }));
+})();

@@ -217,7 +217,6 @@ button { font: inherit; color: inherit; }
   .menu.open { opacity: 1; transform: none; }
   .menu .navlist li { line-height: 1.12; opacity: 0; transform: translateY(10px); transition: opacity .4s ease, transform .5s var(--ease); }
   .menu.open .navlist li { opacity: 1; transform: none; }
-  .menu-ig { display: inline-block; margin-top: 1.2em; }
   body.menu-on { overflow: hidden; }
 
   .main { padding: calc(10 * var(--m)) var(--pad) 0; }
@@ -242,7 +241,14 @@ button { font: inherit; color: inherit; }
   .ph { cursor: default; }
 
   .home .side { display: none; }
-  .home .logo { padding: calc(14 * var(--m)) var(--pad) calc(10 * var(--m)); }
+  /* on load the wordmark sits in the middle of the screen; the bottom padding matches the
+     header's height (--head), so the centre is the screen's, not the space under the header */
+  .home { --head: calc(73.4 * var(--m)); }
+  .home .logo {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    height: calc(100vh - var(--head)); height: calc(100svh - var(--head));
+    padding: 0 var(--pad) var(--head);
+  }
   .field { height: auto; display: flex; flex-direction: column; gap: calc(34 * var(--m)); padding: calc(20 * var(--m)) var(--pad) 0; }
   .tile { position: relative; left: auto; top: auto; height: auto; aspect-ratio: var(--w) / var(--h); }
   .tile:nth-child(3n+1) { width: 64%; align-self: flex-start; }

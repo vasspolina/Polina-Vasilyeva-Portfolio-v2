@@ -3004,7 +3004,7 @@
     "src": "pratt/b090-992.webp",
     "w": 992,
     "h": 698,
-    "cap": "Prattfolio, alumni magazine"
+    "cap": "Prattfolio, Fall/Winter 2017, the cover. Merit winner, Society of Publication Designers 53"
    },
    {
     "src": "pratt/postcard-yellow-3600.webp",
@@ -3047,6 +3047,18 @@
     "w": 3600,
     "h": 1350,
     "cap": "SCPS Fall 2019 brochure, Artists and Leaders"
+   },
+   {
+    "src": "pratt/banner-campus-1500.webp",
+    "w": 1500,
+    "h": 1000,
+    "cap": "Pratt Shows Spring 2018, banner on the Brooklyn campus"
+   },
+   {
+    "src": "pratt/metropolis-ad-1800.webp",
+    "w": 1800,
+    "h": 2520,
+    "cap": "Pratt Shows: Design 2017, full-page ad for the Metropolis design guide"
    }
   ]
  },

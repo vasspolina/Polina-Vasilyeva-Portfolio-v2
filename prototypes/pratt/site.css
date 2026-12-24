@@ -61,14 +61,16 @@ p, h1, h2, figure { margin: 0; }
 
 /* ---------- stage + blob */
 .main { min-width: 0; position: sticky; top: 0; }
-.stage { padding: 0; }
+.stage { --gap: 3px; padding: var(--gap); container-type: inline-size; }
 .blob {
   position: relative; width: 100%;
-  aspect-ratio: 1716 / 1442; max-height: 100vh;
+  /* fills the window height, within limits so the lettering keeps its shape */
+  height: min(100vh - 2 * var(--gap), 96cqw);
 }
 .blob > .layer, .blob > .scroll { clip-path: url(#blob); -webkit-clip-path: url(#blob); }
 .outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .outline path { fill: none; stroke: var(--ink); stroke-width: 2.5px; }
+.outline .tall { display: none; }
 
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; transition: opacity .45s var(--ease); }
 .layer--photo { object-fit: contain; object-position: 50% 0; padding-top: 10.3%; background: var(--paper); }
@@ -111,35 +113,50 @@ p, h1, h2, figure { margin: 0; }
 
 /* ---------- mobile */
 @media (max-width: 767px) {
-  :root { --t-nav: 19px; --t-date: 13px; --t-sub: 12px; --pad: 16px; }
+  :root { --t-nav: 19px; --t-date: 13px; --t-sub: 12px; --pad: 16px; --bar: 59px; }
   .wrap { display: flex; flex-direction: column; align-items: stretch; }
   .side { display: contents; }
   .top {
     order: 1; position: sticky; top: 0; z-index: 5; background: var(--bg);
-    justify-content: space-between; align-items: center; padding: 12px var(--pad);
+    justify-content: space-between; align-items: center; padding: 0 var(--pad); height: var(--bar);
     border-bottom: var(--rule) solid var(--ink);
   }
   .logo img { width: 84px; }
   .menu-btn { display: block; font-size: 15px; letter-spacing: .12em; padding: 8px 0 8px 12px; }
-  .menu {
-    order: 2; position: fixed; top: 56px; left: 0; right: 0; z-index: 4; background: var(--bg);
-    max-height: 0; overflow: hidden; transition: max-height .35s var(--ease);
+  /* links, sorting and the show list all live behind MENU */
+  .drawer { order: 2; background: var(--bg); }
+  .js .drawer {
+    position: fixed; top: var(--bar); left: 0; right: 0; bottom: 0; z-index: 4;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    visibility: hidden; opacity: 0; transition: opacity .2s var(--ease), visibility .2s;
   }
-  .menu.open { max-height: 260px; border-bottom: var(--rule) solid var(--ink); }
+  .js .drawer::-webkit-scrollbar { display: none; }
+  .js .drawer.open { visibility: visible; opacity: 1; }
+  .menu-open body { overflow: hidden; }
   .menu ul { padding: 16px var(--pad) 18px; }
   .menu a { font-size: 26px; line-height: 1.15; }
   .main { order: 3; position: static; padding: 18px 12px 8px; }
-  .sort { order: 4; padding: 18px var(--pad) 16px; }
-  .shows { order: 5; }
+  .sort { padding: 18px var(--pad) 16px; }
   .row a { grid-template-columns: 1fr 86px; }
-  .blob { max-height: none; }
+
+  /* phones get their own, taller cutout, as in the original mobile screens;
+     the lettering is redrawn for it rather than stretched */
+  .stage { padding: 0; container-type: normal; }
+  .blob { height: auto; aspect-ratio: 553 / 829; }
+  .blob > .layer { clip-path: url(#blob-tall); -webkit-clip-path: url(#blob-tall); object-fit: cover; }
+  .outline .wide { display: none; }
+  .outline .tall { display: inline; }
+  .layer[data-layer="lockup"], .photo--lockup img { content: url(img/lockup-mobile.svg); }
+  .layer[data-layer="painting"] { content: url(img/painting-rect.webp); }
+  .layer--photo { padding-top: 0; }
 
   /* show page: photo keeps the cutout, text sits below */
-  .blob--page { aspect-ratio: auto; }
+  .blob.blob--page { aspect-ratio: auto; }
+  .photo--model img { object-position: 42% 50%; }
   .blob--page > .outline { display: none; }
   .blob--page .scroll { position: static; overflow: visible; clip-path: none; -webkit-clip-path: none; background: none; }
-  .photo { height: auto; aspect-ratio: 1716 / 1442; background: none; overflow: visible; }
-  .photo img { clip-path: url(#blob); -webkit-clip-path: url(#blob); }
+  .photo { height: auto; aspect-ratio: 553 / 829; background: none; overflow: visible; }
+  .photo img { clip-path: url(#blob-tall); -webkit-clip-path: url(#blob-tall); }
   .photo .outline { display: block; }
   .info { background: var(--paper); border: var(--rule) solid var(--ink); border-radius: 22px 4px 30px 8px; margin-top: 14px; padding: 18px 16px 20px; }
   .hl { font-size: 16px; }

@@ -1,6 +1,9 @@
 (function(){
   var g=document.querySelector('.giant'),gs=g&&g.querySelector('span');
-  function fit(){if(!gs||innerWidth<=768){if(g)g.style.fontSize='';return}g.style.fontSize='';var w=g.clientWidth,cur=parseFloat(getComputedStyle(g).fontSize);g.style.fontSize=(cur*w/gs.offsetWidth).toFixed(2)+'px'}
+  // on phones the letters themselves, not their side bearings, reach both margins
+  function fit(){if(!gs)return;g.style.fontSize='';var m=innerWidth<=768,cs=getComputedStyle(g.parentNode),cur=parseFloat(getComputedStyle(g).fontSize),
+    w=m?g.parentNode.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight):g.clientWidth;
+    g.style.fontSize=(cur*w/(gs.offsetWidth-(m?cur*.02:0))).toFixed(2)+'px'}
   fit();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
   var els=document.querySelectorAll('.rv');
   if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(function(e){e.classList.add('in')});return}

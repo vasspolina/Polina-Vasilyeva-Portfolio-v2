@@ -158,4 +158,5 @@ def html(r, ver):
   {icon}
   <div class="hb-foot"><p>© 2019 Haworth, Inc., Holland, Michigan. All rights reserved.</p></div>
 </div>
+<script src="{r}prototypes/haworth/infographics.js?v={ver}" defer></script>
 </section>"""

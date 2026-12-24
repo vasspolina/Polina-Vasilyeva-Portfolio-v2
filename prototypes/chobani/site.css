@@ -550,3 +550,10 @@ p{margin:0}
 }
 .heart,.badge-new,.stamp-lim{z-index:2}
 .tile .tx,.hero-c .tx,.ibanner.hero-imp .tx,.club .tx{text-shadow:0 1px 14px rgba(0,0,0,.22)}
+
+/* shown inside the portfolio page: the page's own pills replace the header and contents bar */
+.embed .hdr,.embed .menu,.embed .toc{display:none}
+.embed .lsec{scroll-margin-top:16px}
+.embed .lsec:first-of-type{padding-top:30px}
+.lsec>h2{gap:12px}
+.lsec>h2 span{text-align:right}

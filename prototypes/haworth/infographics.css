@@ -63,6 +63,8 @@
 .ig-pie .ig-list span{color:var(--ig-main)}
 .ig-pie .ig-list{display:grid;gap:18px}
 .ig-pie .ig-list .ig-k b{font-size:38px}
+.ig-time path.is-out{--p:9}
+.ig-time path[data-i]{transform:translate(calc(var(--x)*var(--p,0)*1px),calc(var(--y)*var(--p,0)*1px))}
 
 /* employee experience */
 .ig-experience ul{flex:1;display:grid;grid-template-rows:repeat(3,auto);align-content:space-between;gap:24px}
@@ -84,6 +86,29 @@
   .ig-js .ig-f:not(.is-in) .ig-area svg{transform:translateY(60%)}
   .ig-js .ig-f:not(.is-in) .is-v{stroke-dasharray:0 100}
   .ig-js .ig-f:not(.is-in) .ig-fan,.ig-js .ig-f:not(.is-in) .ig-pie svg{clip-path:inset(0 100% 0 0)}
+}
+
+/* infographics.js: when one is singled out the rest fades back; no slice steps out, so no gap reads as an outline */
+.is-live svg{overflow:visible}
+.ig-js .is-live .ig-fan,.ig-js .is-live .ig-pie svg{clip-path:none;touch-action:manipulation}
+.ig-time.is-live:not(.is-done) path.is-out,.ig-time.has-on path.is-out{--p:0}
+.has-on .ig-part:not(.is-on){opacity:.28}
+.is-live .ig-k.is-wait{opacity:0}
+.ig-building.is-strip .ig-col:first-child i{opacity:1;background:color-mix(in srgb,var(--c) 28%,transparent)}
+.ig-zone{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.is-live [role=button]:focus{outline:0}
+@media (prefers-reduced-motion:no-preference){
+  .is-live .ig-part{transition:opacity .2s}
+  .is-live path.ig-part{transition:transform .35s cubic-bezier(.2,.75,.1,1),opacity .2s}
+  .ig-js .is-live .ig-col i,.ig-js .is-live .ig-bar i{transition:transform .7s cubic-bezier(.2,.75,.1,1) var(--d,0s),opacity .2s,background-color .2s}
+  .ig-js .ig-benefits.is-live i{transition:transform .7s cubic-bezier(.2,.75,.1,1) var(--d,0s)}
+  .ig-js .ig-experience.is-live .is-v{transition:none}
+  /* figures follow their shapes in */
+  .is-live:not(.is-done) :is(.ig-top,.ig-col,.ig-benefits li,.ig-list) .ig-k{transition:opacity .4s calc(var(--d,0s) + .35s)}
+  .ig-costs.is-live:not(.is-done) .ig-list .ig-k{transition-delay:calc(var(--d) + .8s)}
+  :is(.ig-building,.ig-benefits,.ig-costs).is-live:not(.is-in) .ig-k{opacity:0}
+  .ig-costs.is-live svg{clip-path:inset(-2px 0);transition:clip-path .5s cubic-bezier(.4,0,.2,1) .6s}
+  .ig-costs.is-live:not(.is-in) svg{clip-path:inset(-2px 100% -2px 0)}
 }
 
 @media (max-width:900px){

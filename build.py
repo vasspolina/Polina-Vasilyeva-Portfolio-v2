@@ -7,6 +7,9 @@ Images are copied from <src>/assets at three widths: thumb, slide, cover.
 """
 import json, os, re, shutil, sys, html, argparse, importlib.util, time
 import furniture_guide  # the digitised brand guidelines on the Furniture.com page
+import van_guide  # the live brand book on the Van Meekren page
+import indoor_guide  # the interactive brand book on the Indoor Plant Care page
+import verizon_guide  # the digitised, animated design guidelines on the Verizon page
 import haworth_brief  # the short native guidelines section on the Haworth page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
@@ -301,8 +304,9 @@ def R(a, b): return list(range(a, b + 1))
 VZ_RETAIL_DECK = R(39, 55) + [x for x in R(69, 94) if x not in (88, 91)]
 SECTIONS = {
     "verizon": [("Digital", [1, 2, 7, 34, 88, 91]), ("Retail banners and pricing", R(3, 6) + [95] + R(8, 12) + [60, 65, 67, 13, 14]),
-                ("The checkmark", [0] + R(15, 24)), ("Typography", R(25, 29)),
-                ("Diagrid, network and colour", R(30, 33) + R(35, 38)), ("Retail SEM, strategy and future state", VZ_RETAIL_DECK),
+                ("The checkmark", [0]),
+                # the guideline slides (figs 15 to 38) are rebuilt live in verizon_guide.py
+                ("Design guidelines", "vguide"), ("Retail SEM, strategy and future state", VZ_RETAIL_DECK),
                 ("The Ultra campaign in store", R(56, 59), "deck",
                  "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible "
                  "and follows the brand guidelines.")],
@@ -315,22 +319,24 @@ SECTIONS = {
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
                        ("Stores and story cards", [60, 61] + R(63, 68) + [72, 73, 74, 70])],
-    "furniture": [("Website", "site"), ("Brand guidelines", "fguide"), ("Campaign", [0, 5, 6]), ("Social media", "fwork")],
+    "furniture": [("Website", "site"), ("Brand guidelines", "fguide"), ("Campaign and social media", "fwork")],
     "florida-blue": [("Loom, the concept", [0, 11, 7, 8]), ("Health Hub", [1, 2, 3, 4, 6, 13]),
                      ("Promise Card", [10]), ("Voice and sentiment", [9, 12, 14, 15]), ("Marketing site", [5])],
     "compass": [("Digital and data", R(2, 5)), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
     "wsj": [("Subscription offers", [0, 1, 2, 3, 6, 7, 9, 10, 15]), ("Podcasts and email", [4, 5, 8, 11, 12, 13, 14])],
-    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("Identity", R(2, 5)),
+    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", R(2, 5)),
                    ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
     "clinique": [("Product", R(0, 2)), ("Online store", [3, 4]), ("Campaign", R(5, 7))],
-    "chobani": [("Website", "site"), ("Website", []), ("Design library", []),
+    # the website screens repeat the live prototype, so that group of slides is left out ("hide");
+    # the design library is its own live section (the prototype's library.html), not slides
+    "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "live", "library.html"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Website screens", [0, 1, 2]), ("Video", [3, 4]), ("Print", R(5, 12))],
+    "pratt": [("Website", "site"), ("Identity and campaign", [13] + R(6, 11)), ("Video", [3, 4]), ("Publications and advertising", [5, 12, 14])],
     "bts-advocaten": [("Website", "site"), ("Identity", [0]), ("Business cards", [1, 2], "row-small")],
-    "van-meekren": [("Website", "site"), ("Identity", [0, 1]), ("Website screens", R(2, 7))],
-    "indoor-plant-care": [("Website", "site"), ("Identity", R(0, 4)), ("Website screens", [5])],
-    "sasha-sedelnikov": [("Poster series", R(0, 5), "row",
+    "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
+    "indoor-plant-care": [("Website", "site"), ("Brand book", "iguide")],
+    "sasha-sedelnikov": [("Poster series", R(0, 5), "row-70",
         "A poster series for the show that takes part in the exhibition itself, out on the city streets. "
         "The citizens on the posters are the participants of the show, in the pictures that hang in it, "
         "so the campaign works as a preview of the exhibition.")],
@@ -352,13 +358,15 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"verizon": {61, 62, 63, 64, 66, 68}, "bts-advocaten": set(R(3, 6)), "alexander-wang": {14, 15, 51, 57, 58},  # 57, 58: the vault screens, now the live prototype
+DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(3, 6)), "alexander-wang": {14, 15, 51, 57, 58},  # 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": {0, 1, 13, 14, 15, 16},
+        # the website screens are the live prototype
+        "pratt": {0, 1, 2}, "van-meekren": set(R(0, 7)), "indoor-plant-care": set(R(0, 5)),
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
-        "furniture": set(R(1, 4)) | set(R(7, 36)),
+        "furniture": set(R(0, 36)),
         # the opening title repeats the first minute of the CoLab motion piece
         "haworth": {19} | set(R(21, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
@@ -396,7 +404,7 @@ def media_tag(f, r, n, sizes):
             f'alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">')
 
 # Runs of pieces shown as one slideshow frame inside the stacked layout, by figure index.
-SHOWS = {"verizon": [list(range(30, 34)) + list(range(35, 39)), VZ_RETAIL_DECK],
+SHOWS = {"verizon": [VZ_RETAIL_DECK],
          "alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17, 20]],
          # Haworth's research slides from the strategy deck click through as one deck
          "haworth": [[16, 17, 18]]}
@@ -421,7 +429,7 @@ ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 72), ("alexander-wang", 7
 # Rows drawn a little smaller than the column, by the first figure index of the row.
 SMALLROW = {("alexander-wang", 29)}
 # Pieces that run edge to edge across their row: no grey ground, no padding.
-BLEED = {("alexander-wang", 46), ("alexander-wang", 71), ("furniture", 0), ("furniture", 5), ("furniture", 6)}
+BLEED = {("alexander-wang", 46), ("alexander-wang", 71)}
 # Rows drawn at a share of the column's width, by the first figure index of the row: the Hall of Fame
 # invites 30% under their old size (the 1:1 pair frame already takes 20% off), the CoLab film 20% smaller.
 SCALE = {("haworth", 11): .875, ("haworth", 20): .8}
@@ -557,6 +565,17 @@ def duo_html(figs, row, scale, r):
     return (f'<figure class="piece duo" style="--s:{scale};--ar:{ar:.4f};--n:{len(figs)}">'
             f'<div class="duo-ground">{imgs}</div><figcaption>{esc(cap)}</figcaption></figure>')
 
+# The swipe dots printed on Sasha's posters, redrawn live over the print so the blue one swipes along:
+# left edge, run width, dot size and centre line in % of the poster, the printed position, the grey.
+SWIPE = {("sasha-sedelnikov", k): (38.740, 18.187, 2.366, 94.866, 1, "#6f6f6f") for k in (0, 2, 3, 4, 5)}
+SWIPE[("sasha-sedelnikov", 1)] = (41.292, 13.746, 1.752, 95.923, 0, "#818181")
+
+def swipe(media, slug, k):
+    if (slug, k) not in SWIPE: return media
+    x, w, d, y, at, grey = SWIPE[(slug, k)]
+    return (f'<span class="poster">{media}<span class="swipe" aria-hidden="true" style="--x:{x}%;--w:{w}%;--y:{y}%;--d:{100 * d / w:.3f}%;'
+            f'--step:{(100 - 100 * d / w) / 5:.3f}%;--at:{at};--grey:{grey}">' + "<i></i>" * 6 + "<b></b></span></span>")
+
 def flow_html(title, figs, idx, slug, r, kind, note):
     if kind == "duo":
         rows, plain, by, k = DUO.get(slug, {}), [], dict(zip(idx, figs)), 0
@@ -579,19 +598,23 @@ def flow_html(title, figs, idx, slug, r, kind, note):
         flush()
         return (f'<section class="sec flow flow-duo"><h2 class="sec-h">{esc(title)}</h2>'
                 + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + "".join(blocks) + "</section>")
-    cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair"}[kind]
-    sizes = {"row": "(max-width: 900px) 100vw, 34vw", "row-small": "(max-width: 900px) 82vw, 28vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
+    cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "row-70": "flow-row flow-row-70", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair"}[kind]
+    sizes = {"row": "(max-width: 900px) 100vw, 34vw", "row-small": "(max-width: 900px) 82vw, 28vw", "row-70": "(max-width: 900px) 70vw, 30vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
              "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw"}[kind]
-    items = "".join(f'<figure class="piece{" is-small" if (slug, k) in SMALL else ""}">' + media_tag(f, r, 2, sizes)
+    items = "".join(f'<figure class="piece{" is-small" if (slug, k) in SMALL else ""}">' + swipe(media_tag(f, r, 2, sizes), slug, k)
                     + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for k, f in zip(idx, figs))
     return (f'<section class="sec flow {cls}"><h2 class="sec-h">{esc(title)}</h2>'
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + f'<div class="flow-items">{items}</div></section>')
 
 # prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
-SITE_TALL = {"lenka-ilic", "furniture"}
+SITE_TALL = {"lenka-ilic", "pratt", "furniture", "indoor-plant-care", "van-meekren", "bts-advocaten"}
 # prototypes whose phone opens on another page than the browser, so the two never show the same pictures
 SITE_PHONE = {"furniture": "sofa.html"}
 
+# Projects whose photos carry no visible text; the descriptions stay as alt text.
+NO_CAPTIONS = {"lenka-ilic"}
+# Projects whose own website already says what they are, so the page does not repeat it.
+NO_OVERVIEW = {"indoor-plant-care"}
 # Projects whose page opens on the client's wordmark, set live in its own typeface, on white.
 LOGO_HERO = {"lenka-ilic": ("Lenka Ilic", "prototypes/lenka-ilic/fonts/Roobert-Regular.woff2")}
 
@@ -611,11 +634,16 @@ def cards_html(slug, title, r):
             f'<div class="stack-row stack-full"><figure class="stack-item"><div class="stack-frame bcards">{items}</div>'
             f'<figcaption>{esc(title)}</figcaption></figure></div></section>')
 
+LIB_PARTS = [("color", "Color"), ("type", "Typography"), ("buttons", "Buttons"), ("cards", "Cards"), ("controls", "Controls"), ("foundations", "Foundations"), ("modules", "Modules")]
 def site_html(slug, name, r, page="index.html", heading="Website, live prototype", what="website prototype"):
     pdir = os.path.join(OUT, "prototypes", slug)
     if not os.path.exists(os.path.join(pdir, page)): return ""
     extra = ""
-    if page == "index.html" and os.path.exists(os.path.join(pdir, "library.html")):
+    own_lib = any(len(x) > 3 and x[3] == "library.html" for x in SECTIONS.get(slug, []))
+    if page == "library.html":
+        # pills jump the live library to one of its parts
+        extra = "".join(f'<button type="button" class="pill-btn" data-jump="{k}">{v}</button>' for k, v in LIB_PARTS)
+    if page == "index.html" and not own_lib and os.path.exists(os.path.join(pdir, "library.html")):
         extra = '<button type="button" class="pill-btn" data-page="library.html" aria-pressed="false">Design library</button>'
     src = f"{r}prototypes/{slug}/{page}"
     tall = " site-tall" if slug in SITE_TALL else ""
@@ -717,7 +745,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "fguide", "fwork") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "fguide", "fwork", "iguide", "mguide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -727,12 +755,19 @@ for i, p in enumerate(P):
         note = s[3] if len(s) > 3 else ""
         if idx == "site":
             out.append(site_html(p["slug"], p["name"], r)); continue
+        if kind == "hide": continue
         if kind == "live":
             out.append(site_html(p["slug"], p["name"], r, note, f"{title}, live prototype", f"{title.lower()} prototype")); continue
         if idx == "guide":
-            out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
+            out.append(site_html(p["slug"], p["name"], r, "book.html", title, "brand guidelines")); continue
         if idx == "brief":
             out.append(haworth_brief.html(r, VER)); continue
+        if idx == "vguide":
+            out.append(verizon_guide.html(r, VER)); continue
+        if idx == "mguide":
+            out.append(van_guide.html(r, VER)); continue
+        if idx == "iguide":
+            out.append(indoor_guide.html(r, VER)); continue
         if idx == "fguide":
             out.append(furniture_guide.html(r, VER)); continue
         if idx == "fwork":
@@ -749,11 +784,13 @@ for i, p in enumerate(P):
     sub = role or meta_parts[-1]
     items = "".join(f"<li>{esc(x)}</li>" for x in p["desc"])
     overview = (f'<section class="sec overview"><div class="overview-head"><h2 class="sec-h">Overview</h2>'
-                f'<p class="overview-sub">{esc(sub)}</p></div><ul class="overview-body">{items}</ul></section>') if p["desc"] else ""
+                f'<p class="overview-sub">{esc(sub)}</p></div><ul class="overview-body{" is-one" if len(p["desc"]) == 1 else ""}">{items}</ul></section>') if p["desc"] and p["slug"] not in NO_OVERVIEW else ""
     # Overview sits after the first piece of work, the way the case study opens on the work itself.
     # (a site prototype followed by its business cards counts as that first piece)
     lead = 2 if len(secs) > 1 and secs[0][1] == "site" and secs[1][1] == "cards" else 1
     body = out[:lead] + [overview] + out[lead:]
+    if p["slug"] in NO_CAPTIONS:
+        body = [re.sub(r"<figcaption>.*?</figcaption>", "", o) for o in body]
     services = "".join(f"<li>{esc(TAGNAME.get(t, t))}</li>" for t in p["tags"])
     h1 = f'<h1 class="display case-h">{esc(p["name"])},<br><span>{esc(meta_parts[-1])}</span></h1>'
     if p["slug"] in LOGO_HERO:

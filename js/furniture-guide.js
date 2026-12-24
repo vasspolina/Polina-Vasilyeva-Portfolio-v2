@@ -1,4 +1,4 @@
-/* Furniture.com brand guidelines: one-time reveals, the dot-matrix mark, copy a colour, mark into icons. */
+/* Furniture.com brand guidelines: one-time reveals, the dot-matrix mark, mark into icons, stories to tap through, campaign pieces to enlarge. */
 (() => {
   const site = document.querySelector(".fg-site");
   if (!site) return;
@@ -71,9 +71,24 @@
     c.parentElement.addEventListener("pointerleave", () => { want = 0; ask(); });
   }
 
-  const say = site.querySelector(".fg-say");
-  $$(".fg-sw").forEach(b => b.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(b.dataset.hex); say.textContent = b.dataset.hex + " copied."; } catch { say.textContent = b.dataset.hex; }
-  }));
   $$(".fg-disc").forEach(b => b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
+
+  /* social stories: swipe, tap the screen, use the dots or the arrow keys */
+  document.querySelectorAll(".fw-story").forEach(st => {
+    const s = st.querySelector(".fw-screen"), dots = [...st.querySelectorAll(".fw-dots button")], n = dots.length; let at = 0;
+    const go = i => s.scrollTo({ left: ((i + n) % n) * s.clientWidth, behavior: still ? "auto" : "smooth" });
+    s.addEventListener("scroll", () => { const i = Math.round(s.scrollLeft / s.clientWidth); if (i === at) return; at = i; dots.forEach((d, k) => k === i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")); }, { passive: true });
+    s.addEventListener("click", () => go(at + 1));
+    s.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1, Enter: 1, " ": 1 }[e.key]; if (d) { e.preventDefault(); go(at + d); } });
+    dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
+  });
+
+  /* campaign pieces open large; arrow keys move between them, a click closes */
+  const big = document.querySelector(".fw-big"), all = [...document.querySelectorAll(".fw-promo")]; let cur = 0;
+  if (big) {
+    const pic = big.querySelector("img"), show = i => { cur = (i + all.length) % all.length; pic.src = all[cur].dataset.full; pic.alt = all[cur].querySelector("img").alt; };
+    all.forEach((b, i) => b.addEventListener("click", () => { show(i); big.showModal(); }));
+    big.addEventListener("click", () => big.close());
+    big.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); show(cur + d); } });
+  }
 })();

@@ -1,0 +1,71 @@
+/* Van Meekren Advocatuur brand book: the website's pale blue page, navy type, red rules. Complete without JS. */
+@font-face { font-family: "VG Serif"; src: url("../prototypes/van-meekren/fonts/PPEditorialNew-Ultralight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "VG Sans"; src: url("../prototypes/van-meekren/fonts/PPTelegraf-Light.woff2") format("woff2"); font-display: swap; }
+.vg-book { --navy: #002e6d; --red: #b32a1c; --serif: "VG Serif", "Times New Roman", serif; --sans: "VG Sans", "Helvetica Neue", Arial, sans-serif;
+  background: #e8f0fe; color: var(--navy); border-radius: 4px; padding: 0 clamp(18px, 2.6vw, 38px);
+  font: 400 20px/1.24 var(--sans); letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+:where(.vg-book) :where(h3, p) { margin: 0; font-weight: 400; font-size: inherit; }
+:where(.vg-book) button { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.vg-book :focus-visible { outline: 2px solid #0e1adf; outline-offset: 3px; }
+.vg-s { font-family: var(--serif); }
+/* chapters: the title in the left column, as the website's side column, a red rule between them */
+.vg-ch { display: grid; grid-template-columns: 1fr 3fr; gap: 12px; padding: 22px 0 clamp(48px, 6vw, 90px); }
+.vg-ch + .vg-ch { border-top: 1.5px solid var(--red); }
+.vg-ch > h3 { font: 400 30px/1.05 var(--serif); }
+.vg-body { min-width: 0; }
+
+/* logo: two lines, one width, serif over sans */
+.vg-stage { container-type: inline-size; display: grid; place-items: center; aspect-ratio: 1600 / 762; border-radius: 3px; background: #e8f0fe; box-shadow: inset 0 0 0 1px rgba(0, 46, 109, .14); transition: background .4s; }
+.vg-stage[data-g="white"] { background: #fff; }
+.vg-word span, .vg-logo span { display: block; white-space: nowrap; }
+.vg-word .vg-s { font-size: 10.07cqw; line-height: 1; }
+.vg-word .vg-a { font-size: 9.71cqw; line-height: 1; margin-top: .9cqw; color: var(--red); }
+.vg-pick { display: flex; gap: 22px; padding-top: 14px; }
+.vg-pick button { padding: 6px 0; opacity: .45; transition: opacity .3s; }
+.vg-pick button:is([aria-pressed="true"], :hover) { opacity: 1; }
+
+/* colour */
+.vg-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.vg-c { aspect-ratio: 3 / 4; border-radius: 3px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: #e8f0fe; }
+.vg-c:first-child { color: var(--navy); box-shadow: inset 0 0 0 1px rgba(0, 46, 109, .14); }
+.vg-say { padding-top: 14px; }
+
+/* type: a line to retype and resize, then every glyph */
+.vg-face + .vg-face { margin-top: clamp(48px, 6vw, 90px); }
+.is-serif { font-family: var(--serif); } .vg-face :is(.vg-name, .vg-size) { font-family: var(--sans); }
+.vg-try { --k: 1; font-size: calc(clamp(56px, 12.4vw, 190px) * var(--k)); line-height: 1.02; letter-spacing: -.01em; padding: .12em 0 .16em; overflow-wrap: anywhere; outline: 0; cursor: text; }
+.is-sans .vg-try { color: var(--red); }
+.vg-try:focus-visible { outline: 0; box-shadow: 0 1.5px 0 #0e1adf; }
+.vg-size { display: flex; align-items: center; gap: 14px; max-width: 320px; }
+.vg-size input { flex: 1; accent-color: #002e6d; }
+.vg-spec { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: center; margin-top: 26px; }
+.vg-big { font-size: clamp(120px, 19vw, 300px); line-height: 1; text-align: center; }
+.vg-gl { display: grid; grid-template-columns: repeat(13, 1fr); font-size: clamp(20px, 2.3vw, 34px); }
+.vg-gl button { padding: .26em 0; text-align: center; transition: opacity .2s; }
+.vg-gl:hover button:not(:hover) { opacity: .3; }
+
+/* business card: the portfolio's one card size (--bcard, css/site.css) */
+.vg-desk { display: grid; place-items: center; padding: clamp(36px, 6vw, 90px) 0; border-radius: 3px; background: #dbe5f8; }
+.vg-card { container-type: inline-size; position: relative; width: var(--bcard, 340px); aspect-ratio: 992 / 650; background: #fff; border-radius: 1.5px;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 1px 1px rgba(0,0,0,.07), 0 6px 14px -8px rgba(0,0,0,.22); }
+.vg-card p { position: absolute; }
+.vg-logo { left: 7.26cqw; top: 7.7cqw; }
+.vg-logo .vg-s { font-size: 5.75cqw; line-height: 5.75cqw; }
+.vg-logo .vg-a { font-size: 5.5cqw; line-height: 5.75cqw; color: var(--red); }
+.vg-who { right: 7.26cqw; bottom: 5.3cqw; text-align: right; font-size: 5.5cqw; }
+.vg-who > span { display: block; white-space: nowrap; line-height: 5.45cqw; }
+.vg-who .vg-s { font-size: 5.8cqw; }
+.vg-r { color: #cf3f2e; }
+
+@media (max-width: 900px) {
+  .vg-book { font-size: 18px; }
+  .vg-ch { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .vg-ch > h3 { font-size: 26px; }
+  .vg-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vg-c { aspect-ratio: 4 / 3; }
+  .vg-spec { grid-template-columns: minmax(0, 1fr); }
+  .vg-big { font-size: 50vw; }
+  .vg-gl { grid-template-columns: repeat(8, 1fr); font-size: 24px; }
+  .vg-gl button { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { .vg-book * { transition: none !important; } }

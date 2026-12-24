@@ -169,6 +169,16 @@
       lib.setAttribute("aria-pressed", on); lib.classList.toggle("is-on", on);
       ifrs.forEach(f => f.src = on ? f.dataset.home.replace(/index\.html$/, lib.dataset.page) : f.dataset.home);
     });
+    // a live library: each pill scrolls both frames to that part
+    const jumps = $$("[data-jump]", site);
+    jumps.forEach(j => j.addEventListener("click", () => {
+      jumps.forEach(x => x.classList.toggle("is-on", x === j));
+      ifrs.forEach(f => { try {
+        // scroll the frame itself: scrollIntoView would drag the portfolio page along
+        const w = f.contentWindow, el = f.contentDocument.getElementById(j.dataset.jump);
+        w.scrollTo({ top: el.getBoundingClientRect().top + w.scrollY - 16, behavior: reduced ? "auto" : "smooth" });
+      } catch (e) { f.src = f.dataset.home + "#" + j.dataset.jump; } });
+    }));
     addEventListener("resize", fit); fit();
   });
 

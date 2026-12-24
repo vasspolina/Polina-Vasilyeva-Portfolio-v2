@@ -72,20 +72,20 @@ def costs():
 
 
 def time():
+    # every slice is drawn from the center; --x and --y point outwards, and the stylesheet moves the one that stands out
     d = [(7.6, "Outdoor", "--ig-green"), (1.8, "Bar/Restaurant", "--ig-m1"), (5.4, "Office/Factory", "--ig-m2"), (5.5, "Vehicle", "--ig-m3"), (11, "Other indoor location", "--ig-m4"), (68.7, "In residence", "--ig-main")]
     a, svg = 90, ""
     for n, (v, _, c) in enumerate(d):
         b = a - v * 3.6
-        if n == 0:
-            m = math.radians((a + b) / 2)
-            svg += f'<path class="is-out" d="{_sector(round(9 * math.cos(m), 2), round(-9 * math.sin(m), 2), 100, a, b)}" style="fill:var({c})"/>'
-        else:
-            svg += f'<path d="{_sector(0, 0, 100, a, b)}" style="fill:var({c})"/>'
+        m = math.radians((a + b) / 2)
+        svg += (f'<path{" class=is-out" if n == 0 else ""} data-i="{n}" data-v="{v}" d="{_sector(0, 0, 100, a, b)}" '
+                f'style="fill:var({c});--x:{math.cos(m):.3f};--y:{-math.sin(m):.3f}"/>')
         a = b
-    keys = "".join(_num(f"{v:g}%", l, c) for v, l, c in d[1:])
+    key = lambda i, v, l, c="": _num(v, l, c).replace('class="ig-k"', f'class="ig-k" data-i="{i}"', 1)
+    keys = "".join(key(n, f"{v:g}%", l, c) for n, (v, l, c) in enumerate(d) if n)
     return _fig("time", "Time Spent Indoors VS Outdoor", "Source: National Human Activity Pattern Survey",
-                f'<div class="ig-pie"><div>{_num("7.6%", "Outdoor", "--ig-green")}<svg viewBox="-102 -112 204 214" aria-hidden="true">{svg}</svg></div>'
-                f'<div class="ig-list">{_num("92.4%", "Indoor")}{keys}</div></div>')
+                f'<div class="ig-pie"><div>{key(0, "7.6%", "Outdoor", "--ig-green")}<svg viewBox="-102 -112 204 214" aria-hidden="true">{svg}</svg></div>'
+                f'<div class="ig-list">{key("in", "92.4%", "Indoor")}{keys}</div></div>')
 
 
 def experience():
