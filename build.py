@@ -309,7 +309,7 @@ SECTIONS = {
     "alexander-wang": [("Identity and packaging", R(0, 4) + R(7, 11)), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
                        ("Campaigns, social and out of home", R(21, 31)),
                        ("Flagship installations and animation", [32, 71] + R(33, 47)),
-                       ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78, 57, 58]),
+                       ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
                        ("Stores and story cards", [60, 61] + R(63, 68) + [72, 73, 74, 70])],
     "furniture": [("Campaign", [0, 1, 5, 6]), ("Website", R(7, 10) + R(19, 23)), ("Mobile", [2, 3, 4]),
@@ -350,7 +350,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"verizon": {61, 62, 63, 64, 66, 68}, "bts-advocaten": set(R(3, 6)), "alexander-wang": {14, 15, 51},
+DROP = {"verizon": {61, 62, 63, 64, 66, 68}, "bts-advocaten": set(R(3, 6)), "alexander-wang": {14, 15, 51, 57, 58},  # 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": {0, 1, 13, 14, 15, 16},
