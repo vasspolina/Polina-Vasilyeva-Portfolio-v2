@@ -1,0 +1,35 @@
+/* Verizon Retail Design System: six themes, one row each. Builds on css/verizon-guide.css. */
+.vr-defs{position:absolute}
+.vr-theme{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);gap:clamp(20px,2.4vw,40px);padding:clamp(40px,5vw,80px) var(--vp)}
+.vr-theme+.vr-theme{position:relative}
+.vr-theme+.vr-theme::before{content:"";position:absolute;inset:0 var(--vp) auto;height:2px;background:radial-gradient(circle,#000 1px,transparent 1.2px) 0 0/10px 2px repeat-x}
+.vr h3{font-weight:700;font-size:clamp(26px,2.6vw,42px);line-height:1;letter-spacing:-.02em;color:#f00}
+.vr-theme ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,3.4vw,56px) clamp(16px,1.8vw,28px)}
+.vr li{display:flex;flex-direction:column}
+.vr .is-wide{grid-column:span 2}
+.vr h4{font-weight:700;font-size:clamp(17px,1.4vw,22px);line-height:1.04;letter-spacing:-.012em;margin-bottom:12px}
+.vr-tile{display:block;box-sizing:border-box;width:100%;aspect-ratio:540/231;border-radius:3px;overflow:hidden}
+.vr-tile text{font-family:"VZ NHG","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:-.02em}
+.vr-pic{display:grid;place-items:center}
+.vr-pic img{display:block;width:68%;height:auto}
+.vr-pic.is-framed img{box-sizing:border-box;width:79%}
+.vr-say{display:grid;place-items:center;container-type:inline-size;text-align:center}
+.vr .vr-say p{font-weight:700;font-size:7.2cqw;line-height:.98;letter-spacing:-.02em}
+.vr .vr-table{display:grid;flex:1;gap:24px 12px;align-content:start;aspect-ratio:auto;padding:18px;font-size:15px;line-height:1.2;min-height:160px}
+.vr-table.is-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 12px}
+.vr-table.is-3{grid-template-columns:repeat(3,auto)}
+.vr-table.is-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vr-table dt{font-weight:700;margin-bottom:8px}
+.vr-table dd{color:#5c6063}
+.vr-table dd+dd{margin-top:1.2em}
+@media(max-width:1000px){
+  .vr-theme{grid-template-columns:minmax(0,1fr)}
+  .vr-theme ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .vr-theme ul{grid-template-columns:minmax(0,1fr)}
+  .vr .is-wide{grid-column:auto}
+  .vr-table.is-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+}
+/* the two swatch tiles keep their gray: here it is the color being shown, and the white dot needs it */
+.vr-theme:first-of-type li:nth-child(-n+2) .vr-tile{background:#efefef}

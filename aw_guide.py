@@ -60,7 +60,7 @@ def html(r, ver):
         ("white", "amark", "The letter a over bodywear, red over blue"), ("red", "amark-white", "The letter a over bodywear, white on red"), ("blue", "amark-white", "The letter a over bodywear, white on blue"),
         ("white", "lockup-red", "alexanderwang bodywear logo, all red"), ("white", "lockup-blue", "alexanderwang bodywear logo, all blue"), ("black", "lockup-white", "alexanderwang bodywear logo, white on black"),
         ("white", "amark-red", "The letter a over bodywear, all red"), ("white", "amark-blue", "The letter a over bodywear, all blue"), ("black", "amark-white", "The letter a over bodywear, white on black"),
-        ("white", "bodywear", "The word bodywear on its own, red"), ("white", "bodywear-blue", "The word bodywear on its own, blue"), ("wall", "wall", "The logo repeated on a diagonal over white")))
+        ("white", "bodywear", "The word bodywear on its own, red"), ("white", "bodywear-blue", "The word bodywear on its own, blue"), ("wall", "wall", "Wallpaper: the logo and the letter a over bodywear in black, alternating like a chessboard")))
     cols = "".join(f'<button type="button" class="aw-c" style="--c:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><i></i><b>{n}</b><span>{h}</span></button>' for n, h in COLORS)
     weights = "".join(f'<button type="button" data-w="{w}" aria-pressed="{"true" if w == 700 else "false"}" style="font-weight:{w}">{n}</button>' for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
     slog = "".join(svg(r, f"slogan-{i + 1}", t) for i, t in enumerate(("New Classics to Live In", "All Day Every Day!", "Treat Your Body Right!")))

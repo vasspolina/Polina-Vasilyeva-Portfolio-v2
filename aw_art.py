@@ -453,7 +453,8 @@ def assets(d):
         put("bodywear" + n, "0 0 1000 135", bodywear(500, 104, 1000, a))
     for n, c in (("white", "#fff"), ("black", "#000"), ("red", RED), ("blue", BLUE)): put("wordmark-" + n, "0 0 1000 98", wordmark(500, 74, 1000, c))
     put("facade", "50 520 1700 500", facade())
-    put("wall", "0 0 1200 800", f'<defs><g id="l">{lockup(0, -25, 260)}</g></defs><path fill="#fff" d="M0 0h1200v800H0z"/>' + "".join(f'<use href="#l" transform="translate({i * 300} {60 + j * 226 + (i % 2) * 113}) rotate(-52)"/>' for i in range(5) for j in range(-1, 4)))
+    # wallpaper: the two logos in black, taking turns square by square like a chessboard
+    put("wall", "0 0 1200 800", f'<defs><g id="l">{lockup(0, -24.7, 250, "#000", "#000")}</g><g id="a">{amark(0, -70, 120, "#000", "#000")}</g></defs><path fill="#fff" d="M0 0h1200v800H0z"/>' + "".join(f'<use href="#{"la"[(i + j) % 2]}" x="{150 + i * 300}" y="{100 + j * 200}"/>' for i in range(4) for j in range(4)))
     for g in SPLIT:
         k = "brick" if "bralette" in g else "box" if ("tank" in g or "crew" in g) else "carton"
         fn, w, h = {"brick": (front_brick, 545, 650), "box": (front_box, 825, 975), "carton": (front_carton, 375, 775)}[k]
