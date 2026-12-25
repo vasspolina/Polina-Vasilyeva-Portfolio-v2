@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); IN = os.path.join(H, "../out"); WEB = os.path.join(H, "../../assets/alexander-wang/guide")
-SET = ("bralette-white", "brief-white", "brief-black", "bra-grey", "bike-black", "tank-black", "bra-black", "scoop-black")
+SET = ("bralette-white", "bralette-black", "brief-white", "brief-black", "bra-grey", "bike-black", "tank-black", "bra-black", "scoop-black")
 def load(n): return cv2.imread(os.path.join(IN, f"aw-wear-{n}.png"))
 def make(n):
     a, m = load(n), load(n + "-mask").astype(np.float32) / 255

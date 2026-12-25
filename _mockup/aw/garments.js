@@ -60,7 +60,7 @@ async function elastic(w,h,k,o){const px=2600,s=px/w,H=Math.round(h*s),word=(awa
   return new T.MeshPhysicalMaterial({map,normalMap:nor,normalScale:new T.Vector2(.75,.75),roughness:.88,sheen:.3,sheenRoughness:.55,sheenColor:new T.Color(o.dark?'#8c8c8e':'#ffffff'),side:T.DoubleSide})}
 function marl(){const n=1024;let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647;return canvasTex(n,n,c=>{c.fillStyle='#d9dce0';c.fillRect(0,0,n,n);for(let i=0;i<26000;i++){const x=r()*n,y=r()*n,l=14+r()*34,a=1.5708+(r()-.5)*.5,v=r();c.strokeStyle=v<.42?`rgba(138,144,154,${.25+r()*.3})`:`rgba(240,242,245,${.3+r()*.35})`;c.lineWidth=1.4+r()*2.2;for(const dx of[0,-n])for(const dy of[0,-n]){if(dx&&x<n-30||dy&&y<n-30)continue;c.beginPath();c.moveTo(x+dx,y+dy);c.lineTo(x+dx+l*Math.cos(a),y+dy+l*Math.sin(a));c.stroke()}}},1)}
 
-async function bralette(){const G=new Garment(608,316,9),mat=fabric(WHITE),tr=fabric('#ecebe8',{n:.24,plain:1}),k=G.k,arc=x=>-8*(1-(x/296)**2),L=[];for(let i=0;i<=60;i++)L.push(lerp(296,-296,i/60));
+async function bralette(dark){const G=new Garment(608,316,9),mat=fabric(dark?BLACK:WHITE,{dark}),tr=fabric(dark?'#29292a':'#ecebe8',{dark,n:.24,plain:1}),k=G.k,arc=x=>-8*(1-(x/296)**2),L=[];for(let i=0;i<=60;i++)L.push(lerp(296,-296,i/60));
   const neck=spline([[208,50],[203,100],[192,150],[170,212],[138,268],[100,318],[58,361],[20,396],[0,412]]),arm=spline([[260,50],[259,120],[260,190],[264,250],[273,310],[288,368],[303,410]]),side=spline([[303,410],[302,440],[298,480],[295,520]]);
   const bk=spline([[208,50],[198,110],[182,170],[160,226],[136,272],[110,310]]),bp=[...bk,[245,330],[257,200],[258,50]];
   for(const q of[bp,mir(bp)]){const H=G.height(q,{base:2,vol:1,slub:.8});G.piece(q,H,mat,G.knit())}
@@ -69,6 +69,7 @@ async function bralette(){const G=new Garment(608,316,9),mat=fabric(WHITE),tr=fa
   const H=G.height(P,{seams:cups,add:(x,y)=>8*Math.exp(-(((Math.abs(x)-180)/90)**2)-(((y-415)/85)**2))+.8*Math.sin(x*.16+3*G.f(x*.02,7))*Math.exp(-Math.max(0,arc(x)+508-y)/24),folds:[[[-235,300],[-190,490],12,3.4,6],[[236,300],[186,492],12,3.6,-6],[[-280,400],[-236,500],10,3,3],[[282,400],[240,500],10,3.2,-3],[[-30,430],[-60,500],11,2.4,3],[[32,430],[66,500],11,2.6,-3],[[-232,70],[-226,260],9,1.6,3],[[232,70],[226,260],9,1.6,-3]]});
   G.piece(P,H,mat,G.knit());for(const c of cups.slice(0,2))G.sew(c,H,[-4.5,4.5]);G.sew(cups[2],H,[-4.5,4.5]);
   for(const q of[1,-1]){const vn=[...neck,[-16,427]];G.trim(q>0?vn:vn.map(([x,y])=>[-x,y]),15,H,tr,{side:q,half:q});G.trim(q>0?arm:mir(arm).reverse(),13,H,tr,{side:-q})}
+  if(dark){G.g.add(threads(G.st,'#3c3c3e'));G.st=[]}   // the band stays white, and so do its stitches
   const el=await elastic(594,74,k,{ground:'#efeeec',ink:'#fbfaf8',words:[[297,45,330]],lines:[[57,3.4,'#1a4fae'],[64,3.4,'#dc2a20']]}),B=[...L.map(x=>[x,508+arc(x)]),...[...L].reverse().map(x=>[x*.997,581+arc(x)])],H0=G.height(P,{...G.o,seams:[]}),hb=(x,y)=>H0(x,Math.min(y,512))*.75+3.4+1*G.f(x*.02,y*.01+4);
   G.piece(B,hb,el,(x,y)=>[(x+297)/594,1-(y-arc(x)-507.5)/74],{edge:3});for(const d of[5,9.5])G.rows(t=>{const x=lerp(-290,290,t),y=508+arc(x)+d;return[x,y,hb(x,y)]},580);return G.done('#e6e4df')}
 
@@ -122,4 +123,4 @@ async function tank(){const G=new Garment(630,678,12),k=G.k,body=fabric(BLACK,{d
 const shot=make=>async s=>{s.add(mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:'#f4f4f4',roughness:.85})));s.children[0].position.z=-.02;s.add(await make());
   return{env:K.env([[-64,30,22,18,13],[76,36,34,26,1.5],[0,80,60,12,1.2]],.5,.3),cam:[0,-.01,46],up:[0,1,0],at:[0,0,0],fov:2*Math.atan(7.3/46)*57.2958,size:[2000,2000],exp:1.1}};
 const pair=(c,o)=>async()=>{const g=new T.Group();g.add(put(await brief(c,o),0,3.85,0));return g};
-export const garments={'wear-bralette-white':shot(bralette),'wear-brief-white':shot(pair(WHITE)),'wear-brief-black':shot(pair(BLACK,{dark:1})),'wear-bra-grey':shot(()=>bra(1)),'wear-bike-black':shot(bike),'wear-tank-black':shot(tank),'wear-bra-black':shot(()=>bra(0)),'wear-scoop-black':shot(scoop)};
+export const garments={'wear-bralette-white':shot(()=>bralette()),'wear-bralette-black':shot(()=>bralette(1)),'wear-brief-white':shot(pair(WHITE)),'wear-brief-black':shot(pair(BLACK,{dark:1})),'wear-bra-grey':shot(()=>bra(1)),'wear-bike-black':shot(bike),'wear-tank-black':shot(tank),'wear-bra-black':shot(()=>bra(0)),'wear-scoop-black':shot(scoop)};

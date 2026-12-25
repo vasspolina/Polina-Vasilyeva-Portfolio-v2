@@ -1,10 +1,8 @@
 /* Alexander Wang bodywear, identity expansion. Sits inside .aw-book (css/aw-guide.css). */
-.awx .aw-wide + .aw-wide, .awx-two + .aw-wide { padding-top: 10px; }
-.awx-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
+.awx-two { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 20fr); gap: 10px; }   /* 4:5 beside 16:9, the same height */
 .awx-two img { border-radius: var(--r); }
 .awx-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 48px); padding: clamp(44px, 7vw, 110px) clamp(0px, 4vw, 64px); }
 .awx-cards img { border-radius: 3px; box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 1px 1px rgba(0,0,0,.07), 0 8px 18px -8px rgba(0,0,0,.24); }
-.awx-net img { width: min(100%, 820px); margin: 0 auto; }
 @media (max-width: 900px) {
   .awx-two { grid-template-columns: minmax(0, 1fr); }
   .awx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(3, auto); }

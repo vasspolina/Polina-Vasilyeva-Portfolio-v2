@@ -1,5 +1,6 @@
 /* alexanderwang vault, website prototype.
-   Nothing here is sent anywhere: any email and password open the vault, and the demo login is made up. */
+   Nothing here is sent anywhere: any email and password open the vault, and the demo login is made up.
+   Order of the visit: countdown, login, shop. tour.js plays it until the visitor clicks. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -219,41 +220,98 @@
   /* ---------- the gate ---------- */
   var form = $('#login'), em = $('#em'), pw = $('#pw'), btn = $('.gate-btn'), note = $('.gate-note');
   var DEMO_EMAIL = 'guest@vault.test', DEMO_PW = 'archive75';
-  var demo = { on: false, timers: [] };
-  var touched = false, busy = false;
+  var busy = false, mailed = /[?&]from=newsletter/.test(location.search);
 
-  function later(fn, ms) { var t = setTimeout(fn, ms); demo.timers.push(t); return t; }
-  function stopDemo() {
-    demo.on = false;
-    demo.timers.forEach(clearTimeout); demo.timers = [];
-    em.classList.remove('is-typing'); pw.classList.remove('is-typing');
+  /* ---------- before it goes live: the countdown ---------- */
+  var soon = $('.soon-t'), SOON = 8, soonT = 0;
+  function face(s) { return ['0', '0', ':', '0', '0', ':', '0', String(s)]; }
+  soon.innerHTML = face(SOON).map(function (f) { return f === ':' ? '<i>:</i>' : '<span class="soon-d"><b>' + f + '</b></span>'; }).join('');
+  function setSoon(s, still) {
+    var d = $$('.soon-d', soon).pop(), old = $('b:last-child', d), nu = document.createElement('b');
+    if (old.textContent === String(s)) return;
+    nu.textContent = s;
+    d.innerHTML = '';
+    if (!still) { old.className = 'out'; nu.className = 'in'; d.appendChild(old); }
+    d.appendChild(nu);
   }
-  function type(input, text, speed, done) {
-    input.classList.add('is-typing');
-    var i = 0;
-    (function step() {
-      if (!demo.on) return;
-      input.value = text.slice(0, ++i);
-      if (i < text.length) later(step, speed + Math.random() * speed * 0.8);
-      else later(function () { input.classList.remove('is-typing'); done(); }, 260);
-    })();
+  function openGate() { body.classList.remove('is-timer'); }
+  // a visitor who takes over during the countdown still sees it run out
+  function finishSoon() {
+    clearInterval(soonT);
+    soonT = setInterval(function () {
+      if (soonLeft > 0) setSoon(--soonLeft); else { clearInterval(soonT); openGate(); }
+    }, 1000);
   }
-  function runDemo() {
-    if (touched || busy || body.classList.contains('is-open')) return;
-    demo.on = true;
-    em.value = ''; pw.value = '';
-    type(em, DEMO_EMAIL, 55, function () {
-      type(pw, DEMO_PW, 70, function () {
-        btn.classList.add('is-press');
-        later(function () { btn.classList.remove('is-press'); demo.on = false; unlock(); }, 280);
+  var soonLeft = SOON;
+  function countDown(t) {
+    if (!body.classList.contains('is-timer')) return t.wait(900);
+    function next() {
+      return t.wait(1000).then(function () {
+        if (soonLeft > 0) { setSoon(--soonLeft); return next(); }
+        openGate();
+        return t.wait(1500);
       });
-    });
+    }
+    return next();
   }
+
+  /* ---------- the walkthrough: countdown, login, shop, bag, log out, and again ---------- */
+  var tour = window.Tour({
+    scrolls: function () { return body.classList.contains('is-gone'); },
+    onTake: function () {
+      em.classList.remove('is-typing'); pw.classList.remove('is-typing');
+      if (!busy && !body.classList.contains('is-open')) { em.value = ''; pw.value = ''; }
+      if (body.classList.contains('is-timer')) finishSoon();
+    }
+  });
+  var card = function (id) { return $('.card[data-id="' + id + '"]'); };
+  var top = function (el, gap) { return el.getBoundingClientRect().top + window.scrollY - gap; };
+  async function visit(t) {
+    var hd = $('.hd').offsetHeight, bar = $('#bar').offsetHeight;
+    await countDown(t);
+    t.show();
+    await t.wait(350);
+    await t.move(em, .3, .55); await t.type(em, DEMO_EMAIL, 60);
+    await t.move(pw, .3, .55); await t.type(pw, DEMO_PW, 85);
+    await t.tap(btn, .62, .6);
+    await t.until(function () { return body.classList.contains('is-gone'); });
+    await t.wait(1500);
+    await t.scroll(top($('#bar'), hd), 1300);
+    await t.wait(300);
+    var first = card('moto');
+    await t.tap($('.card-img', first), .55, .5);
+    await t.wait(1100);
+    await t.tap($('[data-size="m"]', pv));
+    await t.wait(300);
+    await t.tap($('#pv-add'), .6, .5);
+    await t.until(function () { return pv.hidden; });
+    await t.wait(500);
+    await t.tap($('.bar-f [data-filter="accessories"]'));
+    await t.wait(700);
+    if (t.touch) {
+      await t.tap($('.card-img', card('pouch-crystal')), .55, .5);
+      await t.wait(900);
+      await t.tap($('#pv-add'), .6, .5);
+      await t.until(function () { return pv.hidden; });
+    } else {
+      await t.move($('.card-img', card('pouch-crystal')), .6, .6);
+      await t.wait(500);
+      await t.tap($('.card-add', card('pouch-crystal')));
+    }
+    await t.wait(900);
+    await t.tap(t.touch ? $('.hd-bag') : $('.hd-util .js-bag'));
+    await t.wait(2600);
+    await t.tap($('.bag-hd button'));
+    await t.wait(400);
+    if (t.touch) { await t.tap(menuBtn); await t.wait(500); await t.tap($('.menu .js-account')); }
+    else await t.tap($('.hd-util .js-account'));
+    t.hide();
+  }
+  function play() { if (!reduce) tour.play(visit); }
 
   function unlock() {
     if (busy) return;
     busy = true;
-    stopDemo();
     if (!em.value) em.value = DEMO_EMAIL;
     if (!pw.value) pw.value = DEMO_PW;
     note.textContent = '';
@@ -285,26 +343,22 @@
         btn.classList.remove('is-busy');
         $('span', btn).textContent = 'login';
         em.value = ''; pw.value = '';
-        touched = false;
+        bag = []; renderBag(); filter('all');
         note.textContent = 'you are logged out';
-        later(function () { note.textContent = ''; runDemo(); }, 2200);
+        setTimeout(function () {
+          note.textContent = '';
+          // the phone in the portfolio goes back to the email it came from
+          if (window.self !== window.top && mailed) { location.replace('newsletter.html'); return; }
+          if (reduce || busy || body.classList.contains('is-open')) return;
+          soonLeft = SOON; setSoon(SOON, true);
+          body.classList.add('is-timer');
+          play();
+        }, 1800);
       }, reduce ? 0 : 1000);
     });
   }
 
   form.addEventListener('submit', function (e) { e.preventDefault(); unlock(); });
-  [em, pw].forEach(function (input) {
-    // the first time a visitor reaches for a field, the demo stops and its text clears
-    var take = function () {
-      if (touched || busy) return;
-      touched = true;
-      stopDemo();
-      em.value = ''; pw.value = '';
-    };
-    input.addEventListener('pointerdown', take);
-    input.addEventListener('focus', take);
-    input.addEventListener('keydown', take);
-  });
   $('.gate-forgot').addEventListener('click', function (e) {
     e.preventDefault();
     note.textContent = 'a reset link would be emailed to you';
@@ -320,15 +374,9 @@
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   });
 
-  // play the login when the gate comes into view (also inside the portfolio's frames)
-  var started = false;
-  function kick() { if (!started) { started = true; later(runDemo, 900); } }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting && en.intersectionRatio > 0.5) { kick(); io.disconnect(); } });
-    }, { threshold: [0, 0.5, 1] });
-    io.observe($('.gate-in'));
-  } else kick();
+  // the newsletter links straight to the login; everyone else meets the countdown first
+  if (reduce || mailed) openGate();
+  play();
 
   renderBag();
   filter('all');

@@ -55,8 +55,8 @@ export const scenes={...garments,
  async boxer(s){s.add(put(back(WHITE),0,0,-.02));s.add(put(await boxer(),0,4.6,0,0,0,.03));return{env:cotton(),cam:[0,-3,46],at:[0,-.1,0],fov:21,size:[1440,1800],exp:1.1}},   // the pair on its own, to check the model
  async briefs(s){s.add(put(back('#c8140d'),0,0,-.02));s.add(put(await brief(),0,4.45,0,0,0,-.045));return{env:cotton(),cam:[0,-7,45],at:[0,-.05,.3],fov:14.6,size:[2000,1500],exp:1.16}},
  // the two halves of the underwear row, each pair on its own on white
- async underbrief(s){s.add(put(back(WHITE),0,0,-.02));s.add(put(await brief(),0,4.45,0,0,0,.05));return{env:cotton(),cam:[0,-7,45],at:[0,-.05,.3],fov:14.6,size:[2000,1500],exp:1}},
- async underboxer(s){s.add(put(back(WHITE),0,0,-.02));s.add(put(await boxer(),0,4.6,0,0,0,-.04));return{env:cotton(),cam:[0,-7,45],at:[0,-.05,.3],fov:14.9,size:[2000,1500],exp:1}},
+ async underbrief(s){s.add(put(back(WHITE),0,0,-.02));s.add(put(await brief('#fbfaf8',{worn:1}),0,4.45,0,0,0,.05));return{env:cotton(),cam:[0,-7,45],at:[0,-.05,.3],fov:14.6,size:[2000,1500],exp:1}},
+ async underboxer(s){s.add(put(back(WHITE),0,0,-.02));s.add(put(await boxer('#313133',{worn:1,thread:'#48484b'}),0,4.6,0,0,0,-.04));return{env:cotton(),cam:[0,-7,45],at:[0,-.05,.3],fov:14.9,size:[2000,1500],exp:1.12}},
  async rclassic(s){const m=async n=>await tex(n,4096);return trio(s,K.poly(await tex('r-classic-bag',2400)),K.carton(await m('r-classic-carton')),K.box(await m('r-classic-box'),8.25,2.69,9.75))},
  async rstripe(s){const m=async n=>await tex(n,4096);return trio(s,K.poly(await tex('r-stripe-bag',2400)),K.carton(await m('r-stripe-carton')),K.box(await m('r-stripe-box'),8.25,2.69,9.75))},
  async rfoil(s){const m=async n=>await tex(n,4096),f={metalness:1,roughness:.2,color:'#e9ebee'};const r=await trio(s,K.poly(await tex('r-foil-bag',2400),f),K.carton(await m('r-foil-carton'),null,{mat:f}),K.box(await m('r-foil-box'),8.25,2.69,9.75,{mat:f}));r.env=K.env([[-70,40,26,40,9],[40,35,12,45,5],[110,20,20,30,3],[0,10,18,12,2.2],[180,40,40,30,2]],.22,.3);r.bounces=8;return r},

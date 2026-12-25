@@ -28,7 +28,7 @@ RULES = [("Don’t stay home", "Going outside only in bodywear: museum, supermar
 WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised in white on the band over a blue and a red line"),
         ("brief-white", "White ribbed briefs, alexanderwang raised in white on the waistband under a red and a blue line"),
         ("brief-black", "Black ribbed briefs with a white logo waistband under a red and a blue line"),
-        ("bra-grey", "Grey marl ribbed bra with a wide white alexanderwang elastic")]
+        ("bralette-black", "Black ribbed V-neck bralette with a white alexanderwang band over a blue and a red line")]
 
 # The Whenever. Wherever. posters, shown here instead of in the campaigns below.
 POSTERS = [("cookie", 2048, 2560, "Bodywear poster: a woman in a towel turban and white bodywear carries a tray with a cookie shaped like the letter a", "“Whenever. Wherever.”, SM and OOH campaign"),
@@ -91,7 +91,6 @@ def html(r, ver):
 <div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
   <div class="aw-wide">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", full, ver)}</div></div>
 <div class="aw-ch"><h3>Underwear</h3><div class="aw-two is-even">{shot(r, "underbrief", 2000, 1500, "White ribbed briefs, alexanderwang woven white on white into the waistband under a red and a blue line", half, ver)}{shot(r, "underboxer", 2000, 1500, "Black ribbed boxer briefs with a white alexanderwang waistband under a red and a blue line", half, ver)}</div>
-  <div class="aw-two is-even"><div class="aw-slogans"><p>Treat your body right.</p><p>All day. Every day.</p></div>{shot(r, "briefs", 2000, 1500, "White ribbed briefs with the logo waistband on red", half, ver)}</div>
   <div class="aw-wear">{wear}</div></div>
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol>
   <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div></div>

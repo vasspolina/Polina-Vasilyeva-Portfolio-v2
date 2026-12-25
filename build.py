@@ -660,7 +660,9 @@ SITE_H = {"pratt": 811}
 # prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
 SITE_TALL = {"clinique", "lenka-ilic", "pratt", "furniture", "indoor-plant-care", "van-meekren", "bts-advocaten"}
 # prototypes whose phone opens on another page than the browser, so the two never show the same pictures
-SITE_PHONE = {"furniture": "sofa.html"}
+SITE_PHONE = {"furniture": "sofa.html", "alexander-wang": "newsletter.html"}
+# a second page of the prototype that the browser can switch to: (page, button label)
+SITE_PAGE = {"alexander-wang": ("newsletter.html", "Newsletter")}
 
 # Projects whose photos carry no visible text; the descriptions stay as alt text.
 NO_CAPTIONS = {"lenka-ilic"}
@@ -692,6 +694,8 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
     own_lib = any(x[2:3] == ("chlib",) for x in SECTIONS.get(slug, []))
     if page == "index.html" and not own_lib and os.path.exists(os.path.join(pdir, "library.html")):
         extra = '<button type="button" class="pill-btn" data-page="library.html" aria-pressed="false">Design library</button>'
+    if page == "index.html" and slug in SITE_PAGE:
+        extra = f'<button type="button" class="pill-btn" data-page="{SITE_PAGE[slug][0]}" aria-pressed="false">{SITE_PAGE[slug][1]}</button>'
     src = f"{r}prototypes/{slug}/{page}"
     tall = " site-tall" if slug in SITE_TALL else ""
     fh = f' data-h="{SITE_H[slug]}"' if slug in SITE_H and page == "index.html" else ""
