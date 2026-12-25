@@ -16,6 +16,7 @@ import aw_guide  # the bodywear packaging and art direction guidelines on the Al
 import clinique_guide  # the clinique iD brand guidelines on the Clinique page
 import chobani_library  # the design library, straight on the Chobani page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
+import florida_guide  # the concept deck, live, on the Florida Blue page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
 import verizon_ultra  # the Ultra campaign guidelines on the same page
 import haworth_brief  # the short native guidelines section on the Haworth page
@@ -328,8 +329,9 @@ SECTIONS = {
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
                        ("Story cards", [65, 72, 79, 80, 66, 81, 82, 83, 67, 84, 70, 85])],
     "furniture": [("Website", "site"), ("Brand guidelines", "fguide"), ("Campaign and social media", "fwork")],
-    "florida-blue": [("Loom, the concept", [0, 11, 7, 8]), ("Health Hub", [1, 2, 3, 4, 6, 13]),
-                     ("Promise Card", [10]), ("Voice and sentiment", [9, 12, 14, 15]), ("Marketing site", [5])],
+    # every slide of the deck is rebuilt live in florida_guide.py
+    "florida-blue": [("Loom, the concept", "fb:loom"), ("Health Hub", "fb:hub"), ("Promise Card", "fb:card"),
+                     ("Voice and sentiment", "fb:voice"), ("Marketing site", "fb:site")],
     # the digital and data slides were flat pages of the style guide, now live in compass_guide.py
     "compass": [("Brand guidelines", "cguide"), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
     "wsj": [("Subscription offers", [0, 1, 2, 3, 6, 7, 9, 10, 15]), ("Podcasts and email", [4, 5, 8, 11, 12, 13, 14])],
@@ -368,7 +370,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
+DROP = {"florida-blue": set(R(0, 16)), "verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
         "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | {21, 22, 23} | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 21 to 23: the posters in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
@@ -796,6 +798,8 @@ for i, p in enumerate(P):
             out.append(verizon_ultra.html(r, VER)); continue
         if kind == "chlib":
             out.append(chobani_library.html(r, VER)); continue
+        if str(idx).startswith("fb:"):
+            out.append(florida_guide.html(r, VER, idx[3:])); continue
         if idx == "cguide":
             out.append(compass_guide.html(r, VER)); continue
         if idx == "sguide":
