@@ -109,10 +109,63 @@ def pratt(r):
     return "Brand guidelines", f'<style>@font-face{{font-family:"Pratt Shows";src:url("{r}prototypes/pratt/pratt-shows.woff2") format("woff2");font-display:block}}</style>' + one + win + face
 
 # ---------------------------------------------------------------- Lenka Ilic: no captions on this page
-def lenka(r):
+# The debossed mark, measured. The artwork (drop07) is 3376 x 3600 px, the inside face of the 12 x 12 x 12 in Stand less its two
+# 3/8 in sides (11.25 x 12 in) at 300 px to the inch. Every number below is read off it, in those pixels.
+LE_W, LE_H, LE_X, LE_R, LE_T, LE_B = 3376, 3600, 350, 2789, 352, 1120   # face; the mark's left, right, top, bottom
+LE_LINES = [("Conscious Stand by Lenka Ilic", 180.8, 482), ("MADE FROM RECYCLED ALUMINUM IN THE US", 98.8, 600), ("23/05/2024", 98.8, 712), ("SN 25886", 98.8, 1119)]  # text, size, baseline
+LE_SIGN = (348, 753, 730, 239)
+def le_mark(sign):
+    x, y, w, h = LE_SIGN
+    t = "".join(f'<text x="341.7" y="{b}" font-size="{z}">{esc(c)}</text>' for c, z, b in LE_LINES)
+    return f'{t}<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 {sign["w"]} {sign["h"]}" preserveAspectRatio="none"><path fill="currentColor" fill-rule="evenodd" d="{sign["d"]}"/></svg>'
+def le_dim(x1, y1, x2, y2, text, side=1):
+    """a dimension line with end ticks; side puts the figure on one side of it or the other"""
+    v = x1 == x2
+    tk = "".join(f'M{x-34} {y}H{x+34}' if v else f'M{x} {y-34}V{y+34}' for x, y in ((x1, y1), (x2, y2)))
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    lab = f'<text class="le-n" x="{mx + side * 60}" y="{my}" dy=".35em" text-anchor="{"start" if side > 0 else "end"}">{text}</text>' if v else \
+          f'<text class="le-n" x="{mx}" y="{my + (150 if side > 0 else -60)}" text-anchor="middle">{text}</text>'
+    return f'<path class="le-l" d="M{x1} {y1}L{x2} {y2}{tk}"/>{lab}'
+def le_in(px): return f"{px / 300:.2f}″"
+def le_stand(sign):
+    """the Stand on its side, open to the viewer, drawn to the same scale as the mark inside it"""
+    from math import sin, cos, radians
+    a, p, k, t = radians(25), radians(33), 100, .375
+    P = lambda x, y, z: (k * (x * cos(a) - z * sin(a)), k * (-y * cos(p) + (x * sin(a) + z * cos(a)) * sin(p)))
+    face = lambda c, *q: f'<path class="le-f {c}" d="M' + "L".join("%.1f %.1f" % P(*v) for v in q) + 'Z"/>'
+    o, D = P(t, 12, t), 12 - t
+    m = "matrix(%.5f %.5f 0 %.5f %.2f %.2f)" % (k * cos(a) / 300, k * sin(a) * sin(p) / 300, k * cos(p) / 300, *o)
+    def lab(q, dx, dy, s, an="middle"):
+        x, y = P(*q); return f'<text class="le-n" x="{x + dx:.0f}" y="{y + dy:.0f}" text-anchor="{an}">{s}</text>'
+    return ('<svg class="le-stand" viewBox="-560 -1120 1840 2110" role="img" aria-label="The Stand, 12 by 12 by 12 inches, with the mark at the top left of its inside face">'
+            + face("", (t, 0, t), (D, 0, t), (D, 12, t), (t, 12, t)) + f'<g transform="{m}">{le_mark(sign)}</g>'
+            + face("is-side", (t, 0, t), (t, 0, 12), (t, 12, 12), (t, 12, t)) + face("", (0, 0, 12), (t, 0, 12), (t, 12, 12), (0, 12, 12))
+            + face("is-side", (12, 0, 0), (12, 0, 12), (12, 12, 12), (12, 12, 0)) + face("", (D, 0, 12), (12, 0, 12), (12, 12, 12), (D, 12, 12))
+            + face("", (0, 12, 0), (12, 12, 0), (12, 12, 12), (D, 12, 12), (D, 12, t), (t, 12, t), (t, 12, 12), (0, 12, 12))
+            + lab((6, 12, 0), 20, -50, "12″") + lab((0, 12, 6), -40, -20, "12″", "end") + lab((12, 6, 0), 40, 20, "12″", "start") + lab((D, 0, 12), 0, 90, "⅜″") + '</svg>')
+def lenka(r, marks=""):
     s = S["lenka"]["sign"]
-    plate = f'<div class="le-cert"><p>Lenka Ilic<br>Conscious object</p><p>Stand</p><div>{svg(s, "le-sign", "Signature")}<p>SN 82979</p></div></div>'
-    return "The Lenka Ilic mark", f'<style>@font-face{{font-family:"Roobert LI";src:url("{r}prototypes/lenka-ilic/fonts/Roobert-Regular.woff2") format("woff2");font-display:block}}</style>' + panel("le-metal", "#FFFFFF", "#000000", plate)
+    d = (le_dim(0, -130, LE_X, -130, le_in(LE_X), -1) + le_dim(LE_X, -130, LE_R, -130, le_in(LE_R - LE_X), -1) + le_dim(LE_R, -130, LE_W, -130, le_in(LE_W - LE_R), -1)
+         + le_dim(-130, 0, -130, LE_T, le_in(LE_T), -1) + le_dim(-130, LE_T, -130, LE_B, le_in(LE_B - LE_T), -1) + le_dim(-130, LE_B, -130, LE_H, le_in(LE_H - LE_B), -1)
+         + le_dim(0, LE_H + 130, LE_W, LE_H + 130, "11.25″") + le_dim(LE_W + 130, 0, LE_W + 130, LE_H, "12″"))
+    g = f'<path class="le-g" d="M{LE_X} -96V{LE_H}M{LE_R} -96V{LE_H}M-96 {LE_T}H{LE_W}M-96 {LE_B}H{LE_W}"/>'
+    face = (f'<svg class="le-face" viewBox="-620 -340 4440 4260" role="img" aria-label="The inside face of the Stand, 11.25 by 12 inches, with the mark set 1.17 inches from the top and the left">'
+            f'<rect class="le-f" width="{LE_W}" height="{LE_H}"/>{g}{le_mark(s)}{d}</svg>')
+    cap = lambda z: round(z * .7, 1)
+    lines = "".join(f'M300 {b}H2860M300 {b - cap(z):.0f}H2860' for _, z, b in LE_LINES)
+    L = LE_LINES
+    pt = lambda px: f"{px * .24:.1f} pt"
+    spec = (f'<svg class="le-spec" viewBox="0 290 3330 900" role="img" aria-label="The mark with its cap heights and line heights"><path class="le-g" d="{lines}"/>{le_mark(s)}'
+            + "".join(le_dim(250, round(b - cap(z)), 250, b, le_in(cap(z)), -1) for _, z, b in L) + le_dim(250, 753, 250, 992, le_in(239), -1)
+            + "".join(le_dim(2920, L[i][2], 2920, L[i + 1][2], pt(L[i + 1][2] - L[i][2])) for i in range(3)) + '</svg>')
+    row = lambda *c: "<tr>" + f'<th scope="row">{c[0]}</th>' + "".join(f"<td>{x}</td>" for x in c[1:]) + "</tr>"
+    rows = [row(esc(c), pt(z), le_in(cap(z)), pt(b - L[i - 1][2]) if i else "") for i, (c, z, b) in enumerate(L)]
+    rows.insert(3, row("Signature", "", le_in(239), ""))
+    table = ('<table class="le-table"><thead><tr><th scope="col">Roobert Regular</th><th scope="col">Type size</th><th scope="col">Height</th><th scope="col">Line height</th></tr></thead><tbody>'
+             + "".join(rows) + "</tbody></table>")
+    font = f'<style>@font-face{{font-family:"Roobert LI";src:url("{r}prototypes/lenka-ilic/fonts/Roobert-Regular.woff2") format("woff2");font-display:block}}</style>'
+    return "The Lenka Ilic mark", (font + panel("le-place", "#FFFFFF", "#000000", le_stand(s) + face) + panel("le-type", "#FFFFFF", "#000000", spec + table)
+                                   + (panel("le-marks", "#FFFFFF", "#000000", marks) if marks else ""))
 
 # ---------------------------------------------------------------- Yale Literature Paper
 def lit(r):
@@ -161,7 +214,8 @@ def art(slug, r, shots, posters=""):
 
 def html(slug, r, ver, shots="", posters=""):
     fn = {"wsj": wsj, "koerber": koerber, "pratt": pratt, "lenka-ilic": lenka, "literature-paper": lit, "sarah-crowner": crown, "willow-and-wu": willow}[slug]
-    title, body = fn(r)
+    if slug == "lenka-ilic": (title, body), posters = lenka(r, posters), ""  # its extra pictures are the mark on the metal
+    else: title, body = fn(r)
     return f"""<section class="sec idg idg-{slug}" aria-label="{esc(title)}"><link rel="stylesheet" href="{r}css/identity-guides.css?v={ver}">
 <h2 class="sec-h">{esc(title)}</h2>
 {body}{art(slug, r, shots, posters)}

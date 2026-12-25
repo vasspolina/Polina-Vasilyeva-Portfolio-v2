@@ -422,9 +422,10 @@ for p in P:
 
 # Pictures that belong to a guideline's own Art direction chapter, by figure index.
 ART = {"alexander-wang": [27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 1, 10, 13, 14],
-       "pratt": [13, 9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(4, 12) + [17, 18, 19] + R(20, 25) + [3],
+       "pratt": [13, 9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(6, 12) + [17, 18] + R(20, 25),
        "sarah-crowner": R(0, 3), "literature-paper": [5] + R(0, 3)}  # the cover, then the spreads
-POSTERS = {"literature-paper": [4]}  # shown on their own under the chapter
+POSTERS = {"literature-paper": [4],  # shown on their own under the chapter
+           "lenka-ilic": [4, 5, 19]}  # the engraving on the metal, shown with the mark
 def art_figs(slug, figs, r, sizes, cap="figcaption", idx=None):
     """<figure>s for a guideline's Art direction chapter; the guideline's own css lays them out."""
     out = ""

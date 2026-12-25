@@ -117,10 +117,22 @@
 .pr-lines span { color: #FFFF00; -webkit-text-stroke: .014em #000; paint-order: stroke fill; transition: color .3s; } .pr-lines span:hover { color: #CCDFDB; transition: none; }
 .on .pr-lines span { animation: pr-tint 6s calc(var(--i) * -.32s) infinite; } @keyframes pr-tint { 0%, 40%, 100% { color: #FFFF00; } 55%, 70% { color: #fff; } 80%, 90% { color: #B2B3B7; } }
 
-/* ---- Lenka Ilic: the certificate, set live in her one weight; the signature writes itself */
+/* ---- Lenka Ilic: the debossed mark measured on the Stand, at the scale it is cut */
 .idg-lenka-ilic .ip { font-family: "Roobert LI", sans-serif; }
-.le-cert { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 7vh; font-size: min(9vh, 7.4vw); line-height: 1.1; letter-spacing: -.02em; }
-.le-sign { height: min(30vh, 34vw); max-width: 100%; margin: 0 0 .1em -.06em; overflow: visible; color: #3a3a3a; clip-path: inset(-5% 100% -5% 0); transition: clip-path 2.4s .3s cubic-bezier(.5, 0, .3, 1); } .is-in .le-sign { clip-path: inset(-5%); }
+.idg-lenka-ilic .ip svg text { fill: currentColor; font-family: inherit; font-weight: 400; letter-spacing: 0; }
+.le-f { fill: #fff; stroke: #000; stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .le-f.is-side { fill: #f3f3f1; }
+.le-l, .le-g { fill: none; stroke: #000; stroke-width: 1px; vector-effect: non-scaling-stroke; } .le-g { stroke: #b9b9b5; }
+.le-face .le-n { font-size: 104px; } .le-stand .le-n { font-size: 46px; } .le-spec .le-n { font-size: 52px; }
+.ip.le-place { grid-template: minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: center; }
+.le-place svg { width: 100%; height: 100%; min-height: 0; }
+.ip.le-type { height: auto; min-height: 0; grid-template: none; gap: clamp(32px, 6vh, 72px); }
+.le-spec { width: 100%; height: auto; max-height: 66svh; }
+.le-table { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.3; }
+.le-table :is(th, td) { padding: 9px 16px 9px 0; border-top: 1px solid #000; font-weight: 400; text-align: left; vertical-align: top; }
+.le-table thead th { border: 0; } .le-table td { white-space: nowrap; }
+.ip.le-marks { height: auto; min-height: 0; grid-template: none; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.le-marks figure { margin: 0; } .le-marks img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.le-marks figure:nth-child(3) { grid-column: 1 / -1; justify-self: center; } .le-marks figure:nth-child(3) img { width: auto; max-width: 100%; max-height: calc(100svh - 24px); }
 
 /* ---- Literature Paper: the text sets itself around the paper */
 .li-stage { position: relative; width: 100%; height: 100%; touch-action: pan-y; } .idg-literature-paper .ip { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
@@ -142,6 +154,8 @@
 
 @media (max-width: 800px) {
   .ip { padding: 96px var(--pad) 40px; }
+  .ip.le-place { height: auto; grid-template: none; gap: 48px; } .le-place svg { height: auto; } .le-face .le-n { font-size: 150px; } .le-stand { max-width: 300px; justify-self: center; } .le-stand .le-n { font-size: 74px; }
+  .le-spec .le-n { display: none; } .le-table { font-size: 14px; } .le-table :is(th, td) { padding-right: 10px; } .ip.le-marks { grid-template-columns: 1fr; }
   .ws-mast { height: auto; width: 100%; } .ws-sq { height: auto; width: 100%; align-self: center; }
   .ws-duo { grid-template: auto minmax(0, 1fr) / 1fr; } .ws-habits { width: 56%; } .ws-face { grid-template: auto minmax(0, 1fr) / 1fr !important; } .ws-tabs { gap: 2px 14px; font-size: 13px; }
   .ip-cols.ip-cols { flex-direction: column; } .ip .ip-col { flex-direction: row; padding: 8px 12px; }
