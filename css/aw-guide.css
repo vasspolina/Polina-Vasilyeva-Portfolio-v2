@@ -75,6 +75,7 @@
 .aw-wear { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
 .aw-wear img { aspect-ratio: 1; border-radius: var(--r); }
 .aw-two.is-even { grid-template-columns: 1fr 1fr; }
+.aw-two.is-even > img { height: auto; aspect-ratio: 4 / 3; }
 .aw-slogans { display: grid; align-content: space-between; padding: clamp(18px, 2.4vw, 36px); border-radius: var(--r); background: var(--red); color: #fff; font-weight: 700; font-size: clamp(30px, 4.6vw, 74px); line-height: 1.02; }
 .aw-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; padding-bottom: clamp(36px, 4vw, 64px) !important; }
 .aw-rules b, .aw-rules span { display: block; } .aw-rules b { font-size: 20px; line-height: 1.2; padding-bottom: 8px; text-wrap: balance; } .aw-rules span { font-weight: 400; }

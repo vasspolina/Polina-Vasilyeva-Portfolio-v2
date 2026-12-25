@@ -184,28 +184,12 @@ a { color: inherit; }
 .front-go span { margin-left: 1.6em; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 
-/* ---------- Home in motion ----------
-   Each statement is a full-height panel that slides in from the right over the one before it, edges hard,
-   moved by the visitor's own scroll (assets/home.js). A strip of the next panel always shows.
-   Without JS, with reduced motion, or in a window too low for the text, the panels simply stack. */
-.slides main { height: calc(var(--n) * var(--step) + 100vh); height: calc(var(--n) * var(--step) + 100svh); }
-.slides .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.slides .stage > .section { position: absolute; inset: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-block: 0; background-color: #fff; will-change: transform; }
-.slides .stage > .sky { background-color: var(--sky); }
-.slides .site-header { position: fixed; inset: 0 0 auto; }
-.slides:not(.is-end) .site-header { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.slides.is-front .logo { visibility: hidden; }
+/* Home: the header scrolls away with the front page, then stays at the top with the small logo. */
+.home .site-header { position: fixed; inset: 0 0 auto; }
+.is-front .site-header { position: absolute; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.is-front .logo { visibility: hidden; }
 @media (max-width: 760px) {
-  .slides .site-header { display: block; height: auto; padding: 0; }
-  .slides .mobile-bar { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .home .site-header { display: block; height: auto; padding: 0; }
+  .home .mobile-bar { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #begin { scroll-margin-top: 110px; }
 }
-
-/* ---------- Page to page: the new page slides over the old one, the header holds still ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-  ::view-transition-new(root) { animation: bts-over .7s cubic-bezier(.7, 0, .15, 1) both; mix-blend-mode: normal; }
-  .site-header { view-transition-name: bts-header; }
-  ::view-transition-group(bts-header) { animation: none; }
-}
-@keyframes bts-over { from { transform: translateX(100%); } }

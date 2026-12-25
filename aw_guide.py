@@ -6,6 +6,7 @@ Interaction: js/aw-guide.js. The section is complete without it.
 
     import aw_guide; aw_guide.html("../", VER)
 """
+import aw_expansion
 D = "assets/alexander-wang/"
 COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
 # Names and sizes from the packaging brief.
@@ -98,4 +99,5 @@ def html(r, ver):
   <div class="aw-wear">{wear}</div></div>
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol>
   <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div></div>
+{aw_expansion.html(r, ver)}
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""

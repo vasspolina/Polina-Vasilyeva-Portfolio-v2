@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#333"><script type=importmap>{"imports":{"three":"./lib/three.module.js","three-mesh-bvh":"./lib/bvh.js","three/examples/jsm/postprocessing/Pass.js":"./lib/Pass.js"}}</script>
+<script type=module>
+import * as T from 'three'; import {WebGLPathTracer,PhysicalCamera} from './lib/pt.js'; import {scenes} from './expand.js';
+const q=new URLSearchParams(location.search),n=q.get('s'),spp=+(q.get('n')||60),k=+(q.get('k')||1);window.state='loading';
+try{
+const s=new T.Scene(),d=await scenes[n](s),[w,h]=d.size.map(v=>Math.round(v*k));
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(w,h);r.domElement.style.width='100vw';r.domElement.style.height='auto';document.body.append(r.domElement);
+r.toneMapping=T.NeutralToneMapping;r.toneMappingExposure=d.exp||1;
+// ?plate: the backdrop alone; ?mask: the pack white on black (the backdrop is always the first thing in a scene)
+if(q.has('plate'))s.children.slice(1).forEach(o=>s.remove(o));
+if(q.has('mask')){s.children.forEach((g,i)=>g.traverse(o=>{if(o.isMesh)o.material=new T.MeshBasicMaterial({color:i?'#fff':'#000',side:T.DoubleSide})}));r.toneMapping=T.NoToneMapping}
+s.environment=d.env;s.background=d.bg?new T.Color(d.bg):d.env;s.updateMatrixWorld(true);
+const c=d.lens?new PhysicalCamera(d.fov,w/h,.1,400):new T.PerspectiveCamera(d.fov,w/h,.1,400);c.position.set(...d.cam);if(d.up)c.up.set(...d.up);c.lookAt(...d.at);c.updateMatrixWorld();
+if(d.lens){c.bokehSize=d.lens*2000;c.focusDistance=c.position.distanceTo(new T.Vector3(...d.focus))}   // lens: aperture radius in inches
+if(q.has('gl')||q.has('mask')){r.render(s,c);if(q.has('mask'))await fetch('/?name=aw-'+(q.get('o')||n),{method:'POST',body:r.domElement.toDataURL('image/png')});window.state='done'}else{
+const p=new WebGLPathTracer(r);p.bounces=d.bounces||6;p.filterGlossyFactor=.5;p.tiles.set(2,2);const ts=+(q.get('ts')||d.ts||3072);p.textureSize.set(ts,ts);p.renderDelay=0;p.fadeDuration=0;p.minSamples=1;p.rasterizeScene=false;p.renderToCanvas=true;
+p.setScene(s,c);window.pt=p;const t0=performance.now();const ch=new MessageChannel();
+const px=new Uint8Array(4),gl=r.getContext();const free=()=>{p.dispose&&p.dispose();r.dispose();r.forceContextLoss()};addEventListener('pagehide',free);const step=()=>{if(gl.isContextLost()){window.state='ERR context lost at '+p.samples;return}p.renderSample();r.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);window.state=p.samples.toFixed(1)+'/'+spp+' '+((performance.now()-t0)/1000|0)+'s';if(p.samples<spp)ch.port2.postMessage(0);else fetch('/?name=aw-'+(q.get('o')||n),{method:'POST',body:r.domElement.toDataURL('image/png')}).then(()=>{window.state='done '+window.state;free();document.title='done'})};
+ch.port1.onmessage=step;step()}
+}catch(e){window.state='ERR '+e.stack}
+</script>

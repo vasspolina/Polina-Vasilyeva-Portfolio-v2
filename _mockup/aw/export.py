@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(H, "../../assets/alexander-wang/guide")
 WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band")   # packs cut from their backdrop's own light: true white around a real shadow
-FINE = ("hero", "label", "carton", "cartons", "box", "brick")   # rendered at 300 samples or more, print at full resolution
+FINE = ("hero", "label", "carton", "cartons", "box", "brick", "xred", "xshelf", "xcrate", "xbag", "xwhite")   # rendered at 300 samples or more, print at full resolution
 GAIN = {"carton": 1.05, "box": 1.05, "brick": 1.05, "pouch": 1.04}
 def on_white(a, f, n):
     """Divide the backdrop by the same shot without the pack (<name>-plate), keep the pack's own tones (<name>-mask)."""
