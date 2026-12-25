@@ -15,7 +15,6 @@
 .aw-ch::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: linear-gradient(var(--red) 3px, transparent 3px 5px, var(--blue) 5px); }
 .aw-ch > h3 { font-weight: 700; font-size: clamp(32px, 5.6vw, 88px); line-height: 1; text-transform: uppercase; padding: .22em 0 .5em; text-wrap: balance; }
 .aw-wide img, .aw-two img, .aw-forms img { border-radius: var(--r); }
-.aw-hero img, .aw-wide img, .aw-forms img, .aw-cell:is(.is-white, .is-wall) { outline: 1px solid var(--blue); outline-offset: -1px; }   /* pictures sit on white, their windows drawn in blue */
 .aw-hero { width: 50%; margin: 0 auto; padding: clamp(20px, 3vw, 44px) 0; }
 .aw-hero img { border-radius: var(--r); }
 
@@ -48,7 +47,7 @@
 .aw-row > * { flex: none; scroll-snap-align: start; }
 .aw-forms figure { width: min(78vw, 34vw); }
 .aw-posters figure { width: 29vw; }
-.aw-posters img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); }   /* no outline round the posters */
+.aw-posters img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); }
 .aw-book figcaption { display: grid; padding-top: 12px; } .aw-book figcaption span { font-weight: 400; }
 
 .aw-make { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: clamp(16px, 2.4vw, 40px); align-items: center; }
@@ -74,7 +73,7 @@
 .aw-two { display: grid; grid-template-columns: 1.875fr 1fr; gap: 10px; padding-top: 10px; }
 .aw-two > img { height: 100%; object-fit: cover; }
 .aw-wear { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
-.aw-wear img { aspect-ratio: 1; border-radius: var(--r); outline: 1px solid var(--blue); outline-offset: -1px; }
+.aw-wear img { aspect-ratio: 1; border-radius: var(--r); }
 .aw-two.is-even { grid-template-columns: 1fr 1fr; }
 .aw-slogans { display: grid; align-content: space-between; padding: clamp(18px, 2.4vw, 36px); border-radius: var(--r); background: var(--red); color: #fff; font-weight: 700; font-size: clamp(30px, 4.6vw, 74px); line-height: 1.02; }
 .aw-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; padding-bottom: clamp(36px, 4vw, 64px) !important; }
