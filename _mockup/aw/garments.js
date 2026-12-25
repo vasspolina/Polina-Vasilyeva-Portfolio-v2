@@ -20,10 +20,10 @@ class Garment{
   constructor(ext,cy,seed=1){this.k=11.7/ext;this.cy=cy;this.g=new T.Group();this.seed=seed;this.st=[];this.f=field(seed+20);this.f2=field(seed+60)}
   at(x,y,z){return V(x*this.k,(this.cy-y)*this.k,z*this.k)}
   // cloth height over an outline: a soft fill, slow unevenness, long folds, and grooves where pieces are joined
-  height(P,o={}){const{f,f2,k}=this,S=(o.seams||[]).map(c=>c.filter((_,i)=>i%3===0||i===c.length-1)),F=o.folds||[],b=o.base??5.5,v=o.vol??7.5;
+  height(P,o={}){this.o=o;const{f,f2,k}=this,S=(o.seams||[]).map(c=>c.filter((_,i)=>i%3===0||i===c.length-1)),F=o.folds||[],b=o.base??5.5,v=o.vol??7.5;
     const box=S.map(c=>[Math.min(...c.map(p=>p[0]))-9,Math.max(...c.map(p=>p[0]))+9,Math.min(...c.map(p=>p[1]))-9,Math.max(...c.map(p=>p[1]))+9]);
     return(x,y)=>{const d=Math.max(0,sd(P,x,y)),n=1-Math.exp(-d/34),X=x*k,Y=y*k;let z=b+v*n+(o.slub??2.6)*f(X*.42+3,Y*.42)*n+.6*f2(X*1.3,Y*1.1),q=0;
-      for(const[[x0,y0],[x1,y1],w,a,bow]of F){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),t=((x-x0)*dx+(y-y0)*dy)/l/l;if(t<-.3||t>1.3)continue;const u=(-(x-x0)*dy+(y-y0)*dx)/l-bow*Math.sin(Math.PI*Math.min(1,Math.max(0,t))),W=w*1.25*(.65+.7*Math.max(0,t));q+=a*.92*Math.exp(-((u/(u>0?W*.85:W*1.3))**2))*sm(-.15,.25,t)*(1-sm(.5,1.2,t))}
+      for(const[[x0,y0],[x1,y1],w,a,bow]of F){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),t=((x-x0)*dx+(y-y0)*dy)/l/l;if(t<-.3||t>1.3)continue;const u=(-(x-x0)*dy+(y-y0)*dx)/l-bow*Math.sin(Math.PI*Math.min(1,Math.max(0,t))),W=w*1.25*(.65+.7*Math.max(0,t));q+=a*(o.deep??.92)*Math.exp(-((u/(u>0?W*.85:W*1.3))**2))*sm(-.15,.25,t)*(1-sm(.5,1.2,t))}
       z+=q*sm(0,22,d+6)*(o.fade?o.fade(x,y):1);
       S.forEach((c,i)=>{const B=box[i];if(x<B[0]||x>B[1]||y<B[2]||y>B[3])return;const e=near(c,x,y)[0];z+=-1.5*Math.exp(-((e/1.6)**2))+.5*Math.exp(-(((e-4.5)/2.6)**2))});
       return z+(o.add?o.add(x,y,d):0)}}
@@ -38,14 +38,15 @@ class Garment{
   knit(ang=0,p=1){const c=Math.cos(ang)/p,s=Math.sin(ang)/p,w=field(this.seed+9),k=this.k;return(x,y)=>{const X=x*k+.05*w(x*k*.7,y*k*.5),Y=-y*k;return[(X*c+Y*s)/1.5,(-X*s+Y*c)/1.5]}}
   // a folded strip along an edge; side says which way is into the cloth
   trim(C,w,H,mat,o={}){const s=o.side??1,n=Math.max(60,Math.round(smooth(C,2).len/2.2)),{P,N,len}=smooth(C,n),m=14,p=[],t=[],ix=[],z0=o.z0??.8,up=o.up??1.6;
-    const S=(j,k)=>{j=Math.min(n,Math.max(0,j));const i=Math.min(n-1,j|0),f=j-i,q=[0,1].map(c=>lerp(P[i][c],P[i+1][c],f)),r=[0,1].map(c=>lerp(N[i][c],N[i+1][c],f)),d=(1-k)*w*s,x=q[0]+r[0]*d,y=q[1]+r[1]*d,ro=Math.sqrt(Math.max(0,1-Math.max(0,(k-.62)/.38)**2)),lip=Math.sqrt(Math.min(1,k/.26+.01));return[x,y,lerp(z0,H(x,y)+up*lip,ro)]};
+    const S=(j,k)=>{j=Math.min(n,Math.max(0,j));const i=Math.min(n-1,j|0),f=j-i,q=[0,1].map(c=>lerp(P[i][c],P[i+1][c],f)),r=[0,1].map(c=>lerp(N[i][c],N[i+1][c],f)),d=(1-k)*w*s,X_=q[0]+r[0]*d,x=o.half?o.half*Math.max(0,X_*o.half):X_,y=Math.max(q[1]+r[1]*d,o.cut?o.cut(x):-1e9),ro=Math.sqrt(Math.max(0,1-Math.max(0,(k-.62)/.38)**2)),lip=Math.sqrt(Math.min(1,Math.max(0,k/.26+.01)));return[x,y,lerp(z0,H(x,y)+up*lip,ro)]};
     for(let j=0;j<=n;j++)for(let i=0;i<=m;i++){const q=S(j,i/m),a=this.at(...q);p.push(a.x,a.y,a.z);t.push(j/n*len*this.k/1.5,i/m*w*this.k/1.5)}
     for(let j=0;j<n;j++)for(let i=0;i<m;i++){const a=j*(m+1)+i,b=a+m+1;ix.push(a,b,a+1,a+1,b,b+1)}
     this.g.add(mesh(geo(p,t,ix),mat));for(const k of o.rows||[.12,.36])this.rows(t=>S(t*n,k),len,.35)}
   rows(f,len,up=.35){const n=Math.round(len*this.k/.105);for(let i=0;i<n;i++){const a=f((i+.12)/n),b=f((i+.8)/n);this.st.push([this.at(a[0],a[1],a[2]+up),this.at(b[0],b[1],b[2]+up),.0078])}}
   // stitches beside a seam, at these distances from it
   sew(C,H,off,ok=()=>true){const n=240,{P,N,len}=smooth(C,n);for(const d of off){const L=[];const f=t=>{const j=Math.min(n-1,t*n|0),q=t*n-j,x=lerp(P[j][0],P[j+1][0],q)+N[j][0]*d,y=lerp(P[j][1],P[j+1][1],q)+N[j][1]*d;return[x,y,H(x,y)]};const m=Math.round(len*this.k/.105);for(let i=0;i<m;i++){const a=f((i+.12)/m),b=f((i+.8)/m);if(ok(...a)&&ok(...b))this.st.push([this.at(a[0],a[1],a[2]+.35),this.at(b[0],b[1],b[2]+.35),.0078])}}}
-  done(color){this.g.add(threads(this.st,color));return this.g}}
+  // a single bad number hangs the tracer and takes the graphics context with it, so stop here instead
+  done(color){this.g.add(threads(this.st,color));this.g.traverse(o=>{if(o.isMesh&&o.geometry.attributes.position.array.some(v=>!Number.isFinite(v)))throw Error('bad position in a piece')});return this.g}}
 // woven elastic: rows of weft, lines and letters floated over it. Sizes in pattern units, the art read from the top left
 async function elastic(w,h,k,o){const px=2600,s=px/w,H=Math.round(h*s),word=(await tex('word',2400)).image,A=document.createElement('canvas');A.width=px;A.height=H;const a=A.getContext('2d',{willReadFrequently:true});
   for(const[cx,base,wd]of o.words||[])a.drawImage(word,(cx-wd/2)*s,(base-.074*wd)*s,wd*s,.098*wd*s);
@@ -57,40 +58,40 @@ async function elastic(w,h,k,o){const px=2600,s=px/w,H=Math.round(h*s),word=(awa
   const nor=canvasTex(px,H,c=>{const d=c.createImageData(px,H),B=(x,y)=>soft[Math.min(H-1,Math.max(0,y))*px+Math.min(px-1,Math.max(0,x))];for(let y=0;y<H;y++)for(let x=0;x<px;x++){const i=y*px+x,[p,q]=wave(x,y),n=1-soft[i]*.6;d.data[i*4]=128+(B(x-1,y)-B(x+1,y))*up+n*18*q;d.data[i*4+1]=128+(B(x,y+1)-B(x,y-1))*up+n*44*p;d.data[i*4+2]=215;d.data[i*4+3]=255}c.putImageData(d,0,0)});
   for(const t of[map,nor])t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
   return new T.MeshPhysicalMaterial({map,normalMap:nor,normalScale:new T.Vector2(.75,.75),roughness:.88,sheen:.3,sheenRoughness:.55,sheenColor:new T.Color(o.dark?'#8c8c8e':'#ffffff'),side:T.DoubleSide})}
-function marl(){const n=1024;let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647;return canvasTex(n,n,c=>{c.fillStyle='#c3c7cd';c.fillRect(0,0,n,n);for(let i=0;i<26000;i++){const x=r()*n,y=r()*n,l=8+r()*20,a=1.5708+(r()-.5)*.5,v=r();c.strokeStyle=v<.42?`rgba(120,126,136,${.25+r()*.3})`:`rgba(240,242,245,${.3+r()*.35})`;c.lineWidth=1+r()*1.3;for(const dx of[0,-n])for(const dy of[0,-n]){if(dx&&x<n-30||dy&&y<n-30)continue;c.beginPath();c.moveTo(x+dx,y+dy);c.lineTo(x+dx+l*Math.cos(a),y+dy+l*Math.sin(a));c.stroke()}}},1)}
+function marl(){const n=1024;let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647;return canvasTex(n,n,c=>{c.fillStyle='#d9dce0';c.fillRect(0,0,n,n);for(let i=0;i<26000;i++){const x=r()*n,y=r()*n,l=14+r()*34,a=1.5708+(r()-.5)*.5,v=r();c.strokeStyle=v<.42?`rgba(138,144,154,${.25+r()*.3})`:`rgba(240,242,245,${.3+r()*.35})`;c.lineWidth=1.4+r()*2.2;for(const dx of[0,-n])for(const dy of[0,-n]){if(dx&&x<n-30||dy&&y<n-30)continue;c.beginPath();c.moveTo(x+dx,y+dy);c.lineTo(x+dx+l*Math.cos(a),y+dy+l*Math.sin(a));c.stroke()}}},1)}
 
 async function bralette(){const G=new Garment(608,316,9),mat=fabric(WHITE),tr=fabric('#ecebe8',{n:.24,plain:1}),k=G.k,arc=x=>-8*(1-(x/296)**2),L=[];for(let i=0;i<=60;i++)L.push(lerp(296,-296,i/60));
   const neck=spline([[208,50],[203,100],[192,150],[170,212],[138,268],[100,318],[58,361],[20,396],[0,412]]),arm=spline([[260,50],[259,120],[260,190],[264,250],[273,310],[288,368],[303,410]]),side=spline([[303,410],[302,440],[298,480],[295,520]]);
   const bk=spline([[208,50],[198,110],[182,170],[160,226],[136,272],[110,310]]),bp=[...bk,[245,330],[257,200],[258,50]];
   for(const q of[bp,mir(bp)]){const H=G.height(q,{base:2,vol:1,slub:.8});G.piece(q,H,mat,G.knit())}
-  for(const q of[1,-1])G.trim(q>0?bk:mir(bk).reverse(),12,()=>2.4,tr,{side:-q,up:1});
-  const hf=[...[...neck].reverse(),...arm.slice(1),...side.slice(1)],P=[...hf,...L.map(x=>[x,524+arc(x)]),...mir(hf).slice(0,-1)],cup=spline([[272,296],[238,306],[205,332],[172,374],[146,428],[130,512]]),cups=[cup,mir(cup),[[0,412],[0,440],[0,470],[0,512]]];
+  for(const q of[1,-1])G.trim(q>0?bk:mir(bk).reverse(),12,()=>2.4,tr,{side:q,up:1});
+  const hf=[...[...neck].reverse(),...arm.slice(1),...side.slice(1)],P=[...hf,...L.map(x=>[x,524+arc(x)]),...mir(hf).slice(0,-1)],cup=spline([[254,300],[236,307],[205,332],[172,374],[146,428],[130,512]]),cups=[cup,mir(cup),[[0,412],[0,440],[0,470],[0,512]]];
   const H=G.height(P,{seams:cups,add:(x,y)=>8*Math.exp(-(((Math.abs(x)-180)/90)**2)-(((y-415)/85)**2))+.8*Math.sin(x*.16+3*G.f(x*.02,7))*Math.exp(-Math.max(0,arc(x)+508-y)/24),folds:[[[-235,300],[-190,490],12,3.4,6],[[236,300],[186,492],12,3.6,-6],[[-280,400],[-236,500],10,3,3],[[282,400],[240,500],10,3.2,-3],[[-30,430],[-60,500],11,2.4,3],[[32,430],[66,500],11,2.6,-3],[[-232,70],[-226,260],9,1.6,3],[[232,70],[226,260],9,1.6,-3]]});
   G.piece(P,H,mat,G.knit());for(const c of cups.slice(0,2))G.sew(c,H,[-4.5,4.5]);G.sew(cups[2],H,[-4.5,4.5]);
-  for(const q of[1,-1]){G.trim(q>0?neck:mir(neck).reverse(),15,H,tr,{side:-q});G.trim(q>0?arm:mir(arm).reverse(),13,H,tr,{side:q})}
-  const el=await elastic(594,74,k,{ground:'#efeeec',ink:'#fbfaf8',words:[[297,45,330]],lines:[[57,3.4,'#1a4fae'],[64,3.4,'#dc2a20']]}),B=[...L.map(x=>[x,508+arc(x)]),...[...L].reverse().map(x=>[x*.997,581+arc(x)])],hb=(x,y)=>H(x,Math.min(y,512))*.75+3.4+1*G.f(x*.02,y*.01+4);
+  for(const q of[1,-1]){const vn=[...neck,[-16,427]];G.trim(q>0?vn:vn.map(([x,y])=>[-x,y]),15,H,tr,{side:q,half:q});G.trim(q>0?arm:mir(arm).reverse(),13,H,tr,{side:-q})}
+  const el=await elastic(594,74,k,{ground:'#efeeec',ink:'#fbfaf8',words:[[297,45,330]],lines:[[57,3.4,'#1a4fae'],[64,3.4,'#dc2a20']]}),B=[...L.map(x=>[x,508+arc(x)]),...[...L].reverse().map(x=>[x*.997,581+arc(x)])],H0=G.height(P,{...G.o,seams:[]}),hb=(x,y)=>H0(x,Math.min(y,512))*.75+3.4+1*G.f(x*.02,y*.01+4);
   G.piece(B,hb,el,(x,y)=>[(x+297)/594,1-(y-arc(x)-507.5)/74],{edge:3});for(const d of[5,9.5])G.rows(t=>{const x=lerp(-290,290,t),y=508+arc(x)+d;return[x,y,hb(x,y)]},580);return G.done('#e6e4df')}
 
 async function bra(gray){const G=new Garment(596,684,gray?3:6),k=G.k,C=gray?'#ffffff':BLACK,dark=!gray,body=gray?fabric(C,{map:marl(),n:.35}):fabric(C,{dark,n:.6}),tr=gray?fabric('#f4f4f4',{map:body.map,n:.2}):fabric('#29292a',{dark,n:.28,plain:1});
   const neck=spline([[148,389],[142,480],[139,545],[133,583],[124,607],[109,630],[95,648],[81,665],[64,684],[44,702],[24,714],[0,719]]),arm=spline([[178,387],[177,440],[177,500],[178,560],[183,594],[191,621],[203,648],[221,675],[240,694],[250,702]]),side=spline([[250,702],[246,712],[239,730],[234,750],[228,775],[224,800],[222,828]]);
   const bk=spline([[148,389],[141,455],[133,531],[126,580],[114,622],[98,648]]),bp=[...bk,[172,650],[175,500],[176,388]];
-  for(const q of[bp,mir(bp)])G.piece(q,G.height(q,{base:2,vol:1,slub:.6}),body,G.knit());for(const q of[1,-1])G.trim(q>0?bk:mir(bk).reverse(),13,()=>2.2,tr,{side:-q,up:1});
+  for(const q of[bp,mir(bp)])G.piece(q,G.height(q,{base:2,vol:1,slub:.6}),body,G.knit());for(const q of[1,-1])G.trim(q>0?bk:mir(bk).reverse(),13,()=>2.2,tr,{side:q,up:1});
   const hf=[...[...neck].reverse(),...arm,...side.slice(1)],P=[...hf,...mir(hf).slice(0,-1)],mid=[[0,719],[0,750],[0,790],[0,828]];
   const F=[[[-150,640],[-95,830],10,3.6,6],[[-178,690],[-150,830],9,2.8,-4],[[-105,665],[-40,815],12,2.6,8],[[150,640],[66,830],11,4,-7],[[180,690],[122,835],10,3.4,4],[[108,665],[30,815],11,2.8,-6],[[205,715],[180,835],8,2.2,2],[[-213,712],[-195,830],8,2,0],[[-162,420],[-158,640],7,1.4,3],[[163,430],[155,640],7,1.4,-3]];
-  const H=G.height(P,{seams:[mid],folds:F,vol:6.5,add:(x,y)=>.9*Math.sin(x*.19+3*G.f(x*.02,7))*Math.exp(-Math.max(0,818-y)/26)}),kL=G.knit(.62,.62),kR=G.knit(-.62,.62),kU=G.knit(0,.62);
+  const H=G.height(P,{seams:[mid],folds:F,vol:6.5,add:(x,y)=>.9*Math.sin(x*.19+3*G.f(x*.02,7))*Math.exp(-Math.max(0,818-y)/26)}),H0=G.height(P,{...G.o,seams:[]}),kL=G.knit(.62,.62),kR=G.knit(-.62,.62),kU=G.knit(0,.62);
   G.piece(P,H,body,gray?G.knit(0,.75):(x,y)=>(y<640?kU:x<0?kL:kR)(x,y));G.sew(mid,H,[-3.6,3.6]);
-  for(const q of[1,-1]){G.trim(q>0?neck:mir(neck).reverse(),14,H,tr,{side:-q});G.trim(q>0?arm:mir(arm).reverse(),14,H,tr,{side:q})}
+  for(const q of[1,-1]){if(q>0)G.trim(half(neck),14,H,tr,{side:1});G.trim(q>0?arm:mir(arm).reverse(),14,H,tr,{side:-q})}
   const bow=x=>5*(1-(x/222)**2),L=[];for(let i=0;i<=50;i++)L.push(lerp(222.5,-222.5,i/50));const yy=(x,y)=>y-bow(x)*lerp(.5,1,(y-818)/163);
   const el=await elastic(446,164,k,{dark,ground:gray?'#efeff0':BLACK,ink:gray?'#1b1b1e':'#f0f0ef',words:[[223,93,292]],lines:[gray?[8,3.4,'#17171a']:[6,5.4,'#f1f1f0']],up:110,shade:dark?.16:.05});
-  const B=[...L.map(x=>[x,818+bow(x)*.5]),...[...L].reverse().map(x=>[x*.997,981+bow(x)])],HB=G.height(B,{base:5.5,vol:5,slub:3,folds:[[[-70,975],[-95,825],26,2.2,5],[[80,985],[60,825],30,2.6,-6],[[165,980],[172,840],18,2,3],[[-168,985],[-160,840],18,1.8,3]]}),hb=(x,y)=>lerp(H(x,Math.min(y,826))+1.6,HB(x,y),sm(818,870,y));
+  const B=[...L.map(x=>[x,818+bow(x)*.5]),...[...L].reverse().map(x=>[x*.997,981+bow(x)])],HB=G.height(B,{base:8,vol:1.5,slub:3,folds:[[[-70,975],[-95,825],26,2.2,5],[[80,985],[60,825],30,2.6,-6],[[165,980],[172,840],18,2,3],[[-168,985],[-160,840],18,1.8,3]]}),hb=(x,y)=>lerp(H0(x,Math.min(y,826))+1.6,HB(x,y),sm(818,870,y));
   G.piece(B,hb,el,(x,y)=>[(x+223)/446,1-(yy(x,y)-817.5)/164],{edge:3});for(const d of[12,156])G.rows(t=>{const x=lerp(-217,217,t),y=818+d+bow(x)*lerp(.5,1,d/163);return[x,y,hb(x,y)]},434);return G.done(gray?'#e3e4e6':'#3c3c3e')}
 
 async function scoop(){const G=new Garment(505,662,5),k=G.k,body=fabric(BLACK,{dark:1,n:.3}),tr=fabric('#2a2a2b',{dark:1,n:.16,plain:1}),arc=x=>-9*(1-(x/228)**2);
   const neck=spline([[126,441],[123,490],[120,540],[113,583],[103,615],[88,640],[68,660],[40,674],[0,680]]),arm=spline([[190,441],[187,500],[182,570],[180,612],[184,632],[192,650],[205,668],[223,684],[240,696],[252,703]]),side=spline([[252,703],[249,716],[244,755],[238,792],[234,818]]),bk=spline([[126,441],[120,500],[114,540],[104,580],[92,604],[74,624],[52,638],[28,645],[0,647]]);
-  const bp=[...half(bk),[-188,441],[-178,560],[-170,700],[170,700],[178,560],[188,441]];G.piece(bp,G.height(bp,{base:1.8,vol:.8,slub:.6}),body,G.knit(0,.5));G.trim(half(bk),20,()=>2.2,tr,{side:-1,up:1,rows:[.06]});
+  const bp=[...half(bk),[-188,441],[-178,560],[-170,700],[170,700],[178,560],[188,441]];G.piece(bp,G.height(bp,{base:1.8,vol:.8,slub:.6}),body,G.knit(0,.5));G.trim(half(bk),20,()=>2.2,tr,{side:1,up:1,rows:[.06]});
   const L=[];for(let i=0;i<=50;i++)L.push(lerp(234,-234,i/50));const hf=[...[...neck].reverse(),...arm.slice(1),...side.slice(1)],P=[...hf,...L.map(x=>[x,822+arc(x)]),...mir(hf).slice(0,-1)];
-  const H=G.height(P,{vol:7,folds:[[[-160,560],[-120,810],13,3.8,8],[[160,560],[112,810],13,4.2,-8],[[-208,695],[-165,810],10,3,3],[[210,695],[170,812],10,3.4,-3],[[-70,700],[-30,805],17,2.2,4],[[86,700],[40,808],16,2.4,-4],[[-158,450],[-152,600],11,1.6,3],[[158,450],[150,600],11,1.6,-3]],add:(x,y)=>.8*Math.sin(x*.18+3*G.f(x*.02,7))*Math.exp(-Math.max(0,812-y)/24)});
-  G.piece(P,H,body,G.knit(0,.5));G.trim(half(neck),22,H,tr,{side:-1,rows:[.06,.2]});for(const q of[1,-1])G.trim(q>0?arm:mir(arm).reverse(),20,H,tr,{side:q,rows:[.07,.22]});
+  const H=G.height(P,{vol:7,deep:1.2,folds:[[[-160,560],[-120,810],13,3.8,8],[[160,560],[112,810],13,4.2,-8],[[-208,695],[-165,810],10,3,3],[[210,695],[170,812],10,3.4,-3],[[-70,700],[-30,805],17,2.2,4],[[86,700],[40,808],16,2.4,-4],[[-158,450],[-152,600],11,1.6,3],[[158,450],[150,600],11,1.6,-3]],add:(x,y)=>.8*Math.sin(x*.18+3*G.f(x*.02,7))*Math.exp(-Math.max(0,812-y)/24)});
+  G.piece(P,H,body,G.knit(0,.5));G.trim(half(neck),22,H,tr,{side:1,rows:[.06,.2]});for(const q of[1,-1])G.trim(q>0?arm:mir(arm).reverse(),20,H,tr,{side:-q,rows:[.07,.22]});
   const sx=y=>lerp(236,225.5,(y-812)/72),el=await elastic(474,73,k,{dark:1,ground:BLACK,ink:'#ecebea',words:[[237,54.5,414]],up:120,shade:.16}),B=[...L.map(x=>[x/234*sx(812),812+arc(x)]),...[...L].reverse().map(x=>[x/234*sx(884),884+arc(x)])],hb=(x,y)=>H(x,Math.min(y,816))*.8+2.6+1*G.f(x*.02,y*.01+4);
   G.piece(B,hb,el,(x,y)=>[(x+237)/474,1-(y-arc(x)-811.5)/73],{edge:3});for(const d of[4,8])G.rows(t=>{const x=lerp(-230,230,t),y=812+arc(x)+d;return[x,y,hb(x,y)]},460);return G.done('#3c3c3e')}
 
@@ -101,20 +102,22 @@ async function bike(){const G=new Garment(500,667,8),k=G.k,body=fabric(BLACK,{da
   const bk=[...L.map(x=>[-x,461-.6*dip(x)]),[184,500],[-184,500]],in_=await elastic(368,40,k,{dark:1,ground:'#242425',ink:'#000',shade:.16});G.piece(bk,()=>3,in_,(x,y)=>[(x+184)/368,1-(y-458)/42],{edge:3});
   G.piece(P,H,body,G.knit(0,.5));for(const c of S)G.sew(c,H,[-4,4]);
   for(const q of[1,-1])for(const d of[15,18.5])G.rows(t=>{const x=q*lerp(23,221,t),y=hem(d)(x);return[x,y,H(x,y)]},198);
-  const sx=y=>lerp(184,193,sm(463,524,y)),el=await elastic(388,60,k,{dark:1,ground:BLACK,ink:'#ecebea',words:[[194,42.5,338]],up:120,shade:.16}),B=[...L.map(x=>[-x,463+dip(x)]),...L.map(x=>[x/184*sx(522),522+dip(x)])],hb=(x,y)=>H(x,Math.max(y,519))*.8+2.8+1*G.f(x*.02,y*.01+4);
+  const sx=y=>lerp(184,193,sm(463,524,y)),el=await elastic(388,60,k,{dark:1,ground:BLACK,ink:'#ecebea',words:[[194,42.5,338]],up:120,shade:.16}),B=[...L.map(x=>[-x,463+dip(x)]),...L.map(x=>[x/184*sx(522),522+dip(x)])],H0=G.height(P,{...G.o,seams:[]}),hb=(x,y)=>H0(x,Math.max(y,519))*.8+2.8+1*G.f(x*.02,y*.01+4);
   G.piece(B,hb,el,(x,y)=>[(x+194)/388,1-(y-dip(x)-462.5)/60],{edge:3});for(const d of[51,55])G.rows(t=>{const x=lerp(-187,187,t),y=463+dip(x)+d;return[x,y,hb(x,y)]},374);return G.done('#3c3c3e')}
 
 async function tank(){const G=new Garment(630,678,12),k=G.k,body=fabric(BLACK,{dark:1,n:.26}),tr=fabric('#2a2a2b',{dark:1,n:.4,plain:1});
   const neck=spline([[80,364],[88,385],[90,412],[84,438],[70,460],[48,475],[24,483],[0,485]]),arm=spline([[188,405],[185,430],[181,462],[178,500],[176,535],[179,562],[187,588],[198,604],[212,619]]),side=spline([[212,619],[210,650],[205,700],[200,750],[195,810],[189,870],[184,920],[179,992]]),bk=spline([[80,364],[66,383],[40,396],[0,401]]);
-  const bp=[...half(bk),[-186,405],[-170,520],[170,520],[186,405]];G.piece(bp,G.height(bp,{base:1.8,vol:.6,slub:.5}),body,G.knit(0,.42));G.trim(half(bk),13,()=>2.2,tr,{side:-1,up:1,rows:[.08]});
+  const bp=[...half(bk),[-186,405],[-170,520],[170,520],[186,405]];G.piece(bp,G.height(bp,{base:1.8,vol:.6,slub:.5}),body,G.knit(0,.42));G.trim(half(bk),13,()=>2.2,tr,{side:1,up:1,rows:[.08]});
   const lab=await elastic(94,13.5,k,{ground:'#efeeeb',ink:'#141416',words:[[47,8.8,86]],row:.6,up:0,shade:.03});G.piece([[-47,405],[47,405],[47,418.5],[-47,418.5]],()=>4,lab,(x,y)=>[(x+47)/94,1-(y-405)/13.5],{cell:.8,edge:1,z0:2.4});
-  const hf=[...[...neck].reverse(),[104,371],[150,388],...arm,...side.slice(1)],P=[...hf,...mir(hf).slice(0,-1)],H=G.height(P,{vol:7.5,folds:[[[-185,610],[-60,700],17,4,9],[[187,612],[66,716],17,4.4,-9],[[-190,640],[-110,830],16,3.4,8],[[190,640],[120,850],16,3.6,-8],[[-150,410],[-128,590],15,2.8,-6],[[150,412],[126,596],15,3,6],[[-60,985],[-92,780],23,2.6,6],[[88,985],[60,770],25,2.8,-6],[[10,988],[4,820],27,1.8,5],[[-100,480],[-40,570],17,1.7,4],[[102,484],[44,576],17,1.7,-4]],add:(x,y)=>.9*sm(19,16,992-y)});
-  const px=2048,word=(await tex('word',2048)).image,ny=(await tex('word-newyork',1024)).image;
-  const hole=[[-60,628],[60,628],[60,656],[-60,656]];G.piece(P,H,body,G.knit(0,.42));
-  // only the letters: a skin of ink a hair above the knit
-  const ink=canvasTex(px,px>>2,c=>{const w=c.canvas.width,h=c.canvas.height,q=w/120;c.drawImage(word,8*q,(12-7.7)*q,104*q,10.2*q);c.save();c.translate(60*q,20.6*q);c.rotate(Math.PI);c.drawImage(ny,-19*q,-3.8*q,38*q,7.6*q);c.restore()},1);ink.wrapS=ink.wrapT=T.ClampToEdgeWrapping;
-  G.piece(hole,(x,y)=>H(x,y)+.35,new T.MeshStandardMaterial({color:'#eeeeec',map:ink,transparent:true,alphaTest:.5,roughness:.8,side:T.DoubleSide}),(x,y)=>[(x+60)/120,1-(y-628)/30],{edge:.01});
-  G.trim(half(neck),23,H,tr,{side:-1,up:2,rows:[-.09]});for(const q of[1,-1])G.sew(q>0?arm:mir(arm).reverse(),H,[7*q,10*q]);for(const d of[14.5,18])G.rows(t=>{const x=lerp(-176,176,t);return[x,992-d,H(x,992-d)]},352);return G.done('#3c3c3e')}
+  const hf=[...[...neck].reverse(),[104,371],[150,388],...arm,...side.slice(1)],P=[...hf,...mir(hf).slice(0,-1)],H=G.height(P,{vol:7.5,deep:1.5,folds:[[[-185,610],[-60,700],17,4,9],[[187,612],[66,716],17,4.4,-9],[[-190,640],[-110,830],16,3.4,8],[[190,640],[120,850],16,3.6,-8],[[-150,410],[-128,590],15,2.8,-6],[[150,412],[126,596],15,3,6],[[-60,985],[-92,780],23,2.6,6],[[88,985],[60,770],25,2.8,-6],[[10,988],[4,820],27,1.8,5],[[-100,480],[-40,570],17,1.7,4],[[102,484],[44,576],17,1.7,-4]],add:(x,y)=>.9*sm(19,16,992-y)});
+  const word=(await tex('word',2048)).image,ny=(await tex('word-newyork',1024)).image;
+  G.piece(P,H,body,G.knit(0,.42));
+  // the print: solid letters, a skin of ink a hair above the knit
+  const q=8,w=120*q,h=30*q,cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(word,8*q,(12-7.7)*q,104*q,10.2*q);c.translate(60*q,20.6*q);c.rotate(Math.PI);c.drawImage(ny,-19*q,-3.8*q,38*q,7.6*q);
+  const a=c.getImageData(0,0,w,h).data,ip=[],it=[],ii=[],ids={},pt=(x,y)=>{const n=y*(w+1)+x;if(n in ids)return ids[n];const X=x/q-60,Y=y/q+628,v=G.at(X,Y,H(X,Y)+.4);ip.push(v.x,v.y,v.z);it.push(0,0);return ids[n]=ip.length/3-1};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>127){const A=pt(x,y),B=pt(x+1,y),C=pt(x,y+1),D=pt(x+1,y+1);ii.push(A,C,B,B,C,D)}
+  G.g.add(mesh(geo(ip,it,ii),new T.MeshStandardMaterial({color:'#eeeeec',roughness:.8,side:T.DoubleSide})));
+  G.trim(half(neck),23,H,tr,{cut:x=>364+(Math.abs(x)-80)*.3,side:1,up:2,rows:[-.09]});for(const q of[1,-1])G.sew(q>0?arm:mir(arm).reverse(),H,[-7*q,-10*q]);for(const d of[14.5,18])G.rows(t=>{const x=lerp(-176,176,t);return[x,992-d,H(x,992-d)]},352);return G.done('#3c3c3e')}
 
 const shot=make=>async s=>{s.add(mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:'#f4f4f4',roughness:.85})));s.children[0].position.z=-.02;s.add(await make());
   return{env:K.env([[-64,30,22,18,13],[76,36,34,26,1.5],[0,80,60,12,1.2]],.5,.3),cam:[0,-.01,46],up:[0,1,0],at:[0,0,0],fov:2*Math.atan(7.3/46)*57.2958,size:[2000,2000],exp:1.1}};
