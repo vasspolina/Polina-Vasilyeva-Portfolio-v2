@@ -94,7 +94,7 @@
   .aw-slogans { gap: .9em; }
   .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }
 }
-@media (max-width: 900px) { .aw-hero { width: 100%; padding: 0; } }
+@media (max-width: 900px) { .aw-hero { width: 100%; padding: var(--in); } }   /* the opening picture keeps white space around it on every screen */
 @media (max-width: 560px) { .aw-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-cell.is-wall { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .aw-book * { transition: none !important; } }
 

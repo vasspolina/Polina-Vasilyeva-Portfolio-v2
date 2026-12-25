@@ -14,6 +14,7 @@ import flagship_guide  # the black and white flagship guidelines on the same pag
 import sisters_title  # the SISTERS title and story frames, live vector
 import aw_guide  # the bodywear packaging and art direction guidelines on the Alexander Wang page
 import clinique_guide  # the clinique iD brand guidelines on the Clinique page
+import chobani_library  # the design library, straight on the Chobani page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
 import verizon_ultra  # the Ultra campaign guidelines on the same page
@@ -337,8 +338,8 @@ SECTIONS = {
     # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
     "clinique": [("Website", "site"), ("Brand guidelines", "qguide")],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");
-    # the design library is its own live section (the prototype's library.html), not slides
-    "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "live", "library.html"),
+    # the design library (the prototype's library.html) sits straight on the page, no browser or phone: chobani_library.py
+    "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
     "pratt": [("Website", "site"), ("Identity and campaign", [13] + R(6, 11)), ("Video", [3, 4]), ("Publications and advertising", [5, 12, 14])],
@@ -666,15 +667,11 @@ def cards_html(slug, title, r):
             f'<div class="stack-row stack-full"><figure class="stack-item"><div class="stack-frame bcards">{items}</div>'
             f'<figcaption>{esc(title)}</figcaption></figure></div></section>')
 
-LIB_PARTS = [("color", "Color"), ("type", "Typography"), ("buttons", "Buttons"), ("cards", "Cards"), ("controls", "Controls"), ("foundations", "Foundations"), ("modules", "Modules")]
 def site_html(slug, name, r, page="index.html", heading="Website, live prototype", what="website prototype"):
     pdir = os.path.join(OUT, "prototypes", slug)
     if not os.path.exists(os.path.join(pdir, page)): return ""
     extra = ""
-    own_lib = any(len(x) > 3 and x[3] == "library.html" for x in SECTIONS.get(slug, []))
-    if page == "library.html":
-        # pills jump the live library to one of its parts
-        extra = "".join(f'<button type="button" class="pill-btn" data-jump="{k}">{v}</button>' for k, v in LIB_PARTS)
+    own_lib = any(x[2:3] == ("chlib",) for x in SECTIONS.get(slug, []))
     if page == "index.html" and not own_lib and os.path.exists(os.path.join(pdir, "library.html")):
         extra = '<button type="button" class="pill-btn" data-page="library.html" aria-pressed="false">Design library</button>'
     src = f"{r}prototypes/{slug}/{page}"
@@ -797,6 +794,8 @@ for i, p in enumerate(P):
             out.append(verizon_guide.html(r, VER)); continue
         if idx == "uguide":
             out.append(verizon_ultra.html(r, VER)); continue
+        if kind == "chlib":
+            out.append(chobani_library.html(r, VER)); continue
         if idx == "cguide":
             out.append(compass_guide.html(r, VER)); continue
         if idx == "sguide":
