@@ -634,7 +634,7 @@ def flow_html(title, figs, idx, slug, r, kind, note):
 # desktop window height at 1440 wide, where the original screens are not 1440x900
 SITE_H = {"pratt": 811}
 # prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
-SITE_TALL = {"lenka-ilic", "pratt", "furniture", "indoor-plant-care", "van-meekren", "bts-advocaten"}
+SITE_TALL = {"clinique", "lenka-ilic", "pratt", "furniture", "indoor-plant-care", "van-meekren", "bts-advocaten"}
 # prototypes whose phone opens on another page than the browser, so the two never show the same pictures
 SITE_PHONE = {"furniture": "sofa.html"}
 
