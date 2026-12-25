@@ -69,7 +69,7 @@ def html(r, ver):
     stick = lambda k, l: "".join(f'<button type="button" data-{k}="{n}" aria-pressed="{"true" if i == 0 else "false"}">{svg(r, "st-" + n, "Sticker: " + n)}</button>' for i, n in enumerate(l))
     stickers = "".join(f'<div class="is-{c}">{svg(r, "sticker-" + n, a)}</div>' for n, c, a in (
         ("fresh", "round", "Round blue sticker: packed with 100% Fresh! good taste"), ("fresh-gray", "round", "Round gray sticker: packed with 100% Fresh! good taste"), ("m", "round", "Round size sticker: M inside a red and a blue ring"), ("boxed", "round", "Square sticker: the letter a over bodywear in a red box"),
-        ("valu", "wide", "Blue arrow sticker: Val-u packed"), ("valu-red", "wide", "Red arrow sticker: Val-u packed"), ("product", "wide", "Product sticker: micro ribbed classic brief, x-small, black"), ("count", "wide", "3, white, size M")))
+        ("valu", "wide", "Blue arrow sticker: Val-u packed"), ("valu-red", "wide", "Red arrow sticker: Val-u packed"), ("product", "wide", "Product sticker: micro ribbed classic brief, x-small, black"), ("count", "wide", "Red label sticker: 3, white, size M")))
     tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
     wear = "".join(shot(r, f"wear-{n}", 2000, 2000, a, "(max-width: 900px) 46vw, 30vw", ver) for n, a in WEAR)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
