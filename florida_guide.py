@@ -105,7 +105,7 @@ def dash(date, head, tiles, strip, bg="#fff", foot=""):
             f'<div class="fb-tools" aria-hidden="true">{mark()}<i class="fb-dots"></i></div><p class="fb-day av">{date}</p><p class="fb-hi sf">{head}</p><div class="fb-tiles">{t}</div>{foot}</div></div>')
 GREY = ["#4580d3", "#a4a4a4", "#646464", "#bbb", "#696969"]
 def carmen():
-    return slide(side("Scenario 01", "Carmen enters her Health Hub, where sees her healthcare, <br>all in one view.", "January 2024", "A Full Healthcare Snapshot",
+    return slide(side("Scenario 01", "Carmen enters her Health Hub, where she sees her healthcare, <br>all in one view.", "January 2024", "A Full Healthcare Snapshot",
         "Carmen is presented with updates and highlights most relevant to her and her healthcare. She learns about her plan utilization from the previous year to guide her decision-making this year. On her dashboard, she can view all notifications, key activities, and interactions with Florida Blue over time.",
         ["Health Hub - Historical Trends", "Health Hub - Contextual Insights"])
         + dash("January 2, 2024", "Hola, Carmen!<br>Thanks for staying blue.", [("bookmark", "Your Benefits", "Let’s make sure you get the most out of your benefits this year."), ("people", "Family", "Last year around this time you booked Tommy’s Annual Physical."),
@@ -120,7 +120,7 @@ def allison():
     foot = '<div class="fb-time av"><span>Your History</span><span>Now</span><span>What’s Next</span></div>'
     return slide(name("Health Hub<br>Dashboard") + dash("Tuesday, June 19", "Good morning, Allison!<br><span>Your recent claim is being processed.</span>",
         [("book", "Review Plan Details", "Your out-of-network claim from your June 1 Chiropractic appointment with Dr. Wong is currently being reviewed."), ("bookmark", "Plan Use", "There’s more you can do to get the most from your plan benefits."),
-         ("pill", "Prescriptions", "Azithromycin has been added your your temporary medication list. Take one per day for 7 days with a meal."), ("dollar", "Deductible", "You have paid $150 towards your $500 deductible."), ("star", "Rewards and Offerings", "You have earned $5 off your next Walgreen purchase.")],
+         ("pill", "Prescriptions", "Azithromycin has been added to your temporary medication list. Take one per day for 7 days with a meal."), ("dollar", "Deductible", "You have paid $150 towards your $500 deductible."), ("star", "Rewards and Offerings", "You have earned $5 off your next Walgreen purchase.")],
         ["#f19fa0", "#23406d", "#ec6f39", "#498064", "#e09949"], "#fbfaf3", foot), "is-dash is-sun")
 
 def quote():
