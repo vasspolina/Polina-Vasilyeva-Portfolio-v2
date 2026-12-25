@@ -31,7 +31,7 @@
 /* bands */
 .hb-band{padding:clamp(48px,6.5vw,100px) var(--hp);scroll-margin-top:100px}
 .hb-band.is-next{padding-top:0}
-.hb-b-gray{background:var(--gray);color:var(--petrol)}
+.hb-b-gray{background:#fff;color:var(--petrol)}
 .hb-b-cream{background:var(--cream);color:var(--petrol)}
 .hb-head{margin-bottom:clamp(28px,3.4vw,48px)}
 .hb-h{font:700 clamp(36px,4.4vw,68px)/.9 var(--head);letter-spacing:0;margin-bottom:16px;text-wrap:balance}

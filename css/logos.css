@@ -1,0 +1,36 @@
+/* Logo tiles: the brand's ground, its logo, one motion each. A tile plays when it arrives and again under the pointer. */
+@font-face { font-family: "LG Roobert"; src: url("../prototypes/lenka-ilic/fonts/Roobert-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "LG Editorial"; src: url("../prototypes/van-meekren/fonts/PPEditorialNew-Ultralight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "LG Telegraf"; src: url("../prototypes/van-meekren/fonts/PPTelegraf-Light.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "LG Loom"; src: url("../fonts/FBLoom-Light.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "LG Dada"; src: url("../fonts/Dada-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "LG Spirit"; src: url("../fonts/SpiritualLabour-Regular.woff2") format("woff2"); font-display: swap; }
+.lg { container-type: size; display: grid; place-items: center; width: 100%; height: 100%; background: var(--g); color: var(--k); overflow: hidden; transition: background .6s var(--ease), color .6s var(--ease); }
+.lg > svg { display: block; width: var(--w); max-height: 74%; overflow: visible; }
+.lg-t { font-weight: 400; line-height: 1; white-space: nowrap; display: block; } .lg-t span { display: inline-block; } .lg-t i { font-style: normal; }
+.is-apple { font: 600 11cqw/1 -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; letter-spacing: -.035em; }
+.is-lenka { font: 400 18cqw/1 "LG Roobert", sans-serif; letter-spacing: -.04em; }
+.is-van { font: 200 13cqw/.95 "LG Editorial", serif; letter-spacing: -.02em; display: grid; } .is-van i { font: 300 6.4cqw/1 "LG Telegraf", sans-serif; justify-self: end; }
+.is-dada { font: 400 34cqw/1 "LG Dada", sans-serif; } .is-spirit { font: 400 17cqw/.95 "LG Spirit", sans-serif; text-align: center; } .is-spirit span { display: block; }
+.lg-florida-blue { grid-auto-flow: column; justify-content: center; gap: 4cqw; } .lg-florida-blue > svg { width: 17cqw; } .lg-fb { font: 300 11cqw/1 "LG Loom", sans-serif; letter-spacing: -.02em; }
+.lg-clinique path, .lg-clinique use { fill: currentColor; }
+.lg-form { fill: #fff; stroke: #000; stroke-width: 4; transition: fill .6s; } .lg-line { fill: #ff0; stroke: #000; stroke-width: 4; }
+@media (prefers-reduced-motion: no-preference) {
+  .lg path, .lg-t span, .lg-t i, .lg-fb { transform-box: fill-box; }
+  .play .lg-up, .play .is-lenka span, .play .is-van span, .play .is-van i, .play .lg-fb { animation: lg-up 1s both cubic-bezier(.2, .8, .1, 1); } .play .is-van i { animation-delay: .18s; }
+  @keyframes lg-up { from { transform: translateY(110%); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-8% -2%); } }
+  .play .lg-wipe { animation: lg-wipe 1.1s both cubic-bezier(.6, 0, .1, 1); } @keyframes lg-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-2%); } }
+  .play .lg-l { animation: lg-l .7s calc(var(--i) * 45ms) both cubic-bezier(.2, .8, .1, 1); } @keyframes lg-l { from { opacity: 0; translate: 0 60%; } to { opacity: 1; translate: 0 0; } }
+  .play .lg-ck { animation: lg-ck .7s .5s both cubic-bezier(.6, 0, .1, 1); } @keyframes lg-ck { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+  .play .lg-reach { animation: lg-reach .9s both cubic-bezier(.3, 1.4, .4, 1); transform-origin: 0 100%; } @keyframes lg-reach { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+  .play .lg-turn { animation: lg-up 1s both cubic-bezier(.2, .8, .1, 1); } .play .lg-turn.is-b { animation-delay: .15s; }
+  .play .is-apple span { animation: lg-l .6s calc(var(--i) * 28ms) both cubic-bezier(.2, .8, .1, 1); }
+  .play .is-dada span, .play .is-spirit span { animation: lg-l .8s calc(var(--i) * 130ms) both cubic-bezier(.2, .8, .1, 1); }
+  .play .lg-clinique svg { animation: lg-up 1s both cubic-bezier(.2, .8, .1, 1); }
+  /* colour: the pair turns over under the pointer */
+  a:hover .lg-wsj { --g: #701900 !important; --k: #FF3601 !important; } a:hover .lg-alexander-wang { --g: #0150B4 !important; } a:hover .lg-koerber { --g: #00050D !important; }
+  a:hover .lg-sarah-crowner { --g: #A3C900 !important; --k: #162E7C !important; } a:hover .lg-willow-and-wu, a:hover .lg-spiritual-labour { --g: #fff !important; --k: #000 !important; } a:hover .lg-dada, a:hover .lg-verizon { --g: #000 !important; --k: #fff !important; }
+  a:hover .lg-bts-advocaten { --g: #EC180E !important; --k: #D8F1FA !important; } a:hover .lg-van-meekren { --g: #0E1ADF !important; --k: #E8F0FE !important; } a:hover .lg-haworth { --g: #F5F0DF !important; --k: #2B313E !important; }
+  a:hover .lg-chobani { --g: #EAE8E1 !important; --k: #1A3C34 !important; } a:hover .lg-pratt { --g: #FDDCE3 !important; } a:hover .lg-pratt .lg-line { fill: #B2B3B7; } a:hover .lg-pratt .lg-clinique path, .lg-clinique use { fill: currentColor; }
+.lg-form { fill: #CCDFDB; } .lg-line { transition: fill .6s; }
+}

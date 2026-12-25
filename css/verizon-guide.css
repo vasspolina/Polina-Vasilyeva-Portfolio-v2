@@ -29,7 +29,7 @@
 /* bands and heads */
 .vg-band{padding:clamp(64px,8vw,128px) var(--vp)}
 .vg-band.is-next{padding-top:0}
-.vg-band.is-gray{background:var(--gray)}
+.vg-band.is-gray{background:#fff}
 .vg-band.is-black{background:#000;color:#fff}
 .vg-head{margin-bottom:clamp(32px,4vw,64px)}
 .vg-h{font-weight:700;font-size:clamp(34px,5.6vw,88px);line-height:.98;letter-spacing:-.022em}
@@ -49,7 +49,7 @@
 .vg-grid.is-4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .is-live .vg-card{opacity:0;transform:translateY(48px);transition:opacity .7s linear,transform 1.1s var(--out);transition-delay:calc(var(--n,0)*90ms)}
 .is-live .vg-card.on{opacity:1;transform:none}
-.vg-ph{border-radius:3px;overflow:hidden;background:var(--gray)}
+.vg-ph{border-radius:3px;overflow:hidden}
 .vg-ph img{width:100%;height:auto}
 .vg-white .vg-ph{background:#fff}
 .vg-card figcaption{margin-top:12px;font-size:16px;line-height:1.25;color:#5c6063;max-width:46ch}
@@ -98,7 +98,7 @@
 
 /* placement */
 .vg-board{--h:calc(var(--s)*1cqh);--w:calc(var(--h)*.8536);container-type:size}
-.vg-board{position:relative;aspect-ratio:16/9;background:var(--gray);border-radius:3px;overflow:hidden}
+.vg-board{position:relative;aspect-ratio:16/9;border-radius:3px;overflow:hidden}
 .vg-spot,.vg-mover{position:absolute;left:0;top:0;height:calc(var(--s)*1cqh);width:calc(var(--s)*.8536cqh);transition:transform .9s var(--out)}
 .vg-spot{border:0;padding:0;background:none}
 .vg-spot::before{content:"";position:absolute;inset:-22px}
@@ -161,7 +161,7 @@
 .is-tonal{background:#dfe0e0;stroke:#c6c8c8}
 .vg-slicer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;align-items:stretch}
 .vg-slicer .vg-card{display:flex;flex-direction:column}
-.vg-sl-pane{position:relative;flex:1;min-height:300px;display:grid;place-items:center;background:#d9dcdb}
+.vg-sl-pane{position:relative;flex:1;min-height:300px;display:grid;place-items:center}
 .vg-sl-grid{position:absolute;inset:0;width:100%;height:100%;stroke:#c3c7c6;fill:none}
 .vg-sl-grid path{vector-effect:non-scaling-stroke}
 .vg-slice{position:relative;width:72%;max-width:400px;padding:0;border:0;background:none;clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,0 100%);transition:clip-path .6s var(--out)}
