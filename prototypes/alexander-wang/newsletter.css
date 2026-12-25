@@ -1,0 +1,48 @@
+/* alexanderwang vault, the promo newsletter. Same column and type as the house emails: wordmark, one picture, a line, a link. */
+@font-face { font-family: "AW"; src: url("fonts/AWChinatownGrotesque-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "AW"; src: url("fonts/AWChinatownGrotesque-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "AW"; src: url("fonts/AWChinatownGrotesque-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root { --door: cubic-bezier(.7, 0, .2, 1); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { margin: 0; background: #fff; color: #000; font: 400 15px/1.4 "AW", "Helvetica Neue", Arial, sans-serif; text-transform: lowercase; -webkit-font-smoothing: antialiased; }
+p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; width: 100%; height: auto; }
+.nl { container-type: inline-size; width: min(600px, 100%); margin: 0 auto; padding: 14px 10px 40px; }
+.nl-mark { font-weight: 700; font-size: 22px; line-height: 1; padding: 4px 0 12px; }
+
+.door { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; background: #fff; }
+.door img { position: absolute; inset: 0; height: 100%; object-fit: cover; transform: scale(1.22); }
+/* the product shots carry a faint ground; this lifts it to white */
+.door img, .nl-grid img { filter: brightness(1.045); }
+.door-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; color: #fff; line-height: .98; letter-spacing: -.005em; }
+.door-in b { font-weight: 700; }
+.door-in .l1 { font-size: 10.4cqw; }
+.door-in .l2 { font-size: 8.25cqw; margin-top: .06em; }
+.door.is-live .door-in { animation: door 6.4s var(--door) infinite; }
+@keyframes door { 0%, 36% { transform: none; } 50%, 86% { transform: translateY(-100%); } 100% { transform: none; } }
+
+.nl-txt { padding: 26px 0 44px; }
+.nl-txt p { max-width: 30em; }
+.nl-go { display: inline-block; margin-top: 20px; padding-bottom: 3px; border-bottom: 1.5px solid #000; }
+.nl-go:hover, .nl-go.is-hover { font-weight: 700; }
+
+.nl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 10px; }
+.nl-grid a { display: block; font-size: 12px; line-height: 1.45; }
+.nl-grid img { margin-bottom: 12px; aspect-ratio: 4 / 5; object-fit: cover; }
+.nl-grid b { display: block; font-weight: 700; }
+.nl-grid s { margin-right: 7px; }
+.nl-ft { margin-top: 48px; padding-top: 18px; border-top: 1px solid #000; font-size: 12px; }
+.nl-ft p { max-width: 24em; }
+.nl-ft ul { display: flex; gap: 18px; margin-top: 18px; font-weight: 700; }
+
+.cur { position: fixed; z-index: 90; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .3s; will-change: transform; }
+.cur.is-on { opacity: 1; }
+.cur svg { display: block; margin: -2px 0 0 -2px; }
+.cur.is-touch { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+.cur.is-touch::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(140,140,140,.55); transition: transform .14s; }
+.cur.is-touch.is-down::before { transform: scale(.72); }
+@media (max-width: 480px) { body { font-size: 13px; } .nl-mark { font-size: 19px; } .nl-grid a { font-size: 10.5px; } }

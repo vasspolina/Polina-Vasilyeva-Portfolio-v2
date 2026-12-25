@@ -9,7 +9,7 @@
 <link rel="preload" href="fonts/AWChinatownGrotesque-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
-<body class="is-locked">
+<body class="is-locked is-timer">
 
 <header class="hd" id="top">
   <a class="hd-mark" href="#top" aria-label="alexanderwang vault, home"><span>alexanderwang</span> <span>vault</span></a>
@@ -47,6 +47,12 @@
 
 <!-- the gate: the vault opens to signed-in customers only -->
 <section class="gate" id="gate" aria-label="sign in">
+  <!-- before it goes live: the countdown, then the login takes its place -->
+  <div class="soon" id="soon" role="timer" aria-label="vault opens in">
+    <p class="soon-h"><span>vault opens in</span></p>
+    <p class="soon-t" aria-hidden="true"></p>
+    <p class="soon-u"><span>hours</span><span>minutes</span><span>seconds</span></p>
+  </div>
   <div class="gate-in">
     <h1 class="gate-h">
       <span class="ln l1"><span>vault is open</span></span>
@@ -134,6 +140,7 @@
 
 <p class="toast" id="toast" aria-live="polite"></p>
 
+<script src="tour.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

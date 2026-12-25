@@ -31,6 +31,23 @@ function surface(O,back){const f=field(back?51:23),g=field(back?8:91),hw=y=>{if(
     const u=dip(Math.max(-W,Math.min(W,x)))-B-y;if(u>-.1)z+=.016*Math.sin(x*8+3*f(x*1.3,7))*(.5+.5*g(x*.9,4))*Math.exp(-u/.5);
     return z}}
 const sag=(x,y)=>y-.13*sm(-6.2,END,y)*Math.max(0,1-(x/1.42)**2);
+// Handled, then laid down again: the whole pair slackens a little, so no edge runs dead straight and the two sides differ.
+// Elastic draws the cloth into uneven puckers, and a few creases pull from the hips toward the gusset. Every part moves by the same field.
+function settle(G,o={}){const a=field(131),b=field(137),c=field(149),d=field(151),e=field(163),leg=o.leg||0,amt=o.amt??1;
+    const F=(x,y)=>{const u=dip(Math.max(-W,Math.min(W,x)))-B-y;
+    let z=.10*a(x*.45+2,y*.4)+.035*b(x*1.1,y*1.0+5);
+    const px=x+.35*c(x*.6,y*.8+3),puck=Math.sin(px*5.2+2.6*d(x*.55,1.5))*.6+.4*Math.sin(px*9.1+3*e(x*.8,4));   // under the band, and faintly in it
+    z+=.066*puck*(.35+.65*(.5+.5*b(x*.7,11)))*(u<0?.32*sm(-B,-.1,u)+.1:Math.exp(-u/.95));
+    // soft pulls: broad on one side, a little tighter on the other, bent by the noise so none is a ruled line
+    const side=q=>{const wx=q*x+.5*c(x*.45+3,y*.45),wy=y+.45*e(x*.4,y*.4+6),ang=leg?.34:.5,cv=wx*Math.sin(ang)-(wy+2)*Math.cos(ang),cu=wx*Math.cos(ang)+(wy+2)*Math.sin(ang),n1=d(cu*.2+q*3.3+9,cv*.75);
+      return(leg?.14:.11)*n1*Math.abs(n1)**.3+(leg?.06:.05)*e(cu*.26+q*7.1+9,cv*1.35)},right=sm(-1.6,1.6,x);
+    z+=sm(.1,1.1,u)*(leg?1:sm(-7.2,-5.6,y))*(side(1)*right+side(-1)*(1-right));
+    if(leg)z+=.05*Math.sin(px*2.6+2*a(x*.5,8))*sm(-6.6,-9.2,y);   // the hem lifts and falls
+    return z*amt};
+  const X=(x,y)=>[.13*a(x*.22+5,y*.24)+.04*b(x*.6,y*.65)+.008*d(x*2.1,y*2.1)-.0035*(y+4.5)**2,.11*c(x*.24,y*.22+4)+.022*e(x*.6,y*.7)];
+  const seen=new Set();G.traverse(m=>{if(!m.isMesh||seen.has(m.geometry))return;seen.add(m.geometry);const p=m.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),[dx,dy]=X(x,y);p.setXYZ(i,x+dx*amt,y+dy*amt,Math.max(z*.5,z+(F(x,y)+.03)*sm(.02,.3,z)))}
+    p.needsUpdate=true;m.geometry.computeVertexNormals()});return G}
 export async function brief(color='#f6f5f2',o={}){const G=new T.Group(),R=ribbed();
   const kn=(n,e={})=>cloth(color,{normalMap:R.normalMap,map:R.map,normalScale:new T.Vector2(n,n),roughness:1,sheen:.35,sheenRoughness:.6,sheenColor:new T.Color(o.dark?'#8c8c8e':'#ffffff'),...e});
   const body=kn(.6),trim=kn(.24,{map:null,color:new T.Color(color).multiplyScalar(.95)}),w1=field(61),S={};
@@ -45,7 +62,7 @@ export async function brief(color='#f6f5f2',o={}){const G=new T.Group(),R=ribbed
       const m=Math.round((1-t0)*O.len/.105);for(const k of[.12,.36])for(let i=0;i<m;i++){const a=P(lerp(t0,1,(i+.12)/m),k),b=P(lerp(t0,1,(i+.8)/m),k);a.z+=.006;b.z+=.006;st.push([a,b,.0075])}}
     if(!back){const gy=x=>-5.3+.2*x*x;for(const e of[0,.09])for(let i=0;i<20;i++){const x=lerp(-.93,.93,i/20),b=x+.066;st.push([V(x,sag(x,gy(x)-e),H(x,gy(x)-e)+.006),V(b,sag(b,gy(b)-e),H(b,gy(b)-e)+.006),.0075])}}
     G.add(threads(st,o.dark?'#3c3c3e':'#e6e4df'))}
-  await waistband(G,S[false],o);return G}
+  await waistband(G,S[false],o);return o.worn?settle(G):G}
 async function waistband(G,H,o){const cl=x=>Math.max(-W,Math.min(W,x)),f=field(77);
   // waistband: soft woven elastic lying on the cloth, the logo a smoother yarn in the same white
   const nm=await woven(210),col0=(await tex('woven',4800)).image,re=(await tex('woven-relief',4800)).image;
@@ -53,7 +70,7 @@ async function waistband(G,H,o){const cl=x=>Math.max(-W,Math.min(W,x)),f=field(7
   const by=(x,v)=>dip(x)-v*B+.018*f(x*.8,9),bz=(x,v)=>{const y=dip(x)-v*B;return H(x*.985,Math.min(y,-.62-.2*(1-v)))-.02+.02*f(x*.6,v+3)};
   const el=elastic();el.repeat.set(14,4);
   G.add(mesh(sheet(220,20,(u,v)=>{const x=(u*2-1)*(W-.04),q=Math.max(0,1-(x/W)**2);return[x,.05+.2*q-v*B+.03*f(x*.5,1),.03+.09*Math.sqrt(q)*Math.sqrt(Math.max(.02,1-Math.max(0,1-v/.07)**2)),x/1.2,1-v]}),new T.MeshPhysicalMaterial({color:'#eceae5',normalMap:el,normalScale:new T.Vector2(.35,.35),roughness:.9,side:T.DoubleSide})));
-  G.add(mesh(sheet(460,34,(u,v)=>{const k=u*2-1,x=k*(W+.015),e=Math.pow(Math.max(0,1-Math.abs(v*2-1)**22),.5),s=Math.pow(Math.max(0,1-Math.abs(k)**60),.5);return[x,by(cl(x),v),lerp(.03,bz(cl(x),v)+.055*e,s),(o.shift??.4583)+x/24,1-v]}),new T.MeshPhysicalMaterial({map:col,normalMap:nm,normalScale:new T.Vector2(.75,.75),roughness:.85,sheen:.25,sheenRoughness:.6,sheenColor:new T.Color('#fff'),side:T.DoubleSide})));
+  G.add(mesh(sheet(460,34,(u,v)=>{const k=u*2-1,x=k*(W+.015),e=Math.pow(Math.max(0,1-Math.abs(v*2-1)**22),.5),s=Math.pow(Math.max(0,1-Math.abs(k)**60),.5);return[x,by(cl(x),v),lerp(.03,bz(cl(x),v)+.055*e,s),(o.shift??.4583)+x/24,1-v]}),new T.MeshPhysicalMaterial({map:col,normalMap:nm,normalScale:new T.Vector2(o.worn?.62:.75,o.worn?.62:.75),roughness:.85,sheen:.25,sheenRoughness:.6,sheenColor:new T.Color('#fff'),side:T.DoubleSide})));
   const st=[];for(const q of[.87,.94])for(let i=0;i<112;i++){const x=(i/112*2-1)*(W-.08),b=x+.07;st.push([V(x,by(x,q),bz(x,q)+.06),V(b,by(b,q),bz(b,q)+.06),.0075])}G.add(threads(st,'#e6e4df'));
 }
 
@@ -76,4 +93,4 @@ export async function boxer(color='#2d2d2e',o={}){const G=new T.Group(),R=ribbed
   const run=(p,L)=>{const n=Math.round(L/.105);for(let i=0;i<n;i++){const a=p((i+.12)/n),b=p((i+.8)/n);st.push([V(a[0],lay(...a),H(...a)+.007),V(b[0],lay(...b),H(...b)+.007),.0085])}};
   for(const s of[1,-1]){for(const d of[.09,.19])run(t=>{const y=lerp(-1.5,FORK+.15,t);return[s*(seam(y)+d),y]},6);
     for(const h of[.58,.67])run(t=>[s*lerp(inner(HEM+h)+.12,outer(HEM+h)-.14,t),HEM+h],5.4)}
-  G.add(threads(st,o.thread||'#404042'));await waistband(G,H,o);return G}
+  G.add(threads(st,o.thread||'#404042'));await waistband(G,H,o);return o.worn?settle(G,{leg:1}):G}

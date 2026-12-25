@@ -1,6 +1,7 @@
 // Identity expansion: the bodywear packs in one color at a time, artwork pressed into the board. One unit is one inch.
 import * as T from 'three';
 import * as K from './kit.js';
+import {field,sm} from './cloth.js';
 const {tex,put,V,mesh}=K, RED='#d3140d', BLUE='#0a4fb0', WHITE='#f5f4f1';
 const hex=c=>{const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255]};
 // one relief drawing (white art on black) to a pressed board: art a touch deeper in color and smoother, its edge a small step down
@@ -36,19 +37,30 @@ async function crate(w,d,h){const g=new T.Group(),t=.2,m=new T.MeshPhysicalMater
   for(const s of[1,-1]){rim(w,0,s*(d/2+.03),0);rim(d,s*(w/2+.03),0,Math.PI/2);for(const q of[1,-1]){const c=mesh(new T.CapsuleGeometry(.24,h-.5,6,20),m);g.add(put(c,s*w/2,h/2,q*d/2))}}
   const b=mesh(new T.BoxGeometry(w,.2,d),m);b.position.y=.16;g.add(b);
   const lt=await tex('x-crate',3000),pl=new T.PlaneGeometry(8.2,2.3),lm=new T.MeshPhysicalMaterial({map:lt,roughness:.36,clearcoat:.15,clearcoatRoughness:.3});g.add(put(mesh(pl,lm),0,2.42,d/2+t/2+.0365));return g}
-// paper shopper: creased sides that fold in a little, an open mouth with a turned hem, two cords
-async function shopper(name,c,w,d,h){const g=new T.Group(),m=await press(name,c,{w:4096,soft:4}),pm=K.card(null,{normalScale:new T.Vector2(.8,.8),roughness:.6,...m}),im=K.card(null,board(c,{roughness:.7}));
-  const per=2*(w+d),wv=(x,y,s)=>.05*Math.sin(x*.55+y*.31+s)+.03*Math.sin(x*1.1-y*.5+s*2);
-  const P=(s,y)=>{const v=y/h,ins=.62*Math.pow(v,1.5)*(d/4.8),q=((s%per)+per)%per;   // s runs front, right, back, left
-    const side=(t,sg)=>{const k=1-Math.abs(t-.5)*2;return[sg*(w/2-ins*k),d/2-t*d]};
-    if(q<w){const x=q-w/2,e=Math.sin(q/w*Math.PI);return[x,y,d/2+e*wv(x,y,1)*v]}if(q<w+d){const[X,Z]=side((q-w)/d,1);return[X,y,Z]}
-    if(q<2*w+d){const x=w/2-(q-w-d),e=Math.sin((q-w-d)/w*Math.PI);return[x,y,-d/2+e*wv(x,y,4)*v]}const[X,Z]=side(1-(q-2*w-d)/d,-1);return[X,y,Z]};
-  const face=(a,b,nu,mat,inn=0,y0=0)=>mesh(K.sheet(nu,60,(u,v)=>{const s=a+(b-a)*u,p=P(s,y0+(h-y0)*v);const k=inn?1-inn/(w/2):1;return[p[0]*k,p[1],p[2]*(inn?1-inn/(d/2):1),s/per,(y0+(h-y0)*v)/h]}),mat);
-  for(const[a,b,n]of[[0,w,80],[w,w+d/2,12],[w+d/2,w+d,12],[w+d,2*w+d,80],[2*w+d,2*w+1.5*d,12],[2*w+1.5*d,per,12]]){g.add(face(a,b,n,pm));g.add(face(a,b,n,im,.03,h*.2))}
+// paper shopper: folded flat once and opened, so the panels keep their creases, a turned hem at the mouth, twisted cord through punched holes
+async function shopper(name,c,w,d,h,sd=1){const g=new T.Group(),m=await press(name,c,{w:4096,soft:1,ink:'#fcfbf9',up:-.0001}),pm=K.card(null,{normalScale:new T.Vector2(.55,.55),...m,roughnessMap:null,roughness:.5}),im=K.card(null,board(c,{roughness:.75}));
+  const per=2*(w+d),f1=field(sd+11),f2=field(sd+31),cr=(q,a,r)=>a*Math.exp(-((q/r)**2)),foot=d*.62,hem=h-1.75;
+  // how far a wide panel stands off its flat: air in the middle, slow buckles, a tug at each cord, the pressed folds
+  const wv=(x,y,s)=>{const u=x/(w/2),v=y/h,e=Math.max(0,1-u*u);let z=.20*e*Math.sin(Math.PI*Math.min(1,v*1.08))+.13*f1(x*.21+s,y*.17)*Math.sqrt(e)*sm(0,.25,v)+.03*f2(x*.7+s,y*.6)*e;
+    z+=cr(y-foot,-.035,.09)*Math.sqrt(e)+.022*sm(hem-.03,hem+.03,y)+cr(y-hem,-.018,.05);
+    for(const q of[-1,1]){const X=x-q*w*.2,Y=y-(h-1.05);z+=.07*Math.exp(-(X*X)/.5-Y*Y/.9)+.035*Math.exp(-((X-q*.35*Y)**2)/.05)*sm(-3.6,-.3,Y)*(Y<0?1:0)}
+    return z+.10*Math.sin(u*2.4+s)*sm(.72,1,v)};
+  const P=(s,y)=>{const v=y/h,ins=(.95*sm(foot*.55,h,y)**.85+.05*f1(y*.3,sd))*(d/4.8),q=((s%per)+per)%per;   // s runs front, right, back, left
+    const side=(t,sg)=>{const k=1-Math.abs(t-.5)*2,b=.05*f2(t*3+sg*5,y*.35)*Math.sin(t*Math.PI*2)**2+cr(y-foot*(.45+.55*k),.03,.08);return[sg*(w/2-ins*k-b),d/2-t*d]};
+    if(q<w){const x=q-w/2;return[x,y,d/2+wv(x,y,1)]}if(q<w+d){const[X,Z]=side((q-w)/d,1);return[X,y,Z]}
+    if(q<2*w+d){const x=w/2-(q-w-d);return[x,y,-d/2-wv(x,y,4)*.7]}const[X,Z]=side(1-(q-2*w-d)/d,-1);return[X,y,Z]};
+  // the panels meet the sides along one line, so the edge follows the side and the panel eases into it
+  const face=(a,b,nu,mat,inn=0,y0=0)=>mesh(K.sheet(nu,220,(u,v)=>{const s=a+(b-a)*u,y=y0+(h-y0)*v,p=P(s,y),k=inn?1-inn/(w/2):1;return[p[0]*k,p[1]-(inn?.004:0),p[2]*(inn?1-inn/(d/2):1),s/per,y/h]}),mat);
+  const E=1e-4;for(const[a,b,n]of[[0,w-E,150],[w,w+d/2,24],[w+d/2,w+d-E,24],[w+d,2*w+d-E,150],[2*w+d,2*w+1.5*d,24],[2*w+1.5*d,per-E,24]]){g.add(face(a,b,n,pm));g.add(face(a,b,n,im,.035,h*.2))}
+  // the paper has a thickness: a thin lip closes the mouth
+  g.add(mesh(K.sheet(400,1,(u,v)=>{const p=P(Math.min(per-E,u*per),h),k=v?1:0;return[p[0]*(1-k*.035/(w/2)),h-.002*k,p[2]*(1-k*.035/(d/2)),0,0]}),im));
   const fl=mesh(new T.PlaneGeometry(w-.05,d-.05),im);fl.rotation.x=-Math.PI/2;fl.position.y=.03;g.add(fl);
-  const cm=new T.MeshStandardMaterial({color:c,roughness:.85}),x=w*.2,H=h+w*.36;
-  for(const s of[1,-1]){const z=s*(d/2+.02),pts=[V(-x,h-1.15,z+s*.02),V(-x,h-.4,z+s*.13),V(-x*.98,h+w*.12,z*.93),V(-x*.72,H-.35,z*.8),V(0,H,z*.76),V(x*.72,H-.35,z*.8),V(x*.98,h+w*.12,z*.93),V(x,h-.4,z+s*.13),V(x,h-1.15,z+s*.02)];
-    g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false,'centripetal'),220,.085,12),cm));for(const q of[-1,1]){const e=mesh(new T.TorusGeometry(.13,.035,10,28),cm);e.position.set(q*x,h-1.15,z+s*.03);g.add(e)}}
+  const cm=new T.MeshPhysicalMaterial({color:c,roughness:.7,sheen:.4,sheenRoughness:.5,sheenColor:new T.Color('#fff')}),hole=new T.MeshStandardMaterial({color:'#0b0b10',roughness:1}),x=w*.2,R=.062;
+  for(const s of[1,-1]){const H=h+w*(s>0?.31:.34),y0=h-1.05,z=t=>s*(d/2+(s>0?wv(t,y0,1):wv(t,y0,4)*.7)),l=.16*f1(s*3,sd)+(s>0?.12:-.1);
+    const pts=[V(-x,y0-.05,z(-x)-s*.12),V(-x,y0+.03,z(-x)+s*.09),V(-x*1.01,h-.2,z(-x)+s*.17),V(-x*1.05+l*.3,h+w*.13,z(-x)*.96),V(-x*.80+l,H-w*.055,z(-x)*.88),V(l,H,z(0)*.84),V(x*.84+l,H-w*.065,z(x)*.88),V(x*1.06+l*.3,h+w*.12,z(x)*.96),V(x*1.01,h-.2,z(x)+s*.17),V(x,y0+.03,z(x)+s*.09),V(x,y0-.05,z(x)-s*.12)];
+    const C=new T.CatmullRomCurve3(pts,false,'centripetal'),L=C.getLength(),n=Math.round(L*14),F=C.computeFrenetFrames(n,false),Q=C.getSpacedPoints(n);
+    for(let k=0;k<3;k++){const S=Q.map((p,i)=>{const a=i/n*L/.42*6.283+k*2.0944;return p.clone().addScaledVector(F.normals[i],Math.cos(a)*R).addScaledVector(F.binormals[i],Math.sin(a)*R)});g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(S),n*2,R*1.02,8),cm))}
+    for(const q of[-1,1]){const e=mesh(new T.CircleGeometry(.17,32),hole);e.position.set(q*x,y0-.01,z(q*x)+s*.012);if(s<0)e.rotation.y=Math.PI;g.add(e)}}
   return g}
 export const scenes={
  // the tray from the opening picture, all of it in one red
@@ -64,8 +76,8 @@ export const scenes={
   const roof=await tex('roof-flash',1024);let i=0;for(const z of[2.02,-2.02])for(let x=0;x<4;x++){const c=K.carton(await tex('carton-'+N[i],4096),roof);g.add(put(c,-6.06+x*4.04,.27,z,[.03,-.02,.015,-.03,.02,-.02,.03,0][i]));i++}
   s.add(put(g,-2.2,0,0,.2));s.add(put(K.carton(await tex('carton-thongs',4096),roof),12.2,0,2.6,-.42));
   return{env:sun(-56,40),cam:[0,13,50],at:[1.2,4.7,0],fov:22,size:[2400,1350],exp:.72,bounces:7}},
- async xbag(s){s.add(stage(BLUE,BLUE,-14));s.add(put(await shopper('x-bag',BLUE,11,4.8,13),-2.3,0,-1.2,-.26));s.add(put(await shopper('x-bag-s',BLUE,7,3.4,8.2),5.7,0,5.0,-.42));
-  return{env:sun(-60,38),cam:[0,11,58],at:[.75,7.9,0],fov:25,size:[1440,1800],exp:.86,bounces:8}},
+ async xbag(s){s.add(K.cyc('#f4f4f4'));s.add(put(await shopper('x-bag',BLUE,11,4.8,13,1),-2.1,0,-1.4,-.3));s.add(put(await shopper('x-bag-s',RED,7,3.4,8.2,5),5.3,0,4.6,-.46));
+  return{env:K.env([[-62,40,22,20,20],[70,30,26,34,1.8],[-6,84,56,12,1.1]],.36,.26),cam:[0,12.5,58],at:[.9,7.6,0],fov:23.5,size:[1440,1800],exp:.66,bounces:7}},
  // folded boxes lying down, one on another, each a little off the one below
  async xwhite(s){s.add(K.cyc(WHITE,-14));const o=n=>press('x-tower-'+n,WHITE,{dark:.95,print:'x-tower-lines',soft:4}),A=await o('a'),B=await o('b');let y=0;
   for(const[i,[x,r]]of[[0,.12],[.3,-.1],[-.35,.2],[.2,-.04],[-.15,.3],[.25,-.16]].entries()){s.add(put(dress(K.box(null,6.5,5.45,2.7),i%2?B:A,WHITE),x,y,i*.03,r));y+=2.755}

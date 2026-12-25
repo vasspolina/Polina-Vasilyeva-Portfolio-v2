@@ -3,7 +3,7 @@ import cv2, glob, os, sys
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(H, "../../assets/alexander-wang/guide")
-WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band", "underbrief", "underboxer")   # packs cut from their backdrop's own light: true white around a real shadow
+WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band", "underbrief", "underboxer", "xbag")   # packs cut from their backdrop's own light: true white around a real shadow
 FINE = ("hero", "label", "carton", "cartons", "box", "brick", "xred", "xshelf", "xcrate", "xbag", "xwhite")   # rendered at 300 samples or more, print at full resolution
 GAIN = {"carton": 1.05, "box": 1.05, "brick": 1.05, "pouch": 1.04}
 def on_white(a, f, n):
@@ -11,9 +11,10 @@ def on_white(a, f, n):
     p = cv2.GaussianBlur(cv2.imread(f.replace(".png", "-plate.png")), (0, 0), 25).astype(np.float32)
     m = cv2.imread(f.replace(".png", "-mask.png")).astype(np.float32) / 255
     s = cv2.GaussianBlur((a / p).mean(2, keepdims=True), (0, 0), 2.2)[..., None]
-    s = np.clip((s - .03) / .915, 0, 1)
+    s = np.clip(s / .975, 0, 1) ** 2.4 if n == "xbag" else np.clip((s - .03) / .915, 0, 1)   # bags stand in open light: their shadow is deepened, not trimmed
     h, w = s.shape[:2]; e = np.minimum(np.arange(w), np.arange(w)[::-1]) / (w * .16); e = np.clip(e, 0, 1); e = (e * e * (3 - 2 * e))[None, :, None]
     if n.startswith("under"): v = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / (h * .08), 0, 1); e = e * (v * v * (3 - 2 * v))[:, None, None]
+    if n == "xbag": v = np.clip((np.arange(h) / h - .58) / .2, 0, 1); e = e * (v * v * (3 - 2 * v))[:, None, None]   # a floor shadow only, clean white behind the handles
     s = 1 - (1 - s) * e   # the shadow dies away before the edge of the picture, so it sits on the page
     pack = a.astype(np.float32) * GAIN.get(n, 1)
     return pack * m + 255 * s * (1 - m), m

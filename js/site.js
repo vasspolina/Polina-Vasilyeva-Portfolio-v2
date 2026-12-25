@@ -169,7 +169,9 @@
     if (lib) lib.addEventListener("click", () => {
       const on = lib.getAttribute("aria-pressed") !== "true";
       lib.setAttribute("aria-pressed", on); lib.classList.toggle("is-on", on);
-      ifrs.forEach(f => f.src = on ? f.dataset.home.replace(/index\.html$/, lib.dataset.page) : f.dataset.home);
+      // where the phone already rests on that page, the two trade places
+      const swap = h => h.endsWith("/" + lib.dataset.page) ? h.replace(/[^/]+$/, "index.html") : h.replace(/index\.html$/, lib.dataset.page);
+      ifrs.forEach(f => f.src = on ? swap(f.dataset.home) : f.dataset.home);
     });
     addEventListener("resize", fit); fit();
   });

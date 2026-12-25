@@ -9,11 +9,11 @@ Every line comes from aw_art.py; nothing is written here. The objects are 3D ren
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/guide/"
-TONES = (("red", "#E0271D", "#B4180F"), ("blue", "#0150B4", "#003C8C"), ("white", "#FFFFFF", "#E3E2DE"))   # the three bodywear colors, each with its pressed tone
+CARDS = (("red", "#E0271D"), ("blue", "#0150B4"), ("black", "#000000"))   # card grounds, the logo always in white
 SHOTS = {"xred": (2400, 1350, "Cereal box, folded box, zip bag and milk carton on a tray, all in red with the artwork pressed in red"),
          "xshelf": (2400, 1350, "Five red folded boxes in a row, alexanderwang running across all of them in white"),
          "xcrate": (2400, 1350, "White milk cartons of classic briefs, thongs and boxer briefs in a blue bodywear milk crate"),
-         "xbag": (1440, 1800, "A large and a small blue shopping bag with the letter a pressed in blue"),
+         "xbag": (1440, 1800, "A large blue and a small red shopping bag, the letter a over bodywear printed in white"),
          "xwhite": (1440, 1800, "White folded boxes stacked in a tower, alexanderwang and bodywear pressed in white over a red and a blue line")}
 
 # ---------- artwork ----------
@@ -50,14 +50,9 @@ def textures(d):
 def assets(d):
     import aw_art as A
     r = lambda s: re.sub(r"\d+\.\d\d+", lambda m: f"{float(m.group()):.{1 if float(m.group()) > 20 else 2}f}", s)
-    for n, c, t in TONES:
-        for k, b in (("lockup", A.lockup(500, 251, 600, t, t)), ("amark", A.amark(500, 110, 312, t, t))):   # business cards, 3 1/2 x 2 in
+    for n, c in CARDS:
+        for k, b in (("lockup", A.lockup(500, 251, 600, "#fff", "#fff")), ("amark", A.amark(500, 110, 312, "#fff", "#fff"))):   # business cards, 3 1/2 x 2 in
             open(os.path.join(d, f"x-card-{k}-{n}.svg"), "w").write(r(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 571"><path fill="{c}" d="M0 0h1000v571H0z"/>{b}</svg>'))
-    # the carton flat, unprinted board in red: same cuts and folds as the white one, without its measurements
-    s = A.net(); head, rest = s.split(">", 1); rest = rest[:rest.index('<path stroke="#000" stroke-width="1.6"')]
-    c, t = TONES[0][1:]
-    rest = _one(rest, "@W", t).replace("@W", c).replace("#000", t)
-    open(os.path.join(d, "x-net.svg"), "w").write(r(re.sub(r'viewBox="[^"]+"', 'viewBox="50 60 1566 1370"', head) + ">" + rest + "</svg>"))
 
 # ---------- page ----------
 def html(r, ver):
@@ -65,16 +60,11 @@ def html(r, ver):
         w, h, a = SHOTS[n]; b = f"{r}{D}{n}"
         return (f'<img src="{b}-1200.webp?v={ver}" srcset="{b}-700.webp?v={ver} 700w, {b}-1200.webp?v={ver} 1200w, {b}-{w}.webp?v={ver} {w}w" sizes="{sizes}" '
                 f'width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">')
-    full, half = "(max-width: 900px) 94vw, 92vw", "(max-width: 900px) 94vw, 46vw"
     say = {"lockup": "alexanderwang bodywear logo", "amark": "The letter a over bodywear"}
-    cards = "".join(f'<img src="{r}{D}x-card-{k}-{n}.svg?v={ver}" alt="Card: {say[k]}, {n} on {n}" width="1000" height="571" loading="lazy" decoding="async">' for k in say for n, *_ in TONES)
+    cards = "".join(f'<img src="{r}{D}x-card-{k}-{n}.svg?v={ver}" alt="Card: {say[k]}, white on {n}" width="1000" height="571" loading="lazy" decoding="async">' for k in say for n, _ in CARDS)
     return f"""<div class="aw-ch awx"><link rel="stylesheet" href="{r}css/aw-expansion.css?v={ver}"><h3>Identity expansion</h3>
-  <div class="aw-wide">{shot("xred", full)}</div>
-  <div class="aw-wide">{shot("xshelf", full)}</div>
-  <div class="awx-two">{shot("xbag", half)}{shot("xwhite", half)}</div>
-  <div class="aw-wide">{shot("xcrate", full)}</div>
-  <div class="awx-cards">{cards}</div>
-  <div class="awx-net"><img src="{r}{D}x-net.svg?v={ver}" alt="Milk carton flat in red, the artwork pressed in red" width="1566" height="1370" loading="lazy" decoding="async"></div></div>"""
+  <div class="awx-two">{shot("xbag", "(max-width: 900px) 94vw, 29vw")}{shot("xcrate", "(max-width: 900px) 94vw, 63vw")}</div>
+  <div class="awx-cards">{cards}</div></div>"""
 
 if __name__ == "__main__":
     if "--tex" in sys.argv: textures(os.path.join(HERE, "_mockup/aw/tex"))
