@@ -32,8 +32,9 @@ WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised i
 
 # The Whenever. Wherever. posters, shown here instead of in the campaigns below.
 POSTERS = [("cookie", 2048, 2560, "Bodywear poster: a woman in a towel turban and white bodywear carries a tray with a cookie shaped like the letter a", "“Whenever. Wherever.”, SM and OOH campaign"),
-           ("workout", 2048, 2560, "Bodywear poster: a woman in white bodywear lies on the floor with one leg raised", ""),
+           ("splits", 1600, 2000, "Bodywear poster: a woman in a white tee and briefs does the splits on a round rug with a red vacuum cleaner", ""),
            ("deckchair", 2048, 2560, "Bodywear poster: a woman in black bodywear lies on a striped deckchair holding a broken mirror", "Everyday activities, a cheeky twist"),
+           ("workout", 2048, 2560, "Bodywear poster: a woman in white bodywear lies on the floor with one leg raised", ""),
            ("topiary", 980, 1225, "Bodywear poster: a man in black bodywear trims a hedge shaped like the letter a", ""),
            ("pink", 2400, 3000, "Bodywear poster: a woman in pink bodywear leans back on a clear block", ""),
            ("cooler", 2048, 2560, "Bodywear poster: a woman in a white tee and briefs drinks at a water cooler with goldfish in it", "“Whenever. Wherever.”, shot by Todd Oldham"),
