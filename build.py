@@ -122,6 +122,14 @@ CAT_COVER = {"all": "verizon", "web": "haworth", "mobile": "chobani", "ecommerce
              "brand": "compass", "product": "florida-blue", "editorial": "pratt",
              "strategy": "furniture", "social": "wsj"}
 
+# pages on a coloured ground: white posters need it to show their edges
+PAGE_BG = {"isaac-howell": ("#dcdcdc", "#666")}
+
+def page_bg(slug):
+    if slug not in PAGE_BG: return ""
+    bg, muted = PAGE_BG[slug]
+    return f"\n<style>:root {{ --bg: {bg}; --muted: {muted}; }}</style>"
+
 def head(title, root, desc="", extra=""):
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -673,7 +681,7 @@ SITE_PHONE = {"furniture": "sofa.html", "alexander-wang": "newsletter.html"}
 SITE_PAGE = {"alexander-wang": ("newsletter.html", "Newsletter")}
 
 # Projects whose photos carry no visible text; the descriptions stay as alt text.
-NO_CAPTIONS = {"lenka-ilic"}
+NO_CAPTIONS = {"lenka-ilic", "isaac-howell"}
 # Projects whose own website already says what they are, so the page does not repeat it.
 NO_OVERVIEW = {"indoor-plant-care"}
 # Projects whose page opens on the client's wordmark, set live in its own typeface, on white.
@@ -876,7 +884,7 @@ for i, p in enumerate(P):
         hero = logo_hero_html(p["slug"], r).replace("</section>", f'<h1 class="vh">{esc(p["name"])}, {esc(meta_parts[-1])}</h1></section>')
     else:
         hero = f'<section class="case-hero">\n  {h1}\n</section>'
-    write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"]) + header(r, "work") + f"""<main id="main" class="page project">
+    write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + f"""<main id="main" class="page project">
 {hero}
 <dl class="case-meta">
   <div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div>
