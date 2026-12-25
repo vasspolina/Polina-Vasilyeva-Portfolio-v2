@@ -135,6 +135,34 @@
     all.forEach(o => o.setAttribute("aria-pressed", o === b));
   }));
 
-  /* ---- sliced corner, for touch ---- */
-  $$(".vg-slice").forEach(b => b.addEventListener("click", () => { if (matchMedia("(hover: none)").matches) b.classList.toggle("is-cut"); }));
+  /* ---- sliced corners ---- */
+  // Each shows itself once when it is reached; after that it answers the pointer, a tap or the keyboard.
+  const once = (el, fn) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fn(); } }, { threshold: .5 }); o.observe(el); };
+  const touch = matchMedia("(hover: none)").matches;
+  $$(".vg-slice").forEach(b => {
+    let shown = false;
+    if (!still) once(b, () => setTimeout(() => { if (shown) return; b.classList.add("is-cut"); setTimeout(() => { if (!shown) b.classList.remove("is-cut"); }, 2000); }, 1500));
+    b.addEventListener("pointerenter", () => { shown = true; if (!touch) b.classList.remove("is-cut"); });
+    b.addEventListener("click", () => { if (touch) { shown = true; b.classList.toggle("is-cut"); } });
+  });
+
+  /* ---- the plans page: the drawn hand picks the last card, a real pointer takes over ---- */
+  $$(".vg-lap").forEach(lap => {
+    const plans = $$(".vg-plan", lap), scr = lap.querySelector(".vg-scr"), last = plans[plans.length - 1];
+    let used = false;
+    const pick = p => plans.forEach(q => q.classList.toggle("is-on", q === p));
+    const hold = v => { if (v) { used = true; lap.classList.remove("is-wait"); } lap.classList.toggle("is-held", v); };
+    if (!still) {
+      pick(null); lap.classList.add("is-wait");
+      once(lap, () => setTimeout(() => { if (used) return; lap.classList.remove("is-wait"); setTimeout(() => { if (!used) pick(last); }, 800); }, 900));
+    }
+    scr.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold(true); });
+    scr.addEventListener("pointerover", e => { if (e.pointerType === "mouse") pick(e.target.closest(".vg-plan")); });
+    scr.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hold(false); pick(last); } });
+    plans.forEach(p => {
+      p.addEventListener("click", () => { hold(true); pick(p); });
+      p.addEventListener("focus", () => { if (p.matches(":focus-visible")) { hold(true); pick(p); } });
+      p.addEventListener("blur", () => { if (!scr.matches(":hover")) { hold(false); pick(last); } });
+    });
+  });
 })();

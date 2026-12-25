@@ -1,7 +1,8 @@
 """Verizon design guidelines (28 May 2021, draft), digitised: a live section on the Verizon page.
 
 The slides' text is set in Verizon NHG, and the checkmark, logo, clear space, diagrid, network graphic
-and colour are drawn as vector or canvas; only the photographs are cropped from the slides. NHG Thin is
+and colour are drawn as vector or canvas; only the photographs come from the slides.
+The packaging is redrawn straight on in verizon_packs.py. NHG Thin is
 not among the font files, so its specimen lines are outlines traced from the slides (verizon_outlines.json).
 Motion (js/verizon-guide.js) follows sui.io/security: a dot-matrix symbol, headlines that rise line by
 line out of a mask, dotted rules that draw across, cards that arrive once.
@@ -9,6 +10,7 @@ line out of a mask, dotted rules that draw across, cards that arrive once.
     import verizon_guide; verizon_guide.html("../", VER)
 """
 import html as _h, json, os
+import verizon_packs
 esc = _h.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 OL = json.load(open(os.path.join(HERE, "verizon_outlines.json")))
@@ -48,6 +50,8 @@ def html(r, ver):
     def fig(k, alt, cap="", sub="", cls=""):
         c = (f'<figcaption>{f"<b>{esc(cap)}</b>" if sub else esc(cap)}{f"<span>{esc(sub)}</span>" if sub else ""}</figcaption>') if cap else ""
         return f'<figure class="vg-card {cls}"><div class="vg-ph">{img(k, alt)}</div>{c}</figure>'
+    def art(svg): return f'<figure class="vg-card"><div class="vg-ph">{svg}</div></figure>'
+    packs_family, packs_group, packs_phone = verizon_packs.make(g, SZ)
     def figs(n, *f): return f'<div class="vg-grid is-{n}">' + "".join(f) + '</div>'
     def ul(items): return '<ul class="vg-ul">' + "".join(f"<li>{esc(x)}</li>" for x in items) + "</ul>"
 
@@ -129,14 +133,14 @@ def html(r, ver):
 
     apps = band("", head("Applications", "Quiet confidence")
         + figs(3, fig("hardware", "Checkmark debossed on a router", "On hardware"), fig("card", "Black Verizon Visa cards with a small red checkmark", "Verizon Visa Card"),
-               fig("pack", "White accessories boxes with small red checkmarks", "Accessories packaging")))
+               f'<figure class="vg-card"><div class="vg-ph">{packs_group()}</div><figcaption>Accessories packaging</figcaption></figure>'))
 
     impact = band("is-gray", head("Using the checkmark at large sizes", "Iconic impact")
         + f"""<div class="vg-split"><div class="vg-defs">
   <div><h4 data-split>When to use</h4><p data-split>When promoting the larger Verizon brand in a proud, expressive way.</p></div>
   <div><h4 data-split>Where to use</h4><p data-split>On highly-visible applications that are not in Verizon environments like: fleet, shopping bags, events, tradeshow, curated digital walls, expressive animations.</p></div>
   <div><h4 data-split>How to use</h4><p data-split>Keep the design simple and let the check do most of the work. Support the check with the masterbrand logo to ensure connection to the brand, but treat it small like a footnote or sign-off.</p></div>
-</div>{fig("bag", "Shopping bag wrapped in a large red checkmark")}</div>""")
+</div><div class="vg-draw vg-sign">{ck("vg-r vg-fill")}</div></div>""")
 
     master = band("is-gray is-next", head("Incorporating masterbrand logo", "Iconic impact", [
         "The large checkmark often appears in non-Verizon environments and requires Verizon attribution. The addition of the logo connects the standalone checkmark back to the Verizon brand.",
@@ -172,9 +176,9 @@ def html(r, ver):
     vert = band("is-gray", head("", "Vertical NHG Bold in retail", [
         "Vertical NHG Bold will become a distinctive typographic treatment for the retail experience. Vertical type will be incorporated into static signage, on-screen graphics, and packaging.",
         "Vertical typography allows us to use text at a larger sizes and acts as a clearer wayfinding tool within the store.".replace("at a larger", "at larger")])
-        + figs(2, fig("vert1", "Store front with vertical signage"), fig("vert2", "In-store screen with vertical menu names"), fig("vert3", "iPhone 12 Pro boxes with vertical type"), fig("vert4", "Accessories packaging family")))
+        + figs(2, fig("vert1", "Store front with vertical signage"), fig("vert2", "In-store screen with vertical menu names"), art(packs_phone().replace('<svg x="314" y="38" width="184" height="41.3" viewBox="0 0 2081 467">@LOGO@</svg>', f'<svg x="314" y="36" width="184" height="{184*H/W:.1f}" viewBox="0 0 {W} {H}"><g transform="translate(0 48)">{logo()}</g><g fill="#e00">{g2(cx, 0)}</g></svg>')), art(packs_family())))
     custom = band("", head("NHG Customized", text="We’ll continue to create customized display versions of NHG for special campaigns, programs, and shorter-lived applications: season campaigns, keynote presentations, special events, internal campaigns.")
-        + figs(2, fig("cust1", "Holiday, in outlined letters with stars and trees"), fig("cust2", "NHG Super Italic"), fig("cust3", "NAV lettering on a black T-shirt"), fig("cust4", "5G Lab Palo Alto badge")))
+        + figs(2, fig("cust1", "Holiday, in outlined letters with stars and trees"), fig("cust2", "NHG Super Italic"), fig("tee", "NAV lettering on a black T-shirt"), fig("cust4", "5G Lab Palo Alto badge")))
 
     # ---- diagrid
     import math
@@ -199,13 +203,49 @@ def html(r, ver):
     two = band("is-gray", head("", "Two ways to use the diagrid") + f"""<div class="vg-grid is-2 vg-ways">
   <div class="vg-card"><div class="vg-ph vg-even">{img("tray", "Red tray folded on the diagrid, holding a phone")}</div><h4><b>Invisible tool</b>The diagrid can be used as an invisible structural system to give physical objects and graphics a distinctive Verizon dimension. The diagrid can be reinterpreted with every project.</h4></div>
   <div class="vg-card"><div class="vg-ph vg-even"><canvas class="vg-net" aria-label="Network graphic, lines travelling along the diagrid" role="img"></canvas></div><h4><b>Network graphic</b>The diagrid can act as a graphic representation of the Verizon Network. Whether static or in motion, it’s our signal of the network in action.</h4></div></div>""")
-    hw, hh = SZ["helmet"]
+    def slice_photo():
+        """The slide's 800 x 684 field: the photo sits on the diagrid, so the slice falls on one of its lines."""
+        sl, st, w, o = 91.5/2/98.25, 98.25, 91.5, []
+        x0, x1, y0, y1 = -260, 1060, -460, 1140
+        for k in range(-6, 11): o.append(f"M{x0} {142+k*st:g}H{x1}")
+        for k in range(-14, 12):
+            for sg in (1, -1):
+                b = 677 + k*w; o.append(f"M{b+sg*(535-y1)*sl:.1f} {y1}L{b+sg*(535-y0)*sl:.1f} {y0}")
+        grid_ = "".join(f'<path pathLength="1" style="--i:{i*.5:g}" d="{d}"/>' for i, d in enumerate(o))
+        return (f'<div class="vg-sl-box vg-draw"><svg class="vg-sl-grid vg-ink is-grid" viewBox="0 0 800 684" aria-hidden="true">{grid_}</svg>'
+                f'<button type="button" class="vg-slice" aria-label="Roll over to slice the corner">{img("helmet", "Woman in a red motorcycle helmet")}</button>'
+                f'<svg class="vg-sl-line" viewBox="0 0 800 684" aria-hidden="true"><path pathLength="1" d="M{677-149*sl:.1f} 684L{677+420*sl:.1f} 115"/></svg></div>')
+
+    def laptop():
+        """verizon.com on a laptop: the machine is vector, the page is live type over the three portraits (1554 x 994)."""
+        A = verizon_packs.adv
+        u = lambda n: f"calc({n:g}*var(--u))"
+        def t(x, base, size, s_, cls=""): return f'<span class="vg-pt {cls}" style="left:{u(x)};top:{u(base-size)};font-size:{u(size)}">{s_}</span>'
+        fs = lambda w, s_: w / A(s_)
+        nav, big = fs(71, "Support"), fs(204, "Unlimited")
+        page = ('<div class="vg-bar-k"></div>' + f'<svg class="vg-pi" viewBox="0 0 1554 110" aria-hidden="true"><path transform="translate(49 35) scale(.0847)" d="{NEW}" fill="#e00"/>'
+                '<g fill="none" stroke="#fff" stroke-width="1.7"><path d="M1386 54l7 8 7-8"/><circle cx="1438.5" cy="55.5" r="7.8"/><path d="M1444 61.5l7 7M1486 52h15.5v16.5h-15.5zM1490 52v-1.5a3.7 3.7 0 0 1 7.5 0V52"/></g></svg>'
+                + t(652, 65, nav, "Shop", "is-w") + t(717, 65, nav, "Why Verizon", "is-w") + t(842, 65, nav, "Support", "is-w") + t(1314, 65, nav, "Sign in", "is-w")
+                + t(93, 216, fs(492, "Unlimited plans for everyone."), "Unlimited plans for everyone.") + t(93, 963, fs(112, "See all plans"), "See all plans&nbsp; ›"))
+        def card(i, x, name, alt, more=""):
+            return (f'<button type="button" class="vg-plan{" is-on is-last" if more else ""}" style="left:{u(x)}" aria-label="{name}">{img(f"plan{i}", alt)}'
+                    f'<span class="vg-pn" style="font-size:{u(big)}">{name.replace(" More ", " More<br>")}</span>{more}</button>')
+        price = f'<span class="vg-pp" style="font-size:{u(fs(56, "45"))}"><sup>$</sup>45<small>/mo</small></span>'
+        cards = (card(1, 93, "Do More Unlimited", "Man with glasses looking up, black and white") + card(2, 552, "Get More Unlimited", "Young man smiling at the sky, black and white")
+                 + card(3, 1011, "Play More Unlimited", "Woman smiling with headphones on", price))
+        hand = ('<svg class="vg-hand" viewBox="0 0 24 26" aria-hidden="true"><path d="M9 1.5c-.8 0-1.5.7-1.5 1.5v9.7l-1.4-1.8c-.6-.7-1.6-.9-2.3-.3-.7.5-.8 1.5-.3 2.2l4.3 6.4c.4.6.7 1.2.7 1.9V24h9.5v-2.7c0-.5.1-1 .4-1.5.7-1.4 1.1-2.9 1.1-4.4V10.9c0-.8-.6-1.4-1.4-1.4-.5 0-.9.2-1.2.6-.1-.7-.7-1.2-1.4-1.2-.6 0-1 .3-1.3.7-.2-.6-.7-1-1.4-1-.5 0-.9.2-1.2.5V3c0-.8-.7-1.5-1.5-1.5Z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>')
+        body = ('<svg class="vg-lap-body" viewBox="0 0 2124 1196" aria-hidden="true"><defs><linearGradient id="vl-b" x2="0" y2="1"><stop stop-color="#f4f5f5"/><stop offset=".45" stop-color="#e3e4e4"/><stop offset=".5" stop-color="#cfd0d0"/><stop offset="1" stop-color="#b9baba"/></linearGradient>'
+                '<linearGradient id="vl-e"><stop stop-color="#8b8c8c"/><stop offset=".012" stop-color="#fff" stop-opacity="0"/><stop offset=".988" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#8b8c8c"/></linearGradient></defs>'
+                '<path d="M221 1119V54Q221 8 267 8H1855Q1901 8 1901 54V1119Z" fill="#d4d6d6"/><path d="M224 1119V56Q224 11 269 11H1853Q1898 11 1898 56V1119Z"/>'
+                '<path id="vl-f" d="M3 1118H2121V1138Q2090 1172 2010 1172H114Q34 1172 3 1138Z" fill="url(#vl-b)"/><path d="M3 1118H2121V1138Q2090 1172 2010 1172H114Q34 1172 3 1138Z" fill="url(#vl-e)"/>'
+                '<path d="M845 1118H1284Q1282 1130 1268 1130H861Q847 1130 845 1118Z" fill="#c3c5c5"/></svg>')
+        return f'<div class="vg-lap" role="group" aria-label="Unlimited plans on verizon.com, one card with a sliced corner">{body}<div class="vg-scr">{page}{cards}{hand}</div></div>'
+
     slic = band("", head("Sliced corners for digital", "Invisible tool", [
         "The diagrid can be used as an interactive element on image rollover. The bottom right corner can transform from a right angle to a sliced corner to indicate that an element has been activated. This gives typical rectangular shapes and boxes a subtle Verizon touch.",
         "This effect is not to be used on all rollover states. It is to be used expressively in select moments."])
-        + f"""<div class="vg-slicer"><figure class="vg-card"><div class="vg-ph vg-sl-pane"><svg class="vg-sl-grid" viewBox="-330 -200 1500 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g>{grid(-330, 1170, -200, 900)}</g></svg>
-    <button type="button" class="vg-slice" style="--sx:{25*.4656*hh/hw:.2f}%" aria-label="Roll over to slice the corner">{img("helmet", "Woman in a red motorcycle helmet")}</button></div><figcaption>Roll over the image. The slice is 1/4 of its height.</figcaption></figure>
-    {fig("laptop", "Unlimited plans on verizon.com, one card with a sliced corner", "Example of proper usage on a high-level promotional element on a web page. Don’t use the sliced corners on boxes that are universally used throughout the site.", cls="vg-white")}</div>""")
+        + f"""<div class="vg-slicer"><figure class="vg-card"><div class="vg-ph vg-sl-pane">{slice_photo()}</div><figcaption>Roll over the image. The slice is 1/4 of its height.</figcaption></figure>
+    <figure class="vg-card vg-white"><div class="vg-ph vg-lap-pane">{laptop()}</div><figcaption>Example of proper usage on a high-level promotional element on a web page. Don’t use the sliced corners on boxes that are universally used throughout the site.</figcaption></figure></div>""")
     def pat(cls): return f'<svg class="vg-pat {cls}" viewBox="0 0 1980 990" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g>{grid(0, 1980, 0, 990)}</g></svg>'
     netw = band("is-gray", head("A dynamic graphic, not a pattern", "Network graphic", "When we use the diagrid as a graphic we avoid using it in its base-form. Instead, we manipulate it to add meaning and to further reinforce that it represents the Verizon network.")
         + f"""<div class="vg-grid is-3"><figure class="vg-card vg-draw"><div class="vg-ph vg-even">{pat("is-inv")}</div><figcaption class="vg-flex"><i class="vg-x" aria-hidden="true"></i><span>Do not use the diagrid as a default black and white pattern.</span></figcaption></figure>
