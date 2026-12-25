@@ -1,0 +1,44 @@
+/* SISTERS, set live: photographs cut hard through the lettering. The colors are the deck's own. Uses the AWG face from aw-flag.css. */
+.si-title, .si-fr { --red: #ee2c2f; --ease: cubic-bezier(.2, .8, .2, 1); }
+.si-title { display: block; width: 100%; border: 0; padding: 0; background: var(--red); border-radius: 4px; overflow: hidden; cursor: pointer; }
+.si-title:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.si-title svg, .si-fr svg { display: block; width: 100%; height: auto; }
+.si-type, .si-title text, .si-fr text { fill: #fafafa; }
+.si-title text, .si-fr text { font-family: "AWG", "Helvetica Neue", Arial, sans-serif; font-weight: 400; }
+.si-title image { display: none; }
+/* one cut at a time: is-full shows the photograph behind the type, is-in shows it through the type */
+.si-title:is([data-cut^="full"], [data-cut^="in"]) .si-date { visibility: hidden; }
+.si-title[data-cut^="in"] .si-type { visibility: hidden; }
+.si-title[data-cut^="full"].is-red .si-type { fill: var(--red); }
+.si-title[data-cut="full-warrior"] .si-full .p-warrior, .si-title[data-cut="in-warrior"] .si-in .p-warrior,
+.si-title[data-cut="full-mentor"] .si-full .p-mentor, .si-title[data-cut="in-mentor"] .si-in .p-mentor,
+.si-title[data-cut="full-princess"] .si-full .p-princess, .si-title[data-cut="in-princess"] .si-in .p-princess,
+.si-title[data-cut="full-bikes"] .si-full .p-bikes, .si-title[data-cut="in-bikes"] .si-in .p-bikes,
+.si-title[data-cut="full-table"] .si-full .p-table, .si-title[data-cut="in-table"] .si-in .p-table,
+.si-title[data-cut="full-squad"] .si-full .p-squad, .si-title[data-cut="in-squad"] .si-in .p-squad { display: block; }
+.si-title .si-type path { transition: transform .7s var(--ease) calc(var(--i) * 55ms); }
+.si-title .si-date { transition: opacity .4s .5s; }
+.si-title.is-down .si-type path { transform: translateY(520px); transition: none; }
+.si-title.is-up .si-type path { transform: translateY(-520px); transition: transform .45s cubic-bezier(.7, 0, .8, .2) calc(var(--i) * 30ms); }
+.si-title:is(.is-down, .is-up) .si-date { opacity: 0; transition: opacity .2s; }
+
+/* five story screens in one row, scrolled by hand on a phone */
+.si-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2vw; }
+.si-fr { position: relative; aspect-ratio: 339 / 602.7; border-radius: 13.4% / 7.55%; overflow: hidden; background: var(--red); }
+.si-fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.si-fr svg { position: absolute; inset: 0; height: 100%; }
+/* close-up: the eyes, the strip the posters are built from */
+.si-fr.is-close img { transform: scale(2.1); }
+.is-warrior img { transform-origin: 48% 42%; } .is-mentor img { transform-origin: 48% 26%; } .is-princess img { transform-origin: 48% 22%; }
+.si-fr .si-type path { transition: opacity .01s linear calc(var(--i) * 70ms); }
+.si-fr.is-off .si-type path { opacity: 0; transition: none; }
+.si-fr.is-off text { opacity: 0; }
+
+/* the story cards: each drop's card with its lookbook beside it */
+@media (max-width: 700px) {
+  .si-row, .stack[aria-label="Story cards"] .stack-frame.is-group { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .si-fr { flex: 0 0 44vw; scroll-snap-align: start; }
+  .stack[aria-label="Story cards"] .grp-cell { flex: 0 0 auto !important; scroll-snap-align: start; }
+  .stack[aria-label="Story cards"] .grp-cell img { height: 84vw; width: auto; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .si-title *, .si-fr * { transition: none !important; } }

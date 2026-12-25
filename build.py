@@ -11,6 +11,7 @@ import compass_guide  # the 2018 Campaign Style Guide, live, on the Compass page
 import bts_guide  # the live brand book on the BTS Advocaten page
 import van_guide  # the live brand book on the Van Meekren page
 import flagship_guide  # the black and white flagship guidelines on the same page
+import sisters_title  # the SISTERS title and story frames, live vector
 import aw_guide  # the bodywear packaging and art direction guidelines on the Alexander Wang page
 import clinique_guide  # the clinique iD brand guidelines on the Clinique page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
@@ -325,7 +326,7 @@ SECTIONS = {
                        ("Flagship installations and animation", "sguide"),
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
-                       ("Story cards", R(65, 67) + [72, 73, 74, 79, 80, 70])],
+                       ("Story cards", [65, 72, 79, 80, 66, 81, 82, 83, 67, 84, 70, 85])],
     "furniture": [("Website", "site"), ("Brand guidelines", "fguide"), ("Campaign and social media", "fwork")],
     "florida-blue": [("Loom, the concept", [0, 11, 7, 8]), ("Health Hub", [1, 2, 3, 4, 6, 13]),
                      ("Promise Card", [10]), ("Voice and sentiment", [9, 12, 14, 15]), ("Marketing site", [5])],
@@ -368,7 +369,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
 DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
-        "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71} | {21, 22, 23} | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 21 to 23: the posters in Art direction; 57, 58: the vault screens, now the live prototype
+        "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | {21, 22, 23} | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 21 to 23: the posters in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": {0, 1, 13, 14, 15, 16},
@@ -438,11 +439,13 @@ FIT = {("alexander-wang", 0): 1.1, ("alexander-wang", 1): 0.807, ("alexander-wan
 # Pieces forced to share one row, listed left to right by figure index.
 PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(2, 3), (18, 19)]}
 # Explicit rows (left to right, by figure index) that override the automatic two/three-up grouping.
-ROWS = {"alexander-wang": [(24, 25, 26), (27, 31, 28), (29, 30), (50, 62, 75), (76, 77, 78), (72, 73, 74, 79, 80, 70)]}
+ROWS = {"alexander-wang": [(24, 25, 26), (27, 31, 28), (29, 30), (50, 62, 75), (76, 77, 78), (65, 72, 79, 80), (66, 81, 82, 83), (67, 84, 70, 85)]}  # each drop: its story card, then its lookbook
 # Rows whose pieces share one grey ground, side by side at a common height (by the row's first index).
-ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 72), ("alexander-wang", 76), ("lenka-ilic", 2)}
+ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 65), ("alexander-wang", 66), ("alexander-wang", 67), ("alexander-wang", 76), ("lenka-ilic", 2)}
 # Rows drawn a little smaller than the column, by the first figure index of the row.
 SMALLROW = {("alexander-wang", 29)}
+# Figures replaced by a live piece.
+LIVE = {("alexander-wang", 52): sisters_title.title, ("alexander-wang", 53): sisters_title.stories}
 # Pieces that run edge to edge across their row: no grey ground, no padding.
 BLEED = {("alexander-wang", 46), ("alexander-wang", 71)}
 # Rows drawn at a share of the column's width, by the first figure index of the row: the Hall of Fame
@@ -561,6 +564,7 @@ def deck_html(title, figs, r, first, idx=(), slug="", note=""):
         if kind == "show":
             out.append(show_html(its, r, slug)); n += len(its); continue
         for row in group(its, slug):
+            if (slug, row[0][1]) in LIVE: out.append(LIVE[(slug, row[0][1])](r, VER)); n += len(row); continue
             cls = {1: "stack-full", 2: "stack-pair", 3: "stack-trio"}.get(len(row), "stack-full")
             if len(row) == 1 and portrait(row[0][0]): cls += " is-tall"
             if len(row) > 1 and not any(portrait(f) for f, _ in row): cls += " is-wide"

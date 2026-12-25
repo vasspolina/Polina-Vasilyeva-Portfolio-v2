@@ -1773,9 +1773,9 @@
     "video": "alexander-wang/gradient-strip.mp4"
    },
    {
-    "src": "alexander-wang/look1-1212.webp",
-    "w": 1212,
-    "h": 2160,
+    "src": "alexander-wang/look1-1208.webp",
+    "w": 1208,
+    "h": 2158,
     "cap": "Velour Couture lookbook"
    },
    {
@@ -1824,6 +1824,36 @@
     "src": "alexander-wang/look5-695.webp",
     "w": 695,
     "h": 1242,
+    "cap": ""
+   },
+   {
+    "src": "alexander-wang/nightswim-look1-2250.webp",
+    "w": 2250,
+    "h": 4000,
+    "cap": "Night Swim lookbook"
+   },
+   {
+    "src": "alexander-wang/nightswim-look5-2250.webp",
+    "w": 2250,
+    "h": 4000,
+    "cap": ""
+   },
+   {
+    "src": "alexander-wang/nightswim-rack-2250.webp",
+    "w": 2250,
+    "h": 4000,
+    "cap": ""
+   },
+   {
+    "src": "alexander-wang/basement-look1-2250.webp",
+    "w": 2250,
+    "h": 4000,
+    "cap": "Basement Prep lookbook"
+   },
+   {
+    "src": "alexander-wang/basement-look15-2250.webp",
+    "w": 2250,
+    "h": 4000,
     "cap": ""
    }
   ]
