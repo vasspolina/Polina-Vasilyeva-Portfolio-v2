@@ -85,9 +85,9 @@ def html(r, ver):
   </div></div></div>
 <div class="aw-ch"><h3>Stickers</h3><div class="aw-stickers">{stickers}</div></div>
 <div class="aw-ch"><h3>Milk carton</h3><div class="aw-net">{svg(r, "net", "Milk carton dieline: four sides 3 3/4 inches wide and 7 3/4 inches tall, gable roof, half inch sealed edge")}</div>
-  <div class="aw-wide">{shot(r, "cartons", 3000, 2000, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
+  <div class="aw-wide">{shot(r, "cartons", 2100, 1400, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
 <div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
-  <div class="aw-wide">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", full, ver)}</div></div>
+  <div class="aw-wide">{shot(r, "label", 2100, 1400, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", full, ver)}</div></div>
 <div class="aw-ch"><h3>Underwear</h3><div class="aw-wide">{shot(r, "band", 2400, 1350, "White briefs over black boxer briefs, alexanderwang woven white on white into both waistbands under a red and a blue line", full, ver)}</div>
   <div class="aw-two is-even"><div class="aw-slogans"><p>Treat your body right.</p><p>All day. Every day.</p></div>{shot(r, "briefs", 1440, 1800, "White ribbed briefs with the logo waistband on red", half, ver)}</div>
   <div class="aw-wear">{wear}</div></div>
