@@ -1,0 +1,66 @@
+/* BTS Advocaten brand book: the website's white page, wine type, red serif capitals. Complete without JS. */
+@font-face { font-family: "BG Mori"; src: url("../prototypes/bts-advocaten/assets/fonts/PPMori-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "BG Eiko"; src: url("../prototypes/bts-advocaten/assets/fonts/PPEiko-Regular.woff2") format("woff2"); font-display: swap; }
+.bg-book { --wine: #5a000f; --red: #ec180e; --sans: "BG Mori", "Helvetica Neue", Arial, sans-serif; --serif: "BG Eiko", Georgia, serif;
+  background: #fff; color: var(--wine); border-radius: 4px; padding: 0 clamp(18px, 2.6vw, 38px);
+  font: 400 20px/1.2 var(--sans); letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+:where(.bg-book) :where(h3, p) { margin: 0; font-weight: 400; font-size: inherit; }
+:where(.bg-book) button { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.bg-book :focus-visible { outline: 2px solid #0808ff; outline-offset: 3px; }
+.bg-e { font-family: var(--serif); }
+/* chapters: the title in the left column, in the website's red serif capitals, a hairline between them */
+.bg-ch { display: grid; grid-template-columns: 1fr 3fr; gap: 12px; padding: 22px 0 clamp(48px, 6vw, 90px); }
+.bg-ch + .bg-ch { border-top: 1px solid var(--red); }
+.bg-ch > h3 { font: 400 22px/1.2 var(--serif); text-transform: uppercase; color: var(--red); }
+.bg-body { min-width: 0; }
+
+/* logo: two lines of sans, one of serif, flush left */
+.bg-stage { container-type: inline-size; display: grid; place-items: center; aspect-ratio: 1600 / 760; border-radius: 3px; background: #fff; box-shadow: inset 0 0 0 1px rgba(90, 0, 15, .14); transition: background .4s; }
+.bg-stage[data-g="sky"] { background: #d8f1fa; }
+.bg-word span { display: block; white-space: nowrap; font-size: 8.2cqw; line-height: 8.5cqw; }
+.bg-word .bg-e { font-size: 7.76cqw; line-height: 7.75cqw; margin-top: -.38cqw; color: var(--red); }
+.bg-pick { display: flex; gap: 22px; padding-top: 14px; }
+.bg-pick button { padding: 6px 0; opacity: .45; transition: opacity .3s; }
+.bg-pick button:is([aria-pressed="true"], :hover) { opacity: 1; }
+
+/* colour */
+.bg-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.bg-c { aspect-ratio: 3 / 4; border-radius: 3px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+.bg-c:nth-child(3) { color: var(--wine); }
+.bg-say { padding-top: 14px; }
+
+/* type: a line to retype and resize, then every glyph */
+.bg-face + .bg-face { margin-top: clamp(48px, 6vw, 90px); }
+.is-serif { font-family: var(--serif); } .bg-face :is(.bg-name, .bg-size) { font-family: var(--sans); }
+.bg-try { --k: 1; font-size: calc(clamp(27px, 5.4vw, 86px) * var(--k)); line-height: 1.04; padding: .14em 0 .18em; overflow-wrap: anywhere; outline: 0; cursor: text; }
+.is-serif .bg-try { color: var(--red); font-size: calc(clamp(44px, 9.2vw, 146px) * var(--k)); }
+.bg-try:focus-visible { outline: 0; box-shadow: 0 1.5px 0 #0808ff; }
+.bg-size { display: flex; align-items: center; gap: 14px; max-width: 320px; }
+.bg-size input { flex: 1; accent-color: #5a000f; }
+.bg-spec { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: center; margin-top: 26px; }
+.bg-big { font-size: clamp(120px, 19vw, 300px); line-height: 1; text-align: center; }
+.bg-gl { display: grid; grid-template-columns: repeat(13, 1fr); font-size: clamp(20px, 2.3vw, 34px); }
+.bg-gl button { padding: .26em 0; text-align: center; transition: opacity .2s; }
+.bg-gl:hover button:not(:hover) { opacity: .3; }
+
+/* business card, front and back: the portfolio's one card size (--bcard, css/site.css).
+   Each block hangs from the baseline of its first line (--y, in pixels of the 1004 wide artwork). */
+.bg-desk { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 3%; padding: clamp(36px, 6vw, 90px) 12px; border-radius: 3px; background: #f1f0ee; }
+.bg-card { container-type: inline-size; position: relative; flex: 0 0 var(--bcard, 340px); aspect-ratio: 1004 / 650; background: #fff; border-radius: 1.5px; color: #dc1a2b;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 1px 1px rgba(0,0,0,.07), 0 6px 14px -8px rgba(0,0,0,.22); }
+.bg-card p { position: absolute; left: 13.95cqw; top: calc((var(--y) - 45 + var(--d, 0)) / 1004 * 100cqw); font-size: 5.46cqw; line-height: 5.38cqw; }
+.bg-card .bg-e { font-size: 5.5cqw; } .bg-card p.bg-e { --d: -2; } .bg-card span.bg-e { font-size: 5.6cqw; }
+.bg-card span { display: block; white-space: nowrap; }
+.bg-w { color: #472241; }
+
+@media (max-width: 900px) {
+  .bg-book { font-size: 18px; }
+  .bg-ch { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .bg-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bg-c { aspect-ratio: 4 / 3; }
+  .bg-spec { grid-template-columns: minmax(0, 1fr); }
+  .bg-big { font-size: 50vw; }
+  .bg-gl { grid-template-columns: repeat(8, 1fr); font-size: 24px; }
+  .bg-gl button { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { .bg-book * { transition: none !important; } }

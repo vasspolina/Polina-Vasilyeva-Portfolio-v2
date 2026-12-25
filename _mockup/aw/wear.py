@@ -314,7 +314,7 @@ def tank(name, body, ink, seed=11, logo=False):
         w = np.maximum(w, word(s, aw_art.text("new york", 0, 646.5, 1, "Bold", "#000", "m", .04, width=36), turn=(0, 648.3))); h, col = put_word(s, w, h - .1 * w * J, col, lin(ink), .35)
     s.lay(m, h, col, 6, 4.5, .02); light(s, name)
 
-SET = ("bralette-white", "brief-white", "tank-logo", "brief-black", "bra-grey", "bike-black", "tank-black", "bra-black", "scoop-black")
+SET = ("bralette-white", "brief-white", "brief-black", "bra-grey", "bike-black", "tank-black", "bra-black", "scoop-black")
 def make(n):
     {"bralette-white": lambda: bralette(n, WHITE), "brief-white": lambda: brief(n, WHITE), "brief-black": lambda: brief(n, BLACK, 7), "tank-logo": lambda: tank(n, WHITE, "#000000", 11, True),
      "bra-grey": lambda: bra(n, None, lin("#e6e9ec"), "#1b1b1e", (824.5, 827.6, "#17171a"), True), "bra-black": lambda: bra(n, BLACK, BLACK, "#f0f0ef", (821, 826.4, "#f1f1f0"), seed=6),

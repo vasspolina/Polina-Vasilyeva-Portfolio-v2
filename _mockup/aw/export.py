@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(H, "../../assets/alexander-wang/guide")
 WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band")   # packs cut from their backdrop's own light: true white around a real shadow
+FINE = ("hero", "label", "carton", "cartons", "box", "brick")   # rendered at 300 samples or more, print at full resolution
 GAIN = {"carton": 1.05, "box": 1.05, "brick": 1.05, "pouch": 1.04}
 def on_white(a, f, n):
     """Divide the backdrop by the same shot without the pack (<name>-plate), keep the pack's own tones (<name>-mask)."""
@@ -26,14 +27,15 @@ for f in sorted(glob.glob(os.path.join(H, "../out/aw-*.png"))):
     n = os.path.basename(f)[3:-4]
     if n.startswith("t-") or n.endswith(("-plate", "-mask")) or (sys.argv[1:] and n not in sys.argv[1:]): continue
     a = cv2.imread(f)
-    a = cv2.fastNlMeansDenoisingColored(a, None, 2.2 if n in ("label", "care", "band", "briefs") else 3.2, 4, 5, 13)
-    if n in WHITE: a = finish(*on_white(a, f, n))
+    if n in FINE: a = cv2.fastNlMeansDenoisingColored(a, None, 1.1, 2, 3, 9)   # sampled long enough to need only a touch
+    else: a = cv2.fastNlMeansDenoisingColored(a, None, 2.2 if n in ("care", "band", "briefs") else 3.2, 4, 5, 13)
+    if n in WHITE: b, m = on_white(a, f, n); a = finish(b, m, .5 if n in FINE else 1.5)
     if n == "hero":   # white wall and table: light tones behind the packs (<name>-mask) go to white, the tray's warm bounce comes out; the packs keep their own shading
         x = a.astype(np.float32); hi, lo = x.max(2, keepdims=True), x.min(2, keepdims=True); g = x.mean(2, keepdims=True)
         m = cv2.GaussianBlur(cv2.imread(f.replace(".png", "-mask.png")), (0, 0), 1.6)[:, :, :1].astype(np.float32) / 255
         k = np.clip(1 - (hi - lo - 22) / 30, 0, 1) * np.clip((lo - 90) / 60, 0, 1)
         out = x * (1 - k) + (g * .8 + x * .2) * 1.08 * k; packs = (x * (1 - .55 * k) + g * .55 * k) * .965
-        a = finish(np.clip(out * (1 - m) + packs * m, 0, 255))
+        a = finish(np.clip(out * (1 - m) + packs * m, 0, 255), 1, .5)
     if n in ("rclassic", "rstripe", "rclear"):   # take the blue bounce out of the white packs
         a = (a * [.965, 1.0, 1.06]).clip(0, 255).astype("uint8")
     i = Image.fromarray(a[:, :, ::-1])
