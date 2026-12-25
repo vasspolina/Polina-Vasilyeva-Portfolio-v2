@@ -34,6 +34,11 @@ WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised i
         ("bra-black", "Black ribbed bra with a wide black alexanderwang elastic under a white line"),
         ("scoop-black", "Black scoop neck bra top with alexanderwang across the hem")]
 
+# The Whenever. Wherever. posters, shown here instead of in the campaigns below.
+POSTERS = [("b029-1", 1272, 1609, "Bodywear poster: a woman in a towel turban and white bodywear carries a tray with a cookie shaped like the letter a", "“Whenever. Wherever.”, SM and OOH campaign"),
+           ("b029-2", 1272, 1609, "Bodywear poster: a woman in white bodywear does the splits on a round rug with a red vacuum cleaner", ""),
+           ("b030", 1346, 1683, "Bodywear poster: a woman in black bodywear lies on a striped deckchair holding a broken mirror", "Everyday activities, a cheeky twist")]
+
 VER = ""
 def span(s): return f"<span>{s}</span>"
 def svg(r, n, alt="", cls="", lazy=True):
@@ -61,6 +66,7 @@ def html(r, ver):
     tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
     wear = "".join(shot(r, f"wear-{n}", 2000, 2000, a, "(max-width: 900px) 46vw, 30vw", ver) for n, a in WEAR)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
+    posters = "".join(f'<figure><img src="{r}{D}{n}-1200.webp" srcset="{r}{D}{n}-600.webp 600w, {r}{D}{n}-1200.webp 1200w, {r}{D}{n}-{w}.webp {w}w" sizes="(max-width: 900px) 78vw, 31vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">{c and f"<figcaption>{c}</figcaption>"}</figure>' for n, w, h, a, c in POSTERS)
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
 <div class="aw-book">
@@ -84,5 +90,6 @@ def html(r, ver):
 <div class="aw-ch"><h3>Underwear</h3><div class="aw-wide">{shot(r, "band", 2400, 1350, "White briefs over black boxer briefs, alexanderwang woven white on white into both waistbands under a red and a blue line", full, ver)}</div>
   <div class="aw-two is-even"><div class="aw-slogans"><p>Treat your body right.</p><p>All day. Every day.</p></div>{shot(r, "briefs", 1440, 1800, "White ribbed briefs with the logo waistband on red", half, ver)}</div>
   <div class="aw-wear">{wear}</div></div>
-<div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol></div>
+<div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol>
+  <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div></div>
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""
