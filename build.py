@@ -609,9 +609,9 @@ def flow_html(title, figs, idx, slug, r, kind, note):
     return (f'<section class="sec flow {cls}"><h2 class="sec-h">{esc(title)}</h2>'
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + f'<div class="flow-items">{items}</div></section>')
 
-# prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
 # desktop window height at 1440 wide, where the original screens are not 1440x900
 SITE_H = {"pratt": 811}
+# prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
 SITE_TALL = {"lenka-ilic", "pratt", "furniture", "indoor-plant-care", "van-meekren", "bts-advocaten"}
 # prototypes whose phone opens on another page than the browser, so the two never show the same pictures
 SITE_PHONE = {"furniture": "sofa.html"}
@@ -765,7 +765,7 @@ for i, p in enumerate(P):
         if kind == "live":
             out.append(site_html(p["slug"], p["name"], r, note, f"{title}, live prototype", f"{title.lower()} prototype")); continue
         if idx == "guide":
-            out.append(site_html(p["slug"], p["name"], r, "book.html", title, "brand guidelines")); continue
+            out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
         if idx == "brief":
             out.append(haworth_brief.html(r, VER)); continue
         if idx == "vguide":

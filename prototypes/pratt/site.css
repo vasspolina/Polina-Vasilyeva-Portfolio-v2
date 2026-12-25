@@ -1,7 +1,7 @@
 /* Pratt Shows 2018 — prototype rebuilt from Polina Vasilyeva's website screens.
    Type: Apercu Medium in the original, drawn here from the screens (pratt_type.py).
    Every size is measured from the 1200px-wide screens: 1u is one of their pixels. */
-@font-face { font-family: "Pratt Shows"; src: url(pratt-shows.woff2?v=1) format("woff2"); font-display: block; }
+@font-face { font-family: "Pratt Shows"; src: url(pratt-shows.woff2?v=2) format("woff2"); font-display: block; }
 :root {
   --u: clamp(.78px, 100vw / 1200, 1.7px);
   --bg: #cddeD9;
@@ -69,10 +69,10 @@ p, h1, h2, figure { margin: 0; }
 
 /* ---------- stage + blob */
 .main { min-width: 0; position: sticky; top: 0; }
-.stage { padding: calc(1 * var(--u)) 0 0 calc(.5 * var(--u)); }
+.stage { padding: calc(1 * var(--u)) calc(1 * var(--u)) 0; }
 .blob {
   /* the cutout keeps the shape it has in the screens, and shrinks to fit a short window */
-  position: relative; width: min(100%, 100vh * 1.1886); aspect-ratio: 1607 / 1352;
+  position: relative; width: min(100%, (100vh - 2px) * 1.1886); aspect-ratio: 1607 / 1352;
 }
 .blob > .layer, .blob > .scroll { clip-path: url(#blob); -webkit-clip-path: url(#blob); }
 .outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -93,14 +93,14 @@ p, h1, h2, figure { margin: 0; }
 .photo .outline { display: none; }
 .photo--lockup { height: 100%; }
 .photo--lockup img { object-fit: fill; }
-.info { padding: calc(22.8 * var(--u)) calc(79 * var(--u)) 26% calc(64 * var(--u)); }
+.info { padding: calc(22.8 * var(--u)) calc(78 * var(--u)) 26% calc(63.5 * var(--u)); }
 .hl { font-size: var(--t-nav); line-height: calc(32 * var(--u)); }
 .hl span { background: var(--bg); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .heads { margin-bottom: calc(21.7 * var(--u)); }
 .title {
   border-top: var(--rule) solid var(--ink); border-bottom: var(--rule) solid var(--ink);
   padding: calc(4.4 * var(--u)) 0 calc(5.1 * var(--u)); font-weight: 500;
-  font-size: var(--t-nav); letter-spacing: .051em; line-height: 1;
+  font-size: var(--t-nav); letter-spacing: .0525em; line-height: 1;
   margin-bottom: calc(23.3 * var(--u));
 }
 .title span { display: block; }

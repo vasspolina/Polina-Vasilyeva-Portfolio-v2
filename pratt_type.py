@@ -248,6 +248,11 @@ def main():
     for (a, b, s, sp), e in zip(obs, res):
         if not sp and s == "ad" and (a, b) not in kern: kern[a, b] = [e]
     kern = {p: round(float(np.median(e))) for p, e in kern.items() if abs(np.median(e)) >= 5}
+    # dates the stills never show: every figure keeps the hyphen distance measured in "5.11-5.16"
+    even = rsb[ix["-"]] + lsb[ix["5"]] + kern.get(("-", "5"), 0)
+    for g in "0123456789":
+        l, r = (lsb[ix[g]], rsb[ix[g]])
+        kern.setdefault((g, "-"), round(float(even - r - lsb[ix["-"]]))); kern.setdefault(("-", g), round(float(even - rsb[ix["-"]] - l)))
     print("rms gap error, units:", round(float(np.sqrt(np.mean([(e - kern.get((a, b), 0)) ** 2 for (a, b, s, sp), e in zip(obs, res) if s != "ad" and not sp]))), 1))
 
     shapes = {g: contours(mean[g]) for g in names}
