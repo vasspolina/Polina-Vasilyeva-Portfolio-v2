@@ -24,6 +24,11 @@
 .vg-pick button { padding: 6px 0; opacity: .45; transition: opacity .3s; }
 .vg-pick button:is([aria-pressed="true"], :hover) { opacity: 1; }
 
+/* art direction: the canal house across, the portraits under it */
+.vg-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.vg-shots img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.vg-shots img:first-child { grid-column: 1 / -1; }
+
 /* colour */
 .vg-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .vg-c { aspect-ratio: 3 / 4; border-radius: 3px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: #e8f0fe; }

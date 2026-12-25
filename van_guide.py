@@ -29,6 +29,10 @@ def html(r, ver):
   <div class="vg-pick" role="group" aria-label="Ground">{grounds}</div></div></div>
 <div class="vg-ch"><h3>Color</h3><div class="vg-body"><div class="vg-cols">{cols}</div><p class="vg-say" role="status">Select a color to copy it</p></div></div>
 <div class="vg-ch"><h3>Type</h3><div class="vg-body">{"".join(face(*f) for f in FACES)}</div></div>
+<div class="vg-ch"><h3>Art direction</h3><div class="vg-body vg-shots">
+  <img src="{r}prototypes/van-meekren/img/herengracht.webp" width="2400" height="781" alt="Canal houses on the Herengracht, printed in navy on pale blue" loading="lazy" decoding="async">
+  <img src="{r}prototypes/van-meekren/img/horenblas.webp" width="677" height="962" alt="Portrait of Bram Horenblas in front of the office" loading="lazy" decoding="async">
+  <img src="{r}prototypes/van-meekren/img/janszen.webp" width="677" height="962" alt="Portrait of K. Janszen in front of the office" loading="lazy" decoding="async"></div></div>
 <div class="vg-ch"><h3>Business card</h3><div class="vg-body"><div class="vg-desk"><div class="vg-card">{word("vg-logo")}
   <p class="vg-who"><span class="vg-s">A.J. (Bram) Horenblas</span><span>+31 (0)6 5335 0364</span><span>bram.horenblas@ <span class="vg-r">vanmeekren.nl</span></span><span>Herengracht 478</span><span>1017 CB Amsterdam</span></p></div></div></div></div>
 </div><script src="{r}js/van-guide.js?v={ver}" defer></script></section>"""

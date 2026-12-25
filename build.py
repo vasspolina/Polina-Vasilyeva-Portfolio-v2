@@ -330,29 +330,24 @@ SECTIONS = {
                 ("Design guidelines", "vguide"),
                 # the six-theme board (fig 39) is rebuilt live in verizon_retail.py
                 ("Retail Design System", "rguide"), ("Retail SEM, strategy and future state", "vstore"),
-                ("Verizon Ultra campaign guidelines", "uguide"),
-                ("The Ultra campaign in store", R(56, 59), "deck",
-                 "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible "
-                 "and follows the brand guidelines.")],
+                ("Verizon Ultra campaign guidelines", "uguide")],  # figs 56 to 59, the campaign in store, are its art direction
     # the slides (figs 0 to 20) are redrawn live in haworth_pieces.py and the website prototype sits inside the guidelines
     "haworth": [("Brand guidelines", "brief")],
     "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
-                       ("Campaigns, social and out of home", R(27, 31)),
                        ("Flagship installations and animation", "sguide"),
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
                        ("Story cards", [65, 72, 79, 80, 66, 81, 82, 83, 67, 84, 70, 85])],
-    "furniture": [("Website", "site"), ("Brand guidelines", "fguide"), ("Campaign and social media", "fwork")],
+    "furniture": [("Website", "site"), ("Brand guidelines", "fguide")],
     # every slide of the deck is rebuilt live in florida_guide.py
     "florida-blue": [("Loom, the concept", "fb:loom"), ("Health Hub", "fb:hub"), ("Promise Card", "fb:card"),
                      ("Voice and sentiment", "fb:voice"), ("Marketing site", "fb:site")],
     # the digital and data slides were flat pages of the style guide, now live in compass_guide.py
-    "compass": [("Brand guidelines", "cguide"), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
-    "wsj": [("Brand guidelines", "ident"), ("Subscription offers", [0, 1, 10, 13, 14], "strip")],  # the rest play live in the guidelines
+    "compass": [("Brand guidelines", "cguide"), ("Print and collateral", [0, 1, 7, 8, 10, 11]), ("Logo concepts", R(14, 17))],
+    "wsj": [("Brand guidelines", "ident")],  # the rest play live in the guidelines
     "koerber": [("Website", "site"), ("Design library", "ident")],
-    "willow-and-wu": [("Film identity", "ident"), ("Poster and titles", [1, 2])],
-    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", "ident"),
-                   ("Furniture photography", R(3, 12) + [17, 18, 19] + R(20, 25))],
+    "willow-and-wu": [("Film identity", "ident")],
+    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", "ident")],
     # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
     "clinique": [("Website", "site"), ("Brand guidelines", "qguide")],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");
@@ -360,7 +355,7 @@ SECTIONS = {
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Brand guidelines", "ident"), ("Identity and campaign", [13] + R(9, 11)), ("Video", [3, 4]), ("Publications and advertising", [5, 12, 14])],
+    "pratt": [("Website", "site"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 12, 14])],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
     "indoor-plant-care": [("Website", "site"), ("Brand book", "iguide")],
@@ -368,13 +363,13 @@ SECTIONS = {
         "A poster series for the show that takes part in the exhibition itself, out on the city streets. "
         "The citizens on the posters are the participants of the show, in the pictures that hang in it, "
         "so the campaign works as a preview of the exhibition.")],
-    "sarah-crowner": [("Brand guidelines", "ident"), ("The book", R(0, 3), "scroll")],
+    "sarah-crowner": [("Brand guidelines", "ident")],
     "isaac-howell": [("Audiovisual", [0, 1], "duo"), ("Malign Influence", [2, 3], "duo"),
                      ("A rabid dog has no choice but to bite", [6, 7], "duo"),
                      ("By order from above", [8, 9], "duo"),
                      ("The Man Who Turned into a Wall", [4, 5], "duo"),
                      ("Quite an Afternoon", [10, 12, 11, 13], "duo")],
-    "literature-paper": [("Brand guidelines", "ident"), ("The paper", R(0, 4), "row")],
+    "literature-paper": [("Brand guidelines", "ident")],
 }
 # Pieces shown smaller than the rest of their section.
 SMALL = set()
@@ -386,17 +381,17 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
-        "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 26)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 21 to 26: the posters in Art direction; 57, 58: the vault screens, now the live prototype
+DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
+        "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
-        "lenka-ilic": {0, 1, 2, 13, 14, 15, 16},
+        "lenka-ilic": set(R(0, 25)),
         # the website screens are the live prototype
-        "pratt": {0, 1, 2, 6, 7, 8}, "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": {0}, "van-meekren": set(R(0, 7)), "indoor-plant-care": set(R(0, 5)),
+        "pratt": set(R(0, 4)) | set(R(6, 11)) | {13}, "sarah-crowner": set(R(0, 3)), "literature-paper": set(R(0, 4)), "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": set(R(0, 2)), "van-meekren": set(R(0, 7)), "indoor-plant-care": set(R(0, 5)),
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
         "furniture": set(R(0, 36)),
-        "compass": set(R(2, 5)),
+        "compass": set(R(2, 5)) | {6, 9, 12, 13},
         # the opening title repeats the first minute of the CoLab motion piece
         "clinique": set(R(0, 7)),  # figs 0 to 2 are in the guidelines (1 and 2 as its campaign carousel), the store screens are the live prototype
         "haworth": set(R(0, 114))}
@@ -416,6 +411,19 @@ for p in P:
                 hit = next((k for k, s in enumerate(secs) if s[0] == g and s[1] != "site"), None)
                 if hit is None: secs.append((g, ix))
                 else: secs[hit] = (g, list(secs[hit][1]) + ix) + tuple(secs[hit][2:])
+
+# Pictures that belong to a guideline's own Art direction chapter, by figure index.
+ART = {"alexander-wang": [27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 1, 10, 13, 14],
+       "pratt": [13, 9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(4, 12) + [17, 18, 19] + R(20, 25) + [3],
+       "sarah-crowner": R(0, 3), "literature-paper": R(0, 4)}
+def art_figs(slug, figs, r, sizes, cap="figcaption"):
+    """<figure>s for a guideline's Art direction chapter; the guideline's own css lays them out."""
+    out = ""
+    for k in ART[slug]:
+        f = figs[k]; f = {**f, "cap": f.get("cap") or ""}
+        c = f"<{cap}>{esc(f['cap'])}</{cap}>" if f["cap"] and slug not in NO_CAPTIONS else ""
+        out += f"<figure>{media_tag(f, r, 2, sizes)}{c}</figure>"
+    return out
 
 # Every project with a prototype opens on it.
 for p in P:
@@ -456,11 +464,11 @@ FIT = {("alexander-wang", 0): 1.1, ("alexander-wang", 1): 0.807, ("alexander-wan
 # Pieces forced to share one row, listed left to right by figure index.
 PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(18, 19)]}
 # Explicit rows (left to right, by figure index) that override the automatic two/three-up grouping.
-ROWS = {"alexander-wang": [(27, 31, 28), (29, 30), (50, 62, 75), (76, 77, 78), (65, 72, 79, 80), (66, 81, 82, 83), (67, 84, 70, 85)]}  # each drop: its story card, then its lookbook
+ROWS = {"alexander-wang": [(50, 62, 75), (76, 77, 78), (65, 72, 79, 80), (66, 81, 82, 83), (67, 84, 70, 85)]}  # each drop: its story card, then its lookbook
 # Rows whose pieces share one grey ground, side by side at a common height (by the row's first index).
 ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 65), ("alexander-wang", 66), ("alexander-wang", 67), ("alexander-wang", 76)}
 # Rows drawn a little smaller than the column, by the first figure index of the row.
-SMALLROW = {("alexander-wang", 29)}
+SMALLROW = set()
 # Figures replaced by a live piece.
 LIVE = {("alexander-wang", 52): sisters_title.title, ("alexander-wang", 53): sisters_title.stories,
         ("alexander-wang", 50): aw_emails.row(50), ("alexander-wang", 76): aw_emails.row(76)}
@@ -796,7 +804,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "fwork", "iguide", "mguide", "bguide", "cguide", "ident", "wguide", "sguide", "qguide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "ident", "wguide", "sguide", "qguide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -820,19 +828,19 @@ for i, p in enumerate(P):
         if idx == "vstore":
             out.append(verizon_store.html(r, VER)); continue
         if idx == "uguide":
-            out.append(verizon_ultra.html(r, VER)); continue
+            out.append(verizon_ultra.html(r, VER, art_figs("verizon", figs, r, "(max-width: 700px) 94vw, 46vw"))); continue
         if kind == "chlib":
             out.append(chobani_library.html(r, VER)); continue
         if str(idx).startswith("fb:"):
             out.append(florida_guide.html(r, VER, idx[3:])); continue
         if idx == "cguide":
-            out.append(compass_guide.html(r, VER)); continue
+            out.append(compass_guide.html(r, VER, art_figs("compass", figs, r, "(max-width: 767px) 94vw, 92vw"))); continue
         if idx == "sguide":
             out.append(flagship_guide.html(r, VER)); continue
         if idx == "ident":
-            out.append(identity_guides.html(p["slug"], r, VER)); continue
+            out.append(identity_guides.html(p["slug"], r, VER, art_figs(p["slug"], figs, r, "(max-width: 800px) 86vw, 60vw") if p["slug"] in ART else "")); continue
         if idx == "wguide":
-            out.append(aw_guide.html(r, VER)); continue
+            out.append(aw_guide.html(r, VER, art_figs("alexander-wang", figs, r, "(max-width: 900px) 76vw, 40vw"))); continue
         if idx == "bguide":
             out.append(bts_guide.html(r, VER)); continue
         if idx == "mguide":
@@ -843,8 +851,6 @@ for i, p in enumerate(P):
             out.append(indoor_guide.html(r, VER)); continue
         if idx == "fguide":
             out.append(furniture_guide.html(r, VER)); continue
-        if idx == "fwork":
-            out.append(furniture_guide.work(r)); continue
         if idx == "cards":
             out.append(cards_html(p["slug"], title, r)); continue
         fs = [figs[k] for k in idx if k < len(figs)]

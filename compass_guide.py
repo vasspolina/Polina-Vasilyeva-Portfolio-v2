@@ -156,7 +156,21 @@ def band(key, inner, kick="dv"):
     return f'<div class="cg-band" id="cg-{key}"><p class="cg-kick" aria-hidden="true">{T(kick)}</p><h3 class="cg-h" aria-label="{esc(say(key))}">{T(key)}</h3><i class="cg-rule"></i>{inner}</div>'
 def chapter(*keys): return f'<div class="cg-chap"><h3 aria-label="{esc(say(*keys))}">{"".join(T(k) for k in keys)}</h3></div>'
 
-def html(r, ver):
+def set_line(t):
+    """a new line in the book's Compass Sans, spaced with the advances measured from its own headings"""
+    adv = {}
+    for l in HD.values():
+        for (a, x), (_, y) in zip(l["g"], l["g"][1:]): adv[a] = min(adv.get(a, 9999), y - x)  # the smallest one has no word space in it
+    x, g = 0, []
+    for c in t:
+        k = f"m{ord(c):x}"; g.append([k, x]); x += adv.get(k, 560)
+    return {"t": t, "x": 0, "y": 0, "r": x, "s": 1000, "w": False, "v": 0, "g": g}
+
+def art(shots):
+    ls = [set_line("Art"), set_line("Direction")]
+    return f'<div class="cg-chap"><h3 aria-label="Art Direction">{"".join(T(l) for l in ls)}</h3></div><div class="cg-art">{shots}</div>'
+
+def html(r, ver, shots=""):
     defs = "".join(f'<path id="cg-{k}" d="{d}"/>' for k, d in J["glyphs"].items()) + "".join(f'<path id="cg-p-{k}" d="{p["d"]}" fill-rule="evenodd"/>' for k, p in PC.items())
     links = lambda ks: "".join(f'<li><a href="#cg-{k}" aria-label="{esc(say(k))}">{T(k)}</a></li>' for k in ks)
     ph = f"{r}assets/compass/guide/numbers"
@@ -173,6 +187,7 @@ def html(r, ver):
 {chapter("d1", "d2")}
 <img class="cg-photo" src="{ph}-1080.webp" srcset="{ph}-1080.webp 1080w, {ph}-2000.webp 2000w" sizes="(max-width: 1500px) 96vw, 1440px" width="1080" height="701" alt="Compass DC, By the Numbers: bar charts on a black magazine page" loading="lazy" decoding="async">
 {band("stats", stats())}{band("multi", multi())}{band("tables", tables())}{band("maps", maps())}
+{art(shots)}
 </div>
 <script src="{r}js/compass-guide.js?v={ver}" defer></script>
 </section>"""

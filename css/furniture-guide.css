@@ -61,7 +61,7 @@
 .fg-row{display:flex;gap:10px;overflow-x:auto;margin:0 calc(var(--p)*-1);padding:0 var(--p) 14px;scroll-snap-type:x proximity;scroll-padding-left:var(--p);scrollbar-width:thin}
 .fg-row img{flex:none;width:clamp(250px,31vw,470px);height:auto;border-radius:3px;scroll-snap-align:start}
 /* campaign pieces two in a row, stories three phones in a row, cut clear of the slides */
-.fw-promos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap,16px)}
+.fw-promos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fw-promo{display:block;padding:0;border:0;background:none;cursor:zoom-in;border-radius:4px;overflow:hidden}
 .fw-promo img{display:block;width:100%;height:auto;transition:transform 1.6s cubic-bezier(.16,1,.3,1)}
 @media(hover:hover){.fw-promo:hover img{transform:scale(1.025)}}

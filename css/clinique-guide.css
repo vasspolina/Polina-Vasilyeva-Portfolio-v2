@@ -98,7 +98,7 @@
 .cg-photo img:nth-of-type(2){object-position:34% 0}
 .cg-photo img:nth-of-type(3){object-position:52% 0}
 /* campaign: the site's plain carousel, as wide as the chapter and in the guide's type */
-.cg-campaign{padding:0 var(--pad) var(--pad)}
+.cg-campaign{padding:var(--pad)}
 .cg-campaign .stack-row{margin:0}
 .cg-campaign .show.is-plain{max-width:calc((100vh - 150px)*var(--ar));margin:0}
 .cg-campaign .show.is-plain .show-bar{margin-bottom:0}

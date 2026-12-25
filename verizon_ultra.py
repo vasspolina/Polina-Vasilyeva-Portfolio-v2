@@ -41,7 +41,7 @@ def shape(i):
     x, top, sh = MARKS[i]
     return (f"M{x} {top}H{x+WIDE}V{sh}L{x+WIDE-INSET} {FOOT}H{x+INSET}L{x} {sh}Z", f"M{x+6} {DOT}H{x+WIDE-6}V{BASE}H{x+6}Z")
 
-def html(r, ver):
+def html(r, ver, shots=""):
     defs = "".join(f'<linearGradient id="vu-g{i}" gradientUnits="userSpaceOnUse" x1="{a}" y1="{b}" x2="{c}" y2="{d}">{stops(s)}</linearGradient>' for i, ((a, b, c, d), s) in enumerate(GRAD))
     marks = "".join(f'<g class="vu-m" style="--i:{i}"><path fill="url(#vu-g{2*i})" d="{shape(i)[0]}"/><path fill="url(#vu-g{2*i+1})" d="{shape(i)[1]}"/></g>' for i in range(4))
     sprite = (f'<svg class="vu-defs" width="0" height="0" aria-hidden="true"><defs>{defs}<g id="vu-marks">{marks}</g><path id="vu-word" d="{word()}"/></defs></svg>')
@@ -101,12 +101,15 @@ def html(r, ver):
     strip2 = art(3600, 285, "5G Ultra Wideband, Now in more and more places.", f"<defs>{grad(1, 63, 1083)}</defs>" + text(60, 174, 117.5, "5G Ultra Wideband,", "url(#vu-w1)") + text(1110, 174, 98.6, "Now in more and more places."))
     apps = band("", head("Applications") + f'<div class="vu-apps">{benefits}{strip1}{strip2}</div>')
 
+    note = "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible and follows the brand guidelines."
+    art_ = band("is-next", head("Art direction").replace("</div>", f'<div class="vg-intro"><p>{note}</p></div></div>') + f'<div class="vu-shots">{shots}</div>')
+
     return f"""<section class="sec vg vu" aria-label="Verizon Ultra campaign guidelines">
 <link rel="stylesheet" href="{r}css/verizon-ultra.css?v={ver}">
 <h2 class="sec-h">Verizon Ultra campaign guidelines</h2>
 {sprite}<div class="vg-site">
 {wall}
-{size}{colour}{typ}{apps}
+{size}{colour}{typ}{apps}{art_}
 </div>
 <script src="{r}js/verizon-ultra.js?v={ver}" defer></script>
 </section>"""

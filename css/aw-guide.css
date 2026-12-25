@@ -48,6 +48,9 @@
 .aw-forms figure { width: min(78vw, 34vw); }
 .aw-posters figure { width: 29vw; }
 .aw-posters img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); }
+.aw-posters + .aw-shots { margin-top: clamp(28px, 4vw, 64px); }
+.aw-shots img { width: auto; height: min(43.5vw, 76svh); border-radius: var(--r); }
+.aw-shots figcaption { width: 0; min-width: 100%; }
 .aw-book figcaption { display: grid; padding-top: 12px; } .aw-book figcaption span { font-weight: 400; }
 
 .aw-make { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: clamp(16px, 2.4vw, 40px); align-items: center; }
@@ -83,7 +86,7 @@
 @media (max-width: 900px) {
   .aw-book { font-size: 16px; }
   .aw-forms figure { width: 76vw; }
-  .aw-posters figure { width: 76vw; }
+  .aw-posters figure { width: 76vw; } .aw-shots img { height: 112vw; }
   .aw-make { grid-template-columns: minmax(0, 1fr); }
   .aw-stage { order: -1; }
   .aw-stickers { grid-template-columns: repeat(2, minmax(0, 1fr)); }

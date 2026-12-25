@@ -40,15 +40,15 @@ BODY = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
  <div class="cg-bench"><div class="cg-ad"><div class="cg-ad-tex"><div class="cg-ad-copy"><b></b><span></span></div></div><div class="cg-ad-pack"><div class="cg-bottle"></div></div></div></div>
 </div></div>
 
-<div class="cg-ch"><h3>photography</h3><div class="cg-photo"> <img loading="lazy" decoding="async" src="{G}face-irritation.webp" width="946" height="762" alt="A woman holding a clinique iD bottle with a green cartridge towards the camera">
+<div class="cg-ch"><h3>art direction</h3><div class="cg-photo"> <img loading="lazy" decoding="async" src="{G}face-irritation.webp" width="946" height="762" alt="A woman holding a clinique iD bottle with a green cartridge towards the camera">
  <img loading="lazy" decoding="async" src="{G}face-lines.webp" width="946" height="762" alt="A smiling woman holding a clinique iD bottle with a purple cartridge">
  <img loading="lazy" decoding="async" src="{G}face-fatigue.webp" width="946" height="762" alt="A woman holding a clear clinique iD bottle with an orange cartridge next to her face">
-</div></div>"""
+</div>"""
 
 def html(r, ver, campaign):
     """campaign: the carousel of campaign pictures, made by build.show_html."""
     g = r + "prototypes/clinique/gl/"
     return (f'<section class="sec cg" aria-label="clinique iD brand guidelines"><link rel="stylesheet" href="{r}css/clinique-guide.css?v={ver}">'
             f'<h2 class="sec-h">Brand guidelines</h2><div class="cg-book" data-gl="{g}">\n' + BODY.replace("{G}", g)
-            + f'\n<div class="cg-ch"><h3>campaign</h3><div class="cg-campaign">{campaign}</div></div>'
+            + f'\n<div class="cg-campaign">{campaign}</div></div>'
             + f'\n<div class="cg-vh cg-say" aria-live="polite"></div></div><script src="{r}js/clinique-guide.js?v={ver}" defer></script></section>')

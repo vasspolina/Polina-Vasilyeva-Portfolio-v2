@@ -49,7 +49,8 @@ def shot(r, n, w, h, alt, sizes, ver):
     b = f"{r}{D}guide/{n}"
     return f'<img src="{b}-1200.webp?v={ver}" srcset="{b}-700.webp?v={ver} 700w, {b}-1200.webp?v={ver} 1200w, {b}-{w}.webp?v={ver} {w}w" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
 
-def html(r, ver):
+def html(r, ver, campaign=""):
+    """campaign: figures of the campaign pictures, made by build.art_figs."""
     global VER; VER = ver
     full, half = "(max-width: 900px) 94vw, 92vw", "(max-width: 900px) 94vw, 46vw"
     logos = "".join(f'<div class="aw-cell is-{g}{" is-a" if n.startswith("amark") else " is-b" if n.startswith("bodywear") else ""}">{svg(r, n, a)}</div>' for g, n, a in (
@@ -94,6 +95,7 @@ def html(r, ver):
 <div class="aw-ch"><h3>Underwear</h3><div class="aw-two is-even">{shot(r, "underbrief", 2000, 1500, "White ribbed briefs, alexanderwang woven white on white into the waistband under a red and a blue line", half, ver)}{shot(r, "underboxer", 2000, 1500, "Black ribbed boxer briefs with a white alexanderwang waistband under a red and a blue line", half, ver)}</div>
   <div class="aw-wear">{wear}</div></div>
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol>
-  <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div></div>
+  <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div>
+  <div class="aw-row aw-shots" tabindex="0" role="group" aria-label="Campaign pictures">{campaign}</div></div>
 {aw_expansion.html(r, ver)}
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""

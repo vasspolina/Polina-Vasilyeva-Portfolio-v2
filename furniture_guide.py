@@ -85,7 +85,7 @@ def html(r, ver):
 <link rel="stylesheet" href="{r}css/furniture-guide.css?v={ver}">
 <h2 class="sec-h">Brand guidelines</h2>
 <div class="fg-site">
-{hero}{idea}{lg}{col}{ty}{ic}{ph}{mo}
+{hero}{idea}{lg}{col}{ty}{ic}{ph}{work(r)}{mo}
 </div>
 <script src="{r}js/furniture-guide.js?v={ver}" defer></script>
 </section>"""
@@ -98,13 +98,14 @@ PROMOS = [("home", "Everything for your home", 1350), ("chair", "The chair for y
           ("bedroom", "Everything for your bedroom", 1350), ("billboard", "Search it, Find it, Buy it on a city billboard", 1350)]
 
 def work(r):
-    """Campaign pieces two in a row (each opens large) and social stories on three phones (tap or swipe through),
+    """The Art direction chapter. Campaign pieces two in a row (each opens large) and social stories on three phones (tap or swipe through),
     cut out of the presentation slides: no black ground, no page numbers. Interaction: js/furniture-guide.js."""
     a = f"{r}assets/furniture/work/"
     promos = "".join(f'<button type="button" class="fw-promo" data-full="{a}{n}-2400.webp" aria-label="Enlarge: {esc(t)}"><img src="{a}{n}-1200.webp" srcset="{a}{n}-1200.webp 1200w, {a}{n}-2400.webp 2400w" sizes="(max-width: 700px) 96vw, 48vw" width="2400" height="{h}" alt="{esc(t)}" loading="lazy" decoding="async"></button>' for n, t, h in PROMOS)
     phones = "".join(f'<div class="fw-story"><div class="fw-phone"><div class="fw-screen" tabindex="0" role="group" aria-label="Story {i}, swipe or tap for the next screen">'
                      + "".join(f'<img src="{a}story-{n}.webp" width="814" height="1664" alt="{esc(t)}" loading="lazy" decoding="async">' for n, t in st)
                      + '</div></div><div class="fw-dots">' + "".join(f'<button type="button" aria-label="Screen {k}"{" aria-current=true" if k == 1 else ""}></button>' for k in range(1, len(st) + 1)) + "</div></div>" for i, st in enumerate(STORIES, 1))
-    return f"""<section class="sec fw" aria-label="Campaign"><h2 class="sec-h">Campaign</h2><div class="fw-promos">{promos}</div>
-<dialog class="fw-big" aria-label="Campaign piece, enlarged"><img alt=""><button type="button" class="fw-x" aria-label="Close">×</button></dialog></section>
-<section class="sec fw" aria-label="Social media"><h2 class="sec-h">Social media</h2><div class="fw-phones">{phones}</div></section>"""
+    return f"""<div class="fg-band fw"><div class="fg-head"><h3 class="fg-h" data-split>Art direction</h3><i class="fg-rule" aria-hidden="true"></i></div>
+<div class="fg-strip"><h4>Campaign</h4><div class="fw-promos">{promos}</div>
+<dialog class="fw-big" aria-label="Campaign piece, enlarged"><img alt=""><button type="button" class="fw-x" aria-label="Close">×</button></dialog></div>
+<div class="fg-strip"><h4>Social media</h4><div class="fw-phones">{phones}</div></div></div>"""

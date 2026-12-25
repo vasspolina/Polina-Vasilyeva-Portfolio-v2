@@ -41,6 +41,10 @@
 .bg-sel i { position: absolute; width: 7px; height: 7px; background: currentColor; }
 .bg-sel i:nth-child(1) { left: -7px; top: -7px; } .bg-sel i:nth-child(2) { right: -7px; top: -7px; } .bg-sel i:nth-child(3) { left: -7px; bottom: -7px; } .bg-sel i:nth-child(4) { right: -7px; bottom: -7px; }
 
+/* art direction: the portraits */
+.bg-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bg-shots img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+
 /* colour */
 .bg-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .bg-c { aspect-ratio: 3 / 4; border-radius: 3px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }

@@ -33,6 +33,7 @@ def html(r, ver):
 <div class="bg-ch"><h3>Text</h3><div class="bg-body bg-read">
   <div><p>There is no body of law in which the stakes are as high as in <span class="bg-e">criminal law</span>. A government can profoundly infringe on the life of a citizen, and often, <span class="bg-e">the citizen stands alone</span>.</p></div>
   <div class="is-sky"><p>In every case, we seek <span class="bg-e">creative solutions</span> and formulate <span class="bg-e">innovative legal arguments</span> aimed at achieving the best possible outcome.</p></div></div></div>
+<div class="bg-ch"><h3>Art direction</h3><div class="bg-body bg-shots">{"".join(f'<img src="{r}prototypes/bts-advocaten/assets/{n}.png" width="550" height="550" alt="{t}" loading="lazy" decoding="async">' for n, t in (("dino", "Portrait of Dino Bektesevic in black and white"), ("laura", "Portrait of Laura ter Steeg in black and white"), ("lotte", "Portrait of Lotte in black and white")))}</div></div>
 <div class="bg-ch"><h3>Business card</h3><div class="bg-body"><div class="bg-desk">
   <div class="bg-card"><p style="--y:123"><span class="bg-w">BEKTESEVIC TER STEEG</span><span class="bg-e">ADVOCATEN</span></p>
     <p style="--y:310"><span>BTSADVOCATEN.NL</span><span>+31 (0) 20 215 15 03</span></p>

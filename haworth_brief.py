@@ -142,7 +142,8 @@ def html(r, ver, site=""):
                    "and expressive in color, photography, and illustration.", pc.social(gl))
     photo = _band("photo", "hb-b-gray", "Photography elevates the brand",
                   "Photography humanizes the deep research that goes into our understanding of how people use space, and brings product to life in an aspirational way "
-                  "by showing how it fits into lives and spaces.", pc.photos(a))
+                  "by showing how it fits into lives and spaces.", pc.photos(a)).replace(
+        '<div class="hb-head">', '<div class="hb-head"><p class="hb-s">Art direction</p>')
     invites = _band("invites", "hb-b-dark", "Invites", "Printed invites should capture the audience’s attention through color, imagery, and headlines.", pc.invites())
     coll = _band("collateral", "hb-b-cream", "Collateral",
                  "White papers showcase our depth of research and innovation. The product sheet shows product in use with a succinct summary of product features.", pc.collateral(a))
@@ -152,7 +153,7 @@ def html(r, ver, site=""):
         '<div class="hb-head">', '<div class="hb-head"><p class="hb-s">Stakeholder Interviews</p>')
 
     nav = "".join(f'<a href="#hb-{k}">{t}</a>' for k, t in
-                  [("logo", "Logo"), ("color", "Color"), ("type", "Typography"), ("site", "Website"), ("social", "Social"), ("photo", "Photography"),
+                  [("logo", "Logo"), ("color", "Color"), ("type", "Typography"), ("site", "Website"), ("social", "Social"), ("photo", "Art direction"),
                    ("collateral", "Collateral"), ("infographics", "Infographics"), ("icons", "Icons"), ("research", "Research")])
     return f"""<section class="sec hb" aria-label="Haworth brand guidelines">
 <link rel="stylesheet" href="{r}css/haworth-brief.css?v={ver}">
