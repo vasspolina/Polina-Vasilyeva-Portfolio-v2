@@ -13,6 +13,7 @@ def on_white(a, f, n):
     s = cv2.GaussianBlur((a / p).mean(2, keepdims=True), (0, 0), 2.2)[..., None]
     s = np.clip((s - .03) / .915, 0, 1)
     h, w = s.shape[:2]; e = np.minimum(np.arange(w), np.arange(w)[::-1]) / (w * .16); e = np.clip(e, 0, 1); e = (e * e * (3 - 2 * e))[None, :, None]
+    if n.startswith("under"): v = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / (h * .08), 0, 1); e = e * (v * v * (3 - 2 * v))[:, None, None]
     s = 1 - (1 - s) * e   # the shadow dies away before the edge of the picture, so it sits on the page
     pack = a.astype(np.float32) * GAIN.get(n, 1)
     return pack * m + 255 * s * (1 - m), m
