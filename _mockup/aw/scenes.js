@@ -33,7 +33,7 @@ export const scenes={
   const nm=px((x,y)=>[128+(G(x-2,y)-G(x+2,y))*170,128-(G(x,y-2)-G(x,y+2))*170,225]),col=px((x,y,k)=>{const v=255*(.85+.15*Math.min(1,S[k]*1.15))*(.985+.03*J[k]);return[v,v,v*.992]},1);
   const m=K.cloth('#f5f4f1',{map:col,normalMap:nm,normalScale:new T.Vector2(.8,.8),roughness:.95});
   const wale=x=>{const e=Math.abs(x/P-Math.floor(x/P)-.5)*2;return .021*Math.sqrt(Math.max(0,1-e**2.6))};
-  const top=x=>1.5+.075*x*x,z=(x,y)=>.14*Math.sin(x*.7+y*.5)*Math.sin(y*.6)+.05*Math.sin(x*1.6-y)+.012*Math.sin(x*4.1+y*2.3);
+  const top=x=>1.5+.075*x*x,calm=(x,y)=>1-.94*Math.exp(-((x/2.3)**4))*Math.exp(-(((y-.7)/2)**4)),z=(x,y)=>calm(x,y)*(.14*Math.sin(x*.7+y*.5)*Math.sin(y*.6)+.05*Math.sin(x*1.6-y)+.012*Math.sin(x*4.1+y*2.3));   // the knit lies flat behind the label, so the label hangs level
   const N=Math.round(2*W/P)*8;
   s.add(K.mesh(K.sheet(N,130,(u,v)=>{const x=(u-.5)*2*W,y=top(x)-.2-v*7.4,X=x+.018*Math.sin(y*1.7+x*.6);return[X,y,z(x,y)+wale(x)-.02,x/P/8,y/.8]}),m));
   // the neck binding: folded over the edge, gathered slightly by its two rows of cover stitch
