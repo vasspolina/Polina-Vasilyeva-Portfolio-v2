@@ -790,7 +790,8 @@ def type_html(p, r):
 for i, p in enumerate(P):
     r = "../"
     nxt = P[(i + 1) % len(P)]
-    meta_parts = [x.strip() for x in p["meta"].split(",")]
+    _sc = p.get("scope")  # a scope with commas of its own, kept whole as the last part of meta
+    meta_parts = [x.strip() for x in (p["meta"].removesuffix(_sc).rstrip(", ") if _sc else p["meta"]).split(",")] + ([_sc] if _sc else [])
     role = ", ".join(meta_parts[1:-1]) if len(meta_parts) > 2 else ""
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
