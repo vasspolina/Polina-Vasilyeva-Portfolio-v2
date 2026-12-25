@@ -171,10 +171,17 @@
 .idg-pratt .ip-h span { color: #FFFF00; -webkit-text-stroke: .014em #000; paint-order: stroke fill; }
 .idg-pratt .ip-row figcaption { font-family: "Pratt Shows", sans-serif; letter-spacing: .04em; text-transform: uppercase; font-size: 15px; }
 .idg-literature-paper .ip-h { letter-spacing: -.035em; }
+.idg-literature-paper .ip-row img { height: min(63svh, 646px); }
+.ip-posters { display: flex; flex-wrap: wrap; gap: 16px; padding-top: clamp(28px, 6vh, 72px); }
+.ip-posters figure { margin: 0; }
+.ip-posters img { display: block; height: min(88svh, 900px); width: auto; max-width: 100%; border-radius: 3px; }
+.ip-posters figcaption { padding-top: 12px; font-size: 14px; line-height: 1.25; }
 .idg-sarah-crowner .ip-h, .idg-willow-and-wu .ip-h { text-transform: uppercase; font-weight: 500; }
 @media (max-width: 800px) {
   .idg .ip-art { padding: 96px var(--pad) 48px; }
   .ip-row { gap: 10px; }
   .ip-row img { height: auto; width: auto; max-height: 68svh; max-width: 84vw; }
   :is(.idg-koerber, .idg-pratt, .idg-lenka-ilic, .idg-literature-paper, .idg-sarah-crowner) .ip-row img { height: 56vw; max-height: none; max-width: none; } /* one height, so wide and tall pictures leave no hole */
+  .idg-literature-paper .ip-row img { height: 47.6vw; }
+  .ip-posters img { height: auto; width: 100%; }
 }

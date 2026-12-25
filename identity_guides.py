@@ -147,20 +147,22 @@ KO_PICS = [("warehouse-hero", "Automated warehouse with blue and yellow racking"
            ("pharma-help", "Two people at work in a laboratory"), ("ecosystem", "Production floor"), ("warehouse-crate", "Crate on an automated line")]
 ART = {"wsj": ("#701900", "#FFFFFF"), "koerber": ("#FBFAF9", "#00050D"), "pratt": ("#CCDFDB", "#000000"), "lenka-ilic": ("#FFFFFF", "#000000"),
        "literature-paper": ("#FFFFFF", "#000000"), "sarah-crowner": ("#F3EDE1", "#0E3A64"), "willow-and-wu": ("#000000", "#FFFFFF")}
-def art(slug, r, shots):
+def art(slug, r, shots, posters=""):
     """shots: figures made by build.art_figs; Körber's come from its website."""
     tone, ink = ART[slug]
+    name = "Publication design" if slug == "literature-paper" else "Art direction"
     if slug == "koerber":
         shots = "".join(f'<figure><img src="{r}prototypes/koerber/img/{n}.webp" alt="{esc(a)}" loading="lazy" decoding="async"></figure>' for n, a in KO_PICS)
-    word = "".join(f"<span>{c}</span>" if c != " " else "<span>&nbsp;</span>" for c in "ART DIRECTION") if slug == "pratt" else "Art direction"
+    word = "".join(f"<span>{c}</span>" if c != " " else "<span>&nbsp;</span>" for c in "ART DIRECTION") if slug == "pratt" else name
     mast = svg(S["wsj"]["word"], "ws-mast", "The Wall Street Journal") if slug == "wsj" else ""
+    below = f'<div class="ip-posters">{posters}</div>' if posters else ""
     lab = ' aria-label="Art direction"' if slug == "pratt" else ""
-    return panel("ip-art", tone, ink, f'{mast}<h3 class="ip-h"{lab}>{word}</h3><div class="ip-row" tabindex="0" role="group" aria-label="Art direction, pictures">{shots}</div>')
+    return panel("ip-art", tone, ink, f'{mast}<h3 class="ip-h"{lab}>{word}</h3><div class="ip-row" tabindex="0" role="group" aria-label="{name}, pictures">{shots}</div>{below}')
 
-def html(slug, r, ver, shots=""):
+def html(slug, r, ver, shots="", posters=""):
     fn = {"wsj": wsj, "koerber": koerber, "pratt": pratt, "lenka-ilic": lenka, "literature-paper": lit, "sarah-crowner": crown, "willow-and-wu": willow}[slug]
     title, body = fn(r)
     return f"""<section class="sec idg idg-{slug}" aria-label="{esc(title)}"><link rel="stylesheet" href="{r}css/identity-guides.css?v={ver}">
 <h2 class="sec-h">{esc(title)}</h2>
-{body}{art(slug, r, shots)}
+{body}{art(slug, r, shots, posters)}
 <script src="{r}js/identity-guides.js?v={ver}" defer></script></section>"""

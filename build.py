@@ -395,7 +395,7 @@ DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 
         # and the website screens are all in the live prototype
         "lenka-ilic": set(R(0, 25)),
         # the website screens are the live prototype
-        "pratt": set(R(0, 4)) | set(R(6, 11)) | {13}, "sarah-crowner": set(R(0, 3)), "literature-paper": set(R(0, 4)), "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": set(R(0, 2)), "van-meekren": set(R(0, 7)), "indoor-plant-care": set(R(0, 5)),
+        "pratt": set(R(0, 4)) | set(R(6, 11)) | {13}, "sarah-crowner": set(R(0, 3)), "literature-paper": set(R(0, 5)), "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": set(R(0, 2)), "van-meekren": set(R(0, 7)), "indoor-plant-care": set(R(0, 5)),
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
         "furniture": set(R(0, 36)),
@@ -423,11 +423,12 @@ for p in P:
 # Pictures that belong to a guideline's own Art direction chapter, by figure index.
 ART = {"alexander-wang": [27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 1, 10, 13, 14],
        "pratt": [13, 9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(4, 12) + [17, 18, 19] + R(20, 25) + [3],
-       "sarah-crowner": R(0, 3), "literature-paper": R(0, 4)}
-def art_figs(slug, figs, r, sizes, cap="figcaption"):
+       "sarah-crowner": R(0, 3), "literature-paper": [5] + R(0, 3)}  # the cover, then the spreads
+POSTERS = {"literature-paper": [4]}  # shown on their own under the chapter
+def art_figs(slug, figs, r, sizes, cap="figcaption", idx=None):
     """<figure>s for a guideline's Art direction chapter; the guideline's own css lays them out."""
     out = ""
-    for k in ART[slug]:
+    for k in ART[slug] if idx is None else idx:
         f = figs[k]; f = {**f, "cap": f.get("cap") or ""}
         c = f"<{cap}>{esc(f['cap'])}</{cap}>" if f["cap"] and slug not in NO_CAPTIONS else ""
         out += f"<figure>{media_tag(f, r, 2, sizes)}{c}</figure>"
@@ -846,7 +847,8 @@ for i, p in enumerate(P):
         if idx == "sguide":
             out.append(flagship_guide.html(r, VER)); continue
         if idx == "ident":
-            out.append(identity_guides.html(p["slug"], r, VER, art_figs(p["slug"], figs, r, "(max-width: 800px) 86vw, 60vw") if p["slug"] in ART else "")); continue
+            out.append(identity_guides.html(p["slug"], r, VER, art_figs(p["slug"], figs, r, "(max-width: 800px) 86vw, 60vw") if p["slug"] in ART else "",
+                       art_figs(p["slug"], figs, r, "(max-width: 800px) 94vw, 50vw", idx=POSTERS[p["slug"]]) if p["slug"] in POSTERS else "")); continue
         if idx == "wguide":
             out.append(aw_guide.html(r, VER, art_figs("alexander-wang", figs, r, "(max-width: 900px) 76vw, 40vw"))); continue
         if idx == "bguide":
