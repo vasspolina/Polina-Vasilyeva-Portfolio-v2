@@ -1,7 +1,7 @@
 """Alexander Wang flagship guidelines, in black and white: façade, logo, type, gradient, stores, live on the project page.
 
 Photos sit in grayscale and light up in color on hover or tap, the way the stores do. The façade is drawn from the
-head-on photograph (aw_art.py writes facade.svg and the wordmarks), its windows and the opening photo stay lit.
+head-on photograph (aw_art.py writes facade.svg and the wordmarks), its tubes, letters and windows run on their own; the opening photo stays lit.
 Interaction: js/aw-flag.js. Words are the project's own captions. The section is complete without JS.
 """
 import glob, os, re
@@ -49,7 +49,7 @@ def html(r, ver):
 <div class="fl-book">
 <div class="fl-open">{photo("drop06", 3600, 2393, "Beijing flagship, the full façade head on at night", full, True)}</div>
 <div class="fl-ch"><h3>Beijing flagship</h3><p class="fl-sub">Façade animation</p>
-  <div class="fl-elev"><div class="fl-light"></div>{art("facade", "Line drawing of the Beijing façade: lit tubes, the logo, and a row of windows lit with the gradient below")}</div>
+  <div class="fl-elev">{art("facade", "Line drawing of the Beijing façade: lit tubes, the logo, and a row of windows below, light running through all of it")}</div>
   <div class="fl-row is-one">{live}<div class="fl-tubes">{art("wordmark-white", "alexanderwang logo on the tubes")}</div></div></div>
 <div class="fl-ch"><h3>Logo</h3><div class="fl-logos"><div class="is-k">{art("wordmark-white", "alexanderwang logo, white on black")}</div><div class="is-w">{art("wordmark-black", "alexanderwang logo, black on white")}</div></div></div>
 <div class="fl-ch is-white"><h3>Type</h3><div class="fl-w" role="group" aria-label="Weight">{weights}</div>

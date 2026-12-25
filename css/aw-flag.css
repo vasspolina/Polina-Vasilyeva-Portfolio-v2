@@ -32,11 +32,7 @@
 .fl-row + .fl-row { padding-top: 10px; }
 .fl-row > .fl-ph { flex: var(--ar) 1 0; width: 0; }   /* a row of photos shares one height, uncropped */
 
-/* the elevation: the drawing is 1700 x 500, its windows open onto the light, blue to violet to pink and back */
-.fl-elev { position: relative; }
-.fl-elev img { position: relative; }
-.fl-light { position: absolute; left: 13.06%; top: 66.4%; width: 74.42%; height: 27%; background: linear-gradient(#b374f6, #8575f4, #2c60f0, #8575f4, #c60acf, #ef389f, #fbb9cf) 0 8% / 100% 420%; animation: fl-light 24s ease-in-out infinite alternate; }
-@keyframes fl-light { to { background-position: 0 100%; } }
+/* the elevation: facade.svg carries its own animation (aw_art.py) */
 .fl-elev + .fl-row { padding-top: clamp(28px, 4vw, 64px); }
 .is-one > .fl-tubes { flex: 1 1 0; }
 .fl-tubes { display: grid; place-items: center; border-radius: var(--r); overflow: hidden;

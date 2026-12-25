@@ -469,14 +469,29 @@ def net():
             + dim(X[0], 1425, X[1], 1425, "3 3/4 in") + dim(R, y0, R, y0 + h, "7 3/4 in") + dim(R, t, R, y0 - rf, "1/2 in") + "</svg>")
 
 def facade():
-    """The Beijing façade head on, traced from the photograph at 1800 px wide. Windows are left open for the gradient."""
+    """The Beijing façade head on, traced from the photograph at 1800 px wide, with its light running: white rolls down the
+    tubes, the letters dim and relight in turn, the gradient climbs every window from the doors outward. Still if motion is reduced."""
     ln = lambda d, w=1.6: f'<path fill="none" stroke="#fff" stroke-width="{w}" d="{d}"/>'
-    box = lambda x, w: f'<path fill="#000" d="M{x} 848h{w}v146h{-w}z"/>'
-    tubes = "".join(f'<rect x="84" y="{546 + i * 13.1:.1f}" width="1638" height="9.6" rx="4.8" fill="#000" stroke="#fff" stroke-width="1.3"/>' for i in range(23))
-    glass = "".join(ln(f"M{x} 853V987", 3) for x in (272, 324, 378, 431, 572, 633, 842, 963, 1174, 1235, 1378, 1431, 1484, 1537))
-    ends = "".join(ln(f"M{x} 853V987") for x in (92, 168, 218, 246, 902, 1562, 1590, 1641, 1716))
-    return (box(50, 222) + box(842, 121) + box(1537, 215) + tubes + f'<g stroke="#000" stroke-width="9" stroke-linejoin="round" paint-order="stroke">{wordmark(903, 720, 950, "#fff")}</g>'
-            + glass + ends + ln("M92 853H1716M92 987H1716") + ln("M50 1013H1750", 2.4))
+    wait = lambda s: f'style="animation-delay:{s:.2f}s"'
+    tubes = "".join(f'<rect class="t" {wait(i * .16 - 6)} x="84" y="{546 + i * 13.1:.1f}" width="1638" height="9.6" rx="4.8"/>' for i in range(23))
+    # the wordmark, one path a letter
+    s, size = "alexanderwang", 186 * 950 / 1920
+    _, lo, hi = _run(s, "Bold", 186.0, 0); tr = (1920 - (hi - lo)) / 12 / 186.0
+    _, lo, hi = _run(s, "Bold", size, tr); runs = [_run(s[:i], "Bold", size, tr)[0] for i in range(len(s) + 1)]
+    word = "".join(f'<path class="l" {wait(i * .16 - 6)} d="{runs[i + 1][len(runs[i]):]}"/>' for i in range(len(s)))
+    thick, thin = (272, 324, 378, 431, 572, 633, 842, 963, 1174, 1235, 1378, 1431, 1484, 1537), (92, 168, 218, 246, 902, 1562, 1590, 1641, 1716)
+    X = sorted(thick + thin); P = 560   # P: one turn of the gradient
+    panes = "".join(f'<rect class="w" {wait(abs((a + b) / 2 - 904) / 812 * 3 - 12)} x="{a}" y="853" width="{b - a}" height="{P + 134}"/>' for a, b in zip(X, X[1:]))
+    hues = ("#2c60f0", "#8575f4", "#b374f6", "#c60acf", "#ef389f", "#fbb9cf", "#ef389f", "#c60acf", "#8575f4", "#2c60f0")
+    stops = "".join(f'<stop offset="{i / (len(hues) - 1):.3f}" stop-color="{c}"/>' for i, c in enumerate(hues))
+    css = (".t{fill:#000;stroke:#fff;stroke-width:1.3;animation:t 6s ease-in-out infinite}@keyframes t{0%,45%,100%{fill:#000}22%{fill:#fff}}"
+           ".l{fill:#fff;animation:l 6s ease-in-out infinite}@keyframes l{0%,50%,100%{fill:#fff}25%{fill:#4a4a4a}}"
+           f".w{{fill:url(#g);animation:w 12s linear infinite}}@keyframes w{{to{{transform:translateY(-{P}px)}}}}"
+           "@media (prefers-reduced-motion:reduce){.t,.l,.w{animation:none}.w{transform:translateY(-250px)}}")
+    return (f'<style>{css}</style><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="853" x2="0" y2="{853 + P}" spreadMethod="repeat">{stops}</linearGradient>'
+            f'<clipPath id="c"><path d="M92 853H1716V987H92z"/></clipPath></defs>' + tubes
+            + f'<g transform="translate({903 - (lo + hi) / 2:.2f} 720)" stroke="#000" stroke-width="9" stroke-linejoin="round" paint-order="stroke">{word}</g><g clip-path="url(#c)">{panes}</g>'
+            + "".join(ln(f"M{x} 853V987", 3) for x in thick) + "".join(ln(f"M{x} 853V987") for x in thin) + ln("M92 853H1716M92 987H1716") + ln("M50 1013H1750", 2.4))
 
 def assets(d):
     os.makedirs(d, exist_ok=True)

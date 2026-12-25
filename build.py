@@ -10,6 +10,7 @@ import furniture_guide  # the digitised brand guidelines on the Furniture.com pa
 import compass_guide  # the 2018 Campaign Style Guide, live, on the Compass page
 import bts_guide  # the live brand book on the BTS Advocaten page
 import van_guide  # the live brand book on the Van Meekren page
+import aw_emails  # the emails on the same page, set live
 import flagship_guide  # the black and white flagship guidelines on the same page
 import sisters_title  # the SISTERS title and story frames, live vector
 import aw_guide  # the bodywear packaging and art direction guidelines on the Alexander Wang page
@@ -461,7 +462,8 @@ ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 65), ("alexander-wang", 6
 # Rows drawn a little smaller than the column, by the first figure index of the row.
 SMALLROW = {("alexander-wang", 29)}
 # Figures replaced by a live piece.
-LIVE = {("alexander-wang", 52): sisters_title.title, ("alexander-wang", 53): sisters_title.stories}
+LIVE = {("alexander-wang", 52): sisters_title.title, ("alexander-wang", 53): sisters_title.stories,
+        ("alexander-wang", 50): aw_emails.row(50), ("alexander-wang", 76): aw_emails.row(76)}
 # Pieces that run edge to edge across their row: no grey ground, no padding.
 BLEED = {("alexander-wang", 46), ("alexander-wang", 71)}
 # Rows drawn at a share of the column's width, by the first figure index of the row: the Hall of Fame
