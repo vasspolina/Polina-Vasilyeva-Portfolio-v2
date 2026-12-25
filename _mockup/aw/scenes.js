@@ -2,6 +2,7 @@ import * as T from 'three';
 import * as K from './kit.js';
 import {sewn} from './cloth.js';
 import {brief,boxer} from './brief.js';
+import {garments} from './garments.js';
 const {tex,put,V}=K, SKY='#8db0dc', WHITE='#f4f4f4';
 const cartonOf=async g=>K.carton(await tex('carton-'+g,8192),await tex('roof-flash',1024));
 const boxOf=async g=>K.box(await tex('box-'+g,8192),8.25,2.69,9.75);
@@ -15,7 +16,7 @@ const cotton=()=>K.env([[-64,30,22,18,13],[76,36,34,26,1.5],[0,80,60,12,1.2]],.5
 const down={cam:[0,-.01,30],up:[0,1,0]};
 const back=(c)=>K.mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:c,roughness:.85}));
 const trio=async(s,bagM,cm,bm,o={})=>{s.add(K.cyc(o.bg||SKY));const b=K.chip(bagM);s.add(put(b,-6.4,0,.4,.2,-.03));s.add(put(cm,.4,0,1.2,-.32));s.add(put(bm,7.2,0,-.2,-.24));return{env:soft(),cam:[0,9.5,46],at:[.4,5.5,0],fov:22.5,size:[2100,1400],exp:.86}};
-export const scenes={
+export const scenes={...garments,
  async hero(s){s.add(K.room('#eceae6',null,-13,await tex('wall',4096)));const f=.1;s.add(put(K.tray(26,14),0,0,0,.012));
   s.add(put(await boxOf('short sleeve crewnecks'),-5.3,f,-2.9,.16));s.add(put(await cartonOf('briefs'),8.7,f,-1.1,-.5));
   s.add(put(await brickOf('v-neck bralettes'),-7.7,f,2.3,.3));s.add(leaning(await pouchOf({crease:2.5,cap:.6},{roughness:.17}),2.5,1.5,-.05,f));

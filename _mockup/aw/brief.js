@@ -25,7 +25,7 @@ function surface(O,back){const f=field(back?51:23),g=field(back?8:91);
     return z}}
 const sag=(x,y)=>y-.13*sm(-6.2,END,y)*Math.max(0,1-(x/1.42)**2);
 export async function brief(color='#f6f5f2',o={}){const G=new T.Group(),R=ribbed();
-  const kn=(n,e={})=>cloth(color,{normalMap:R.normalMap,map:R.map,normalScale:new T.Vector2(n,n),roughness:1,sheen:.35,sheenRoughness:.6,sheenColor:new T.Color('#ffffff'),...e});
+  const kn=(n,e={})=>cloth(color,{normalMap:R.normalMap,map:R.map,normalScale:new T.Vector2(n,n),roughness:1,sheen:.35,sheenRoughness:.6,sheenColor:new T.Color(o.dark?'#8c8c8e':'#ffffff'),...e});
   const body=kn(.6),trim=kn(.24,{map:null,color:new T.Color(color).multiplyScalar(.95)}),w1=field(61),S={};
   for(const back of[true,false]){const O=outline(back),H=surface(O,back),z0=back?.0:.05,nu=back?120:300,nv=back?120:320;S[back]=H;
     G.add(mesh(sheet(nu,nv+6,(a,b)=>{const t=b*(nv+6)/nv,q=Math.min(1,t),[ex,ey]=O.at(q),u=a*2-1,r=Math.max(0,t-1)*nv/6*1.5708,x=u*(ex*.995-.07*(1-Math.cos(r)));
@@ -37,7 +37,7 @@ export async function brief(color='#f6f5f2',o={}){const G=new T.Group(),R=ribbed
       const t0=O.t0-.01;G.add(mesh(sheet(n,18,(a,b)=>{const t=lerp(t0,1.02,a),p=P(t,b);return[p.x,p.y,p.z,t*O.len/1.5,b*w/1.5]}),trim));
       const m=Math.round((1-t0)*O.len/.105);for(const k of[.12,.36])for(let i=0;i<m;i++){const a=P(lerp(t0,1,(i+.12)/m),k),b=P(lerp(t0,1,(i+.8)/m),k);a.z+=.006;b.z+=.006;st.push([a,b,.0075])}}
     if(!back){const gy=x=>-6.05+.16*(x/1.5)**2;for(const e of[0,.09])for(let i=0;i<26;i++){const x=lerp(-1.22,1.22,i/26),b=x+.066;st.push([V(x,sag(x,gy(x)-e),H(x,gy(x)-e)+.006),V(b,sag(b,gy(b)-e),H(b,gy(b)-e)+.006),.0075])}}
-    G.add(threads(st,'#e6e4df'))}
+    G.add(threads(st,o.dark?'#3c3c3e':'#e6e4df'))}
   await waistband(G,S[false],o);return G}
 async function waistband(G,H,o){const cl=x=>Math.max(-W,Math.min(W,x)),f=field(77);
   // waistband: soft woven elastic lying on the cloth, the logo a smoother yarn in the same white
