@@ -43,7 +43,7 @@
 
 /* business card, front and back: the portfolio's one card size (--bcard, css/site.css).
    Each block hangs from the baseline of its first line (--y, in pixels of the 1004 wide artwork). */
-.bg-desk { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 3%; padding: clamp(36px, 6vw, 90px) 12px; border-radius: 3px; background: #f1f0ee; }
+.bg-desk { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 3%; padding: 0; }
 .bg-card { container-type: inline-size; position: relative; flex: 0 0 var(--bcard, 340px); aspect-ratio: 1004 / 650; background: #fff; border-radius: 1.5px; color: #dc1a2b;
   box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 1px 1px rgba(0,0,0,.07), 0 6px 14px -8px rgba(0,0,0,.22); }
 .bg-card p { position: absolute; left: 13.95cqw; top: calc((var(--y) - 45 + var(--d, 0)) / 1004 * 100cqw); font-size: 5.46cqw; line-height: 5.38cqw; }

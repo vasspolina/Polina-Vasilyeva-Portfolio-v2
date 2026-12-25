@@ -65,6 +65,7 @@
 .aw-opts button { width: 104px; transition: opacity .25s; } .aw-opts button:not([aria-pressed="true"], :hover) { opacity: .36; }
 
 .aw-net { padding: clamp(14px, 4vw, 64px); }
+.aw-net img { max-height: calc(100svh - 120px); object-fit: contain; }
 .aw-net + .aw-wide { padding-top: 10px; }
 .aw-stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px) clamp(20px, 4vw, 64px); align-items: center; justify-items: center; }
 .aw-stickers div { width: 100%; } .aw-stickers .is-round img { width: 82%; margin: 0 auto; } .aw-stickers img { width: 100%; display: block; }

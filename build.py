@@ -21,6 +21,8 @@ import verizon_guide  # the digitised, animated design guidelines on the Verizon
 import verizon_retail  # the retail design system board on the same page
 import verizon_ultra  # the Ultra campaign guidelines on the same page
 import haworth_brief  # the short native guidelines section on the Haworth page
+import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
+import logos  # logo tiles for the front page, the hero and the Work page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
 
@@ -118,7 +120,7 @@ CAT_COVER = {"all": "verizon", "web": "haworth", "mobile": "chobani", "ecommerce
              "brand": "compass", "product": "florida-blue", "editorial": "pratt",
              "strategy": "furniture", "social": "wsj"}
 
-def head(title, root, desc=""):
+def head(title, root, desc="", extra=""):
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -128,7 +130,7 @@ def head(title, root, desc=""):
 <meta name="description" content="{esc(desc or D.INTRO)}">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{root}fonts/PPTelegraf-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{root}css/site.css?v={VER}">
+<link rel="stylesheet" href="{root}css/site.css?v={VER}">{extra}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -183,11 +185,18 @@ def chips(tags):
 
 SIZES = {"lg": "(max-width: 900px) 100vw, 66vw", "sm": "(max-width: 900px) 100vw, 33vw",
          "center": "(max-width: 900px) 100vw, 66vw", "half": "(max-width: 900px) 100vw, 50vw"}
+LOGO_CSS = f'\n<link rel="stylesheet" href="css/logos.css?v={VER}">'
+def cover_tile(p, root, sizes, want=1600, lazy=True):
+    """A project's face: its logo on the brand's ground, or its poster, whole and with nothing behind it."""
+    t = logos.tile(p["slug"])
+    if t: return t.replace('class="lg ', f'role="img" aria-label="{esc(p["name"])}" class="lg ', 1)
+    src = logos.POSTER[p["slug"]]
+    return (f'<img class="is-poster" src="{root}{img(src, want)}" srcset="{srcset(src, root)}" sizes="{sizes}" alt="{esc(p["name"])}, poster" '
+            f'{"loading=lazy " if lazy else ""}decoding="async">')
 def card(p, root, size, want=1600):
-    c = img(p["cover"], want)
     return f"""<article class="card card-{size}" data-tags="{' '.join(p['tags'])}">
   <a href="{root}projects/{p['slug']}.html">
-    <div class="{media_cls(p)}"><img src="{root}{c}" srcset="{srcset(p['cover'], root)}" sizes="{SIZES[size]}" alt="{esc(p['name'])}" loading="lazy" decoding="async"></div>
+    <div class="card-media">{cover_tile(p, root, "(max-width: 900px) 80vw, 25vw", want)}</div>
     <h3 class="card-title">{esc(p['name'])}</h3>
   </a>
   <ul class="chips">{chips(p['tags'])}</ul>
@@ -208,7 +217,7 @@ LAYOUT = ["half"] * len(SELECTED)
 
 slides = "".join(
     f'<a class="hero-slide{" is-on" if i == 0 else ""}" href="projects/{s}.html" aria-hidden="{"false" if i == 0 else "true"}">'
-    f'<img src="{img(BY[s]["cover"], 2400)}" srcset="{srcset(BY[s]["cover"])}" sizes="100vw" alt="{esc(BY[s]["name"])}" {"" if i == 0 else "loading=lazy"} decoding="async">'
+    f'{cover_tile(BY[s], "", "60vh", 2400, i > 0)}'
     f'<span class="hero-tag">{esc(BY[s]["name"])}</span></a>'
     for i, s in enumerate(HERO))
 dots = "".join(f'<button type="button" class="dot{" is-on" if i == 0 else ""}" aria-label="Slide {i+1}"></button>' for i in range(len(HERO)))
@@ -225,7 +234,7 @@ def intro_html(text):
         out = re.sub(r"\b" + re.escape(esc(word)) + r"\b", f'<a class="intro-link" href="{href}">{esc(word)}</a>', out, count=1)
     return out
 
-write("index.html", head(f"{D.NAME}, {D.ROLE}", "") + header("", "home") + f"""<main id="main">
+write("index.html", head(f"{D.NAME}, {D.ROLE}", "", extra=LOGO_CSS) + header("", "home") + f"""<main id="main">
 <section class="hero">
   <h1 class="display hero-h">{intro_html(D.INTRO)}</h1>
   <div class="hero-stage" data-autoplay>
@@ -251,7 +260,7 @@ filt = '<button type="button" class="filter is-on" data-filter="all" aria-presse
 allcards = "\n".join(card(p, "", "half", 1600) for p in P)
 rows = "".join(f"""<a class="idx-row" href="projects/{p['slug']}.html" data-tags="{' '.join(p['tags'])}">
   <span>{esc(p['name'])}</span><span class="muted">{esc(p['work'])}</span><span class="muted">{esc(p['year'])}</span></a>""" for p in P)
-write("work.html", head(f"Work, {D.NAME}", "") + header("", "work") + f"""<main id="main" class="page">
+write("work.html", head(f"Work, {D.NAME}", "", extra=LOGO_CSS) + header("", "work") + f"""<main id="main" class="page">
 <h1 class="display page-h">Work</h1>
 <div class="toolbar">
   <div class="filters" role="group" aria-label="Filter by discipline">{filt}</div>
@@ -311,9 +320,9 @@ write("resume.html", head(f"Resume, {D.NAME}", "") + header("", "resume") +
 # Indices point into the project's figs; any fig no section names lands in a closing "More" deck.
 def R(a, b): return list(range(a, b + 1))
 # Verizon's retail presentations (the SEM system, then the strategy and future-state deck) play as one slideshow.
-VZ_RETAIL_DECK = R(40, 55) + [x for x in R(69, 94) if x not in (88, 91)]
+VZ_RETAIL_DECK = [x for x in R(40, 55) if x not in (42, 45, 46, 47, 48)] + [x for x in R(69, 94) if x not in (88, 91)]
 SECTIONS = {
-    "verizon": [("Digital", [1, 2, 7, 34, 88, 91]), ("Retail banners and pricing", R(3, 6) + [95] + R(8, 12) + [60, 65, 67, 13, 14]),
+    "verizon": [("Digital", [2, 7, 34, 88, 91]), ("Retail banners and pricing", R(3, 6) + [95] + R(8, 12) + [60, 65, 67, 13, 14]),
                 ("The checkmark", [0]),
                 # the guideline slides (figs 15 to 38) are rebuilt live in verizon_guide.py
                 ("Design guidelines", "vguide"),
@@ -337,9 +346,11 @@ SECTIONS = {
                      ("Voice and sentiment", "fb:voice"), ("Marketing site", "fb:site")],
     # the digital and data slides were flat pages of the style guide, now live in compass_guide.py
     "compass": [("Brand guidelines", "cguide"), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
-    "wsj": [("Subscription offers", [0, 1, 2, 3, 6, 7, 9, 10, 15]), ("Podcasts and email", [4, 5, 8, 11, 12, 13, 14])],
-    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", R(2, 5)),
-                   ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
+    "wsj": [("Brand guidelines", "ident"), ("Subscription offers", [0, 1, 10, 13, 14], "strip")],  # the rest play live in the guidelines
+    "koerber": [("Website", "site"), ("Design library", "ident")],
+    "willow-and-wu": [("Film identity", "ident"), ("Poster and titles", [1, 2])],
+    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", "ident"),
+                   ("Furniture photography", R(3, 12) + [17, 18, 19] + R(20, 25))],
     # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
     "clinique": [("Website", "site"), ("Brand guidelines", "qguide")],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");
@@ -347,7 +358,7 @@ SECTIONS = {
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Identity and campaign", [13] + R(6, 11)), ("Video", [3, 4]), ("Publications and advertising", [5, 12, 14])],
+    "pratt": [("Website", "site"), ("Brand guidelines", "ident"), ("Identity and campaign", [13] + R(9, 11)), ("Video", [3, 4]), ("Publications and advertising", [5, 12, 14])],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
     "indoor-plant-care": [("Website", "site"), ("Brand book", "iguide")],
@@ -355,13 +366,13 @@ SECTIONS = {
         "A poster series for the show that takes part in the exhibition itself, out on the city streets. "
         "The citizens on the posters are the participants of the show, in the pictures that hang in it, "
         "so the campaign works as a preview of the exhibition.")],
-    "sarah-crowner": [("The book", R(0, 3), "scroll")],
+    "sarah-crowner": [("Brand guidelines", "ident"), ("The book", R(0, 3), "scroll")],
     "isaac-howell": [("Audiovisual", [0, 1], "duo"), ("Malign Influence", [2, 3], "duo"),
                      ("A rabid dog has no choice but to bite", [6, 7], "duo"),
                      ("By order from above", [8, 9], "duo"),
                      ("The Man Who Turned into a Wall", [4, 5], "duo"),
                      ("Quite an Afternoon", [10, 12, 11, 13], "duo")],
-    "literature-paper": [("The paper", R(0, 4), "row")],
+    "literature-paper": [("Brand guidelines", "ident"), ("The paper", R(0, 4), "row")],
 }
 # Pieces shown smaller than the rest of their section.
 SMALL = set()
@@ -373,13 +384,13 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"florida-blue": set(R(0, 16)), "verizon": {39, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
+DROP = {"florida-blue": set(R(0, 16)), "verizon": {1, 39, 42, 45, 46, 47, 48, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
         "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 26)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 21 to 26: the posters in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
-        "lenka-ilic": {0, 1, 13, 14, 15, 16},
+        "lenka-ilic": {0, 1, 2, 13, 14, 15, 16},
         # the website screens are the live prototype
-        "pratt": {0, 1, 2}, "van-meekren": set(R(0, 7)), "indoor-plant-care": set(R(0, 5)),
+        "pratt": {0, 1, 2, 6, 7, 8}, "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": {0}, "van-meekren": set(R(0, 7)), "indoor-plant-care": set(R(0, 5)),
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
         "furniture": set(R(0, 36)),
@@ -390,7 +401,7 @@ DROP = {"florida-blue": set(R(0, 16)), "verizon": {39, 61, 62, 63, 64, 66, 68} |
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
     man = os.path.join(OUT, "_incoming", p["slug"] + ".json")
-    if os.path.exists(man) and p["slug"] not in ("lenka-ilic", "pratt"):
+    if os.path.exists(man) and p["slug"] not in ("lenka-ilic", "pratt", "koerber"):
         m = json.load(open(man))
         if m.get("slides"):
             base = len(p["figs"])
@@ -442,11 +453,11 @@ WHITESHOW = {("alexander-wang", 3)}
 # width and 45.8% of the a mark image's width.
 FIT = {("alexander-wang", 0): 1.1, ("alexander-wang", 1): 0.807, ("alexander-wang", 2): 1.15}
 # Pieces forced to share one row, listed left to right by figure index.
-PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(2, 3), (18, 19)]}
+PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(18, 19)]}
 # Explicit rows (left to right, by figure index) that override the automatic two/three-up grouping.
 ROWS = {"alexander-wang": [(27, 31, 28), (29, 30), (50, 62, 75), (76, 77, 78), (65, 72, 79, 80), (66, 81, 82, 83), (67, 84, 70, 85)]}  # each drop: its story card, then its lookbook
 # Rows whose pieces share one grey ground, side by side at a common height (by the row's first index).
-ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 65), ("alexander-wang", 66), ("alexander-wang", 67), ("alexander-wang", 76), ("lenka-ilic", 2)}
+ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 65), ("alexander-wang", 66), ("alexander-wang", 67), ("alexander-wang", 76)}
 # Rows drawn a little smaller than the column, by the first figure index of the row.
 SMALLROW = {("alexander-wang", 29)}
 # Figures replaced by a live piece.
@@ -584,7 +595,7 @@ def deck_html(title, figs, r, first, idx=(), slug="", note=""):
                                + media_tag(f, r, n + 2, f"(max-width: 900px) {round(100 * a / sum(ar))}vw, {round(86 * a / sum(ar))}vw") + '</span>'
                                for (f, _), a in zip(row, ar))
                 cap = ", ".join(f["cap"] for f, _ in row if f["cap"])
-                out.append(f'<div class="stack-row stack-full is-group"><figure class="stack-item"><div class="stack-frame is-group">{imgs}</div>'
+                out.append(f'<div class="stack-row stack-full is-group" style="--ar:{sum(ar):.3f}"><figure class="stack-item"><div class="stack-frame is-group">{imgs}</div>'
                            f'<figcaption>{esc(cap)}</figcaption></figure></div>'); n += len(row); continue
             body = "".join('<figure class="stack-item">' + frame(f, r, n + j if first else n + j + 2, sizes, slug, key)
                            + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for j, (f, key) in enumerate(row))
@@ -634,9 +645,9 @@ def flow_html(title, figs, idx, slug, r, kind, note):
         flush()
         return (f'<section class="sec flow flow-duo"><h2 class="sec-h">{esc(title)}</h2>'
                 + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + "".join(blocks) + "</section>")
-    cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "row-70": "flow-row flow-row-70", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair"}[kind]
+    cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "row-70": "flow-row flow-row-70", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair", "strip": "flow-strip"}[kind]
     sizes = {"row": "(max-width: 900px) 100vw, 34vw", "row-small": "(max-width: 900px) 82vw, 28vw", "row-70": "(max-width: 900px) 70vw, 30vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
-             "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw"}[kind]
+             "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw", "strip": "30vw"}[kind]
     items = "".join(f'<figure class="piece{" is-small" if (slug, k) in SMALL else ""}">' + swipe(media_tag(f, r, 2, sizes), slug, k)
                     + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for k, f in zip(idx, figs))
     return (f'<section class="sec flow {cls}"><h2 class="sec-h">{esc(title)}</h2>'
@@ -778,7 +789,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "uguide", "fguide", "fwork", "iguide", "mguide", "bguide", "cguide", "wguide", "sguide", "qguide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "uguide", "fguide", "fwork", "iguide", "mguide", "bguide", "cguide", "ident", "wguide", "sguide", "qguide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -809,6 +820,8 @@ for i, p in enumerate(P):
             out.append(compass_guide.html(r, VER)); continue
         if idx == "sguide":
             out.append(flagship_guide.html(r, VER)); continue
+        if idx == "ident":
+            out.append(identity_guides.html(p["slug"], r, VER)); continue
         if idx == "wguide":
             out.append(aw_guide.html(r, VER)); continue
         if idx == "bguide":

@@ -27,6 +27,7 @@
 .is-live.is-run canvas { visibility: visible; }
 .is-live[aria-pressed="true"] canvas { filter: none; }
 @media (hover: hover) { .is-live:hover canvas { filter: none; } }
+.fl-ph img { max-height: calc(100svh - 40px); object-fit: cover; }
 .fl-row { display: flex; gap: 10px; }
 .fl-row + .fl-row { padding-top: 10px; }
 .fl-row > .fl-ph { flex: var(--ar) 1 0; width: 0; }   /* a row of photos shares one height, uncropped */
