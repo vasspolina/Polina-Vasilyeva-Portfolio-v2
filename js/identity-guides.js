@@ -121,6 +121,18 @@
       requestAnimationFrame(step);
     });
   });
+  /* Literature Paper: the spreads on the table; the one picked up comes to the top */
+  $$("[data-table]").forEach(tb => {
+    let top = 9; tb._w = tb.clientWidth; const fs = $$("figure", tb), up = f => f.style.zIndex = ++top;
+    fs.forEach(f => {
+      let x = 0, y = 0, ox, oy, held = false; f._home = () => { x = y = 0; at(); }; const at = () => { f.style.setProperty("--dx", x + "px"); f.style.setProperty("--dy", y + "px"); };
+      f.addEventListener("pointerdown", e => { if (e.button) return; held = true; up(f); ox = e.clientX - x; oy = e.clientY - y; f.setPointerCapture(e.pointerId); f.classList.add("is-held"); });
+      f.addEventListener("pointermove", e => { if (!held) return; const t = tb.getBoundingClientRect(), cx = f.offsetLeft + f.offsetWidth / 2, cy = f.offsetTop + f.offsetHeight / 2; x = Math.max(-cx, Math.min(t.width - cx, e.clientX - ox)); y = Math.max(-cy, Math.min(t.height - cy, e.clientY - oy)); at(); });
+      ["pointerup", "pointercancel"].forEach(t => f.addEventListener(t, () => { held = false; f.classList.remove("is-held"); }));
+      f.addEventListener("keydown", e => { const d = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20], Enter: [0, 0] }[e.key]; if (d) { up(f); x += d[0]; y += d[1]; at(); e.preventDefault(); } });
+    });
+    addEventListener("resize", () => { if (tb.clientWidth !== tb._w) { tb._w = tb.clientWidth; fs.forEach(f => f._home()); } });
+  });
   $$("[data-forms]").forEach(p => { const w = $(".li-forms", p); $$("button", w).forEach(b => { b.addEventListener("pointerenter", () => { b.classList.add("is-hot"); w.classList.add("is-tone"); tone(p, b.dataset.t); }); b.addEventListener("pointerleave", () => { b.classList.remove("is-hot"); w.classList.remove("is-tone"); tone(p, "#FFFFFF"); }); }); });
 
   /* Sarah Crowner: the cover's herringbone, and totems that trade colours with their ground */

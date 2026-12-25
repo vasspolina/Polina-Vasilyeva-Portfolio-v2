@@ -210,8 +210,13 @@ def art(slug, r, shots, posters=""):
     mast = svg(S["wsj"]["word"], "ws-mast", "The Wall Street Journal") if slug == "wsj" else ""
     below = f'<div class="ip-posters">{posters}</div>' if posters else ""
     if slug == "literature-paper":  # the launch poster, cut into its pieces and set in motion: prototypes/literature-paper/poster.js
-        below = f'<div class="ip-posters"><iframe class="li-poster" src="{r}prototypes/literature-paper/poster.html" title="Launch party poster, animated" loading="lazy"></iframe></div>'
+        below = f'<div class="ip-posters"><iframe class="li-poster" src="{r}prototypes/literature-paper/poster.html?v=2" title="Launch party poster, animated" loading="lazy"></iframe></div>'
     lab = ' aria-label="Art direction"' if slug == "pratt" else ""
+    if slug == "literature-paper":  # the cover and spreads lie as if dropped on a table: css .li-table; they can be moved by hand
+        n = iter(range(9))
+        shots = re.sub(r"<figcaption>.*?</figcaption>", "", shots)
+        shots = re.sub(r'<figure[^>]*>(?=<img[^>]*?alt="([^"]*)")', lambda m: f'<figure class="li-p{next(n)}" tabindex="0" role="group" aria-label="{m[1]}, drag to move it">', shots)
+        return panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="li-table" data-table>{shots}</div>{below}')
     return panel("ip-art", tone, ink, f'{mast}<h3 class="ip-h"{lab}>{word}</h3><div class="ip-row" tabindex="0" role="group" aria-label="{name}, pictures">{shots}</div>{below}')
 
 def html(slug, r, ver, shots="", posters=""):
