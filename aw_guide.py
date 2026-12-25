@@ -17,7 +17,6 @@ PACKS = [("briefs", "Classic briefs", "carton"), ("thongs", "Classic thongs", "c
          ("v-neck bralettes", "V-neck bralettes", "brick"), ("triangle bralettes", "Triangle bralettes", "brick"),
          ("short sleeve crewnecks", "Short sleeve crewnecks", "box"), ("long sleeve crewnecks", "Long sleeve crewnecks", "box"),
          ("classic racer tanks", "Classic racer tanks", "box"), ("classic tanks", "Classic tanks", "box"), ("pouch", "Single pack", "pouch")]
-ROUTES = [("rclassic", "Classic Briefs"), ("rstripe", "100% Fresh, red stripes"), ("rfoil", "val-u pack basic briefs set, silver"), ("rclear", "val-u pack basic briefs set, clear window")]
 FILMS = [("b029-1", 1272), ("b030", 1346), ("b031-1", 1272), ("b033", 1142), ("b032", 1355)]
 # Lines from the campaign brief.
 RULES = [("Don’t stay home", "Going outside only in bodywear: museum, supermarket, shopping, in front of tourist spots"),
@@ -39,21 +38,20 @@ def html(r, ver):
     logos = "".join(f'<div class="aw-cell is-{g}">{svg(r, n, a)}</div>' for g, n, a in (
         ("white", "lockup", "alexanderwang bodywear logo, red over blue"), ("red", "amark-white", "The letter a over bodywear, white on red"),
         ("blue", "lockup-white", "alexanderwang bodywear logo, white on blue"), ("black", "lockup-white", "alexanderwang bodywear logo, white on black"),
-        ("plain", "bodywear", "The word bodywear on its own, red"), ("wall", "wall", "The logo repeated on a diagonal over shelf blue")))
+        ("plain", "bodywear", "The word bodywear on its own, red"), ("wall", "wall", "The logo repeated on a diagonal over white")))
     cols = "".join(f'<button type="button" class="aw-c" style="--c:{h}" data-hex="{h}" aria-label="Copy {h}"><i></i><span>{h}</span></button>' for h in COLORS)
     weights = "".join(f'<button type="button" data-w="{w}" aria-pressed="{"true" if w == 700 else "false"}" style="font-weight:{w}">{n}</button>' for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
     slog = "".join(svg(r, f"slogan-{i + 1}", t) for i, t in enumerate(("New Classics to Live In", "All Day Every Day!", "Treat Your Body Right!")))
     forms = "".join(f'<figure>{shot(r, n, 1440, 1800, a, "(max-width: 900px) 78vw, 34vw", ver)}<figcaption><b>{t}</b>{u and span(u)}{s and span(s)}</figcaption></figure>' for n, t, u, s, a in FORMATS)
     picks = "".join(f'<button type="button" data-p="{n.replace(" ", "-")}" data-f="{f}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (n, t, f) in enumerate(PACKS))
     stick = lambda k, l: "".join(f'<button type="button" data-{k}="{n}" aria-pressed="{"true" if i == 0 else "false"}">{svg(r, "st-" + n, "Sticker: " + n)}</button>' for i, n in enumerate(l))
-    routes = "".join(f'<figure>{shot(r, n, 2100, 1400, f"Packaging mock ups: {t}", half, ver)}</figure>' for n, t in ROUTES)
     films = "".join(f'<img src="{r}{D}{n}-600.webp" srcset="{r}{D}{n}-600.webp 600w, {r}{D}{n}-{w}.webp {w}w" sizes="(max-width: 900px) 70vw, 30vw" alt="Bodywear campaign poster" loading="lazy" decoding="async">' for n, w in FILMS)
     tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
 <div class="aw-book">
-<div class="aw-hero">{shot(r, "hero", 2400, 1350, "Bodywear packaging on a red tray in front of a pale blue wall: cereal box, folded box, zip bag and milk carton", full, ver)}</div>
+<div class="aw-hero">{shot(r, "hero", 2400, 1350, "Bodywear packaging on a red tray in front of a white wall: cereal box, folded box, zip bag and milk carton", full, ver)}</div>
 <div class="aw-ch"><h3>Logo</h3><div class="aw-logos">{logos}</div></div>
 <div class="aw-ch"><h3>Color</h3><div class="aw-cols">{cols}</div><p class="aw-say" role="status">Select a color to copy it</p></div>
 <div class="aw-ch"><h3>Type</h3><div class="aw-type"><div class="aw-w" role="group" aria-label="Weight">{weights}</div>
@@ -72,5 +70,4 @@ def html(r, ver):
 <div class="aw-ch"><h3>Underwear</h3><div class="aw-wide">{shot(r, "band", 2400, 1350, "White briefs over black boxer briefs, the logo woven into both waistbands under a red and blue line", full, ver)}</div>
   <div class="aw-two is-even"><div class="aw-slogans"><p>Treat your body right.</p><p>All day. Every day.</p></div>{shot(r, "briefs", 1440, 1800, "White ribbed briefs with the logo waistband on red", half, ver)}</div></div>
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol><div class="aw-row aw-films" tabindex="0" role="group" aria-label="Campaign posters, scroll sideways">{films}</div></div>
-<div class="aw-ch"><h3>Mock ups</h3><div class="aw-routes">{routes}</div></div>
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""

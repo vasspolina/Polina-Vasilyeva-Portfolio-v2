@@ -1,0 +1,138 @@
+/* clinique iD brand guidelines. One idea: the campaign's half-and-half frame, colour or type on one side, product on the other. */
+*{box-sizing:border-box;margin:0}
+:root{--ink:#000;--care:#11852d;--pad:clamp(20px,2.8vw,40px)}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:56px}
+body{font:300 18px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+b,strong{font-weight:700}
+img,svg{display:block}
+img{max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* bar */
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;gap:32px;height:56px;align-items:center;padding:0 var(--pad);background:#fff;border-bottom:1px solid #000;font-size:16px;font-weight:400}
+.bar-id{font-weight:700;white-space:nowrap}
+.bar div{display:flex;gap:clamp(16px,2vw,32px);white-space:nowrap}
+.bar a:hover{text-decoration:underline;text-underline-offset:4px}
+/* cover */
+.cover{border-bottom:1px solid #000}
+.cover-pic{position:relative;background:#f7f7f7}
+.cover img{width:100%}
+.cover p{position:absolute;left:var(--pad);top:var(--pad);width:min(29vw,440px);font-size:clamp(16px,1.500vw,22px);font-weight:400}
+.cover h1{font-size:13.300vw;line-height:1;letter-spacing:-.055em;font-weight:700;white-space:nowrap;padding:.06em 0 .2em calc(var(--pad) - .06em)}
+/* halves */
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:min(calc(100vh - 56px),1000px)}
+.half{position:relative;min-width:0}
+.ink{background:#000;color:#fff}
+.logo .half{display:grid;place-items:center;padding:var(--pad)}
+.logo svg{fill:currentColor}
+.logo .c{height:min(70vh,700px);aspect-ratio:164/375}
+.logo .lock{width:min(56%,440px);aspect-ratio:478/536}
+/* hydrate + treat */
+.blend{border-bottom:1px solid #000}
+.pick{padding:var(--pad);display:flex;flex-direction:column;gap:clamp(24px,3vw,44px);border-right:1px solid #000}
+.blend h2{font-size:clamp(34px,4vw,62px);line-height:1;letter-spacing:-.035em;margin-bottom:auto}
+.blend h3{font-size:18px;font-weight:700;border-top:1px solid #000;padding-top:10px;margin-bottom:10px}
+.opts{display:flex;flex-direction:column;align-items:flex-start}
+.opts button{font-size:clamp(24px,2.5vw,38px);line-height:1.2;letter-spacing:-.025em;font-weight:300}
+.opts button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.opts button[aria-pressed=true]{font-weight:700}
+.stage{display:grid;place-items:center;padding:var(--pad);overflow:hidden}
+/* bottle: cartridge under a multiplied bottle, so the tube shows through the glass and the clear jelly */
+.bottle{position:relative;aspect-ratio:800/1760;height:min(78vh,800px);isolation:isolate;background:#fff}
+.bottle img{position:absolute;max-width:none}
+.bottle .cart{left:20%;top:.3%;width:59.600%}
+.bottle .glass,.bottle .fill{left:0;top:19.900%;width:100%}
+.bottle .glass{mix-blend-mode:multiply}
+.bottle .fill{clip-path:inset(29.600% 0 0 0)}
+.bottle.clear .fill{display:none}
+@media (prefers-reduced-motion:no-preference){
+ .bottle.drop .cart{animation:drop .55s cubic-bezier(.3,.7,.2,1)}
+ @keyframes drop{from{transform:translateY(-22%)}to{transform:none}}
+ html{scroll-behavior:smooth}
+ .ad{transition:width .4s cubic-bezier(.3,.7,.2,1)}
+ .colour button{transition:flex-grow .4s cubic-bezier(.3,.7,.2,1)}
+}
+/* colour */
+.colour{display:flex;height:min(calc(100vh - 56px),860px)}
+.colour button{flex:1 1 0;min-width:0;position:relative;padding:var(--pad) clamp(14px,1.6vw,24px);color:#fff;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.colour button.light{color:#000}
+.colour button[aria-expanded=true]{flex-grow:2.600}
+.colour .w{font-size:clamp(24px,2.300vw,36px);line-height:1;letter-spacing:-.035em;font-weight:700;transform-origin:0 0}
+.colour [aria-expanded=true] .w{font-size:clamp(40px,4.600vw,76px)}
+.colour .v{font-size:18px;font-weight:700;line-height:1.4;white-space:nowrap}
+.colour .v span{display:none}
+.colour [aria-expanded=true] .v span{display:block}
+/* typography */
+.type{padding:clamp(56px,7vw,112px) var(--pad) var(--pad)}
+.type p{font-size:clamp(42px,8.300vw,140px);line-height:.95;letter-spacing:-.05em;margin-left:-.04em}
+.type p+p{margin-top:.42em}
+.type dl{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(56px,7vw,112px);border-top:1px solid #000}
+.type dl div{padding-top:12px;display:flex;justify-content:space-between;align-items:flex-start}
+.type dl div+div{border-left:1px solid #000;padding-left:var(--pad)}
+.type dl div:first-child{padding-right:var(--pad)}
+.type dd{margin:0;font-size:clamp(90px,17vw,280px);line-height:.95;letter-spacing:-.05em}
+/* layout */
+.layout{background:#ececec;padding:var(--pad)}
+.ctl{display:flex;justify-content:space-between;align-items:flex-start;gap:32px}
+.layout .opts{flex-flow:row wrap;gap:0 1.2em}
+.layout .opts button,.ratios button{font-size:18px;line-height:1.8;letter-spacing:0}
+.ratios{display:flex;gap:1.2em}
+.ratios button[aria-pressed=true]{font-weight:700}
+.bench{height:min(76vh,740px);margin-top:var(--pad);display:grid;place-items:center;container-type:size}
+.ad{--r:16/9;aspect-ratio:var(--r);width:min(100cqw,100cqh*var(--r));background:#fff;container-type:size}
+.ad-tex{position:absolute;inset:0 50% 0 0;background:var(--care) center/cover;color:#fff}
+.ad{position:relative;overflow:hidden}
+.ad-pack{position:absolute;inset:0 0 0 50%;display:grid;place-items:center;background:#fff;overflow:hidden}
+.ad-pack .bottle{height:86cqh}
+.ad-copy{position:absolute;left:44%;top:27%;right:4%}
+.ad-copy b{display:block;font-size:6.200cqw;line-height:1;letter-spacing:-.035em}
+.ad-copy span{display:block;white-space:pre-line;font-weight:400;font-size:2.700cqw;line-height:1.12;margin-top:.3em;letter-spacing:-.02em}
+.ad.is-pores .ad-copy{left:8%}
+.ad.is-tone .ad-tex{color:#000}
+@container (max-aspect-ratio:3/4){
+ .ad-tex{inset:0 0 50% 0}.ad-pack{inset:50% 0 0 0}
+ .ad-pack .bottle{height:46cqh}
+ .ad-copy,.ad.is-pores .ad-copy{left:8%;top:auto;bottom:10%}
+ .ad-copy b{font-size:15cqw}.ad-copy span{font-size:6.400cqw}
+}
+/* photography */
+.photo{display:grid;grid-template-columns:repeat(3,1fr)}
+.photo img{width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}
+.photo img:nth-of-type(1){object-position:62% 0}
+.photo img:nth-of-type(2){object-position:34% 0}
+.photo img:nth-of-type(3){object-position:52% 0}
+@media (max-width:768px){
+ html{scroll-padding-top:52px}
+ .bar{height:52px;gap:20px;padding-right:0}
+ .bar div{overflow-x:auto;scrollbar-width:none;gap:18px;padding-right:20px}
+ .bar div::-webkit-scrollbar{display:none}
+ .cover{display:flex;flex-direction:column}
+ .cover-pic{display:contents}
+ .cover img{height:92vw;object-fit:cover;object-position:62% 0}
+ .cover h1{order:1;font-size:12.900vw;padding:.16em 0 .32em calc(var(--pad) - .04em)}
+ .cover p{position:static;order:2;width:auto;padding:0 var(--pad) 32px;font-size:18px}
+ .split{grid-template-columns:1fr;min-height:0}
+ .logo .half{height:112vw}
+ .logo .c{height:76vw}
+ .logo .lock{width:52vw}
+ .pick{border-right:0;border-top:1px solid #000;gap:28px;padding-block:32px}
+ .blend h2{font-size:11vw;margin-bottom:12px}
+ .opts button{font-size:27px;line-height:1.3}
+ .stage{padding:24px;order:-1}
+ .stage .bottle{height:96vw}
+ .colour{flex-direction:column;height:760px}
+ .colour button{padding:18px var(--pad);flex-basis:0}
+ .colour .w{font-size:26px}
+ .colour [aria-expanded=true] .w{font-size:46px}
+ .colour button:not([aria-expanded=true]){flex-direction:row;align-items:center}
+ .type p{font-size:10.400vw}
+ .type dl div{flex-direction:column;gap:20px}
+ .ctl{flex-direction:column;gap:12px}
+ .layout .opts button,.ratios button{line-height:2.1}
+ .bench{height:150vw}
+ .photo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+ .photo::-webkit-scrollbar{display:none}
+ .photo img{flex:0 0 86%;scroll-snap-align:start}
+}

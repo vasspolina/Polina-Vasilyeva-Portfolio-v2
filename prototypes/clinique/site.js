@@ -15,6 +15,8 @@
   track.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}});
   // every slide leads down to the base picker
   slides.forEach(function(s){s.addEventListener('click',function(e){e.preventDefault();var b=document.getElementById('base');window.scrollTo({top:b.offsetTop,behavior:'smooth'})})});
+  var jars=[].slice.call(document.querySelectorAll('.jar'));
+  jars.forEach(function(j){j.addEventListener('click',function(){jars.forEach(function(k){k.setAttribute('aria-pressed',k===j)})})});
   var burger=document.querySelector('.burger'),nav=document.querySelector('.nav');
   burger.addEventListener('click',function(){var on=nav.classList.toggle('is-open');burger.setAttribute('aria-expanded',on)});
   [].forEach.call(document.querySelectorAll('a[href="#"]'),function(a){a.addEventListener('click',function(e){e.preventDefault()})});

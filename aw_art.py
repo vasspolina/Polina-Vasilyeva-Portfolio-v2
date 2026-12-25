@@ -262,7 +262,7 @@ def textures():
     T["band-white"] = band()
     for s in ("x-small", "small", "medium"): T["st-" + s] = svg(108, 62, at(54, 31, sticker(s)), "none")
     for s in ("white", "black"): T["st-" + s] = svg(108, 62, at(54, 31, sticker(s, "color")), "none")
-    T["wall"] = svg(2400, 1600, "".join(at(300 + i * 600 + (j % 2) * 300, 133 + j * 266, lockup(0, -25, 260), -52) for i in range(-1, 5) for j in range(-1, 7)), SHELF)
+    T["wall"] = svg(2400, 1600, "".join(at(300 + i * 600 + (j % 2) * 300, 133 + j * 266, lockup(0, -25, 260), -52) for i in range(-1, 5) for j in range(-1, 7)), "#fff")
     T["band-black"] = band(a="#fff", b="#fff", bg="#0d0d0d")
     return T
 def wrap2(front, w, d, h): return svg(2 * (w + d), h, front + at(w + d, 0, front))
@@ -298,6 +298,16 @@ def net():
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1490" fill="none"><path fill="#fff" d="{cut}"/>{art}<path stroke="#000" stroke-width="1.8" d="{cut}"/><path stroke="#000" stroke-width="1.4" stroke-dasharray="9 8" d="{fold}"/>'
             + dim(X[0], 1425, X[1], 1425, "3 3/4 in") + dim(R, y0, R, y0 + h, "7 3/4 in") + dim(R, t, R, y0 - rf, "1/2 in") + "</svg>")
 
+def facade():
+    """The Beijing façade head on, traced from the photograph at 1800 px wide. Windows are left open for the gradient."""
+    ln = lambda d, w=1.6: f'<path fill="none" stroke="#fff" stroke-width="{w}" d="{d}"/>'
+    box = lambda x, w: f'<path fill="#000" d="M{x} 848h{w}v146h{-w}z"/>'
+    tubes = "".join(f'<rect x="84" y="{546 + i * 13.1:.1f}" width="1638" height="9.6" rx="4.8" fill="#000" stroke="#fff" stroke-width="1.3"/>' for i in range(23))
+    glass = "".join(ln(f"M{x} 853V987", 3) for x in (272, 324, 378, 431, 572, 633, 842, 963, 1174, 1235, 1378, 1431, 1484, 1537))
+    ends = "".join(ln(f"M{x} 853V987") for x in (92, 168, 218, 246, 902, 1562, 1590, 1641, 1716))
+    return (box(50, 222) + box(842, 121) + box(1537, 215) + tubes + f'<g stroke="#000" stroke-width="9" stroke-linejoin="round" paint-order="stroke">{wordmark(903, 720, 950, "#fff")}</g>'
+            + glass + ends + ln("M92 853H1716M92 987H1716") + ln("M50 1013H1750", 2.4))
+
 def assets(d):
     os.makedirs(d, exist_ok=True)
     import re
@@ -307,7 +317,9 @@ def assets(d):
     for n, a, b in (("", RED, BLUE), ("-white", "#fff", "#fff")):
         put("lockup" + n, "0 0 1000 198", lockup(500, 0, 1000, a, b)); put("amark" + n, "0 0 1000 1166", amark(500, 0, 1000, a, b))
         put("bodywear" + n, "0 0 1000 135", bodywear(500, 104, 1000, a))
-    put("wall", "0 0 1200 800", f'<defs><g id="l">{lockup(0, -25, 260)}</g></defs><path fill="{SHELF}" d="M0 0h1200v800H0z"/>' + "".join(f'<use href="#l" transform="translate({i * 300} {60 + j * 226 + (i % 2) * 113}) rotate(-52)"/>' for i in range(5) for j in range(-1, 4)))
+    for n, c in (("white", "#fff"), ("black", "#000")): put("wordmark-" + n, "0 0 1000 98", wordmark(500, 74, 1000, c))
+    put("facade", "50 520 1700 500", facade())
+    put("wall", "0 0 1200 800", f'<defs><g id="l">{lockup(0, -25, 260)}</g></defs><path fill="#fff" d="M0 0h1200v800H0z"/>' + "".join(f'<use href="#l" transform="translate({i * 300} {60 + j * 226 + (i % 2) * 113}) rotate(-52)"/>' for i in range(5) for j in range(-1, 4)))
     for g in SPLIT:
         k = "brick" if "bralette" in g else "box" if ("tank" in g or "crew" in g) else "carton"
         fn, w, h = {"brick": (front_brick, 545, 650), "box": (front_box, 825, 975), "carton": (front_carton, 375, 775)}[k]

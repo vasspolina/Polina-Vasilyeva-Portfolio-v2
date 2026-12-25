@@ -136,19 +136,21 @@ export function folded(color,w,h,t){const nm=fab(20,w/1.2,h/1.2);return mesh(she
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // a brief or trunk laid flat: x across, y down the front, z up
 export function brief(kind,color,bandMap,trim){const g=new T.Group(),H=kind==='trunk'?10.5:8.4,W=6.3,B=1.5;
-  const hw=v=>kind==='trunk'?W+.35*v+.1*Math.sin(v*3):(v<.2?W-.15*v:1.75+(W-.03-1.75)*Math.pow(1-(v-.2)/.8,1.8));
+  const hw=v=>kind==='trunk'?W+.35*v+.1*Math.sin(v*3):(v<.2?W-.15*v:1.95+(W-.03-1.95)*Math.pow(1-(v-.2)/.8,1.95)+.07*sm(.75,1,v));
   const dip=x=>-.42*(1-(x/W)**2);             // the front waist falls a little lower than the back
   const wr=(x,y)=>.09*Math.exp(-(((x*.5+y+5.2+.5*Math.sin(x*.8))/.55)**2))+.08*Math.exp(-(((x*.7-y-6.4+.4*Math.sin(x))/.5)**2))-.07*Math.exp(-(((x*.2+y+3.6)/.35)**2))+.05*Math.sin(x*1.1+y*.8)*Math.sin(y*.9-x*.4)+.035*Math.sin(x*2.3-y*1.7)+.02*Math.sin(x*3.9+y*2.1);
   const zf=(x,y,k)=>.42*Math.pow(Math.max(0,1-Math.abs(k)**5),.5)+wr(x,y)*(1-k*k);
-  const F=(u,v)=>{const k=(u-.5)*2,h=hw(v),x=k*h,y=dip(x)*(1-v)-B+.12-v*H;return[x,y,.02+zf(x,y,k),x/1.4,y/1.4]};
+  // the crotch is a fold, not an edge: the cloth rolls under along a soft curve
+  const low=(k,v)=>kind==='trunk'?0:(-.42*(1-k*k)+.2*Math.abs(k)**14)*sm(.74,1,v),roll=v=>kind==='trunk'||v<.93?1:Math.sqrt(Math.max(0,1-((v-.93)/.07)**2));
+  const F=(u,v)=>{const k=(u-.5)*2,h=hw(v),x=k*h,y=dip(x)*(1-v)-B+.12-v*H+low(k,v);return[x,y,.02+(zf(x,y,k)+.1)*roll(v)-.1*roll(v)*Math.abs(k)**5,x/1.4,y/1.4]};
   const nm=rib(512,16);const m=cloth(color,{normalMap:nm,normalScale:new T.Vector2(.8,.8)});
   g.add(mesh(sheet(160,140,F),m));
-  // back panel, seen above the front waist
-  g.add(mesh(sheet(160,10,(u,v)=>{const x=(u-.5)*2*(W-.05);return[x,.36*(1-(x/W)**2)-v*1.7,.05+.1*Math.sqrt(Math.max(0,1-(x/W)**6)),x/1.4,v]}),cloth(color,{normalMap:nm})));
   // waistband: inch and a half of elastic, art centred on the front
   const bn=canvasTex(256,256,(c,w,h)=>{const d=c.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4,r=y/h*16*6.283,s=x/w*24*6.283;d.data[k]=128+34*Math.cos(s+(Math.floor(y/h*16)%2)*3.14);d.data[k+1]=128+72*Math.cos(r);d.data[k+2]=228;d.data[k+3]=255}c.putImageData(d,0,0)});bn.repeat.set(9,1.4);
-  g.add(mesh(sheet(260,14,(u,v)=>{const k=(u-.5)*2,x=k*(W+.02),y=dip(x)-v*B;const pf=Math.pow(Math.max(0,1-Math.abs(k)**9),.5),e=Math.pow(Math.max(0,1-Math.abs(v*2-1)**8),.5);return[x,y,.06+(.5+.06*Math.sin(x*.9+.5)+.03*Math.sin(x*2.1))*pf*(.8+.2*e),.6+(x)/24,1-v]}),cloth('#ffffff',{map:bandMap,normalMap:bn,normalScale:new T.Vector2(.5,.5),roughness:.75})));
-  if(kind!=='trunk')for(const s of[1,-1])g.add(mesh(sheet(120,8,(u,v)=>{const q=.2+u*.8,h=hw(q),dh=(hw(Math.min(1,q+.01))-hw(q-.01))/(.02*H),l=Math.hypot(1,dh),w=.42*v*sm(0,.05,u)+.001;const x=h-w/l,y0=dip(h)*(1-q)-B+.12-q*H,y=y0+w*dh/l;const K=x/h;return[s*x,y,.03+zf(s*x,y,K)+.05*Math.sqrt(Math.max(0,1-(2*v-1)**4)),u*9,v]}),cloth(trim||color,{normalMap:bn})));
+  // the inside of the back waistband, seen above the front: the same elastic, plain, with a rolled top
+  g.add(mesh(sheet(200,24,(u,v)=>{const x=(u-.5)*2*(W-.04),q=Math.max(0,1-(x/W)**2);return[x,.36*q-.1*Math.abs(x/W)**30-v*B,.02+(.05+.12*Math.sqrt(q))*Math.sqrt(Math.max(0,1-Math.max(0,1-v/.1)**2)),x/1.4,1-v]}),cloth(kind==='trunk'?'#141414':'#ffffff',{normalMap:bn,normalScale:new T.Vector2(.5,.5),roughness:.75})));
+  g.add(mesh(sheet(260,14,(u,v)=>{const k=(u-.5)*2,x=k*(W+.02),y=dip(x)-v*B+(v-.5)*.2*Math.abs(k)**50;const pf=Math.pow(Math.max(0,1-Math.abs(k)**9),.5),e=Math.pow(Math.max(0,1-Math.abs(v*2-1)**8),.5);return[x,y,.06+(.5+.06*Math.sin(x*.9+.5)+.03*Math.sin(x*2.1))*pf*(.8+.2*e),.6+(x)/24,1-v]}),cloth('#ffffff',{map:bandMap,normalMap:bn,normalScale:new T.Vector2(.5,.5),roughness:.75})));
+  if(kind!=='trunk')for(const s of[1,-1])g.add(mesh(sheet(120,8,(u,v)=>{const q=.2+u*.8,h=hw(q),dh=(hw(Math.min(1,q+.01))-hw(q-.01))/(.02*H),l=Math.hypot(1,dh),w=.42*v*sm(0,.16,u)+.001;const x=h-w/l,K=x/hw(Math.max(.2,q+w*dh/l/H)),y=dip(h)*(1-q)-B+.12-q*H+low(K,q)-w*dh/l;return[s*x,y-.03*sm(.96,1,q),.02+(.03+zf(s*x,y,K)+.1-.1*Math.abs(K)**5+.05*Math.sqrt(Math.max(0,1-(2*v-1)**4)))*roll(q),u*9,v]}),cloth(trim||color,{normalMap:bn})));
   else{g.add(mesh(sheet(8,80,(u,v)=>{const y=-1.6-v*9,x=-1.5+1.35*Math.sin(v*2)+u*.28,k=x/W;return[x,y,.03+zf(x,y,k)+.035*Math.sin(u*Math.PI),u,v*9]}),m));g.add(mesh(sheet(8,80,(u,v)=>{const y=-1.6-v*9,x=1.5-1.35*Math.sin(v*2)-u*.28,k=x/W;return[x,y,.03+zf(x,y,k)+.035*Math.sin(u*Math.PI),u,v*9]}),m))}
   return g}
 export function tag(front,w,h,o={}){const g=new T.Group(),r=.12,s=new T.Shape(),x=w/2,y=h/2;s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.absarc(x-r,-y+r,r,-Math.PI/2,0);s.lineTo(x,y-r);s.absarc(x-r,y-r,r,0,Math.PI/2);s.lineTo(-x+r,y);s.absarc(-x+r,y-r,r,Math.PI/2,Math.PI);s.lineTo(-x,-y+r);s.absarc(-x+r,-y+r,r,Math.PI,Math.PI*1.5);

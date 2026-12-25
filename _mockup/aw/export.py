@@ -3,15 +3,17 @@ import cv2, glob, os, sys
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(H, "../../assets/alexander-wang/guide")
-WHITE = ("carton", "box", "brick", "pouch")   # packs cut from their backdrop's own light: true white around a real shadow
-GAIN = {"carton": 1, "box": 1, "brick": 1, "pouch": 1}
+WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band")   # packs cut from their backdrop's own light: true white around a real shadow
+GAIN = {"carton": 1.05, "box": 1.05, "brick": 1.05, "pouch": 1.04}
 def on_white(a, f, n):
     """Divide the backdrop by the same shot without the pack (<name>-plate), keep the pack's own tones (<name>-mask)."""
     p = cv2.GaussianBlur(cv2.imread(f.replace(".png", "-plate.png")), (0, 0), 25).astype(np.float32)
     m = cv2.imread(f.replace(".png", "-mask.png")).astype(np.float32) / 255
     s = cv2.GaussianBlur((a / p).mean(2, keepdims=True), (0, 0), 2.2)[..., None]
-    s = np.clip((s - .03) / .945, 0, 1)
-    pack = a.astype(np.float32) * GAIN[n]
+    s = np.clip((s - .03) / .915, 0, 1)
+    h, w = s.shape[:2]; e = np.minimum(np.arange(w), np.arange(w)[::-1]) / (w * .16); e = np.clip(e, 0, 1); e = (e * e * (3 - 2 * e))[None, :, None]
+    s = 1 - (1 - s) * e   # the shadow dies away before the edge of the picture, so it sits on the page
+    pack = a.astype(np.float32) * GAIN.get(n, 1)
     return pack * m + 255 * s * (1 - m), m
 def finish(a, m=1, grain=1.5, seed=4):
     """A gentle film curve and fine grain, so a render sits like a photograph."""
@@ -26,7 +28,12 @@ for f in sorted(glob.glob(os.path.join(H, "../out/aw-*.png"))):
     a = cv2.imread(f)
     a = cv2.fastNlMeansDenoisingColored(a, None, 2.2 if n in ("label", "care", "band", "briefs") else 3.2, 4, 5, 13)
     if n in WHITE: a = finish(*on_white(a, f, n))
-    if n == "hero": a = finish(a)
+    if n == "hero":   # white wall and table: light tones behind the packs (<name>-mask) go to white, the tray's warm bounce comes out; the packs keep their own shading
+        x = a.astype(np.float32); hi, lo = x.max(2, keepdims=True), x.min(2, keepdims=True); g = x.mean(2, keepdims=True)
+        m = cv2.GaussianBlur(cv2.imread(f.replace(".png", "-mask.png")), (0, 0), 1.6)[:, :, :1].astype(np.float32) / 255
+        k = np.clip(1 - (hi - lo - 22) / 30, 0, 1) * np.clip((lo - 90) / 60, 0, 1)
+        out = x * (1 - k) + (g * .8 + x * .2) * 1.08 * k; packs = (x * (1 - .55 * k) + g * .55 * k) * .965
+        a = finish(np.clip(out * (1 - m) + packs * m, 0, 255))
     if n in ("rclassic", "rstripe", "rclear"):   # take the blue bounce out of the white packs
         a = (a * [.965, 1.0, 1.06]).clip(0, 255).astype("uint8")
     i = Image.fromarray(a[:, :, ::-1])

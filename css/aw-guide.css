@@ -14,12 +14,14 @@
 .aw-ch { position: relative; padding: clamp(26px, 3vw, 44px) var(--in) clamp(56px, 7vw, 110px); }
 .aw-ch::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: linear-gradient(var(--red) 3px, transparent 3px 5px, var(--blue) 5px); }
 .aw-ch > h3 { font-weight: 700; font-size: clamp(32px, 5.6vw, 88px); line-height: 1; text-transform: uppercase; padding: .22em 0 .5em; text-wrap: balance; }
-.aw-wide img, .aw-two img, .aw-routes img, .aw-forms img, .aw-films img { border-radius: var(--r); }
+.aw-wide img, .aw-two img, .aw-forms img, .aw-films img { border-radius: var(--r); }
+.aw-hero img, .aw-wide img, .aw-forms img, .aw-cell:is(.is-white, .is-plain, .is-wall) { outline: 1px solid var(--blue); outline-offset: -1px; }   /* pictures sit on white, their windows drawn in blue */
+.aw-hero img { border-radius: var(--r); }
 
 .aw-logos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .aw-cell { aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: var(--r); overflow: hidden; }
 .aw-cell img { width: 62%; }
-.aw-cell.is-white, .aw-cell.is-plain { background: #f3f3f1; }
+.aw-cell.is-white, .aw-cell.is-plain { background: #fff; }
 .aw-cell.is-red { background: var(--red); } .aw-cell.is-red img { width: 34%; }
 .aw-cell.is-blue { background: var(--blue); } .aw-cell.is-black { background: #0d0d0d; }
 .aw-cell.is-plain img { width: 48%; }
@@ -71,7 +73,6 @@
 .aw-slogans { display: grid; align-content: space-between; padding: clamp(18px, 2.4vw, 36px); border-radius: var(--r); background: var(--red); color: #fff; font-weight: 700; font-size: clamp(30px, 4.6vw, 74px); line-height: 1.02; }
 .aw-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; padding-bottom: clamp(36px, 4vw, 64px) !important; }
 .aw-rules b, .aw-rules span { display: block; } .aw-rules b { font-size: 20px; line-height: 1.2; padding-bottom: 8px; text-wrap: balance; } .aw-rules span { font-weight: 400; }
-.aw-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 10px; }
 
 @media (max-width: 900px) {
   .aw-book { font-size: 16px; }
@@ -80,7 +81,7 @@
   .aw-make { grid-template-columns: minmax(0, 1fr); }
   .aw-stage { order: -1; }
   .aw-list { display: flex; flex-wrap: wrap; gap: 0 20px; } .aw-list button { padding: 10px 0; }
-  .aw-two, .aw-two.is-even, .aw-routes { grid-template-columns: minmax(0, 1fr); }
+  .aw-two, .aw-two.is-even { grid-template-columns: minmax(0, 1fr); }
   .aw-net { overflow-x: auto; } .aw-net img { width: 780px; max-width: none; }
   .aw-slogans { gap: .9em; }
   .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }

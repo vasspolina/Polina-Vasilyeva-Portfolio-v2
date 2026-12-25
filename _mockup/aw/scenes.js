@@ -16,20 +16,20 @@ export const scenes={
  async hero(s){s.add(K.room('#eceae6',null,-13,await tex('wall',4096)));const f=.1;s.add(put(K.tray(26,14),0,0,0,.012));
   s.add(put(await boxOf('short sleeve crewnecks'),-5.3,f,-2.9,.16));s.add(put(await cartonOf('briefs'),8.7,f,-1.1,-.5));
   s.add(put(await brickOf('v-neck bralettes'),-7.7,f,2.3,.3));s.add(leaning(await pouchOf(),2.5,1.5,-.05,f));
-  return{env:sun(),cam:[-1.2,12.4,46],at:[.3,4.9,0],fov:22.4,size:[2400,1350],exp:.57,lens:.22,focus:[0,4,3]}},
+  return{env:sun(),cam:[-1.2,12.4,46],at:[.3,4.9,0],fov:22.4,size:[2400,1350],exp:.64,lens:.22,focus:[0,4,3]}},
  async carton(s){s.add(K.cyc(WHITE));s.add(put(await cartonOf('briefs'),0,0,0,-.5));return{env:sun(-66,46),cam:[0,10,30],at:[0,5,0],fov:25,size:[1440,1800],exp:.5}},
- async cartons(s){s.add(K.cyc('#dfdedb'));for(const[g,x,z,r]of[['thongs',-4.7,-.6,.3],['briefs',0,.6,0],['boxer briefs',4.7,-.6,-.3]])s.add(put(await cartonOf(g),x,0,z,r));return{env:soft(),cam:[0,9,34],at:[0,4.9,0],fov:24,size:[2100,1400],exp:.86}},
+ async cartons(s){s.add(K.cyc(WHITE));for(const[g,x,z,r]of[['thongs',-4.7,-.6,.3],['briefs',0,.6,0],['boxer briefs',4.7,-.6,-.3]])s.add(put(await cartonOf(g),x,0,z,r));return{env:soft(),cam:[0,9,34],at:[0,4.9,0],fov:24,size:[2100,1400],exp:.86}},
  async box(s){s.add(K.cyc(WHITE));s.add(put(await boxOf('short sleeve crewnecks'),0,0,0,-.45));return{env:sun(-66,46),cam:[0,10,34],at:[0,4.6,0],fov:25,size:[1440,1800],exp:.5}},
  async brick(s){s.add(K.cyc(WHITE));s.add(put(await brickOf('triangle bralettes'),0,0,0,-.55));return{env:sun(-66,46),cam:[0,8.4,24],at:[0,3.05,0],fov:23,size:[1440,1800],exp:.5}},
  async pouch(s){s.add(K.cyc(WHITE));s.add(leaning(await pouchOf(),0,0,-.22));return{env:sun(-74,34),cam:[0,8,33],at:[0,4.5,-.6],fov:24,size:[1440,1800],exp:.5}},
- async label(s){s.add(put(back(SKY),0,0,-.9));const nm=K.rib(512,16),W=9,m=K.cloth('#f3f2ef',{normalMap:nm});const top=x=>1.5+.075*x*x;const z=(x,y)=>.14*Math.sin(x*.7+y*.5)*Math.sin(y*.6)+.05*Math.sin(x*1.6-y);
+ async label(s){s.add(put(back(WHITE),0,0,-.9));const nm=K.rib(512,16),W=9,m=K.cloth('#f3f2ef',{normalMap:nm});const top=x=>1.5+.075*x*x;const z=(x,y)=>.14*Math.sin(x*.7+y*.5)*Math.sin(y*.6)+.05*Math.sin(x*1.6-y);
   s.add(K.mesh(K.sheet(240,180,(u,v)=>{const x=(u-.5)*2*W,y=top(x)-v*13;return[x,y,z(x,y)-.12*Math.exp(-v*60),x/1.5,y/1.5]}),m));
   const bn=K.rib(512,16);s.add(K.mesh(K.sheet(240,12,(u,v)=>{const x=(u-.5)*2*W,y=top(x)+.06-v*.62;return[x,y,z(x,y)+.09*Math.sqrt(Math.max(0,1-(2*v-1)**4)),x/1.1,v*.4]}),K.cloth('#f3f2ef',{normalMap:bn})));
   const lab=(t,w,h,x0,y0,l)=>K.mesh(K.sheet(60,24,(u,v)=>{const x=x0+(u-.5)*w,y=y0+(v-1)*h;return[x,y,z(x,y)+.05+l*Math.sin((1-v)*1.5)+.012*Math.sin(u*9)]}),new T.MeshPhysicalMaterial({map:t,roughness:.6,side:T.DoubleSide}));
   s.add(lab(await tex('label-main',2400),2.7,1.0125,0,1.14,.05));const c=lab(await tex('label-M',900),.7,.56,0,.16,.06);s.add(c);
   const st=[];for(const sx of[-1,1])for(let i=0;i<9;i++){const x=sx*1.28,y=1.06-i*.105;st.push(K.cord([[x,y,z(x,y)+.055],[x,y-.03,z(x,y)+.085],[x,y-.06,z(x,y)+.055]],.009,'#ffffff'))}st.forEach(q=>s.add(q));
   return{env:flat(),cam:[0,-3.2,12.5],at:[0,.25,0],fov:27,size:[2100,1400],exp:1.3}},
- async band(s){s.add(put(back(SKY),0,0,-.02));s.add(put(K.brief('trunk','#101010',await tex('band-black',4096)),2.6,3.9,.02,0,0,.13));s.add(put(K.brief('brief','#f4f3f0',await tex('band-white',4096)),-.6,-.7,.62,0,.03,-.05));
+ async band(s){s.add(put(back(WHITE),0,0,-.02));s.add(put(K.brief('trunk','#101010',await tex('band-black',4096)),2.6,3.9,.02,0,0,.13));s.add(put(K.brief('brief','#f4f3f0',await tex('band-white',4096)),-.6,-.7,.62,0,.03,-.05));
   return{env:flat(),cam:[0,-9,21],at:[.2,-1.2,.4],fov:25,size:[2400,1350],exp:1.3}},
  async briefs(s){s.add(put(back('#d2130b'),0,0,-.02));s.add(put(K.brief('brief','#f4f3f0',await tex('band-white',4096)),0,4.6,.02,0,0,0));return{env:flat(),cam:[0,-4,46],at:[0,-.1,0],fov:24,size:[1440,1800],exp:1.3}},
  async rclassic(s){const m=async n=>await tex(n,4096);return trio(s,K.poly(await tex('r-classic-bag',2400)),K.carton(await m('r-classic-carton')),K.box(await m('r-classic-box'),8.25,2.69,9.75))},
