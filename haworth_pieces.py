@@ -8,7 +8,11 @@ import os, re
 WM = '<svg class="hb-wm" viewBox="0 0 409.6 49.51" aria-hidden="true"><use href="#hb-wm"/></svg>'
 
 # the opener: the logotype alone on Petrol Black
-OPEN = (f'<div class="hb-open" role="img" aria-label="Haworth logo animation">{WM}</div>')
+# the logo color pairs from the book (p34), one panel each; the page script sweeps them over one another
+OPEN = ('<div class="hb-open" role="img" aria-label="Haworth logo animation">'
+        + "".join(f'<div style="background:{b};color:{c}">{WM}</div>' for b, c in
+                  [("#F6424B", "#F5F4F9"), ("#004677", "#00A3E1"), ("#8C1D29", "#FF7F41"), ("#00534C", "#1FE78F"), ("#BC543B", "#E7DCAF"), ("#363D4D", "#F5F0DF")])
+        + "</div>")
 
 LOCKUPS = (f'<div class="hb-lock"><div class="is-white">{WM}</div>'
            f'<div class="is-petrol"><div class="hb-col" role="img" aria-label="Haworth Collection">{WM}<sup>®</sup><span>collection</span></div></div></div>')

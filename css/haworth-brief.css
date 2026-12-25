@@ -1,27 +1,27 @@
 /* Haworth brand guidelines: the native section on the Haworth project page.
    Set in the brand's own skin (Founders Grotesk, Plantin, the 2019 palette), in bands that
-   alternate Petrol Black, Gray Tint and Cream Tint the way the brand book does. Only the logo animation moves. */
+   alternate Petrol Black, Gray Tint, Cream Tint and Bright Cream the way the brand book does. The logo animation moves on its own; the palette answers the scroll. */
 @font-face{font-family:"HB XCond";src:url(../prototypes/haworth/fonts/FoundersXCond-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"HB Founders";src:url(../prototypes/haworth/fonts/Founders-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"HB Founders";src:url(../prototypes/haworth/fonts/Founders-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"HB Plantin";src:url(../prototypes/haworth/fonts/Plantin-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 
 .hb{
-  --gray:#F5F4F9;--cream:#F5F0DF;--petrol:#363D4D;--ground:#2B313E;
+  --gray:#F5F4F9;--cream:#F5F0DF;--sand:#E7DCAF;--petrol:#363D4D;--ground:#2B313E;
   --head:"HB XCond","Arial Narrow",sans-serif;
   --sans:"HB Founders","Helvetica Neue",Arial,sans-serif;
   --serif:"HB Plantin",Georgia,serif;
   --hp:clamp(20px,4vw,64px);
 }
-.hb-site{border-radius:4px;overflow:hidden;background:var(--ground);color:var(--cream);font:400 16px/1.25 var(--sans);letter-spacing:0;-webkit-font-smoothing:antialiased}
+.hb-site{border-radius:4px;overflow:clip;background:var(--ground);color:var(--cream);font:400 16px/1.25 var(--sans);letter-spacing:0;-webkit-font-smoothing:antialiased}
 :where(.hb-site) :where(p,h3,h4,figure){margin:0}
 :where(.hb-site) :where(ul){list-style:none;margin:0;padding:0}
 .hb-site :focus-visible{outline:2px solid #00A3E1;outline-offset:3px}
 .hb-wm{display:block;fill:currentColor;height:auto;aspect-ratio:409.6/49.51}
 
 /* top bar */
-.hb-top{display:flex;align-items:center;gap:18px;padding:22px var(--hp);border-bottom:1px solid rgba(245,240,223,.14)}
-.hb-top-mark{color:var(--cream)}
+.hb-top{display:flex;align-items:center;gap:18px;padding:22px var(--hp);background:var(--sand);color:var(--petrol);border-bottom:1px solid rgba(54,61,77,.18)}
+.hb-top-mark{color:inherit}
 .hb-top-mark .hb-wm{width:118px}
 .hb-top-t{font-size:16px;opacity:.75}
 .hb-nav{margin-left:auto;display:flex;gap:20px}
@@ -32,6 +32,7 @@
 .hb-band{padding:clamp(48px,6.5vw,100px) var(--hp);scroll-margin-top:100px}
 .hb-band.is-next{padding-top:0}
 .hb-b-gray{background:#fff;color:var(--petrol)}
+.hb-b-sand{background:var(--sand);color:var(--petrol)}
 .hb-b-cream{background:var(--cream);color:var(--petrol)}
 .hb-head{margin-bottom:clamp(28px,3.4vw,48px)}
 .hb-h{font:700 clamp(36px,4.4vw,68px)/.9 var(--head);letter-spacing:0;margin-bottom:16px;text-wrap:balance}
@@ -53,11 +54,28 @@
 .hb-ul{font-size:16px;opacity:.8}
 
 /* color */
-.hb-swrows{display:grid;gap:24px}
-.hb-swrow .hb-s{margin-bottom:8px}
-.hb-sws{display:flex;gap:8px}
-.hb-sws li{flex:1 1 0;min-width:0;min-height:150px;border-radius:4px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;font-size:16px;line-height:1.25;box-shadow:inset 0 0 0 1px rgba(54,61,77,.1)}
-.hb-sws b{font-weight:500;font-size:16px}
+#hb-color{height:440vh;padding:0;scroll-margin-top:0} /* the length of the scroll through the twelve colors */
+.hb-stage{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;padding-top:104px;overflow:hidden}
+.hb-stage .hb-head{padding:0 var(--hp);margin-bottom:clamp(20px,3.4vh,40px)}
+.hb-cols{flex:1;min-height:0;display:flex}
+.hb-cc{flex:1 1 0;min-width:0;min-height:0;position:relative;overflow:hidden}
+.hb-cc.is-open{flex-grow:10}
+.hb-cc-in{position:absolute;z-index:1;left:24px;top:22px;width:max-content;font-size:16px;visibility:hidden;opacity:0}
+.hb-cc.is-open .hb-cc-in{visibility:visible;opacity:1;transition:opacity .2s .12s}
+.hb-cc-n{font:700 clamp(38px,4.2vw,64px)/.9 var(--head);letter-spacing:0;margin-bottom:6px}
+.hb-cc-v{display:grid;grid-template-columns:repeat(3,auto);gap:8px 18px;justify-content:start;align-items:center;margin-top:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.hb-cc button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+.hb-cc-v button{padding:6px 12px;border:1px solid currentColor;border-radius:4px;min-width:76px}
+.hb-cc-v button:hover{background:rgba(128,128,128,.22)}
+.hb-cc .hb-cc-go{position:absolute;inset:0;width:100%;height:100%;outline-offset:-6px}
+.hb-cc.is-open .hb-cc-go{display:none}
+@media (prefers-reduced-motion:no-preference){.hb-cc{transition:flex-grow .35s cubic-bezier(.2,.7,.2,1)}}
+@media (max-width:900px){ /* on a phone the columns lie down as rows */
+  .hb-cols{flex-direction:column}
+  .hb-cc.is-open{flex:0 0 250px}
+  .hb-cc-in{left:var(--hp);top:16px}
+  .hb-cc-v{margin-top:14px;gap:6px 16px}
+}
 
 /* typography */
 .hb-fams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -86,13 +104,11 @@
 .hb-ics i{width:100%;height:clamp(64px,6.4vw,92px);background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .hb-ics p{align-self:stretch;margin-top:auto;font-size:16px;line-height:1.25;opacity:.8}
 
-/* opening: the logotype alone on petrol, uncovered left to right each time it comes on screen */
-.hb-open{position:relative;overflow:hidden;aspect-ratio:16/9;max-height:calc(100vh - 130px);width:100%;display:grid;place-items:center;background:var(--petrol);color:var(--cream)}
+/* opening: full panels in the book's logo color pairs, swept over one another by the page script. The last in the pile shows,
+   so the page opens on Petrol Black */
+.hb-open{position:relative;overflow:hidden;aspect-ratio:16/9;max-height:calc(100vh - 130px);width:100%;isolation:isolate}
+.hb-open>div{position:absolute;inset:0;display:grid;place-items:center}
 .hb-open .hb-wm{width:clamp(150px,30%,520px)}
-@media (prefers-reduced-motion:no-preference){
-  .hb-open.is-on .hb-wm{animation:hb-l 1.6s cubic-bezier(.6,0,.2,1) .2s both}
-}
-@keyframes hb-l{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 
 /* logotype on white, and the Collection lockup */
 .hb-lock{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:clamp(36px,4vw,60px)}
@@ -201,8 +217,9 @@
 .pz-l ul{display:grid;grid-template-columns:repeat(6,8cqw);margin-left:-1.3cqw;text-align:center;font-size:.98cqw;line-height:1.1}
 .pz-sheet .pz-g{top:119cqw;font-size:1.2cqw;font-weight:400;line-height:1.36}
 
-/* motion piece, edge to edge */
-.hb-motion video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+/* motion piece, centered on white at 70% of the section */
+.hb-motion{background:#fff;padding-top:clamp(48px,6.5vw,100px)}
+.hb-motion video{display:block;width:70%;margin:0 auto;height:auto;aspect-ratio:16/9}
 
 /* research */
 .hb-head>.hb-s{margin-bottom:12px}
@@ -241,8 +258,6 @@
   .hb-ils figure{flex-basis:calc(var(--ar) * 140px)}
 }
 @media (max-width:560px){
-  .hb-sws{display:grid;grid-template-columns:1fr 1fr}
-  .hb-sws li{min-height:120px}
   .hb-figs,.hb-figs.is-3{grid-template-columns:1fr}
   .hb-ics li{padding:20px 10px 10px;gap:14px}
   .hb-ics p{font-size:16px}
@@ -258,6 +273,7 @@
   .hb-ph{flex-wrap:wrap}
   .hb-ph img:first-child{flex-basis:100%}
   .hb-quotes{columns:1}
+  .hb-motion video{width:calc(100% - var(--hp) * 2)}
   .hb-open{aspect-ratio:4/3}
   .hb-open .hb-wm{width:46%}
 }

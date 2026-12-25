@@ -27,6 +27,8 @@ C = {  # p31 to 33: name, group, hex, PMS
     "bcream": ("Bright Cream", "Bright", "#E7DCAF", "PMS 7500 U / C"),
     "bgreen": ("Bright Green", "Bright", "#1FE78F", "PMS 2412 U / C"),
 }
+CMYK = {"gray": "3 2 4 0", "cream": "3 3 12 0", "petrol": "100 47 22 82", "dred": "7 100 68 32", "terra": "20 78 84 8", "dgreen": "100 14 60 49",
+        "dblue": "100 47 0 48", "red": "0 97 100 3", "bblue": "82 11 0 0", "borange": "0 59 80 0", "bcream": "3 4 27 2", "bgreen": "48 0 45 0"}
 ON_DARK = {"petrol", "dred", "terra", "dgreen", "dblue"}  # swatches that take Cream Tint text
 
 LOGO = [  # p34: use, text, sample applications, pairs of background and logo color
@@ -92,19 +94,22 @@ def html(r, ver, site=""):
         + f'</div><h4 class="hb-h4">{m}</h4><p class="hb-p">{esc(t)}</p><p class="hb-s">Sample applications</p>'
         + '<ul class="hb-ul">' + "".join(f"<li>{esc(u)}</li>" for u in uses) + "</ul></div>"
         for m, t, uses, pairs in LOGO)
-    logo = _band("logo", "hb-b-dark", "Our Logo",
+    logo = _band("logo", "hb-b-sand", "Our Logo",
                  "Our Haworth logo is the primary frame of reference for our brand and the unifying element across all communications. "
                  "It is based on mid-century letter forms with a geometric cut. The result is confident and elegant, a nod to Haworth’s heritage with an eye to the future.",
                  f'{pc.LOCKUPS}<div class="hb-modes">{modes}</div>')
 
-    rows = "".join(
-        f'<div class="hb-swrow"><p class="hb-s">{g}</p><ul class="hb-sws">'
-        + "".join(f'<li style="background:{c[2]};color:{_hex("cream" if k in ON_DARK else "petrol")}"><b>{c[0]}</b><span>{c[3]}<br>{c[2]}</span></li>'
-                  for k, c in C.items() if c[1] == g) + "</ul></div>"
-        for g in ("Neutral", "Dark", "Bright"))
+    # the palette as columns that open one at a time while the page scrolls, from the first interactive guidelines
+    def col(j, k, c):
+        codes = [("HEX", c[2]), ("RGB", " ".join(str(int(c[2][i:i + 2], 16)) for i in (1, 3, 5))), ("CMYK", CMYK[k]), ("PMS", c[3].replace("PMS ", ""))]
+        return (f'<div class="hb-cc{"" if j else " is-open"}" style="background:{c[2]};color:{_hex("cream" if k in ON_DARK else "petrol")}">'
+                f'<div class="hb-cc-in"><h4 class="hb-cc-n">{c[0]}</h4><p>{c[1]}</p><div class="hb-cc-v">'
+                + "".join(f'<span>{n}</span><span>{v}</span><button type="button" data-v="{v}" aria-label="Copy {n} {v}">Copy</button>' for n, v in codes)
+                + f'</div></div><button type="button" class="hb-cc-go" aria-label="{c[0]}"></button></div>')
     color = _band("color", "hb-b-gray", "Color Formula: Neutral + Dark + Bright",
                   "We use colors in the right proportions to create harmony. The neutral color is a backdrop for and paired with complementary dark and bright colors.",
-                  f'<div class="hb-swrows">{rows}</div>')
+                  '<div class="hb-cols">' + "".join(col(j, k, c) for j, (k, c) in enumerate(C.items())) + "</div>").replace(
+        '<div class="hb-head">', '<div class="hb-stage"><div class="hb-head">', 1) + "</div>"
 
     fams = "".join(
         f'<div class="hb-fam"><p class="hb-fam-aa hb-f-{k}" aria-hidden="true">Aa</p><h4 class="hb-s">{esc(nm)}</h4><p class="hb-fam-r">{esc(role)}</p>'
@@ -147,14 +152,14 @@ def html(r, ver, site=""):
     invites = _band("invites", "hb-b-dark", "Invites", "Printed invites should capture the audience’s attention through color, imagery, and headlines.", pc.invites())
     coll = _band("collateral", "hb-b-cream", "Collateral",
                  "White papers showcase our depth of research and innovation. The product sheet shows product in use with a succinct summary of product features.", pc.collateral(a))
-    motion = (f'<div class="hb-motion"><video src="{a}haworth-motion.mp4" poster="{a}haworth-motion-1280.webp" width="1280" height="720" '
+    motion = (f'<div class="hb-motion"><video src="{a}haworth-motion.mp4?v={ver}" poster="{a}haworth-motion-1920.webp" width="1920" height="1080" '
               'aria-label="Haworth motion graphics" muted loop playsinline controls preload="none"></video></div>')
     res = _band("research", "hb-b-gray", "Opportunity: Shift from manufacturer to premium solution provider.", "", pc.research()).replace(
-        '<div class="hb-head">', '<div class="hb-head"><p class="hb-s">Stakeholder Interviews</p>')
+        '<div class="hb-head">', '<div class="hb-head"><p class="hb-s">Brand strategy</p>')
 
     nav = "".join(f'<a href="#hb-{k}">{t}</a>' for k, t in
                   [("logo", "Logo"), ("color", "Color"), ("type", "Typography"), ("site", "Website"), ("social", "Social"), ("photo", "Art direction"),
-                   ("collateral", "Collateral"), ("infographics", "Infographics"), ("icons", "Icons"), ("research", "Research")])
+                   ("collateral", "Collateral"), ("infographics", "Infographics"), ("icons", "Icons"), ("research", "Brand strategy")])
     return f"""<section class="sec hb" aria-label="Haworth brand guidelines">
 <link rel="stylesheet" href="{r}css/haworth-brief.css?v={ver}">
 <link rel="stylesheet" href="{r}prototypes/haworth/infographics.css?v={ver}">
@@ -188,10 +193,33 @@ def html(r, ver, site=""):
 </div>
 <script src="{r}prototypes/haworth/infographics.js?v={ver}" defer></script>
 <script>
-(() => {{ // the logo animation and the motion piece run only while they are on screen
+(() => {{ // the logo panels and the motion piece run only while they are on screen
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches, o = document.querySelector(".hb-open"), v = document.querySelector(".hb-motion video");
-  const io = new IntersectionObserver(es => es.forEach(e => e.target === v ? (e.isIntersecting && !still ? v.play().catch(() => {{}}) : v.pause()) : o.classList.toggle("is-on", e.isIntersecting)), {{ threshold: .2 }});
+  const from = ["inset(0 100% 0 0)", "inset(100% 0 0 0)", "inset(0 0 0 100%)", "inset(0 0 100% 0)"]; // each panel enters from the next side
+  let n = 0, t = 0;
+  const sweep = () => {{ // the panel at the bottom of the pile comes over the top; its logo sits in the same place, so the letters change color at the edge
+    const p = o.firstElementChild;
+    o.append(p);
+    p.animate({{ clipPath: [from[n++ % 4], "inset(0)"] }}, {{ duration: 1100, easing: "cubic-bezier(.76,0,.24,1)" }});
+  }};
+  const run = on => {{ clearInterval(t); t = on && !still ? setInterval(sweep, 2200) : 0; }};
+  const io = new IntersectionObserver(es => es.forEach(e => e.target === v ? (e.isIntersecting && !still ? v.play().catch(() => {{}}) : v.pause()) : run(e.isIntersecting)), {{ threshold: .2 }});
   io.observe(o); io.observe(v);
+
+  // palette: scrolling through the section opens one color after another; a click goes to that color's place in the scroll
+  const sec = document.getElementById("hb-color"), cc = [...sec.querySelectorAll(".hb-cc")];
+  const span = () => sec.offsetHeight - innerHeight;
+  const open = () => {{
+    const at = Math.round(Math.min(1, Math.max(0, -sec.getBoundingClientRect().top / span())) * (cc.length - 1));
+    cc.forEach((c, i) => c.classList.toggle("is-open", i === at));
+  }};
+  addEventListener("scroll", open, {{ passive: true }}); addEventListener("resize", open); open();
+  cc.forEach((c, i) => {{
+    c.querySelector(".hb-cc-go").addEventListener("click", () => scrollTo({{ top: sec.getBoundingClientRect().top + scrollY + span() * i / (cc.length - 1), behavior: "instant" }}));
+    c.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => navigator.clipboard.writeText(b.dataset.v).then(() => {{
+      b.textContent = "Copied"; clearTimeout(b.t); b.t = setTimeout(() => b.textContent = "Copy", 1400);
+    }}).catch(() => {{}})));
+  }});
 }})();
 </script>
 </section>"""
