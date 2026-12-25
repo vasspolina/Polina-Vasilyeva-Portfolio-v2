@@ -1,20 +1,26 @@
 /* Pratt Shows 2018 — prototype rebuilt from Polina Vasilyeva's website screens.
-   Type: Apercu in the original; falls back to a close geometric grotesque. */
+   Type: Apercu Medium in the original, drawn here from the screens (pratt_type.py).
+   Every size is measured from the 1200px-wide screens: 1u is one of their pixels. */
+@font-face { font-family: "Pratt Shows"; src: url(pratt-shows.woff2?v=1) format("woff2"); font-display: block; }
 :root {
+  --u: clamp(.78px, 100vw / 1200, 1.7px);
   --bg: #cddeD9;
   --ink: #000;
   --paper: #fff;
-  --rule: 3px;
-  --side: clamp(300px, 33vw, 520px);
-  --t-nav: clamp(17px, 1.72vw, 26px);
-  --t-date: clamp(13px, 1.17vw, 17px);
-  --t-sub: clamp(12px, 1.25vw, 18px);
-  --pad: clamp(16px, 1.56vw, 24px);
+  --rule: calc(3 * var(--u));
+  --side: calc(396 * var(--u));
+  --t-nav: calc(22.5 * var(--u));
+  --t-sub: calc(16 * var(--u));
+  --t-date: var(--t-sub);
+  --t-body: calc(18.9 * var(--u));
+  --pad: calc(18.8 * var(--u));
   --ease: cubic-bezier(.2, .7, .2, 1);
-  font-family: "Apercu", "Apercu Pro", "Avenir Next", "Avenir", "Century Gothic", "Futura", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Pratt Shows", "Apercu", "Apercu Pro", "Avenir Next", "Avenir", "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
   background: var(--bg);
   font-weight: 500;
+  font-synthesis: none;
+  font-kerning: normal;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -31,49 +37,50 @@ p, h1, h2, figure { margin: 0; }
 
 /* ---------- sidebar */
 .side { border-right: var(--rule) solid var(--ink); min-height: 100vh; position: relative; z-index: 2; background: var(--bg); }
-.top { display: flex; justify-content: center; padding: clamp(12px, 1.2vw, 18px) var(--pad) 0; }
-.logo img { width: clamp(92px, 9.4vw, 136px); height: auto; }
+.top { display: flex; justify-content: center; padding: calc(14.1 * var(--u)) 0 0; }
+.logo img { width: calc(116.8 * var(--u)); height: auto; }
 .menu-btn { display: none; }
-.menu ul { padding: clamp(12px, 1.3vw, 20px) var(--pad) 0; }
+.menu ul { padding: calc(12 * var(--u)) var(--pad) 0; }
+.menu li { height: calc(26.5 * var(--u)); }
 .menu a, .sort button {
-  font-size: var(--t-nav); letter-spacing: .07em; line-height: 1.04; text-transform: uppercase;
+  font-size: var(--t-nav); letter-spacing: .025em; line-height: calc(26.5 * var(--u)); text-transform: uppercase; white-space: nowrap;
   transition: color .2s;
 }
 .menu a { display: inline-block; }
 .menu a[aria-current="page"] { color: var(--paper); }
 .menu a:hover { color: var(--paper); }
-.sort { display: flex; gap: 1.6em; padding: clamp(28px, 3vw, 44px) var(--pad) clamp(26px, 2.9vw, 42px); }
-.sort button { display: inline-flex; align-items: center; gap: .32em; letter-spacing: .03em; }
-.sort i { width: .62em; height: .62em; border-radius: 50%; border: .13em solid var(--ink); display: inline-block; transition: background .2s; }
+.sort { position: relative; display: flex; padding: calc(25 * var(--u)) var(--pad) calc(28 * var(--u)); }
+.sort button { display: flex; align-items: center; letter-spacing: -.013em; }
+.sort button + button { margin-left: calc(28.5 * var(--u)); }
+.sort i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); margin-right: calc(5.6 * var(--u)); border-radius: 50%; border: calc(3.2 * var(--u)) solid var(--ink); display: block; transition: background .2s; }
 .sort [aria-checked="true"] i { background: var(--ink); }
 
 .shows { border-top: var(--rule) solid var(--ink); }
 .row { border-bottom: var(--rule) solid var(--ink); }
 .row a {
-  display: grid; grid-template-columns: 1fr 27%; column-gap: 10px;
-  padding: clamp(10px, .98vw, 15px) var(--pad) clamp(10px, .9vw, 14px);
+  display: grid; grid-template-columns: calc(268 * var(--u)) 1fr;
+  padding: calc(8.9 * var(--u)) 0 calc(9.5 * var(--u)) var(--pad);
   transition: background .18s, color .18s;
 }
-.row-title { grid-column: 1; font-size: var(--t-nav); letter-spacing: .07em; line-height: .96; text-wrap: balance; }
-.row-sub { grid-column: 1; font-size: var(--t-sub); letter-spacing: .12em; line-height: 1.2; margin-top: .45em; }
-.row-date { grid-column: 2; grid-row: 1; font-size: var(--t-date); letter-spacing: .16em; line-height: 1.2; padding-top: .1em; white-space: nowrap; }
-.row a:hover, .row a:focus-visible, .row.is-active a { background: var(--ink); color: var(--paper); outline: none; }
+.row-title { grid-column: 1; max-width: calc(242 * var(--u)); font-size: var(--t-nav); letter-spacing: .051em; line-height: 1; }
+.row-sub { grid-column: 1; font-size: var(--t-sub); letter-spacing: .078em; line-height: 1.025; margin-top: calc(4.3 * var(--u)); white-space: nowrap; }
+.row-date { grid-column: 2; grid-row: 1; font-size: var(--t-date); letter-spacing: .087em; line-height: 1.025; white-space: nowrap; }
+.row a:hover, .row a:focus-visible, .row.is-active a { background: var(--ink); color: var(--bg); outline: none; }
 
 /* ---------- stage + blob */
 .main { min-width: 0; position: sticky; top: 0; }
-.stage { --gap: 3px; padding: var(--gap); container-type: inline-size; }
+.stage { padding: calc(1 * var(--u)) 0 0 calc(.5 * var(--u)); }
 .blob {
-  position: relative; width: 100%;
-  /* fills the window height, within limits so the lettering keeps its shape */
-  height: min(100vh - 2 * var(--gap), 96cqw);
+  /* the cutout keeps the shape it has in the screens, and shrinks to fit a short window */
+  position: relative; width: min(100%, 100vh * 1.1886); aspect-ratio: 1607 / 1352;
 }
 .blob > .layer, .blob > .scroll { clip-path: url(#blob); -webkit-clip-path: url(#blob); }
 .outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.outline path { fill: none; stroke: var(--ink); stroke-width: 2.5px; }
+.outline path { fill: none; stroke: var(--ink); stroke-width: calc(2.2 * var(--u)); }
 .outline .tall { display: none; }
 
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; transition: opacity .45s var(--ease); }
-.layer--photo { object-fit: contain; object-position: 50% 0; padding-top: 10.3%; background: var(--paper); }
+.layer--photo { object-fit: contain; object-position: 50% 0; background: var(--paper); }
 .layer.is-on { opacity: 1; }
 
 .blob--page .scroll {
@@ -86,19 +93,22 @@ p, h1, h2, figure { margin: 0; }
 .photo .outline { display: none; }
 .photo--lockup { height: 100%; }
 .photo--lockup img { object-fit: fill; }
-.info { padding: clamp(18px, 2.2vw, 30px) 18% 26% 10.5%; }
-.hl { font-size: clamp(16px, 1.75vw, 25px); letter-spacing: .02em; line-height: 1.5; }
-.hl span { background: var(--bg); padding: .04em .02em .08em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.heads { margin-bottom: clamp(18px, 2vw, 28px); }
+.info { padding: calc(22.8 * var(--u)) calc(79 * var(--u)) 26% calc(64 * var(--u)); }
+.hl { font-size: var(--t-nav); line-height: calc(32 * var(--u)); }
+.hl span { background: var(--bg); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.heads { margin-bottom: calc(21.7 * var(--u)); }
 .title {
   border-top: var(--rule) solid var(--ink); border-bottom: var(--rule) solid var(--ink);
-  padding: .3em 0 .2em; font-weight: 400;
-  font-size: clamp(16px, 1.62vw, 24px); letter-spacing: .085em; line-height: 1.02;
-  margin-bottom: clamp(18px, 2.1vw, 30px);
+  padding: calc(4.4 * var(--u)) 0 calc(5.1 * var(--u)); font-weight: 500;
+  font-size: var(--t-nav); letter-spacing: .051em; line-height: 1;
+  margin-bottom: calc(23.3 * var(--u));
 }
 .title span { display: block; }
-.title .when { letter-spacing: .03em; }
-.venue p { font-size: clamp(14px, 1.37vw, 20px); letter-spacing: .015em; line-height: 1.5; }
+.title .when { letter-spacing: .05em; }
+.venue p { font-size: var(--t-body); line-height: calc(26.25 * var(--u)); }
+
+/* the model photo at the size and crop of the screen */
+.photo--model img { object-fit: fill; }
 
 /* ---------- motion */
 .js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
@@ -113,7 +123,7 @@ p, h1, h2, figure { margin: 0; }
 
 /* ---------- mobile */
 @media (max-width: 767px) {
-  :root { --t-nav: 19px; --t-date: 13px; --t-sub: 12px; --pad: 16px; --bar: 59px; }
+  :root { --u: 1px; --t-nav: 19px; --t-sub: 13.5px; --t-body: 16px; --pad: 16px; --bar: 59px; }
   .wrap { display: flex; flex-direction: column; align-items: stretch; }
   .side { display: contents; }
   .top {
@@ -122,7 +132,7 @@ p, h1, h2, figure { margin: 0; }
     border-bottom: var(--rule) solid var(--ink);
   }
   .logo img { width: 84px; }
-  .menu-btn { display: block; font-size: 15px; letter-spacing: .12em; padding: 8px 0 8px 12px; }
+  .menu-btn { display: block; font-size: 15px; letter-spacing: .078em; padding: 8px 0 8px 12px; }
   /* links, sorting and the show list all live behind MENU */
   .drawer { order: 2; background: var(--bg); }
   .js .drawer {
@@ -134,21 +144,24 @@ p, h1, h2, figure { margin: 0; }
   .js .drawer.open { visibility: visible; opacity: 1; }
   .menu-open body { overflow: hidden; }
   .menu ul { padding: 16px var(--pad) 18px; }
+  .menu li { height: auto; }
   .menu a { font-size: 26px; line-height: 1.15; }
   .main { order: 3; position: static; padding: 18px 12px 8px; }
   .sort { padding: 18px var(--pad) 16px; }
-  .row a { grid-template-columns: 1fr 86px; }
+  .row a { grid-template-columns: 1fr 86px; padding-right: var(--pad); }
+  .row-title { max-width: none; }
 
   /* phones get their own, taller cutout, as in the original mobile screens;
      the lettering is redrawn for it rather than stretched */
-  .stage { padding: 0; container-type: normal; }
-  .blob { height: auto; aspect-ratio: 553 / 829; }
+  .stage { padding: 0; }
+  .blob { width: 100%; aspect-ratio: 553 / 829; }
   .blob > .layer { clip-path: url(#blob-tall); -webkit-clip-path: url(#blob-tall); object-fit: cover; }
   .outline .wide { display: none; }
   .outline .tall { display: inline; }
   .layer[data-layer="lockup"], .photo--lockup img { content: url(img/lockup-mobile.svg); }
   .layer[data-layer="painting"] { content: url(img/painting-rect.webp); }
-  .layer--photo { padding-top: 0; }
+  .layer--photo { content: url(img/msaud-model.webp); }
+  .photo--model img { content: url(img/msaud-model.webp); object-fit: cover; }
 
   /* show page: photo keeps the cutout, text sits below */
   .blob.blob--page { aspect-ratio: auto; }
@@ -159,7 +172,7 @@ p, h1, h2, figure { margin: 0; }
   .photo img { clip-path: url(#blob-tall); -webkit-clip-path: url(#blob-tall); }
   .photo .outline { display: block; }
   .info { background: var(--paper); border: var(--rule) solid var(--ink); border-radius: 22px 4px 30px 8px; margin-top: 14px; padding: 18px 16px 20px; }
-  .hl { font-size: 16px; }
-  .title { font-size: 16px; }
-  .venue p { font-size: 15px; }
+  .hl { font-size: 17px; line-height: 24px; }
+  .title { font-size: 17px; }
+  .venue p { line-height: 22px; }
 }

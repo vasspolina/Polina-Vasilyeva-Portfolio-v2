@@ -116,11 +116,11 @@
     if (e.key === "ArrowLeft") { d._show(-1); e.preventDefault(); }
   });
 
-  /* Website prototypes: a 1440x900 desktop in a browser window beside a 390x844 phone, both scaled to fit */
+  /* Website prototypes: a 1440x900 desktop (or data-h, where the original screens are another shape) in a browser window beside a 390x844 phone, both scaled to fit */
   $$(".site").forEach(site => {
     const stage = $(".site-stage", site), browser = $(".site-browser", site), phone = $(".site-phone", site);
     const bView = $(".site-view", browser), pView = $(".site-view", phone);
-    const C = 36, B = 6, SAFE = 54, GAP = 40, DR = 900 / 1440, PR = 390 / 844, PH = 0.92;
+    const C = 36, B = 6, SAFE = 54, GAP = 40, DR = (+$(".site-frame", bView).dataset.h || 900) / 1440, PR = 390 / 844, PH = 0.92;
     const scale = view => {
       const f = $(".site-frame", view), w = +f.dataset.w, k = view.clientWidth / w;
       // on the phone the page starts below the status bar, as in Safari, so the Dynamic Island sits clear of it

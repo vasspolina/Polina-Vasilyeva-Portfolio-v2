@@ -610,6 +610,8 @@ def flow_html(title, figs, idx, slug, r, kind, note):
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + f'<div class="flow-items">{items}</div></section>')
 
 # prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
+# desktop window height at 1440 wide, where the original screens are not 1440x900
+SITE_H = {"pratt": 811}
 SITE_TALL = {"lenka-ilic", "pratt", "furniture", "indoor-plant-care", "van-meekren", "bts-advocaten"}
 # prototypes whose phone opens on another page than the browser, so the two never show the same pictures
 SITE_PHONE = {"furniture": "sofa.html"}
@@ -650,6 +652,7 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
         extra = '<button type="button" class="pill-btn" data-page="library.html" aria-pressed="false">Design library</button>'
     src = f"{r}prototypes/{slug}/{page}"
     tall = " site-tall" if slug in SITE_TALL else ""
+    fh = f' data-h="{SITE_H[slug]}"' if slug in SITE_H and page == "index.html" else ""
     phone = f"{r}prototypes/{slug}/{SITE_PHONE[slug]}" if slug in SITE_PHONE and page == "index.html" else src
     return f"""<section class="sec site{tall}" aria-label="{esc(name)} {what}">
   <h2 class="sec-h">{esc(heading)}</h2>
@@ -660,7 +663,7 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
   <div class="site-stage">
     <div class="site-browser">
       <div class="site-chrome" aria-hidden="true"><span class="site-dots"><i></i><i></i><i></i></span><span class="site-url">{esc(name)}</span></div>
-      <div class="site-view"><div class="site-frame" data-w="1440"><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} {what}, desktop" loading="lazy"></iframe></div></div>
+      <div class="site-view"><div class="site-frame" data-w="1440"{fh}><iframe src="{src}?v={VER}" data-home="{src}" title="{esc(name)} {what}, desktop" loading="lazy"></iframe></div></div>
     </div>
     <div class="site-phone">
       <div class="site-view"><div class="site-frame" data-w="390"><iframe src="{phone}?v={VER}" data-home="{phone}" title="{esc(name)} {what}, mobile" loading="lazy"></iframe></div></div>
