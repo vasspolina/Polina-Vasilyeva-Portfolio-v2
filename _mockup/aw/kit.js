@@ -10,7 +10,14 @@ export async function tex(name,w=2048){           // vector art to texture, draw
   const m=new T.CanvasTexture(c); m.colorSpace=T.SRGBColorSpace; m.anisotropy=16; return cache[k]=m;
 }
 export function canvasTex(w,h,f,srgb){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const m=new T.CanvasTexture(c);m.wrapS=m.wrapT=T.RepeatWrapping;if(srgb)m.colorSpace=T.SRGBColorSpace;return m}
-export const card=(map,o={})=>new T.MeshPhysicalMaterial({map,color:map?'#ffffff':'#f6f5f3',roughness:.42,side:T.DoubleSide,...o});
+// slow, seeded unevenness: nothing made of board or film is ever truly flat
+export const wob=(x,y,s=1)=>.5*Math.sin(x*.9+y*.5+s*1.7)+.3*Math.sin(x*.4-y*1.3+s*2.9)+.2*Math.sin(x*2.1+y*1.1+s*4.3);
+const noise=(px,cells,seed)=>{let s=seed;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,o=new Float32Array(px*px);for(const[n,a]of cells){const G=Float32Array.from({length:n*n},rnd);for(let y=0;y<px;y++)for(let x=0;x<px;x++){const u=x/px*n,v=y/px*n,i=u|0,j=v|0,f=u-i,g=v-j,F=f*f*(3-2*f),H=g*g*(3-2*g),q=(a,b)=>G[(b%n)*n+a%n];o[y*px+x]+=a*((q(i,j)*(1-F)+q(i+1,j)*F)*(1-H)+(q(i,j+1)*(1-F)+q(i+1,j+1)*F)*H-.5)}}return o};
+const pixels=(px,f,srgb)=>canvasTex(px,px,c=>{const d=c.createImageData(px,px);for(let i=0;i<px*px;i++){const q=f(i);d.data[i*4]=q[0];d.data[i*4+1]=q[1];d.data[i*4+2]=q[2];d.data[i*4+3]=255}c.putImageData(d,0,0)},srgb);
+const relief=(px,h,k)=>pixels(px,i=>{const x=i%px,y=i/px|0,a=h[y*px+(x+1)%px]-h[i],b=h[((y+1)%px)*px+x]-h[i];return[128-a*k,128+b*k,250]});
+const rep=(t,x,y)=>{const c=t.clone();c.repeat.set(x,y);c.needsUpdate=true;return c};
+const fibre=relief(512,noise(512,[[16,.5],[64,.4],[190,.5]],7),150);   // two inches of uncoated board
+export const card=(map,o={})=>new T.MeshPhysicalMaterial({map,color:map?'#f7f6f3':'#f3f1ed',roughness:.5,normalMap:map?rep(fibre,11,5):rep(fibre,.5,.5),normalScale:new T.Vector2(.35,.35),side:T.DoubleSide,...o});
 export const poly=(map,o={})=>new T.MeshPhysicalMaterial({map,color:'#fbfbfb',roughness:.24,side:T.DoubleSide,...o});
 export function mesh(g,m){const x=new T.Mesh(g,m);return x}
 export function geo(pos,uv,idx,smooth=true){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);if(!smooth)g=g.toNonIndexed();g.computeVertexNormals();return g}
@@ -18,36 +25,40 @@ export function geo(pos,uv,idx,smooth=true){let g=new T.BufferGeometry();g.setAt
 export function sheet(nu,nv,f){const p=[],t=[],ix=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const q=f(i/nu,j/nv);p.push(q[0],q[1],q[2]);t.push(q[3]??i/nu,q[4]??j/nv)}
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;ix.push(a,b,d,a,d,c)}return geo(p,t,ix)}
 // rounded rectangle perimeter from the front left corner, running right; returns [x,z,s]
-function loop(w,d,r,n=8){const P=[];const c=[[w/2-r,d/2-r,Math.PI/2],[w/2-r,-d/2+r,0],[-w/2+r,-d/2+r,-Math.PI/2],[-w/2+r,d/2-r,-Math.PI]];
+function loop(w,d,r,n=8,seg=1){const P=[];const c=[[w/2-r,d/2-r,Math.PI/2],[w/2-r,-d/2+r,0],[-w/2+r,-d/2+r,-Math.PI/2],[-w/2+r,d/2-r,-Math.PI]];
   // front edge begins at the middle of the front left corner
   const arc=(k,a0,a1)=>{for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;P.push([c[k][0]+r*Math.cos(a),c[k][1]+r*Math.sin(a)])}};
   arc(3,Math.PI*.75,Math.PI/2);arc(0,Math.PI/2,0);arc(1,0,-Math.PI/2);arc(2,-Math.PI/2,-Math.PI);arc(3,Math.PI,Math.PI*.75);
+  if(seg>1)for(let i=P.length-1;i;i--){const a=P[i-1],b=P[i];if(Math.hypot(b[0]-a[0],b[1]-a[1])>r*2)P.splice(i,0,...Array.from({length:seg-1},(_,k)=>[a[0]+(b[0]-a[0])*(k+1)/seg,a[1]+(b[1]-a[1])*(k+1)/seg]))}
   let s=0;return P.map((p,i)=>{if(i)s+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]);return[...p,s]})}
-export function wrap(w,d,h,r=.05,bow=0){const L=loop(w,d,r),S=L.at(-1)[2],W=2*(w+d),p=[],t=[],ix=[],nv=bow?16:1,N=L.length;
-  // corner lengths are a touch shorter than the flat: map by the nearest panel so the art stays put
-  for(let j=0;j<=nv;j++)L.forEach(([x,z,s])=>{const v=j/nv,b=bow*Math.sin(v*Math.PI),kx=1-(x/(w/2))**2,kz=1-(z/(d/2))**2;p.push(x+Math.sign(x)*b*Math.max(0,kz),v*h,z+Math.sign(z)*b*Math.max(0,kx));t.push(s/S,v)});
-  for(let j=0;j<nv;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N,e=c+1;ix.push(a,b,e,a,e,c)}return geo(p,t,ix)}
+export function wrap(w,d,h,r=.05,bow=0,seed=1){const L=loop(w,d,r,8,bow?28:1),S=L.at(-1)[2],p=[],t=[],ix=[],nv=bow?40:1,N=L.length;
+  for(let j=0;j<=nv;j++)L.forEach(([x,z,s])=>{const v=j/nv,y=v*h,e=Math.sin(v*Math.PI)**.6,fx=Math.abs(Math.abs(z)-d/2)<1e-4,fz=Math.abs(Math.abs(x)-w/2)<1e-4;let X=x,Z=z;
+    if(bow&&fx){const k=1-(x/(w/2-r))**2;Z+=Math.sign(z)*bow*e*Math.max(0,k)**.7*(1+.55*wob(x,y,seed+Math.sign(z)))}
+    if(bow&&fz){const k=1-(z/(d/2-r))**2;X+=Math.sign(x)*bow*.7*e*Math.max(0,k)**.7*(1+.55*wob(z*1.4,y,seed+4+Math.sign(x)))}
+    p.push(X,y,Z);t.push(s/S,v)});
+  for(let j=0;j<nv;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N,e=c+1;ix.push(a,b,e,a,e,c)}
+  const g=geo(p,t,ix),q=g.attributes.normal;for(let j=0;j<=nv;j++){const a=j*N,b=a+N-1;for(const c of['X','Y','Z']){const m=(q['get'+c](a)+q['get'+c](b))/2;q['set'+c](a,m);q['set'+c](b,m)}}return g}
 export function plate(w,d,t=.03,r=.05){const s=new T.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.absarc(x-r,-z+r,r,-Math.PI/2,0);s.lineTo(x,z-r);s.absarc(x-r,z-r,r,0,Math.PI/2);s.lineTo(-x+r,z);s.absarc(-x+r,z-r,r,Math.PI/2,Math.PI);s.lineTo(-x,-z+r);s.absarc(-x+r,-z+r,r,Math.PI,Math.PI*1.5);
   const g=new T.ExtrudeGeometry(s,{depth:t,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2,curveSegments:8});g.rotateX(-Math.PI/2);return g}
 const tri=(...p)=>{const u=p.flatMap(()=>[0,0]);return geo(p.flatMap(v=>[v.x,v.y,v.z]),u,p.length===3?[0,1,2]:[0,1,2,0,2,3])};
 const white=card(null);
 export function carton(map,roof,o={}){             // 3.75 square, crease at 7.75, 10.5 to the sealed edge
-  const g=new T.Group(),w=3.75,h=7.75,R=2.2,m=card(map,o.mat),wm=card(null,o.mat),e=.035;
-  g.add(mesh(wrap(w,w,h,.045,.012),m));
+  const g=new T.Group(),w=3.75,h=7.75,R=2.2,m=card(map,o.mat),wm=card(null,o.mat),e=.012;
+  g.add(mesh(wrap(w,w,h,.06,.055,3),m));
   const x=w/2-e,z=w/2-e,A=V(-x,h,z),B=V(x,h,z),C=V(x,h+R,.05),D=V(-x,h+R,.05);
-  const f=geo([A,B,C,D].flatMap(v=>[v.x,v.y,v.z]),[0,0,1,0,1,1,0,1],[0,1,2,0,2,3]);
+  const nl=V(0,z,R).normalize(),f=sheet(30,24,(u,v)=>{const k=Math.sin(u*Math.PI)**.6*Math.sin(v*Math.PI)**.7*.05*(1+.5*wob(u*4,v*3,5)),q=A.clone().lerp(B,u).lerp(D.clone().lerp(C,u),v).addScaledVector(nl,k);return[q.x,q.y,q.z,u,v]});
   g.add(mesh(f,roof?card(roof,o.mat):wm)); const b=mesh(f,wm);b.rotation.y=Math.PI;g.add(b);
   for(const s of[1,-1]){const F=V(s*x,h,z),K=V(s*x,h,-z),t=V(s*x,h+R,.05),t2=V(s*x,h+R,-.05),c=V(s*(x-1.45),h+R*.93,0);
     g.add(mesh(tri(F,K,c),wm),mesh(tri(F,c,t),wm),mesh(tri(K,t2,c),wm))}
   // sealed edge: two boards pressed together
-  for(const s of[1,-1]){const q=new T.BoxGeometry(w-2*e,.55,.045,1,1,1);q.translate(0,h+R+.265,s*.026);g.add(mesh(q,wm))}
+  for(const s of[1,-1]){const q=new T.BoxGeometry(w-2*e,.55,.034,48,14,1),P=q.attributes.position;for(let i=0;i<P.count;i++){const X=P.getX(i),Y=P.getY(i)+.275;P.setZ(i,P.getZ(i)+s*(.018+(Y>.44?.012:0))+.03*(Y/.55)*Math.sin(X*1.5+.6)+.007*Math.sin(Y*48)*(Y>.1&&Y<.42?1:0))}q.computeVertexNormals();q.translate(0,h+R+.265,0);g.add(mesh(q,wm))}
   return g}
 export function box(map,w,d,h,o={}){               // straight tuck: a lid board lying on the dust flaps
-  const g=new T.Group();g.add(mesh(wrap(w,d,h,.04,.02),card(map,o.mat)));
+  const g=new T.Group();g.add(mesh(wrap(w,d,h,.055,.085,2),card(map,{...o.mat,normalScale:new T.Vector2(.35,.35)})));
   const a=mesh(plate(w-.05,d-.05,.02,.03),card(null,o.mat));a.position.y=h-.05;g.add(a);
-  const b=mesh(plate(w-.03,d-.1,.02,.03),card(null,o.mat));b.position.set(0,h-.015,.045);b.rotation.x=-.012;g.add(b);return g}
+  const b=mesh(plate(w-.03,d-.1,.02,.03),card(null,o.mat));b.position.set(0,h+.005,.04);b.rotation.set(-.016,0,.003);g.add(b);return g}
 export function brick(map,w,d,h,o={}){             // folded like a flour bag: ears turned down each side
-  const g=new T.Group(),wm=card(null,o.mat);g.add(mesh(wrap(w,d,h,.07,.035),card(map,o.mat)));
+  const g=new T.Group(),wm=card(null,o.mat);g.add(mesh(wrap(w,d,h,.09,.075,6),card(map,o.mat)));
   const a=mesh(plate(w-.05,d-.05,.02,.06),wm);a.position.y=h-.03;g.add(a);
   const f=mesh(plate(w-.04,.42,.035,.02),wm);f.position.set(0,h+.005,-.12);f.rotation.x=.02;g.add(f);
   for(const s of[1,-1]){const t=new T.Shape();const q=d/2-.1;t.moveTo(-q,0);t.lineTo(q,0);t.lineTo(.03,-q);t.lineTo(-.03,-q);t.closePath();
@@ -86,15 +97,20 @@ export function bag({w=8,h=9.5,nx=110,top=1.15,bot=.18,side=.2,P=.02,it=520,seed
   const jz=Math.round((h-top)/dy),zip=[X[id(0,jz)*3],X[id(nx,jz)*3],X[id(0,jz)*3+1]];
   return{front:make(1),back:make(-1),depth:zm,zip}}
 const bc={};
-export function pouch(front,back,o={}){const g=new T.Group(),k=JSON.stringify(o.sim||{});const b=bc[k]||(bc[k]=bag({w:8,h:9.5,P:.005,cap:.5,...o.sim}));
+export function pouch(front,back,o={}){const g=new T.Group(),k=JSON.stringify(o.sim||{});const b=bc[k]||(bc[k]=bag({w:8,h:9.5,P:.005,cap:.52,nx:150,crease:1.9,...o.sim}));
   g.add(mesh(b.front,o.m||poly(front,o.mat)),mesh(b.back,o.mb||o.m||poly(back||null,o.mat)));
   if(!o.nozip)for(const s of[-.05,.05]){const c=new T.CapsuleGeometry(.028,b.zip[1]-b.zip[0]-.1,4,8);c.rotateZ(Math.PI/2);const q=mesh(c,o.zm||poly(null,o.mat));q.position.set(0,b.zip[2]+.16+s,0);g.add(q)}
   g.userData=b;return g}
 // ---------- tray ----------
+let gl;const fibreglass=()=>{if(gl)return gl;const n=1024,a=noise(n,[[24,.35],[90,.45],[260,.7]],5),b=noise(n,[[5,.6],[30,.4]],9);
+  const map=pixels(n,i=>{const k=1+a[i]*.34+b[i]*.12;return[196*k,20*k,14*k]},1);
+  const rough=canvasTex(n,n,(c)=>{const d=c.createImageData(n,n);for(let i=0;i<n*n;i++){const v=92+b[i]*70+a[i]*24;d.data.set([v,v,v,255],i*4)}c.putImageData(d,0,0);let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){c.strokeStyle=`rgba(190,190,190,${.1+r()*.3})`;c.lineWidth=.6+r()*1.1;const x=r()*n,y=r()*n,q=r()*6.3,l=30+r()*230;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(q)*l/2+r()*16,y+Math.sin(q)*l/2+r()*16,x+Math.cos(q)*l,y+Math.sin(q)*l);c.stroke()}});
+  for(const t of[map,rough])t.repeat.set(.12,.12);const nm=relief(512,noise(512,[[40,.5],[128,.5]],13),70);nm.repeat.set(.5,.5);
+  return gl={map,color:'#ffffff',roughnessMap:rough,roughness:1,normalMap:nm,normalScale:new T.Vector2(.25,.25)}};
 export function tray(w,d,h=1.15,o={}){const g=new T.Group(),L=[[-.62,0,.45],[-.05,h-.05,.8],[0,h,.85],[-.05,h+.06,.8],[-.13,h+.04,.75],[-.2,h-.04,.7],[-.74,.16,.4],[-.9,.1,.35],[-1.4,.09,.3]];
-  const R=L.map(([i,y,r])=>loop(w+2*i,d+2*i,r,10).map(p=>[p[0],y,p[1]])),N=R[0].length,p=[],t=[],ix=[];R.forEach(r=>r.forEach(q=>{p.push(...q);t.push(0,0)}));
+  const R=L.map(([i,y,r])=>loop(w+2*i,d+2*i,r,10).map(p=>[p[0],y,p[1]])),N=R[0].length,p=[],t=[],ix=[];R.forEach(r=>r.forEach(q=>{p.push(...q);t.push(q[0],q[2]+q[1])}));
   for(let j=0;j<R.length-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N,e=c+1;ix.push(a,b,e,a,e,c)}
-  const m=new T.MeshPhysicalMaterial({color:RED,roughness:.24,side:T.DoubleSide,...o});g.add(mesh(geo(p,t,ix),m));
+  const m=new T.MeshPhysicalMaterial({...fibreglass(),side:T.DoubleSide,...o});g.add(mesh(geo(p,t,ix),m));
   const f=mesh(plate(w-2.78,d-2.78,.02,.3),m);f.position.y=.068;g.add(f);g.userData.floor=.1;return g}
 export function stand(){const c=new T.CatmullRomCurve3([V(-1.1,0,0),V(-1.1,.8,0),V(-1.02,.95,0),V(-.9,1,0),V(.9,1,0),V(1.02,.95,0),V(1.1,.8,0),V(1.1,0,0)],false,'catmullrom',.1);return mesh(new T.TubeGeometry(c,120,.045,10),new T.MeshPhysicalMaterial({color:'#d8d8d8',metalness:1,roughness:.18}))}
 // ---------- cloth ----------
@@ -103,8 +119,8 @@ export const cloth=(color,o={})=>new T.MeshPhysicalMaterial({color,roughness:.92
 // ---------- light ----------
 export function env(list,base=.5,floor=.35){const w=1024,h=512,d=new Float32Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const az=(.75-x/w)*360,el=90-(y+.5)/h*180;let v=el>0?base:floor;for(const[a,e,aw,eh,I]of list){const da=Math.abs((((az-a)%360+540)%360)-180)/aw,de=Math.abs(el-e)/eh;const s=Math.max(da,de);if(s<1)v+=I*Math.min(1,(1-s)*5)}const k=((h-1-y)*w+x)*4;d[k]=v;d[k+1]=v*.995;d[k+2]=v*.985;d[k+3]=1}
   const t=new T.DataTexture(d,w,h,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.wrapS=T.RepeatWrapping;t.needsUpdate=true;return t}
-export function room(floor='#f2f2f0',wall='#8fb4e0',z=-14,map=null,y=0){const g=new T.Group(),f=mesh(new T.PlaneGeometry(160,120),new T.MeshPhysicalMaterial({color:floor,roughness:.5}));f.rotation.x=-Math.PI/2;f.position.set(0,y,z+60);g.add(f);
-  const W=mesh(new T.PlaneGeometry(60,40),new T.MeshStandardMaterial({color:map?'#fff':wall,map,roughness:.9}));W.position.set(0,20+y,z);g.add(W);return g}
+export function room(floor='#f2f2f0',wall='#8fb4e0',z=-14,map=null,y=0){const g=new T.Group(),f=mesh(new T.PlaneGeometry(160,120),new T.MeshPhysicalMaterial({color:floor,roughness:.46,normalMap:rep(fibre,30,22),normalScale:new T.Vector2(.25,.25)}));f.rotation.x=-Math.PI/2;f.position.set(0,y,z+60);g.add(f);
+  const W=mesh(new T.PlaneGeometry(60,40),new T.MeshStandardMaterial({color:map?'#fff':wall,map,roughness:.9,normalMap:rep(fibre,16,11),normalScale:new T.Vector2(.5,.5)}));W.position.set(0,20+y,z);g.add(W);return g}
 export function cyc(color,z=-16,o={}){const r=8;return mesh(sheet(2,60,(u,v)=>{const x=(u-.5)*200,L=100,a=r*Math.PI/2,s=v*(L+a+60);let y,zz;if(s<L){y=0;zz=z+r+L-s}else if(s<L+a){const t=(s-L)/r;zz=z+r-r*Math.sin(t);y=r-r*Math.cos(t)}else{zz=z;y=r+s-L-a}return[x,y,zz]}),new T.MeshStandardMaterial({color,roughness:.75,side:T.DoubleSide,...o}))}
 export const put=(o,x,y,z,ry=0,rx=0,rz=0)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz,'YXZ');return o};
 // ---------- bags for the first routes, garments, tags ----------

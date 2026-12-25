@@ -4,7 +4,7 @@
 @font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-.aw-book { --red: #e0271d; --blue: #0150b4; --shelf: #9dbfe6; --in: clamp(16px, 2.6vw, 38px); --r: 4px; background: #fff; color: var(--blue); border-radius: var(--r); overflow: clip;
+.aw-book { --red: #e0271d; --blue: #0150b4; --in: clamp(16px, 2.6vw, 38px); --r: 4px; background: #fff; color: var(--blue); border-radius: var(--r); overflow: clip;
   font: 500 17px/1.34 "AWG", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
 :where(.aw-book) :where(h3, p, ol, figure) { margin: 0; padding: 0; font-size: inherit; list-style: none; }
 :where(.aw-book) button { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
@@ -51,11 +51,12 @@
 .aw-list { display: grid; justify-items: start; }
 .aw-list button { padding: 7px 0; font-weight: 700; transition: opacity .25s; }
 .aw-list:has(:hover, [aria-pressed="true"]) button:not([aria-pressed="true"], :hover) { opacity: .36; }
-.aw-stage { background: var(--shelf); border-radius: var(--r); padding: 5% 4%; }
-.aw-pack { position: relative; width: min(100%, 620px); margin: 0 auto; filter: drop-shadow(0 1px 1px rgba(0, 30, 80, .16)) drop-shadow(0 16px 18px rgba(0, 30, 80, .16)); }
+.aw-stage { background: #fff; padding: 5% 4%; }
+.aw-pack { position: relative; width: min(100%, 620px); margin: 0 auto; translate: 0 var(--mid);   /* packs share one scale and baseline in the art: --mid lifts each to the middle */
+  filter: drop-shadow(0 0 1px rgba(20, 24, 34, .3)) drop-shadow(0 2px 3px rgba(20, 24, 34, .1)) drop-shadow(0 18px 22px rgba(20, 24, 34, .13)); }
 .aw-book .aw-pack [class^="aw-s"] { position: absolute; width: 12%; left: var(--x); top: var(--y); transform: rotate(-5deg); }
 .aw-book .aw-pack .aw-s2 { transform: translateY(115%) rotate(3deg); }
-[data-f="carton"] { --x: 56.5%; --y: 11%; } [data-f="brick"] { --x: 65.5%; --y: 64%; } [data-f="box"] { --x: 81%; --y: 43%; } [data-f="pouch"] { --x: 78%; --y: 29%; }
+[data-f="carton"] { --mid: -.6%; --x: 56.5%; --y: 11%; } [data-f="brick"] { --mid: -18.6%; --x: 65.5%; --y: 64%; } [data-f="box"] { --mid: -3.9%; --x: 81%; --y: 43%; } [data-f="pouch"] { --mid: -5%; --x: 78%; --y: 29%; }
 .aw-opts { display: grid; gap: 10px; justify-items: start; }
 .aw-opts > div { display: flex; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; }
 .aw-opts button { width: 104px; transition: opacity .25s; } .aw-opts button:not([aria-pressed="true"], :hover) { opacity: .36; }

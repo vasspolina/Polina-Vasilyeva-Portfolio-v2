@@ -1,4 +1,4 @@
 <!doctype html><body style="margin:0;background:#222"><iframe id=f style="width:100vw;height:95vh;border:0"></iframe><script>
 const q=new URLSearchParams(location.search),L=q.get('l').split(','),w=ms=>new Promise(r=>setTimeout(r,ms));window.log=[];
-(async()=>{for(const s of L){f.src='scene.html?s='+s+'&n='+(q.get('n')||60)+'&k='+(q.get('k')||.4)+'&o='+(q.get('p')||'')+s;await w(1500);let st;const t=Date.now();while(Date.now()-t<600000){st=f.contentWindow.state||'';if(/^(done|ERR)/.test(st))break;await w(400)}f.src='about:blank';await w(600);log.push(s+': '+st.slice(0,300))}window.fin=1;document.title='fin'})()
+(async()=>{for(const x of L){const[s,m]=x.split(':');f.src='scene.html?s='+s+(m?'&'+m:'')+'&n='+(q.get('n')||60)+'&k='+(q.get('k')||.4)+'&o='+(q.get('p')||'')+s+(m?'-'+m:'');await w(1500);let st;const t=Date.now();while(Date.now()-t<600000){st=f.contentWindow.state||'';if(/^(done|ERR)/.test(st))break;await w(400)}f.src='about:blank';await w(600);log.push(s+': '+st.slice(0,300))}window.fin=1;document.title='fin'})()
 </script>
