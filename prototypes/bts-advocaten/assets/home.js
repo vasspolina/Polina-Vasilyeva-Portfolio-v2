@@ -1,4 +1,4 @@
-/* Home, normal scroll. The wordmark opens in the lockup of the third sketch round, then switches once to the final one. */
+/* Home, normal scroll. The front page opens once: B T S unfolds to the full name (mark.js). */
 (() => {
   const root = document.documentElement, front = document.querySelector(".front"), word = front.querySelector(".front-w");
   const head = () => document.querySelector(".mobile-bar").getBoundingClientRect().bottom || document.querySelector(".site-header").offsetHeight;
@@ -7,9 +7,12 @@
 
   const inside = document.referrer.startsWith(new URL(".", location.href).href);   // coming back from another page of the site
   if (inside || location.hash || scrollY > 5 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  word.dataset.as = "sketch";
+  word.style.visibility = "hidden";
   document.fonts.ready.then(() => {
-    const see = new IntersectionObserver(([e]) => { if (e.isIntersecting) { see.disconnect(); setTimeout(() => { delete word.dataset.as; }, 1100); } }, { threshold: .6 });
-    see.observe(word);
+    try {
+      const m = BTSMark(word, front, "open");
+      const see = new IntersectionObserver(([e]) => { if (e.isIntersecting) { see.disconnect(); m.play(); setTimeout(() => { m.pause(); m.seek(99); }, 6000); } }, { threshold: .5 });
+      see.observe(front);
+    } finally { word.style.visibility = ""; }
   });
 })();

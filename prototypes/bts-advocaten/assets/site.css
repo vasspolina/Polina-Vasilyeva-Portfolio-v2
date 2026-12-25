@@ -169,19 +169,11 @@ a { color: inherit; }
 }
 
 /* ---------- Front page: the wordmark, large (Figma "Front page", 120px at 1920) ---------- */
-.front { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--fr) * .42); }
+.front { position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .front-w { margin: 0; font-weight: 400; font-size: var(--fr); line-height: 1; display: grid; justify-content: center; grid-template-columns: auto auto; column-gap: .26em; white-space: nowrap; }
 .front-w .w-b, .front-w .w-a { grid-column: 1 / -1; justify-self: center; }
 .front-w .w-t { justify-self: end; }
 .front-w .w-a { font-family: "PP Eiko", Georgia, serif; color: var(--red); line-height: .95; }
-/* the lockup of the third sketch round: advocaten in lower case beside TER, STEEG below */
-.front-w[data-as="sketch"] { grid-template-columns: auto auto; }
-.front-w[data-as="sketch"] .w-b { justify-self: start; grid-row: 1; }
-.front-w[data-as="sketch"] .w-t { justify-self: start; grid-area: 2 / 1; }
-.front-w[data-as="sketch"] .w-a { justify-self: start; grid-area: 2 / 2; text-transform: lowercase; }
-.front-w[data-as="sketch"] .w-s { justify-self: start; grid-area: 3 / 1 / auto / -1; }
-.front-go { font-size: var(--small); color: var(--wine); text-decoration: none; padding: 10px; }
-.front-go span { margin-left: 1.6em; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 
 /* Home: the header scrolls away with the front page, then stays at the top with the small logo. */
@@ -191,5 +183,4 @@ a { color: inherit; }
 @media (max-width: 760px) {
   .home .site-header { display: block; height: auto; padding: 0; }
   .home .mobile-bar { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  #begin { scroll-margin-top: 110px; }
 }
