@@ -1,0 +1,58 @@
+:root { --out: cubic-bezier(.16, 1, .3, 1); --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --pad: clamp(16px, 2.2vw, 32px); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: #111; font: 500 clamp(17px, 1.4vw, 20px)/1.25 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible, .row:focus-visible { outline: 3px solid #2D57C4; outline-offset: 3px; }
+svg text { font-family: var(--sans); }
+
+/* top: the mark shows once the big one has left */
+.top { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; padding: calc(var(--pad) * .7) var(--pad); pointer-events: none; }
+.top a { pointer-events: auto; }
+.top-mark img { display: block; width: clamp(84px, 8vw, 118px); height: auto; }
+.top-mark { opacity: 0; visibility: hidden; } .is-past .top-mark { opacity: 1; visibility: visible; }
+.is-about .top, .is-about .top .top-mark { visibility: hidden; }
+.top nav { display: flex; gap: 1.2em; } .top nav a { padding: 4px 0; } .top nav a:hover { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+
+/* intro: the forms of the issue overprint each other behind the mark */
+.intro { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; isolation: isolate; }
+.patch { position: absolute; inset: 0; z-index: 0; }
+.patch svg { position: absolute; overflow: visible; mix-blend-mode: multiply; cursor: grab; touch-action: pan-y; pointer-events: none; transform: translate(var(--x, 0), var(--y, 0)); }
+.patch path { pointer-events: auto; } .patch .is-held { cursor: grabbing; }
+.patch g { transform-origin: center; transform-box: fill-box; animation: land .7s var(--out) both; animation-delay: calc(var(--i) * 110ms + 100ms); }
+@keyframes land { from { transform: scale(.2); opacity: 1; } }
+.intro h1 { position: absolute; z-index: 2; inset: 0; margin: 0; display: grid; place-content: center; justify-items: center; pointer-events: none; }
+.intro h1 img { width: min(74vw, 128vh); height: auto; display: block; }
+.intro h1 span { position: absolute; left: var(--pad); top: calc(var(--pad) * .7 + 4px); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.25; font-weight: 500; }
+.down { position: absolute; z-index: 3; left: 50%; bottom: 22px; width: 36px; margin-left: -18px; padding: 6px 0; } .down svg { display: block; width: 36px; }
+
+/* vegetables: one long row, moved by hand */
+.veg { padding: 0; }
+.row { display: flex; align-items: flex-end; gap: clamp(28px, 6vw, 110px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 11vh max(var(--pad), 12vw) 5vh; min-height: 100vh; min-height: 100svh; scrollbar-width: none; }
+.row::-webkit-scrollbar { display: none; }
+.item { flex: none; scroll-snap-align: center; margin: 0; display: grid; justify-items: center; gap: 26px; align-self: stretch; grid-template-rows: 1fr auto; align-items: center; }
+.item button { all: unset; cursor: zoom-in; display: block; } .item button:focus-visible { outline: 3px solid #2D57C4; outline-offset: 6px; }
+.item svg, .big svg, .about-list svg { display: block; overflow: visible; }
+.item svg { height: var(--h); width: auto; }
+.item figcaption { text-align: center; min-height: 2.5em; } .item figcaption span { display: block; }
+
+/* about, with the table of content inside its bottle */
+.about { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: start; padding: 12vh var(--pad) 10vh; }
+.about-text { font-size: clamp(24px, 2.7vw, 42px); line-height: 1.08; letter-spacing: -.025em; max-width: 17em; }
+.about h2 { font: inherit; margin: 0 0 1em; } .about p { margin: 0 0 1em; text-wrap: pretty; }
+.about-list svg { width: 100%; max-width: 820px; margin-left: auto; height: auto; }
+
+/* one vegetable, large enough to read */
+.big { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; background: #fff; color: inherit; overflow: auto; }
+.big::backdrop { background: #fff; }
+.big-in { min-height: 100%; display: grid; place-items: center; padding: 72px var(--pad) 48px; } .big-in svg { width: min(100%, var(--w)); height: auto; }
+.shut { position: fixed; z-index: 2; top: calc(var(--pad) * .7); right: var(--pad); border: 0; background: none; font: inherit; color: inherit; padding: 4px 0; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .patch svg { max-width: none; }
+  .intro h1 img { width: 92vw; } .intro h1 span { max-width: 8.5em; }
+  .row { padding-inline: 8vw; gap: 14vw; } .item svg { height: auto; width: auto; max-height: var(--h); max-width: 84vw; }
+  .about { grid-template-columns: 1fr; gap: 12vw; } .about-list svg { margin: 0; }
+  .big-in { place-items: start; } .big-in svg { width: max(100%, var(--m)); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .patch g { animation: none; } }
