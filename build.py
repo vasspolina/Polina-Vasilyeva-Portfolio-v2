@@ -329,7 +329,8 @@ SECTIONS = {
     "wsj": [("Subscription offers", [0, 1, 2, 3, 6, 7, 9, 10, 15]), ("Podcasts and email", [4, 5, 8, 11, 12, 13, 14])],
     "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", R(2, 5)),
                    ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
-    "clinique": [("Product", R(0, 2)), ("Online store", [3, 4]), ("Campaign", R(5, 7))],
+    # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
+    "clinique": [("Website", "site"), ("Campaign", R(0, 3))],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");
     # the design library is its own live section (the prototype's library.html), not slides
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "live", "library.html"),
@@ -372,6 +373,7 @@ DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "
         "furniture": set(R(0, 36)),
         "compass": set(R(2, 5)),
         # the opening title repeats the first minute of the CoLab motion piece
+        "clinique": set(R(4, 7)),
         "haworth": {19} | set(R(21, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
