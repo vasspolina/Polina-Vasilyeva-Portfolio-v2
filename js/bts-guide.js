@@ -18,9 +18,10 @@
 
   // each paragraph once, when it comes into view; pointing at a serif word selects it again
   if (!still) $$(".bg-read > div").forEach(box => {
-    const words = $$(".bg-e", box), sel = document.createElement("span"); let timer;
+    const words = $$(".bg-e", box), sel = document.createElement("span"); let timer, cur;
     sel.className = "bg-sel"; sel.setAttribute("aria-hidden", "true"); sel.innerHTML = "<i></i><i></i><i></i><i></i>"; box.append(sel);
     const pick = w => {
+      cur = w;
       const a = w.getBoundingClientRect(), b = box.getBoundingClientRect(), hidden = sel.style.opacity !== "1";
       if (hidden) sel.style.transition = "opacity .3s";
       sel.style.width = a.width + 12 + "px"; sel.style.height = a.height + "px"; sel.style.transform = `translate(${a.left - b.left - 6}px,${a.top - b.top}px)`;
@@ -30,6 +31,12 @@
     const step = i => { if (i < words.length) { pick(words[i]); timer = setTimeout(step, 1500, i + 1); } else sel.style.opacity = "0"; };
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); timer = setTimeout(step, 300, 0); } }, { threshold: .6 });
     io.observe(box);
+    new ResizeObserver(() => {   // the lines break differently: stay on the word, or fold away
+      if (!cur) return;
+      const shown = sel.style.opacity === "1"; sel.style.transition = "none";
+      if (shown) pick(cur); else { sel.style.width = "0"; sel.style.transform = ""; }
+      sel.offsetWidth; sel.style.transition = "";
+    }).observe(box);
     words.forEach(w => {
       w.addEventListener("pointerenter", () => { clearTimeout(timer); pick(w); });
       w.addEventListener("pointerleave", () => { timer = setTimeout(() => { sel.style.opacity = "0"; }, 500); });
