@@ -34,9 +34,11 @@ WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised i
         ("scoop-black", "Black scoop neck bra top with alexanderwang across the hem")]
 
 # The Whenever. Wherever. posters, shown here instead of in the campaigns below.
-POSTERS = [("b029-1", 1272, 1609, "Bodywear poster: a woman in a towel turban and white bodywear carries a tray with a cookie shaped like the letter a", "“Whenever. Wherever.”, SM and OOH campaign"),
-           ("b029-2", 1272, 1609, "Bodywear poster: a woman in white bodywear does the splits on a round rug with a red vacuum cleaner", ""),
-           ("b030", 1346, 1683, "Bodywear poster: a woman in black bodywear lies on a striped deckchair holding a broken mirror", "Everyday activities, a cheeky twist")]
+POSTERS = [("cookie", 2048, 2560, "Bodywear poster: a woman in a towel turban and white bodywear carries a tray with a cookie shaped like the letter a", "“Whenever. Wherever.”, SM and OOH campaign"),
+           ("workout", 2048, 2560, "Bodywear poster: a woman in white bodywear lies on the floor with one leg raised", ""),
+           ("deckchair", 2048, 2560, "Bodywear poster: a woman in black bodywear lies on a striped deckchair holding a broken mirror", "Everyday activities, a cheeky twist"),
+           ("topiary", 980, 1225, "Bodywear poster: a man in black bodywear trims a hedge shaped like the letter a", ""),
+           ("pink", 2400, 3000, "Bodywear poster: a woman in pink bodywear leans back on a clear block", "")]
 
 VER = ""
 def span(s): return f"<span>{s}</span>"
@@ -67,7 +69,7 @@ def html(r, ver):
     tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
     wear = "".join(shot(r, f"wear-{n}", 2000, 2000, a, "(max-width: 900px) 46vw, 30vw", ver) for n, a in WEAR)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
-    posters = "".join(f'<figure><img src="{r}{D}{n}-1200.webp" srcset="{r}{D}{n}-600.webp 600w, {r}{D}{n}-1200.webp 1200w, {r}{D}{n}-{w}.webp {w}w" sizes="(max-width: 900px) 78vw, 31vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">{c and f"<figcaption>{c}</figcaption>"}</figure>' for n, w, h, a, c in POSTERS)
+    posters = "".join(f'<figure><img src="{r}{D}guide/poster-{n}-{min(w, 1200)}.webp?v={VER}" srcset="' + ", ".join(f"{r}{D}guide/poster-{n}-{x}.webp?v={VER} {x}w" for x in sorted({700, min(w, 1200), w})) + f'" sizes="(max-width: 900px) 76vw, 29vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">{c and f"<figcaption>{c}</figcaption>"}</figure>' for n, w, h, a, c in POSTERS)
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
 <div class="aw-book">
