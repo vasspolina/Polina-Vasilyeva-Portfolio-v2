@@ -46,6 +46,8 @@
   const size = { issue: 76, gourd: 76, cookbook: 74, cookies: 78, kafka: 40, "bd-09": 58, cabbage: 56, horoscope: 70, cucumber: 54, garlic: 52, potato: 70 };
   $(".row").innerHTML = V.filter(v => v.id !== "contents").map(v => `<figure class="item" style="--h:${size[v.id]}vh"><button type="button" data-id="${v.id}" aria-haspopup="dialog">${draw(v)}</button><figcaption><span>${esc(v.cap)}</span>${v.by ? `<span>${esc(v.by === "Polina and Jacob" ? v.by : "by " + v.by)}</span>` : ""}</figcaption></figure>`).join("");
   $("#contents").innerHTML = draw(by.contents);
+  // on a phone the drawing is cut to its own edge, so the margin is the same 16px for all
+  if (matchMedia("(max-width: 760px)").matches) document.querySelectorAll(".item svg").forEach(s => { const b = s.getBBox(); s.setAttribute("viewBox", `${b.x} ${b.y} ${b.width} ${b.height}`); s.setAttribute("width", b.width); s.setAttribute("height", b.height); });
 
   // Opened large
   const big = $(".big");

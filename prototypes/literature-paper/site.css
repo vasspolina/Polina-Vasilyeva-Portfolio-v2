@@ -51,7 +51,11 @@ svg text { font-family: var(--sans); }
 @media (max-width: 760px) {
   .patch svg { max-width: none; }
   .intro h1 img { width: 92vw; } .intro h1 span { max-width: 8.5em; }
-  .row { padding-inline: 8vw; gap: 14vw; } .item svg { height: auto; width: auto; max-height: var(--h); max-width: 84vw; }
+  /* one vegetable fills the phone, 16px from each edge, its name right under it */
+  .row { padding: 64px 16px 24px; gap: 32px; scroll-snap-type: x mandatory; }
+  .item { width: calc(100vw - 32px); grid-template-rows: auto auto; align-content: center; justify-items: stretch; gap: 20px; }
+  .item svg { width: 100%; height: auto; max-height: calc(100vh - 200px); max-height: calc(100svh - 200px); }
+  .item figcaption { font-size: 26px; line-height: 1.08; letter-spacing: -.025em; min-height: 0; text-wrap: balance; }
   .about { grid-template-columns: 1fr; gap: 12vw; } .about-list svg { margin: 0; }
   .big-in { place-items: start; } .big-in svg { width: max(100%, var(--m)); }
 }
