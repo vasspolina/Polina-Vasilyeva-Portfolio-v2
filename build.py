@@ -19,6 +19,7 @@ import indoor_guide  # the interactive brand book on the Indoor Plant Care page
 import florida_guide  # the concept deck, live, on the Florida Blue page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
 import verizon_retail  # the retail design system board on the same page
+import verizon_store  # the retail presentations, live, on the same page
 import verizon_ultra  # the Ultra campaign guidelines on the same page
 import haworth_brief  # the short native guidelines section on the Haworth page
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
@@ -319,15 +320,15 @@ write("resume.html", head(f"Resume, {D.NAME}", "") + header("", "resume") +
 # stack ("scroll"), a row of pieces side by side ("row"), or a live website prototype ("site").
 # Indices point into the project's figs; any fig no section names lands in a closing "More" deck.
 def R(a, b): return list(range(a, b + 1))
-# Verizon's retail presentations (the SEM system, then the strategy and future-state deck) play as one slideshow.
-VZ_RETAIL_DECK = [x for x in R(40, 55) if x not in (42, 45, 46, 47, 48)] + [x for x in R(69, 94) if x not in (88, 91)]
+# Verizon's retail presentations (figs 40 to 55 and 69 to 94) are rebuilt live in verizon_store.py.
+VZ_RETAIL_DECK = R(40, 55) + R(69, 94)
 SECTIONS = {
-    "verizon": [("Digital", [2, 7, 34, 88, 91]), ("Retail banners and pricing", R(3, 6) + [95] + R(8, 12) + [60, 65, 67, 13, 14]),
+    "verizon": [("Digital", [2, 7, 34]), ("Retail banners and pricing", R(3, 6) + [95] + R(8, 12) + [60, 65, 67, 13, 14]),
                 ("The checkmark", [0]),
                 # the guideline slides (figs 15 to 38) are rebuilt live in verizon_guide.py
                 ("Design guidelines", "vguide"),
                 # the six-theme board (fig 39) is rebuilt live in verizon_retail.py
-                ("Retail Design System", "rguide"), ("Retail SEM, strategy and future state", VZ_RETAIL_DECK),
+                ("Retail Design System", "rguide"), ("Retail SEM, strategy and future state", "vstore"),
                 ("Verizon Ultra campaign guidelines", "uguide"),
                 ("The Ultra campaign in store", R(56, 59), "deck",
                  "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible "
@@ -384,7 +385,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"florida-blue": set(R(0, 16)), "verizon": {1, 39, 42, 45, 46, 47, 48, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
+DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
         "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 26)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 21 to 26: the posters in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
@@ -433,15 +434,14 @@ def media_tag(f, r, n, sizes):
             f'alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">')
 
 # Runs of pieces shown as one slideshow frame inside the stacked layout, by figure index.
-SHOWS = {"verizon": [VZ_RETAIL_DECK],
-         "alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17, 20]],
+SHOWS = {"alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17, 20]],
          # Haworth's research slides from the strategy deck click through as one deck
          "haworth": [[16, 17, 18]]}
 # Slideshows with no ground: the picture alone, a progress line, then caption and counter pill
 # (the click-through of the product design portfolio).
 PLAINSHOW = {("clinique", 1)}
 # Slideshows that also step forward on their own, slowly, while on screen.
-AUTOSHOW = {"verizon"}
+AUTOSHOW = set()
 # Pieces whose frame is white with no shadow (the piece already sits on white).
 WHITE = {("alexander-wang", 0), ("alexander-wang", 1), ("alexander-wang", 2),
          # the Hall of Fame invitation, cut off its slide and set on white
@@ -789,7 +789,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "uguide", "fguide", "fwork", "iguide", "mguide", "bguide", "cguide", "ident", "wguide", "sguide", "qguide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "fwork", "iguide", "mguide", "bguide", "cguide", "ident", "wguide", "sguide", "qguide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -810,6 +810,8 @@ for i, p in enumerate(P):
             out.append(verizon_guide.html(r, VER)); continue
         if idx == "rguide":
             out.append(verizon_retail.html(r, VER)); continue
+        if idx == "vstore":
+            out.append(verizon_store.html(r, VER)); continue
         if idx == "uguide":
             out.append(verizon_ultra.html(r, VER)); continue
         if kind == "chlib":
