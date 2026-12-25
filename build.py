@@ -331,7 +331,7 @@ SECTIONS = {
     "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", R(2, 5)),
                    ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
     # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
-    "clinique": [("Website", "site"), ("Brand guidelines, interactive", "guide")],
+    "clinique": [("Website", "site"), ("Campaign", R(0, 2)), ("Brand guidelines, interactive", "guide")],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");
     # the design library is its own live section (the prototype's library.html), not slides
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "live", "library.html"),
@@ -374,7 +374,7 @@ DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "
         "furniture": set(R(0, 36)),
         "compass": set(R(2, 5)),
         # the opening title repeats the first minute of the CoLab motion piece
-        "clinique": set(R(0, 7)),  # the campaign figs are small screenshots; the guidelines redraw them sharp
+        "clinique": set(R(3, 7)),  # the store screens are the live prototype; figs 0 to 2 are the campaign carousel
         "haworth": {19} | set(R(21, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
@@ -414,7 +414,11 @@ def media_tag(f, r, n, sizes):
 SHOWS = {"verizon": [VZ_RETAIL_DECK],
          "alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17, 20]],
          # Haworth's research slides from the strategy deck click through as one deck
-         "haworth": [[16, 17, 18]]}
+         "haworth": [[16, 17, 18]],
+         "clinique": [[0, 1, 2]]}
+# Slideshows with no ground: the picture alone, a progress line, then caption and counter pill
+# (the click-through of the product design portfolio).
+PLAINSHOW = {("clinique", 0)}
 # Slideshows that also step forward on their own, slowly, while on screen.
 AUTOSHOW = {"verizon"}
 # Pieces whose frame is white with no shadow (the piece already sits on white).
@@ -513,6 +517,18 @@ def show_html(items, r, slug=""):
         slides.append((len(row), cap, inner))
     html = "".join(f'<figure class="show-slide show-{c}{" is-on" if n == 0 else ""}" data-cap="{esc(cap)}">{inner}</figure>'
                    for n, (c, cap, inner) in enumerate(slides))
+    if (slug, items[0][1]) in PLAINSHOW:
+        arrow = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="{}"/></svg>'
+        f = items[0][0]
+        return (f'<div class="stack-row stack-full"><div class="stack-item show is-plain" role="group" aria-label="Campaign images" aria-roledescription="carousel" style="--ar:{f["w"]}/{f["h"]};--on:{1 / len(slides):.4f}">'
+                f'<div class="show-frame">{html}'
+                '<button type="button" class="hit hit-prev" tabindex="-1" aria-hidden="true"></button>'
+                '<button type="button" class="hit hit-next" tabindex="-1" aria-hidden="true"></button></div>'
+                '<div class="show-line" aria-hidden="true"><i></i></div>'
+                f'<div class="show-bar"><span class="show-cap" aria-live="polite">{esc(slides[0][1])}</span>'
+                f'<span class="show-pill"><button type="button" class="show-prev" aria-label="Previous image">{arrow.format("M13.5 8h-11M7 3.5 2.5 8 7 12.5")}</button>'
+                f'<span class="show-n">1/{len(slides)}</span>'
+                f'<button type="button" class="show-next" aria-label="Next image">{arrow.format("M2.5 8h11M9 3.5 13.5 8 9 12.5")}</button></span></div></div></div>')
     return (f'<div class="stack-row stack-full"><div class="stack-item show"{" data-auto" if slug in AUTOSHOW else ""} aria-roledescription="carousel">'
             f'<div class="stack-frame show-frame{" is-white" if (slug, items[0][1]) in WHITESHOW else ""}">{html}'
             '<button type="button" class="hit hit-prev" aria-label="Previous image"></button>'

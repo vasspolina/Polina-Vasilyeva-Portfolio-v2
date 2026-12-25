@@ -7,7 +7,7 @@ Interaction: js/aw-guide.js. The section is complete without it.
     import aw_guide; aw_guide.html("../", VER)
 """
 D = "assets/alexander-wang/"
-COLORS = ["#E0271D", "#0150B4", "#FFFFFF", "#9DBFE6"]
+COLORS = (("Red", "#E0271D"), ("Blue", "#0150B4"), ("White", "#FFFFFF"))
 # Names and sizes from the packaging brief.
 FORMATS = [("carton", "1/2 Gallon Milk Carton", "Underwear Pack", "Crease to base 7 3/4 in, width all sides 3 3/4 in", "White milk carton printed Micro Ribbed Classic Briefs, with a red corner flash on the roof"),
            ("box", "Cereal Box", "Shirt Pack", "Crease to base 9 3/4 in, face 8 1/4 in, side 2 11/16 in", "White cereal box printed Micro Ribbed Short Sleeve Crewnecks"),
@@ -39,13 +39,16 @@ def html(r, ver):
         ("white", "lockup", "alexanderwang bodywear logo, red over blue"), ("red", "amark-white", "The letter a over bodywear, white on red"),
         ("blue", "lockup-white", "alexanderwang bodywear logo, white on blue"), ("black", "lockup-white", "alexanderwang bodywear logo, white on black"),
         ("plain", "bodywear", "The word bodywear on its own, red"), ("wall", "wall", "The logo repeated on a diagonal over white")))
-    cols = "".join(f'<button type="button" class="aw-c" style="--c:{h}" data-hex="{h}" aria-label="Copy {h}"><i></i><span>{h}</span></button>' for h in COLORS)
+    cols = "".join(f'<button type="button" class="aw-c" style="--c:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><i></i><b>{n}</b><span>{h}</span></button>' for n, h in COLORS)
     weights = "".join(f'<button type="button" data-w="{w}" aria-pressed="{"true" if w == 700 else "false"}" style="font-weight:{w}">{n}</button>' for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
     slog = "".join(svg(r, f"slogan-{i + 1}", t) for i, t in enumerate(("New Classics to Live In", "All Day Every Day!", "Treat Your Body Right!")))
     forms = "".join(f'<figure>{shot(r, n, 1440, 1800, a, "(max-width: 900px) 78vw, 34vw", ver)}<figcaption><b>{t}</b>{u and span(u)}{s and span(s)}</figcaption></figure>' for n, t, u, s, a in FORMATS)
     picks = "".join(f'<button type="button" data-p="{n.replace(" ", "-")}" data-f="{f}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (n, t, f) in enumerate(PACKS))
     stick = lambda k, l: "".join(f'<button type="button" data-{k}="{n}" aria-pressed="{"true" if i == 0 else "false"}">{svg(r, "st-" + n, "Sticker: " + n)}</button>' for i, n in enumerate(l))
     films = "".join(f'<img src="{r}{D}{n}-600.webp" srcset="{r}{D}{n}-600.webp 600w, {r}{D}{n}-{w}.webp {w}w" sizes="(max-width: 900px) 70vw, 30vw" alt="Bodywear campaign poster" loading="lazy" decoding="async">' for n, w in FILMS)
+    stickers = "".join(f'<div class="is-{c}">{svg(r, "sticker-" + n, a)}</div>' for n, c, a in (
+        ("fresh", "round", "Round blue sticker: packed with 100% Fresh! good taste"), ("fresh-gray", "round", "Round gray sticker: packed with 100% Fresh! good taste"), ("m", "round", "Round size sticker: M inside a red and a blue ring"), ("boxed", "round", "Square sticker: the letter a over bodywear in a red box"),
+        ("valu", "wide", "Blue arrow sticker: Val-u packed"), ("valu-red", "wide", "Red arrow sticker: Val-u packed"), ("product", "wide", "Product sticker: micro ribbed classic brief, x-small, black"), ("count", "wide", "3, white, size M")))
     tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
@@ -63,11 +66,12 @@ def html(r, ver):
   <div class="aw-stage" data-f="carton"><div class="aw-pack">{svg(r, "pack-briefs", "Classic briefs, milk carton", "aw-front", False)}{svg(r, "st-x-small", "", "aw-s1")}{svg(r, "st-white", "", "aw-s2")}</div></div>
   <div class="aw-opts"><p>Size</p><div role="group" aria-label="Size">{stick("s", ("x-small", "small"))}</div><p>Color</p><div role="group" aria-label="Color">{stick("k", ("white", "black"))}</div>
   </div></div></div>
+<div class="aw-ch"><h3>Stickers</h3><div class="aw-stickers">{stickers}</div></div>
 <div class="aw-ch"><h3>Milk carton</h3><div class="aw-net">{svg(r, "net", "Milk carton dieline: four sides 3 3/4 inches wide and 7 3/4 inches tall, gable roof, half inch sealed edge")}</div>
   <div class="aw-wide">{shot(r, "cartons", 2100, 1400, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
 <div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
   <div class="aw-wide">{shot(r, "label", 2100, 1400, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", full, ver)}</div></div>
-<div class="aw-ch"><h3>Underwear</h3><div class="aw-wide">{shot(r, "band", 2400, 1350, "White briefs over black boxer briefs, the logo woven into both waistbands under a red and blue line", full, ver)}</div>
+<div class="aw-ch"><h3>Underwear</h3><div class="aw-wide">{shot(r, "band", 2400, 1350, "White briefs over black boxer briefs, alexanderwang woven white on white into both waistbands under a red and a blue line", full, ver)}</div>
   <div class="aw-two is-even"><div class="aw-slogans"><p>Treat your body right.</p><p>All day. Every day.</p></div>{shot(r, "briefs", 1440, 1800, "White ribbed briefs with the logo waistband on red", half, ver)}</div></div>
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol><div class="aw-row aw-films" tabindex="0" role="group" aria-label="Campaign posters, scroll sideways">{films}</div></div>
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""

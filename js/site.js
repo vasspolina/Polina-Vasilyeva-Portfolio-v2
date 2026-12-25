@@ -205,6 +205,7 @@
   document.querySelectorAll(".show").forEach(sh => {
     const slides = [...sh.querySelectorAll(".show-slide")], total = slides.length;
     const n = sh.querySelector(".show-n"), cap = sh.querySelector(".show-cap");
+    const plain = sh.classList.contains("is-plain");
     let i = 0;
     // the outgoing slide drifts out one way while the next comes in from the other
     const go = d => {
@@ -218,7 +219,8 @@
       }
       out.classList.remove("is-on");
       inn.classList.add("is-on"); inn.style.transform = "";
-      n.textContent = String(i + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+      n.textContent = plain ? (i + 1) + "/" + total : String(i + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+      sh.style.setProperty("--on", (i + 1) / total);
       cap.textContent = slides[i].dataset.cap;
     };
     // data-auto: step forward slowly on its own while on screen; a click restarts the wait,
@@ -228,6 +230,15 @@
     const step = d => { go(d); wait(); };
     sh.querySelector(".show-next").onclick = sh.querySelector(".hit-next").onclick = () => step(1);
     sh.querySelector(".show-prev").onclick = sh.querySelector(".hit-prev").onclick = () => step(-1);
+    // a sideways swipe steps the plain carousel by hand
+    if (plain) {
+      const fr = sh.querySelector(".show-frame"); let x = 0, y = 0;
+      fr.addEventListener("touchstart", e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+      fr.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
     if (sh.hasAttribute("data-auto") && "IntersectionObserver" in window) {
       new IntersectionObserver(es => { seen = es[0].isIntersecting; seen ? wait() : clearTimeout(timer); }, { threshold: 0.4 }).observe(sh);
       sh.addEventListener("mouseenter", () => { held = true; clearTimeout(timer); });

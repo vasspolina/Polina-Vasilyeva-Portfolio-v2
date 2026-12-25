@@ -489,3 +489,29 @@ main { padding: 0 var(--pad); }
   .stack-frame.bcards { flex-direction: column; gap: 24px; padding: 12% 10%; aspect-ratio: auto; max-height: none; }
   .bcard { flex: none; width: var(--bcard); }
 }
+
+/* a slideshow with no ground: the picture alone, a progress line, then caption and counter pill;
+   the pill's arrows slide out on hover, as on the product design portfolio */
+.show.is-plain { width: 100%; max-width: min(1099px, calc((100vh - 150px) * var(--ar))); margin: 0 auto; }
+.show.is-plain .show-frame { display: grid; aspect-ratio: var(--ar); border-radius: 4px; overflow: hidden; }
+.show.is-plain .show-slide { overflow: hidden; }
+/* a hair larger than the frame, which trims the scroll mark left on the pictures' edge */
+.show.is-plain .show-slide img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; transform: scale(1.02); }
+.show-line { height: 2px; margin-top: 16px; border-radius: 2px; background: #dcdcd9; overflow: hidden; }
+.show-line i { display: block; height: 100%; background: var(--fg); transform-origin: left; transform: scaleX(var(--on)); transition: transform .6s var(--ease); }
+.show.is-plain .show-bar { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; margin: 16px 0 14px; }
+.show.is-plain .show-cap { font-size: clamp(20px, 1.95vw, 28px); line-height: 1.1; letter-spacing: -0.01em; color: #6b6a65; }
+.show-pill { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; background: #6b6a65; color: #fff; }
+.show-pill .show-n { min-width: 2.4ch; text-align: center; font-size: 16px; line-height: 1; font-weight: 400; }
+.show-pill button { display: inline-grid; place-items: center; width: 0; height: 36px; padding: 0; border: 0; background: none; color: inherit; opacity: 0; overflow: hidden; cursor: pointer; transition: width .45s var(--ease), margin .45s var(--ease), opacity .25s; }
+.show-pill svg { width: 16px; height: 16px; flex: none; }
+.show.is-plain:hover .show-pill button, .show-pill:focus-within button { width: 16px; opacity: 1; }
+.show.is-plain:hover .show-prev, .show-pill:focus-within .show-prev { margin-right: 8px; }
+.show.is-plain:hover .show-next, .show-pill:focus-within .show-next { margin-left: 8px; }
+.show-pill button:focus-visible { outline: none; }
+.show-pill:has(button:focus-visible) { outline: 2px solid var(--fg); outline-offset: 2px; }
+@media (hover: none) {
+  .show-pill { height: 40px; padding: 0 2px; }
+  .show.is-plain .show-pill button { width: 40px; height: 40px; margin: 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .show-line i, .show-pill button { transition: none; } }
