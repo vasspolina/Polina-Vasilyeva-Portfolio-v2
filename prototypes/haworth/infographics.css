@@ -95,6 +95,11 @@
 .has-on .ig-part:not(.is-on){opacity:.28}
 .is-live .ig-k.is-wait{opacity:0}
 .ig-building.is-strip .ig-col:first-child i{opacity:1;background:color-mix(in srgb,var(--c) 28%,transparent)}
+/* the cost of a building at true scale: --t is the real share, --w the width in the book */
+.ig-building:is(.is-fill,.is-scale) .ig-col{flex-grow:var(--t)}
+.ig-building.is-scale .ig-col u{height:max(1px,1%);box-shadow:0 4px 0 var(--ig-back,#2B313E)}
+.ig-js .ig-building.is-live .ig-col i{transform:none}
+.ig-building.is-fill .ig-k{opacity:0}
 .ig-zone{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .is-live [role=button]:focus{outline:0}
 @media (prefers-reduced-motion:no-preference){
@@ -107,16 +112,27 @@
   .is-live:not(.is-done) :is(.ig-top,.ig-col,.ig-benefits li,.ig-list) .ig-k{transition:opacity .4s calc(var(--d,0s) + .35s)}
   .ig-costs.is-live:not(.is-done) .ig-list .ig-k{transition-delay:calc(var(--d) + .8s)}
   :is(.ig-building,.ig-benefits,.ig-costs).is-live:not(.is-in) .ig-k{opacity:0}
+  .ig-building.is-live{--e:.7s cubic-bezier(.4,.14,.3,1)}
+  .ig-building.is-live .ig-col{transition:flex-grow var(--e)}
+  .ig-js .ig-building.is-live .ig-col i{transition:height var(--e),min-height var(--e),opacity .2s,background-color .2s}
+  .ig-building.is-live .ig-col u{transform-origin:0 50%;transition:height var(--e),box-shadow var(--e),transform .4s cubic-bezier(.4,.14,.3,1) .55s}
+  .ig-building.is-fill .ig-col u{transform:scaleX(0)}
+  .ig-building.is-live:not(.is-done) .ig-top .ig-k{transition-delay:.55s}
+  .ig-building.is-live:not(.is-done) .ig-cols{clip-path:inset(0);transition:clip-path 1s cubic-bezier(.4,.14,.3,1)}
+  .ig-building.is-live:not(.is-in) .ig-cols{clip-path:inset(0 100% 0 0)}
   .ig-costs.is-live svg{clip-path:inset(-2px 0);transition:clip-path .5s cubic-bezier(.4,0,.2,1) .6s}
   .ig-costs.is-live:not(.is-in) svg{clip-path:inset(-2px 100% -2px 0)}
 }
 
+@media (min-width:901px){.ig-building .ig-k.is-tight{opacity:0!important}}
 @media (max-width:900px){
   .ig{grid-template-columns:minmax(0,1fr);gap:72px}
   .ig-cols{gap:8px}
   .ig-building .ig-cols{display:grid;gap:12px}
   .ig-building .ig-col{display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:center;gap:14px}
   .ig-building .ig-col i{height:calc(var(--w) * .62px);min-height:46px}
+  .ig-building.is-live .ig-col{min-height:calc(var(--w) * .62px)} /* rows hold their place while the bars change */
+  .ig-building:is(.is-fill,.is-scale) .ig-col i{height:calc(var(--t) * .463px);min-height:0} /* People keeps its height, 484 of 648 */
   .ig-area{min-height:250px}
   .ig-benefits ul{display:grid;grid-template-columns:1fr;gap:10px}
   .ig-benefits li,.ig-benefits .is-up,.ig-benefits .is-down{display:grid;grid-template-columns:minmax(0,1fr) 136px;gap:14px;align-items:center;height:auto;margin:0}

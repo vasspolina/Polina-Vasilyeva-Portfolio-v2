@@ -1,5 +1,6 @@
 /* The infographics draw themselves once, when they come into view. After that, point at, tap or tab to a shape
-   or its figure to single it out: its pair stays, the rest fades back. Loaded by the project page. */
+   or its figure to single it out: its pair stays, the rest fades back. The cost of a building also redraws to true
+   scale when one of its parts is chosen. Loaded by the project page. */
 (() => {
   const box = document.querySelector(".ig");
   if (!box) return;
@@ -35,16 +36,16 @@
   };
 
   /* ---- single one out. parts: {i, el, key, zone}: el fades, key is the button, zone takes the pointer ---- */
-  const link = (fig, parts, finish, { stage, hit, covers = (on, i) => on === i, after = () => {} } = {}) => {
+  const link = (fig, parts, finish, { stage, hit, covers = (on, i) => on === i, after = () => {}, hold = false } = {}) => {
     let hover = null, pinned = null, t = 0;
     const show = () => {
-      const on = hover ?? pinned;
+      const on = hold && pinned !== null ? pinned : hover ?? pinned; // hold: shapes move under the pointer, so the choice stays
       fig.classList.toggle("has-on", on !== null);
       parts.forEach(p => {
         p.el.classList.add("ig-part"); p.el.classList.toggle("is-on", on !== null && covers(on, p.i));
         if (p.key) p.key.setAttribute("aria-pressed", p.i === pinned);
       });
-      after(on);
+      after(on, pinned);
     };
     const point = i => { clearTimeout(t); finish(); if (i !== hover) { hover = i; show(); } };
     const leave = () => { clearTimeout(t); t = setTimeout(() => { hover = null; show(); }, 70); }; // long enough to cross a gap
@@ -58,7 +59,7 @@
       }
       if (key) {
         key.tabIndex = 0; key.setAttribute("role", "button");
-        key.addEventListener("focus", () => { if (key.matches(":focus-visible")) point(i); });
+        key.addEventListener("focus", () => { if (!key.matches(":focus-visible")) return; if (hold && pinned !== null) pinned = i; point(i); show(); });
         key.addEventListener("blur", leave);
         key.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clearTimeout(t); hover = null; pin(i); } });
       }
@@ -124,12 +125,24 @@
     },
 
     building(fig) {
-      const cols = $$(".ig-col", fig), top = $(".ig-top .ig-k", fig);
-      cols.forEach((c, n) => c.style.setProperty("--d", n * 90 + "ms"));
-      const finish = intro(fig, 1300);
+      // The book draws the small parts wider than they are. The whole cost fills in at true scale, then opens into the
+      // book's drawing. Choosing a part takes it back to true scale; choosing it again, Escape or a click away returns.
+      const cols = $$(".ig-col", fig), top = $(".ig-top .ig-k", fig), keys = cols.map(c => $(".ig-k", c));
+      const vals = keys.map(k => parseFloat($("b", k).textContent)), drawn = cols.reduce((s, c) => s + +c.style.getPropertyValue("--w"), 0);
+      const sum = vals.reduce((a, b) => a + b, 0);
+      cols.forEach((c, n) => { c.style.setProperty("--d", n * 90 + "ms"); c.style.setProperty("--t", (vals[n] / sum * drawn).toFixed(2)); });
+      let wait = 0;
+      const finish = intro(fig, 2400, p => fig.classList.toggle("is-fill", p < .5));
       link(fig, [{ i: "top", el: top, key: top, zone: top },
-        ...cols.flatMap((c, i) => { const k = $(".ig-k", c); return [{ i, el: $("i", c), zone: c }, { i, el: k, key: k }]; })], finish,
-        { after: on => fig.classList.toggle("is-strip", on === "top") }); // 0.05% is the strip on the Facilities bar
+        ...cols.flatMap((c, i) => [{ i, el: $("i", c), zone: c }, { i, el: keys[i], key: keys[i] }])], finish,
+        { hold: true, after: (on, pinned) => {
+          fig.classList.toggle("is-strip", on === "top"); // 0.05% is the strip on the Facilities bar
+          fig.classList.toggle("is-scale", pinned !== null);
+          clearTimeout(wait);
+          // at true scale the narrow bars have no room for every figure: only the chosen one stays, next to People
+          const tight = () => keys.forEach((k, n) => k.classList.toggle("is-tight", pinned !== null && n !== pinned && n < keys.length - 1));
+          if (pinned === null) wait = setTimeout(tight, 380); else tight();
+        } });
     },
 
     benefits(fig) {
