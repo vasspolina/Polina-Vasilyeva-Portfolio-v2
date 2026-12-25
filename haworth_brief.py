@@ -82,7 +82,7 @@ def html(r, ver, site=""):
     logo = _band("logo", "hb-b-sand", "Our Logo",
                  "Our Haworth logo is the primary frame of reference for our brand and the unifying element across all communications. "
                  "It is based on mid-century letter forms with a geometric cut. The result is confident and elegant, a nod to Haworth’s heritage with an eye to the future.",
-                 pc.LOCKUPS)
+                 pc.LOCKUPS + pc.logo_rules(gl))
 
     # the palette as columns that open one at a time while the page scrolls, from the first interactive guidelines
     def col(j, k, c):
@@ -194,6 +194,14 @@ def html(r, ver, site=""):
     }});
   }};
   addEventListener("scroll", draw, {{ passive: true }}); addEventListener("resize", draw); draw();
+
+  // logo rules: a tab changes what the stage shows
+  const lab = document.querySelector(".hb-lab"), tabs = [...lab.querySelectorAll("[aria-pressed]")];
+  tabs.forEach(b => b.addEventListener("click", () => {{
+    tabs.forEach(x => x.setAttribute("aria-pressed", x === b));
+    lab.querySelector(".hb-lab-stage").dataset.mode = b.dataset.mode;
+    lab.querySelectorAll("[data-note]").forEach(n => n.hidden = n.dataset.note !== b.dataset.mode);
+  }}));
 
   // palette: scrolling through the section opens one color after another; a click goes to that color's place in the scroll
   const sec = document.getElementById("hb-color"), cc = [...sec.querySelectorAll(".hb-cc")];

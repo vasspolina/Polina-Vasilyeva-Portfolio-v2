@@ -37,6 +37,43 @@ def opener(gl):
     return f'<div class="hb-wipe"><div class="hb-wipe-in"><div class="hb-wl"><div class="hb-wl-cols">{cols}</div></div>{tiles}</div></div>'
 
 
+# logo rules from the book: one stage that changes with the chosen rule, then the misuse examples
+_RULES = [
+    ("clear", "Clearspace", "X is defined as the area around a logotype that excludes other graphics and typography. Allow for at least double the height (x) clearspace around all sides of the logotype."),
+    ("min", "Minimum Size", "Files will be provided of the standard logotype (12 pt) as well as the minimum size. The majority of applications require the standard logo size, with stated exceptions where a minimum size logo is appropriate."),
+    ("place", "Placement &amp; Margins", "The logotype acts as a visual anchor and should always be placed toward the top and left-aligned in both print and digital applications. All margins should adhere to the (x) logic and apply appropriate usage (1x, 2x, 3x) depending on scale of the logotype."),
+    ("sub", "Sub-Brands", "Sub-brands like Haworth Collection and Haworth Health emphasize the Haworth logo and do not require additional design for differentiation. For sub-brand, use the Haworth logotype followed by descriptors set in Plantin."),
+    ("tm", "Trademark", "A registered trademark (®) is used in conjunction with Haworth logo at least once within each application. Recommended placement: in footer with legal text at minimum height.")]
+
+
+def logo_rules(gl):
+    w = lambda css="", svg=WM: f'<div class="hb-dont-w" style="{css}">{svg}</div>'
+    word = lambda t, size: f'<span class="hb-dont-o" style="font-size:{size}">{t}</span>'
+    grad = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="hb-grad" x1="0" x2="1"><stop offset="0" stop-color="#363D4D"/><stop offset="1" stop-color="#363D4D" stop-opacity="0"/></linearGradient></svg>'
+    donts = [
+        ("Do not use drop shadows on the logotype", w("filter:drop-shadow(5px 6px 0 rgba(54,61,77,.35))")),
+        ("Do not cut off the logotype", w("overflow:hidden;place-items:start center;aspect-ratio:409.6/33")),
+        ("Do not rotate, invert, spin, angle, or pivot the logotype", w("transform:rotate(-8deg)")),
+        ("Do not stretch the logotype", w("transform:scaleY(.62)")),
+        ("Do not enclose the logotype in a shape", w("border:2px solid currentColor;padding:5% 6%;width:72%;aspect-ratio:auto")),
+        ("Do not type the logotype", word("HAWORTH", "clamp(20px,2.4vw,34px)")),
+        ("Do not outline the logotype", w("", WM.replace("<svg", '<svg style="fill:none;stroke:currentColor;stroke-width:1.1px"'))),
+        ("Do not fade into the background with type on top", w("opacity:.32") + word("Organic Workspace", "clamp(17px,1.7vw,24px)")),
+        ("Don’t use more than one logo per visual surface", w("width:40%;place-self:start;margin:12% 0 0 12%") + w("width:34%;position:absolute;right:8%;bottom:14%")),
+        ("Do not use gradients in the logotype", grad + w("", WM.replace("<svg", '<svg style="fill:url(#hb-grad)"'))),
+        ("Try to avoid a background that makes the logo illegible", w()),
+        ("Do not use colors outside of the Haworth palette", w("color:#A45BD8"))]
+    tabs = "".join(f'<button type="button" aria-pressed="{"false" if j else "true"}" data-mode="{k}">{t}</button>' for j, (k, t, _) in enumerate(_RULES))
+    notes = "".join(f'<p class="hb-p" data-note="{k}"{" hidden" if j else ""}>{n}</p>' for j, (k, _, n) in enumerate(_RULES))
+    lis = "".join(f'<li><div class="hb-dont-t"{f""" style="background:url({gl}p52-2.webp) center/cover" """.rstrip() if "illegible" in t else ""}>{b}<i class="hb-dont-x"></i></div><p>{t}</p></li>' for t, b in donts)
+    return (f'<div class="hb-lab"><div class="hb-lab-tabs" role="group" aria-label="Logo rules">{tabs}</div><div class="hb-lab-stage" data-mode="clear"><div class="hb-lab-m3"></div>'
+            f'<div class="hb-lab-logo"><div class="hb-lab-box"><i>2X</i><i>2X</i><i>2X</i><i>2X</i></div>{WM}<span class="hb-lab-sub">collection</span><span class="hb-lab-tm">®</span><i class="hb-lab-xh">X</i></div>'
+            f'<p class="hb-lab-min">1.764 mm minimum height</p><p class="hb-lab-legal">© 2019 Haworth, Inc., Holland, Michigan. All rights reserved. {WM}® is a registered trademark of Haworth, Inc.</p></div>'
+            f'<div aria-live="polite">{notes}</div></div>'
+            '<div class="hb-head hb-head-s"><h3 class="hb-h">Do Not Change the Logo!</h3><p class="hb-p">Use the Haworth logotype correctly and consistently to maintain design integrity. Here are examples of incorrect logotype usage.</p></div>'
+            f'<ul class="hb-donts">{lis}</ul>')
+
+
 # p44 to 47: type styles at their own size and leading, letter spacing, do and don't
 _SPEC = [
     ("xc", 40, 36, "Founders Grotesk Headline", "Founders Grotesk Bold XCnd", "Reserved for the most important item on the page. Maximum 24 characters per line composed in maximum two lines."),
