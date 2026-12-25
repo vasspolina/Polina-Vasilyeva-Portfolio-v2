@@ -201,6 +201,7 @@ def main():
     o = {}
     with Pool(4) as p:
         for d in p.map(run, ["wsj", "pratt", "lit", "crown", "lenka", "willow", "logos"], 1): o.update(d)
+    for k, n in (("pratt", "let"), ("willow", "p")): o[k][n].sort(key=lambda q: (q["y"] + q["h"] / 2 > o[k]["h"] / 2, q["x"]))   # reading order
     f = os.path.join(HERE, "identity_shapes.json"); json.dump(o, open(f, "w"), separators=(",", ":")); print(os.path.getsize(f)//1024, "KB")
 
 if __name__ == "__main__": main()

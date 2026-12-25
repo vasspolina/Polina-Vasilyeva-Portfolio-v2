@@ -24,7 +24,7 @@ RULES = [("Don’t stay home", "Going outside only in bodywear: museum, supermar
          ("Workout in bodywear", "Funny workout postures, high heels, bright background, a little mean faces"),
          ("Colored hair", "Fluffy hair, very long hair, a lot of hair on the photo")]
 
-# Garments cut to the bodywear as sold, rendered by _mockup/aw/wear.py.
+# Garments cut to the bodywear as sold, modelled in _mockup/aw/garments.js, exported by wear_export.py.
 WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised in white on the band over a blue and a red line"),
         ("brief-white", "White ribbed briefs, alexanderwang raised in white on the waistband under a red and a blue line"),
         ("brief-black", "Black ribbed briefs with a white logo waistband under a red and a blue line"),

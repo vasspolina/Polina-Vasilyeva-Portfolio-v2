@@ -142,6 +142,7 @@
 
 @media (max-width: 800px) {
   .ip { padding: 96px var(--pad) 40px; }
+  .ws-mast { height: auto; width: 100%; } .ws-sq { height: auto; width: 100%; align-self: center; }
   .ws-duo { grid-template: auto minmax(0, 1fr) / 1fr; } .ws-habits { width: 56%; } .ws-face { grid-template: auto minmax(0, 1fr) / 1fr !important; } .ws-tabs { gap: 2px 14px; font-size: 13px; }
   .ip-cols.ip-cols { flex-direction: column; } .ip .ip-col { flex-direction: row; padding: 8px 12px; }
   .ko-mode { grid-template: minmax(0, 1fr) auto auto / 1fr !important; } .ko-tabs { gap: 14px; } .ko-sem li { padding: 9px 0; }
