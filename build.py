@@ -7,6 +7,7 @@ Images are copied from <src>/assets at three widths: thumb, slide, cover.
 """
 import json, os, re, shutil, sys, html, argparse, importlib.util, time
 import furniture_guide  # the digitised brand guidelines on the Furniture.com page
+import compass_guide  # the 2018 Campaign Style Guide, live, on the Compass page
 import van_guide  # the live brand book on the Van Meekren page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
@@ -322,7 +323,8 @@ SECTIONS = {
     "furniture": [("Website", "site"), ("Brand guidelines", "fguide"), ("Campaign and social media", "fwork")],
     "florida-blue": [("Loom, the concept", [0, 11, 7, 8]), ("Health Hub", [1, 2, 3, 4, 6, 13]),
                      ("Promise Card", [10]), ("Voice and sentiment", [9, 12, 14, 15]), ("Marketing site", [5])],
-    "compass": [("Digital and data", R(2, 5)), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
+    # the digital and data slides were flat pages of the style guide, now live in compass_guide.py
+    "compass": [("Brand guidelines", "cguide"), ("Print and collateral", [0, 1] + R(6, 13)), ("Logo concepts", R(14, 17))],
     "wsj": [("Subscription offers", [0, 1, 2, 3, 6, 7, 9, 10, 15]), ("Podcasts and email", [4, 5, 8, 11, 12, 13, 14])],
     "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", R(2, 5)),
                    ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
@@ -367,6 +369,7 @@ DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
         "furniture": set(R(0, 36)),
+        "compass": set(R(2, 5)),
         # the opening title repeats the first minute of the CoLab motion piece
         "haworth": {19} | set(R(21, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
@@ -745,7 +748,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "fguide", "fwork", "iguide", "mguide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "fguide", "fwork", "iguide", "mguide", "cguide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -764,6 +767,8 @@ for i, p in enumerate(P):
             out.append(haworth_brief.html(r, VER)); continue
         if idx == "vguide":
             out.append(verizon_guide.html(r, VER)); continue
+        if idx == "cguide":
+            out.append(compass_guide.html(r, VER)); continue
         if idx == "mguide":
             out.append(van_guide.html(r, VER)); continue
         if idx == "iguide":
