@@ -38,7 +38,8 @@ export async function brief(color='#f6f5f2',o={}){const G=new T.Group(),R=ribbed
       const m=Math.round((1-t0)*O.len/.105);for(const k of[.12,.36])for(let i=0;i<m;i++){const a=P(lerp(t0,1,(i+.12)/m),k),b=P(lerp(t0,1,(i+.8)/m),k);a.z+=.006;b.z+=.006;st.push([a,b,.0075])}}
     if(!back){const gy=x=>-6.05+.16*(x/1.5)**2;for(const e of[0,.09])for(let i=0;i<26;i++){const x=lerp(-1.22,1.22,i/26),b=x+.066;st.push([V(x,sag(x,gy(x)-e),H(x,gy(x)-e)+.006),V(b,sag(b,gy(b)-e),H(b,gy(b)-e)+.006),.0075])}}
     G.add(threads(st,'#e6e4df'))}
-  const H=S[false],cl=x=>Math.max(-W,Math.min(W,x)),f=field(77);
+  await waistband(G,S[false],o);return G}
+async function waistband(G,H,o){const cl=x=>Math.max(-W,Math.min(W,x)),f=field(77);
   // waistband: soft woven elastic lying on the cloth, the logo a smoother yarn in the same white
   const nm=await woven(210),col0=(await tex('woven',4800)).image,re=(await tex('woven-relief',4800)).image;
   const col=canvasTex(col0.width,col0.height,(c,w,h)=>{c.drawImage(col0,0,0);const d=c.getImageData(0,0,w,h),r=re.getContext('2d').getImageData(0,0,w,h).data;for(let i=0;i<w*h;i++){const k=i*4,y=(i/w|0)/h,v=(.955+.045*r[k]/255)*(1-.04*(.5+.5*Math.cos(y*30*6.283))*(1-r[k]/255));for(let c=0;c<3;c++)d.data[k+c]*=v}c.putImageData(d,0,0)},1);
@@ -47,4 +48,24 @@ export async function brief(color='#f6f5f2',o={}){const G=new T.Group(),R=ribbed
   G.add(mesh(sheet(220,20,(u,v)=>{const x=(u*2-1)*(W-.04),q=Math.max(0,1-(x/W)**2);return[x,.05+.2*q-v*B+.03*f(x*.5,1),.03+.09*Math.sqrt(q)*Math.sqrt(Math.max(.02,1-Math.max(0,1-v/.07)**2)),x/1.2,1-v]}),new T.MeshPhysicalMaterial({color:'#eceae5',normalMap:el,normalScale:new T.Vector2(.35,.35),roughness:.9,side:T.DoubleSide})));
   G.add(mesh(sheet(460,34,(u,v)=>{const k=u*2-1,x=k*(W+.015),e=Math.pow(Math.max(0,1-Math.abs(v*2-1)**22),.5),s=Math.pow(Math.max(0,1-Math.abs(k)**60),.5);return[x,by(cl(x),v),lerp(.03,bz(cl(x),v)+.055*e,s),(o.shift??.4583)+x/24,1-v]}),new T.MeshPhysicalMaterial({map:col,normalMap:nm,normalScale:new T.Vector2(.75,.75),roughness:.85,sheen:.25,sheenRoughness:.6,sheenColor:new T.Color('#fff'),side:T.DoubleSide})));
   const st=[];for(const q of[.87,.94])for(let i=0;i<112;i++){const x=(i/112*2-1)*(W-.08),b=x+.07;st.push([V(x,by(x,q),bz(x,q)+.06),V(b,by(b,q),bz(b,q)+.06),.0075])}G.add(threads(st,'#e6e4df'));
-  return G}
+}
+
+// ---------- boxer briefs: two legs from one front, a contour pouch between two curved seams, turned hems ----------
+const HEM=-9.3,FORK=-7.0,TF=[[-5.5,-2.4,-1.9,-4.2,.42,.075,.2],[-5.3,-4.4,-1.7,-5.9,.36,.075,.2],[-4.6,-7.9,-1.6,-6.7,.34,.06,-.15],[5.6,-2.2,2.0,-3.7,.44,.08,-.2],[5.5,-4.1,1.8,-5.6,.38,.085,-.22],[5.2,-6.3,1.5,-6.6,.36,.07,-.2],[4.7,-8.3,2.0,-7.1,.3,.055,.12],[3.6,-1.5,3.0,-2.9,.3,.035,-.08],[-3.4,-1.5,-2.9,-2.8,.3,.035,.08]];
+export async function boxer(color='#2d2d2e',o={}){const G=new T.Group(),R=ribbed(),f=field(37),g=field(83),w1=field(19);
+  const mat=cloth(color,{normalMap:R.normalMap,map:R.map,normalScale:new T.Vector2(.75,.75),roughness:1,sheen:.5,sheenRoughness:.5,sheenColor:new T.Color('#8c8c8e')});
+  const outer=y=>W+.02-.08*sm(-3.6,-1.2,y)+.42*sm(-1.5,-8.5,y)-.05*Math.sin(Math.max(0,-y-2)*.55),inner=y=>.62*Math.pow(Math.max(0,(FORK-y)/(FORK-HEM)),.72);
+  const seam=y=>{const t=Math.min(1,Math.max(0,(-1.4-y)/(-1.4-FORK)));return lerp(1.75,.12,t**2.3)+.42*Math.sin(Math.PI*t)};
+  const H=(x,y)=>{const a=Math.abs(x),s=x<0?40:0,d=Math.min(Math.max(0,outer(y)-a),y<FORK+.6?lerp(9,Math.max(0,a-inner(y)),sm(FORK+.6,FORK-.3,y)):9),in_=1-Math.exp(-d/.7);
+    let z=.12+.17*in_+.06*f(x*.4+3,y*.4)*in_+.012*g(x*1.3,y*1.1);
+    for(const[x0,y0,x1,y1,w,k,b]of TF){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),t=((x-x0)*dx+(y-y0)*dy)/l/l;if(t<-.3||t>1.3)continue;const v=(-(x-x0)*dy+(y-y0)*dx)/l-b*Math.sin(Math.PI*Math.min(1,Math.max(0,t))),q=w*(.65+.7*Math.max(0,t));z+=k*in_*Math.exp(-((v/(v>0?q*.85:q*1.3))**2))*sm(-.15,.25,t)*(1-sm(.5,1.2,t))}
+    if(y>FORK-.1){const e=a-seam(y),up=sm(FORK-.1,FORK+.8,y)*sm(-1.6,-2.1,y);z+=up*(.05*sm(.25,-.7,e)-.028*Math.exp(-((e/.055)**2))+.012*Math.exp(-(((e-.13)/.1)**2)))+.01*up*Math.sin(y*8+3*f(y*1.2,s))*Math.exp(-((e/.35)**2))}
+    const u=dip(Math.max(-W,Math.min(W,x)))-B-y;if(u>-.1)z+=.018*Math.sin(x*8+3*f(x*1.3,7))*(.5+.5*g(x*.9,4))*Math.exp(-u/.5);
+    const h=y-HEM;z+=.022*sm(.72,.64,h)+.008*Math.sin(x*6+3*f(x*1.1,s))*Math.exp(-(((h-.66)/.3)**2));return z};
+  const nv=330,st=[],lay=(x,y)=>y+.05*Math.sin(x*1.1+.6)*sm(-5,HEM,y);
+  for(const s of[1,-1])G.add(mesh(sheet(170,nv+6,(a,b)=>{const t=b*(nv+6)/nv,q=Math.min(1,t),r=Math.max(0,t-1)*nv/6*1.5708,k=a*1.04-.02,y0=lerp(-.6,HEM,q),A=inner(y0),C=outer(y0),kk=Math.min(1,Math.max(0,k)),x=s*lerp(A,C,kk),y=y0+dip(x)*(1-sm(0,.4,q));let z=H(x,y);
+      const eo=sm(.965,1,a),ei=y0<FORK?1-sm(0,.03,a):0,e=Math.max(eo,ei);z=lerp(z,.03,1-Math.sqrt(Math.max(0,1-e*e)));z=lerp(.03,z,Math.cos(r));return[x,lay(x,y)-.12*Math.sin(r),z,(x+.05*w1(x*.7,y*.5))/1.5,(y-.1*r)/1.5]}),mat));
+  const run=(p,L)=>{const n=Math.round(L/.105);for(let i=0;i<n;i++){const a=p((i+.12)/n),b=p((i+.8)/n);st.push([V(a[0],lay(...a),H(...a)+.007),V(b[0],lay(...b),H(...b)+.007),.0085])}};
+  for(const s of[1,-1]){for(const d of[.09,.19])run(t=>{const y=lerp(-1.5,FORK+.15,t);return[s*(seam(y)+d),y]},6);
+    for(const h of[.58,.67])run(t=>[s*lerp(inner(HEM+h)+.12,outer(HEM+h)-.14,t),HEM+h],5.4)}
+  G.add(threads(st,o.thread||'#404042'));await waistband(G,H,o);return G}
