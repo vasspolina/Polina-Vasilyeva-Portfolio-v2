@@ -58,7 +58,7 @@ def make(g, sz):
     P["sp"] = (396, 1, check(14, 22, 66) + txt(168, 44, 88/adv("iPhone 12 Pro"), ["iPhone 12", "iPhone 12 Pro"], 1.15) + pic("p-sp", 150, 116, 1)
         + up(46, 888, 594, ["Screen Protector"]))
     defs = ('<defs><pattern id="vp-weave" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><rect width="9" height="9" fill="#26272a"/><path d="M0 2H9" stroke="#33353a" stroke-width="2.4"/></pattern>'
-            '<filter id="vp-sh" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#28323a" flood-opacity=".2"/></filter></defs>')
+            '<filter id="vp-sh" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#1c2226" flood-opacity=".3"/><feDropShadow dx="0" dy="8" stdDeviation="11" flood-color="#1c2226" flood-opacity=".2"/></filter></defs>')
     def put(k, x, base, h):
         w, tab, art = P[k]; s = h / 900
         hang = ""
@@ -85,7 +85,7 @@ def make(g, sz):
     def phone():
         """The iPhone 12 Pro pack, its tray and its card."""
         W, H = 510, 900
-        d = ('<defs><filter id="vr-sh" x="-20%" y="-10%" width="140%" height="125%"><feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#1c1b18" flood-opacity=".28"/></filter>'
+        d = ('<defs><filter id="vr-sh" x="-20%" y="-10%" width="140%" height="125%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#1c2226" flood-opacity=".3"/><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#1c2226" flood-opacity=".2"/></filter>'
              + "".join(f'<linearGradient id="vr-{i}" x1="{x1}" y1="0" x2="{x2}" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in st) + '</linearGradient>' for i, x1, x2, st in (
                 ("a", .3, .6, ((0, "#f7a07c"), (.25, "#ef6a55"), (.7, "#a3123c"), (1, "#7a0c2c"))), ("b", .4, .6, ((0, "#ffb08a"), (.3, "#fb7a5c"), (.72, "#d02a52"), (1, "#c22163"))),
                 ("c", .75, .3, ((0, "#e0559f"), (.35, "#e2455f"), (.68, "#f2603c"), (1, "#fcb552"))), ("d", .3, .6, ((0, "#ee5b50"), (.5, "#dc3234"), (1, "#e04a35")))))
@@ -105,5 +105,5 @@ def make(g, sz):
         C = (f'<g {sh}><rect width="430" height="704" fill="#fbfbfb"/></g>' + check(352, 34, 52) + up(76, 676, 372, ["iPhone 12", "Pro"], .94))
         k = .62; xs = (1560 - (510 + 522 + 430)*k - 2*92)/2; base = 690
         o = f'<g transform="translate({xs:.1f} {base-900*k:.1f}) scale({k})">{A}</g><g transform="translate({xs+510*k+92:.1f} {base-912*k:.1f}) scale({k})">{B}</g><g transform="translate({xs+1032*k+184:.1f} {base-704*k:.1f}) scale({k})">{C}</g>'
-        return f'<svg class="vg-packs is-stone" viewBox="0 0 1560 778" role="img" aria-label="iPhone 12 Pro packaging, seen straight on: the pack, the tray that says Let’s get started, and the card">{d}{o}</svg>'
+        return f'<svg class="vg-packs" viewBox="0 0 1560 778" role="img" aria-label="iPhone 12 Pro packaging, seen straight on: the pack, the tray that says Let’s get started, and the card">{d}{o}</svg>'
     return family, group, phone

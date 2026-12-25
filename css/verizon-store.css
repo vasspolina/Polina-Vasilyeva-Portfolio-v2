@@ -56,7 +56,7 @@
 .vs-tier .is-2{flex-direction:column;gap:10%}
 .is-2>b{box-sizing:border-box;width:80%;background:#fff;padding:3.600cqw 6cqw;font-size:6.200cqw;line-height:.98;letter-spacing:-.02em}
 .vs-tier .is-3{flex-direction:column;gap:7.500%}
-.is-3 img{box-sizing:border-box;width:76%;height:auto;padding:2%;background:#fff}
+.vs-tier .is-3 img{box-sizing:border-box;width:76%;height:auto;padding:2%;background:#fff}
 
 .vs-ent{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,.68fr);gap:32px clamp(20px,3vw,48px);align-items:end}
 .vs-ent>div{align-self:start}
