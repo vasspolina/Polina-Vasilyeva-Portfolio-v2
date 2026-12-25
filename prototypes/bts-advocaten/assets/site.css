@@ -168,25 +168,44 @@ a { color: inherit; }
   .mobile-bar { display: contents; }
 }
 
-/* ---------- Motion, Apple style ----------
-   Pages cross-fade with a slight lift when you click through; sections rise into place as they scroll in.
-   Easing is Apple's ease-out (0.22, 1, 0.36, 1). Off for anyone who asks for reduced motion. */
+/* ---------- Front page: the wordmark, large (Figma "Front page", 120px at 1920) ---------- */
+.front { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--fr) * .42); }
+.front-w { margin: 0; font-weight: 400; font-size: var(--fr); line-height: 1; display: grid; justify-content: center; grid-template-columns: auto auto; column-gap: .26em; white-space: nowrap; }
+.front-w .w-b, .front-w .w-a { grid-column: 1 / -1; justify-self: center; }
+.front-w .w-t { justify-self: end; }
+.front-w .w-a { font-family: "PP Eiko", Georgia, serif; color: var(--red); line-height: .95; }
+/* the lockup of the third sketch round: advocaten in lower case beside TER, STEEG below */
+.front-w[data-as="sketch"] { grid-template-columns: auto auto; }
+.front-w[data-as="sketch"] .w-b { justify-self: start; grid-row: 1; }
+.front-w[data-as="sketch"] .w-t { justify-self: start; grid-area: 2 / 1; }
+.front-w[data-as="sketch"] .w-a { justify-self: start; grid-area: 2 / 2; text-transform: lowercase; }
+.front-w[data-as="sketch"] .w-s { justify-self: start; grid-area: 3 / 1 / auto / -1; }
+.front-go { font-size: var(--small); color: var(--wine); text-decoration: none; padding: 10px; }
+.front-go span { margin-left: 1.6em; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+
+/* ---------- Home in motion ----------
+   Each statement is a full-height panel that slides in from the right over the one before it, edges hard,
+   moved by the visitor's own scroll (assets/home.js). A strip of the next panel always shows.
+   Without JS, with reduced motion, or in a window too low for the text, the panels simply stack. */
+.slides main { height: calc(var(--n) * var(--step) + 100vh); height: calc(var(--n) * var(--step) + 100svh); }
+.slides .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.slides .stage > .section { position: absolute; inset: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-block: 0; background-color: #fff; will-change: transform; }
+.slides .stage > .sky { background-color: var(--sky); }
+.slides .site-header { position: fixed; inset: 0 0 auto; }
+.slides:not(.is-end) .site-header { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.slides.is-front .logo { visibility: hidden; }
+@media (max-width: 760px) {
+  .slides .site-header { display: block; height: auto; padding: 0; }
+  .slides .mobile-bar { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---------- Page to page: the new page slides over the old one, the header holds still ---------- */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: bts-out .28s cubic-bezier(.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: bts-in .6s cubic-bezier(.22, 1, .36, 1) both; }
-  .site-header, .mobile-bar { view-transition-name: bts-header; }   /* the header holds still */
+  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: bts-over .7s cubic-bezier(.7, 0, .15, 1) both; mix-blend-mode: normal; }
+  .site-header { view-transition-name: bts-header; }
   ::view-transition-group(bts-header) { animation: none; }
-  main > *, .site-footer { animation: bts-rise .9s cubic-bezier(.22, 1, .36, 1) both; }
-  main > :nth-child(2) { animation-delay: .08s; }
-  main > :nth-child(3) { animation-delay: .16s; }
-  @supports (animation-timeline: view()) {
-    main > :nth-child(n+2), .site-footer {
-      animation: bts-rise linear both; animation-delay: 0s;
-      animation-timeline: view(); animation-range: entry 0% entry 60%;
-    }
-  }
 }
-@keyframes bts-out { to { opacity: 0; transform: translateY(-8px); } }
-@keyframes bts-in { from { opacity: 0; transform: translateY(16px); } }
-@keyframes bts-rise { from { opacity: 0; transform: translateY(40px); } }
+@keyframes bts-over { from { transform: translateX(100%); } }
