@@ -28,11 +28,7 @@ RULES = [("Don’t stay home", "Going outside only in bodywear: museum, supermar
 WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised in white on the band over a blue and a red line"),
         ("brief-white", "White ribbed briefs, alexanderwang raised in white on the waistband under a red and a blue line"),
         ("brief-black", "Black ribbed briefs with a white logo waistband under a red and a blue line"),
-        ("bra-grey", "Grey marl ribbed bra with a wide white alexanderwang elastic"),
-        ("bike-black", "Black bike short with alexanderwang across the waistband"),
-        ("tank-black", "Black fitted tank with a small alexanderwang print"),
-        ("bra-black", "Black ribbed bra with a wide black alexanderwang elastic under a white line"),
-        ("scoop-black", "Black scoop neck bra top with alexanderwang across the hem")]
+        ("bra-grey", "Grey marl ribbed bra with a wide white alexanderwang elastic")]
 
 # The Whenever. Wherever. posters, shown here instead of in the campaigns below.
 POSTERS = [("cookie", 2048, 2560, "Bodywear poster: a woman in a towel turban and white bodywear carries a tray with a cookie shaped like the letter a", "“Whenever. Wherever.”, SM and OOH campaign"),
