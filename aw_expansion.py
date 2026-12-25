@@ -62,7 +62,7 @@ def html(r, ver):
                 f'width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">')
     say = {"lockup": "alexanderwang bodywear logo", "amark": "The letter a over bodywear"}
     cards = "".join(f'<img src="{r}{D}x-card-{k}-{n}.svg?v={ver}" alt="Card: {say[k]}, white on {n}" width="1000" height="571" loading="lazy" decoding="async">' for k in say for n, _ in CARDS)
-    return f"""<div class="aw-ch awx"><link rel="stylesheet" href="{r}css/aw-expansion.css?v={ver}"><h3>Identity expansion</h3>
+    return f"""<div class="aw-ch awx"><link rel="stylesheet" href="{r}css/aw-expansion.css?v={ver}"><h3>Milk run</h3>
   <div class="awx-two">{shot("xbag", "(max-width: 900px) 94vw, 29vw")}{shot("xcrate", "(max-width: 900px) 94vw, 63vw")}</div>
   <div class="awx-cards">{cards}</div></div>"""
 

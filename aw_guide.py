@@ -100,4 +100,5 @@ def html(r, ver, campaign=""):
   <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div>
   <div class="aw-row aw-shots" tabindex="0" role="group" aria-label="Campaign pictures">{campaign}</div></div>
 {aw_expansion.html(r, ver)}
+<div class="aw-ch"><h3>Display units</h3><div class="aw-unit"><img src="{r}{D}b028-1200.webp" srcset="{r}{D}b028-600.webp 600w, {r}{D}b028-1200.webp 1200w, {r}{D}b028-1860.webp 1860w" sizes="{full}" width="1860" height="1412" alt="Tiered display unit: three white steps on a scaffold base, bodywear packs on red trays" loading="lazy" decoding="async"></div></div>
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""

@@ -333,7 +333,7 @@ SECTIONS = {
                 ("Verizon Ultra campaign guidelines", "uguide")],  # figs 56 to 59, the campaign in store, are its art direction
     # the slides (figs 0 to 20) are redrawn live in haworth_pieces.py and the website prototype sits inside the guidelines
     "haworth": [("Brand guidelines", "brief")],
-    "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
+    "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", [6, 5, 12, 13, 16, 17, 18, 19]),
                        ("Flagship installations and animation", "sguide"),
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
@@ -382,7 +382,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
 DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
-        "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
+        "alexander-wang": {14, 15, 20, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": set(R(0, 25)),
@@ -443,7 +443,7 @@ def media_tag(f, r, n, sizes):
             f'alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">')
 
 # Runs of pieces shown as one slideshow frame inside the stacked layout, by figure index.
-SHOWS = {"alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17, 20]],
+SHOWS = {"alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17]],
          # Haworth's research slides from the strategy deck click through as one deck
          "haworth": [[16, 17, 18]]}
 # Slideshows with no ground: the picture alone, a progress line, then caption and counter pill

@@ -73,6 +73,7 @@
 .aw-stickers div { width: 100%; } .aw-stickers .is-round img { width: 82%; margin: 0 auto; } .aw-stickers img { width: 100%; display: block; }
 .aw-tags { display: flex; justify-content: center; gap: clamp(16px, 5vw, 84px); padding: clamp(20px, 4vw, 64px) 0 clamp(44px, 7vw, 110px); }
 .aw-book .aw-tags img { flex: 0 1 270px; width: 0; min-width: 0; border-radius: 4px; box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 1px 1px rgba(0,0,0,.07), 0 8px 18px -8px rgba(0,0,0,.24); }
+.aw-unit img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }   /* the render sits on white, trimmed top and bottom */
 .aw-two { display: grid; grid-template-columns: 1.875fr 1fr; gap: 10px; padding-top: 10px; }
 .aw-two > img { height: 100%; object-fit: cover; }
 .aw-wear { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
@@ -90,6 +91,7 @@
   .aw-stage { order: -1; }
   .aw-stickers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aw-list { display: flex; flex-wrap: wrap; gap: 0 20px; } .aw-list button { padding: 10px 0; }
+  .aw-unit { overflow: hidden; } .aw-unit img { aspect-ratio: 4 / 3; transform: scale(1.5); }
   .aw-two, .aw-two.is-even { grid-template-columns: minmax(0, 1fr); }
   .aw-wear { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-wear img:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 5px); margin: 0 auto; }
   .aw-net { overflow-x: auto; } .aw-net img { width: 780px; max-width: none; }
