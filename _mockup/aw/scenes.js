@@ -1,6 +1,7 @@
 import * as T from 'three';
 import * as K from './kit.js';
 import {sewn} from './cloth.js';
+import {brief} from './brief.js';
 const {tex,put,V}=K, SKY='#8db0dc', WHITE='#f4f4f4';
 const cartonOf=async g=>K.carton(await tex('carton-'+g,8192),await tex('roof-flash',1024));
 const boxOf=async g=>K.box(await tex('box-'+g,8192),8.25,2.69,9.75);
@@ -48,9 +49,9 @@ export const scenes={
   s.add(lab(await tex('label-main',2700),2.7,1.0125,0,1.04,.075,F));s.add(lab(await tex('label-M',1000),.7,.56,0,.13,0,(u,v)=>.03+.075*(1-v)**1.3+.006*Math.sin(u*5)));
   for(const sx of[-1,1])for(let y=.93;y>.1;y-=.092){const x=sx*1.275,u=.5+x/2.7,g=Y=>{const v=1-(1.04+.075*x*x*.8-Y)/1.0125;return z(x,Y)+F(u,Math.max(0,Math.min(1,v)))+.006};st(x,y+.06,g(y+.06),x,y,g(y),.0085)}
   return{env:K.env([[-62,40,24,18,10],[78,34,34,28,1.3],[0,82,60,12,1]],.44,.25),cam:[0,-3.2,12.5],at:[0,.25,0],fov:27,size:[3000,2000],exp:1.42}},
- async band(s){s.add(put(back(WHITE),0,0,-.02));s.add(put(await sewn('trunk','#242428',{seed:12,thread:'#17171a'}),2.6,3.4,.02,0,0,.13));s.add(put(await sewn('brief','#f8f7f4',{seed:4}),-.6,-.9,.62,0,.02,-.05));
+ async band(s){s.add(put(back(WHITE),0,0,-.02));s.add(put(await sewn('trunk','#242428',{seed:12,thread:'#17171a'}),2.6,3.4,.02,0,0,.13));s.add(put(await brief(),-.6,-.9,.62,0,.02,-.05));
   return{env:cotton(),cam:[0,-9,21],at:[.2,-1.2,.4],fov:25,size:[2400,1350],exp:1}},
- async briefs(s){s.add(put(back('#d2130b'),0,0,-.02));s.add(put(await sewn('brief','#f8f7f4',{seed:4}),0,4.5,.02,0,0,-.035));return{env:cotton(),cam:[0,-3,46],at:[0,-.1,0],fov:21,size:[1440,1800],exp:1}},
+ async briefs(s){s.add(put(back('#c8140d'),0,0,-.02));s.add(put(await brief(),0,3.75,.0,0,0,-.045));return{env:cotton(),cam:[0,-3,46],at:[0,-.1,0],fov:21,size:[1440,1800],exp:1.16}},
  async rclassic(s){const m=async n=>await tex(n,4096);return trio(s,K.poly(await tex('r-classic-bag',2400)),K.carton(await m('r-classic-carton')),K.box(await m('r-classic-box'),8.25,2.69,9.75))},
  async rstripe(s){const m=async n=>await tex(n,4096);return trio(s,K.poly(await tex('r-stripe-bag',2400)),K.carton(await m('r-stripe-carton')),K.box(await m('r-stripe-box'),8.25,2.69,9.75))},
  async rfoil(s){const m=async n=>await tex(n,4096),f={metalness:1,roughness:.2,color:'#e9ebee'};const r=await trio(s,K.poly(await tex('r-foil-bag',2400),f),K.carton(await m('r-foil-carton'),null,{mat:f}),K.box(await m('r-foil-box'),8.25,2.69,9.75,{mat:f}));r.env=K.env([[-70,40,26,40,9],[40,35,12,45,5],[110,20,20,30,3],[0,10,18,12,2.2],[180,40,40,30,2]],.22,.3);r.bounces=8;return r},

@@ -2,10 +2,10 @@
 // simulation so the folds come from the fabric, then a woven waistband, bound legs and stitching on top.
 import * as T from 'three';
 import {tex,canvasTex,mesh,geo,sheet,cloth,V} from './kit.js';
-const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+export const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 // smooth value noise in inches
-function field(seed){const r=rng(seed),G=Float32Array.from({length:4096},r);const g=(i,j)=>G[((i&63)*64+(j&63))];return(x,y)=>{x+=40;y+=40;const i=Math.floor(x),j=Math.floor(y),a=sm(0,1,x-i),b=sm(0,1,y-j);return lerp(lerp(g(i,j),g(i+1,j),a),lerp(g(i,j+1),g(i+1,j+1),a),b)*2-1}}
+export function field(seed){const r=rng(seed),G=Float32Array.from({length:4096},r);const g=(i,j)=>G[((i&63)*64+(j&63))];return(x,y)=>{x+=40;y+=40;const i=Math.floor(x),j=Math.floor(y),a=sm(0,1,x-i),b=sm(0,1,y-j);return lerp(lerp(g(i,j),g(i+1,j),a),lerp(g(i,j+1),g(i+1,j+1),a),b)*2-1}}
 // outline of the right half, waist to crotch: side seam, then the leg opening
 const W=6,B=1.3,dip=x=>-.62*(1-(x/W)**2);
 function outline(kind){const P=[];const bez=(p,n)=>{for(let i=0;i<=n;i++){const t=i/n,a=1-t;P.push([0,1].map(k=>a*a*a*p[0][k]+3*a*a*t*p[1][k]+3*a*t*t*p[2][k]+t*t*t*p[3][k]))}};
@@ -37,22 +37,22 @@ function panel(kind,o){const E=outline(kind),nu=kind==='back'?80:150,nv=kind==='
   const at=(u,t)=>{const a=Math.min(nu-1e-4,Math.max(0,(u+1)/2*nu)),b=Math.min(nv-1e-4,Math.max(0,t*nv)),i=a|0,j=b|0,p=a-i,q=b-j,o3=[];for(let c=0;c<3;c++)o3.push(lerp(lerp(X[id(i,j)*3+c],X[id(i+1,j)*3+c],p),lerp(X[id(i,j+1)*3+c],X[id(i+1,j+1)*3+c],p),q));return o3};
   return{at,E,nu,nv}}
 // ---------- cloth surfaces ----------
-let ribs;function ribbed(){if(ribs)return ribs;const n=1024,q=18,r=rng(5),J=Float32Array.from({length:n*n},r);
+let ribs;export function ribbed(){if(ribs)return ribs;const n=1024,q=18,r=rng(5),J=Float32Array.from({length:n*n},r);
   const px=(f,srgb)=>canvasTex(n,n,c=>{const d=c.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*n+x,v=f(x,y,J[k]);d.data[k*4]=v[0];d.data[k*4+1]=v[1];d.data[k*4+2]=v[2];d.data[k*4+3]=255}c.putImageData(d,0,0)},srgb);
   // a 1x1 rib: round wales, a narrow groove, and the v of every knit stitch on the wale
   const W_=(x,y)=>{const u=x/n*q%1,c=Math.abs(u-.5)*2,row=(y/n*q*1.9+c*.55)%1;return[u,c,row]};
   const nm=px((x,y,j)=>{const[u,c,w]=W_(x,y),s=Math.sin((u-.5)*3.1416),g=Math.sign(u-.5)*c**5;return[128+(s*.35+g*.5)*105+(j-.5)*26,128+Math.sin(w*6.283)*30*(1-c*c)+(j-.5)*26,220]});
   const col=px((x,y,j)=>{const[u,c,w]=W_(x,y);const v=255*(1-.16*c**6-.03*(1-Math.sin(w*3.1416))*(1-c)-.03*j);return[v,v,v*.995]},1);
   return ribs={normalMap:nm,map:col}}
-const elastic=()=>canvasTex(256,256,(c,w,h)=>{const d=c.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4,a=y/h*8*6.283,s=x/w*16*6.283+(Math.floor(y/h*8)%2)*3.1416;d.data[k]=128+30*Math.cos(s);d.data[k+1]=128+58*Math.cos(a);d.data[k+2]=225;d.data[k+3]=255}c.putImageData(d,0,0)});
-async function woven(){const h=260,w=4800,m=await tex('woven-relief',w),src=m.image.getContext('2d').getImageData(0,0,m.image.width,m.image.height),sw=m.image.width,sh=m.image.height;
+export const elastic=()=>canvasTex(256,256,(c,w,h)=>{const d=c.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4,a=y/h*8*6.283,s=x/w*16*6.283+(Math.floor(y/h*8)%2)*3.1416;d.data[k]=128+30*Math.cos(s);d.data[k+1]=128+58*Math.cos(a);d.data[k+2]=225;d.data[k+3]=255}c.putImageData(d,0,0)});
+export async function woven(up=330){const h=260,w=4800,m=await tex('woven-relief',w),src=m.image.getContext('2d').getImageData(0,0,m.image.width,m.image.height),sw=m.image.width,sh=m.image.height;
   let a=new Float32Array(sw*sh);for(let i=0;i<sw*sh;i++)a[i]=src.data[i*4]/255;
   for(let r=0;r<3;r++){const b=a.slice();for(let y=1;y<sh-1;y++)for(let x=1;x<sw-1;x++){const k=y*sw+x;a[k]=(b[k]*2+b[k-1]+b[k+1]+b[k-sw]+b[k+sw])/6}}
   const A=(x,y)=>a[Math.min(sh-1,Math.max(0,y))*sw+((x+sw)%sw)];
   return canvasTex(sw,sh,c=>{const d=c.createImageData(sw,sh);for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const k=y*sw+x,s=a[k],row=y/sh*30*6.283,cx=x/sw*24*22*6.283+(Math.floor(y/sh*30)%2)*3.1416;
     // plain ground is a horizontal weave, the letters float over it as a smoother, raised satin
-    const gx=(A(x-1,y)-A(x+1,y))*330,gy=(A(x,y+1)-A(x,y-1))*330;d.data[k*4]=128+gx+(1-s)*20*Math.cos(cx);d.data[k*4+1]=128-gy*-1+(1-s)*46*Math.cos(row)+s*12*Math.cos(cx*.5);d.data[k*4+2]=215;d.data[k*4+3]=255}c.putImageData(d,0,0)})}
-function threads(list,color){const base=new T.IcosahedronGeometry(1,1),p=base.attributes.position,P=[],U=[],I=[];const q=new T.Quaternion(),m=new T.Matrix4(),v=new T.Vector3();let n=0;
+    const gx=(A(x-1,y)-A(x+1,y))*up,gy=(A(x,y+1)-A(x,y-1))*up;d.data[k*4]=128+gx+(1-s)*20*Math.cos(cx);d.data[k*4+1]=128-gy*-1+(1-s)*46*Math.cos(row)+s*12*Math.cos(cx*.5);d.data[k*4+2]=215;d.data[k*4+3]=255}c.putImageData(d,0,0)})}
+export function threads(list,color){const base=new T.IcosahedronGeometry(1,1),p=base.attributes.position,P=[],U=[],I=[];const q=new T.Quaternion(),m=new T.Matrix4(),v=new T.Vector3();let n=0;
   for(const[a,b,r]of list){const d=b.clone().sub(a),l=d.length();q.setFromUnitVectors(V(1,0,0),d.normalize());m.compose(a.clone().add(b).multiplyScalar(.5),q,V(l/2,r,r*.8));for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P.push(v.x,v.y,v.z);U.push(0,0);I.push(n++)}}
   return mesh(geo(P,U,I),new T.MeshStandardMaterial({color,roughness:.8}))}
 export async function sewn(kind,color,o={}){const g=new T.Group(),dark=kind==='trunk',R=ribbed();
