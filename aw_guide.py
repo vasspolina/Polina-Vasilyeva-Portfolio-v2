@@ -38,7 +38,10 @@ POSTERS = [("cookie", 2048, 2560, "Bodywear poster: a woman in a towel turban an
            ("workout", 2048, 2560, "Bodywear poster: a woman in white bodywear lies on the floor with one leg raised", ""),
            ("deckchair", 2048, 2560, "Bodywear poster: a woman in black bodywear lies on a striped deckchair holding a broken mirror", "Everyday activities, a cheeky twist"),
            ("topiary", 980, 1225, "Bodywear poster: a man in black bodywear trims a hedge shaped like the letter a", ""),
-           ("pink", 2400, 3000, "Bodywear poster: a woman in pink bodywear leans back on a clear block", "")]
+           ("pink", 2400, 3000, "Bodywear poster: a woman in pink bodywear leans back on a clear block", ""),
+           ("cooler", 2048, 2560, "Bodywear poster: a woman in a white tee and briefs drinks at a water cooler with goldfish in it", "“Whenever. Wherever.”, shot by Todd Oldham"),
+           ("gamer", 2048, 2560, "Bodywear poster: a person with very long hair in white bodywear plays a video game in an armchair", ""),
+           ("bubble", 1355, 1694, "Bodywear poster: a woman in black bodywear talks on the phone inside a clear bubble", "Art direction for SM and OOH")]
 
 VER = ""
 def span(s): return f"<span>{s}</span>"
