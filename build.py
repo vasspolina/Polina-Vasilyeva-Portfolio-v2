@@ -11,6 +11,7 @@ import compass_guide  # the 2018 Campaign Style Guide, live, on the Compass page
 import van_guide  # the live brand book on the Van Meekren page
 import flagship_guide  # the black and white flagship guidelines on the same page
 import aw_guide  # the bodywear packaging and art direction guidelines on the Alexander Wang page
+import clinique_guide  # the clinique iD brand guidelines on the Clinique page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
 import haworth_brief  # the short native guidelines section on the Haworth page
@@ -331,7 +332,7 @@ SECTIONS = {
     "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", R(2, 5)),
                    ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
     # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
-    "clinique": [("Website", "site"), ("Campaign", R(0, 2)), ("Brand guidelines, interactive", "guide")],
+    "clinique": [("Website", "site"), ("Campaign", R(0, 2)), ("Brand guidelines", "qguide")],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");
     # the design library is its own live section (the prototype's library.html), not slides
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "live", "library.html"),
@@ -771,7 +772,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "fguide", "fwork", "iguide", "mguide", "cguide", "wguide", "sguide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "fguide", "fwork", "iguide", "mguide", "cguide", "wguide", "sguide", "qguide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -798,6 +799,8 @@ for i, p in enumerate(P):
             out.append(aw_guide.html(r, VER)); continue
         if idx == "mguide":
             out.append(van_guide.html(r, VER)); continue
+        if idx == "qguide":
+            out.append(clinique_guide.html(r, VER)); continue
         if idx == "iguide":
             out.append(indoor_guide.html(r, VER)); continue
         if idx == "fguide":

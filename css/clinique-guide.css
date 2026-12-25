@@ -1,0 +1,128 @@
+/* clinique iD brand guidelines on the project page. One idea: the campaign's half-and-half frame, colour or type on one side,
+   product on the other. Sizes follow the book's own width (cqi), so it reads the same at any column width. */
+@keyframes cg-drop{from{transform:translateY(-22%)}to{transform:none}}
+.cg-book{--care:#11852d;--pad:clamp(16px,2.8cqi,40px);container:cg/inline-size;background:#fff;color:#000;border-radius:4px;overflow:clip;
+ font:300 18px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;-webkit-font-smoothing:antialiased}
+:where(.cg-book) :where(h3,h4,h5,p,dl,dd){margin:0;padding:0;font-size:inherit}
+:where(.cg-book) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.cg-book b{font-weight:700}
+.cg-book :is(img,svg){display:block}
+.cg-book :focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.cg-ch{border-top:1px solid #000}
+.cg-ch>h3{font-size:clamp(26px,2.6cqi,38px);line-height:1;letter-spacing:-.035em;font-weight:700;padding:var(--pad)}
+.cg-book{
+.cg-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* cover */
+.cg-cover-pic{position:relative;background:#f7f7f7}
+.cg-cover img{width:100%}
+.cg-cover-pic p{position:absolute;left:var(--pad);top:var(--pad);width:min(29cqi,440px);font-size:clamp(16px,1.500cqi,22px);font-weight:400}
+.cg-title{font-size:13.300cqi;line-height:1;letter-spacing:-.055em;font-weight:700;white-space:nowrap;padding:.06em 0 .2em calc(var(--pad) - .06em)}
+/* halves */
+.cg-split{display:grid;grid-template-columns:1fr 1fr;min-height:min(86vh,1000px)}
+.cg-half{position:relative;min-width:0}
+.cg-ink{background:#000;color:#fff}
+.cg-logo .cg-half{display:grid;place-items:center;padding:var(--pad)}
+.cg-logo svg{fill:currentColor}
+.cg-logo .cg-c{height:min(70vh,700px);aspect-ratio:164/375}
+.cg-logo .cg-lock{width:min(56%,440px);aspect-ratio:478/536}
+/* hydrate + treat */
+.cg-pick{padding:var(--pad);display:flex;flex-direction:column;gap:clamp(24px,3cqi,44px);border-right:1px solid #000}
+.cg-blend h4{font-size:clamp(34px,4cqi,62px);line-height:1;letter-spacing:-.035em;margin-bottom:auto}
+.cg-blend h5{font-size:18px;font-weight:700;border-top:1px solid #000;padding-top:10px;margin-bottom:10px}
+.cg-opts{display:flex;flex-direction:column;align-items:flex-start}
+.cg-opts button{font-size:clamp(24px,2.5cqi,38px);line-height:1.2;letter-spacing:-.025em;font-weight:300}
+.cg-opts button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.cg-opts button[aria-pressed=true]{font-weight:700}
+.cg-stage{display:grid;place-items:center;padding:var(--pad);overflow:hidden}
+/* bottle: cartridge under a multiplied bottle, so the tube shows through the glass and the clear jelly */
+.cg-bottle{position:relative;aspect-ratio:800/1760;height:min(78vh,800px);isolation:isolate;background:#fff}
+.cg-bottle img{position:absolute;max-width:none}
+.cg-bottle .cg-cart{left:20%;top:.3%;width:59.600%}
+.cg-bottle .cg-glass,.cg-bottle .cg-fill{left:0;top:19.900%;width:100%}
+.cg-bottle .cg-glass{mix-blend-mode:multiply}
+.cg-bottle .cg-fill{clip-path:inset(29.600% 0 0 0)}
+.cg-bottle.cg-clear .cg-fill{display:none}
+@media (prefers-reduced-motion:no-preference){
+ .cg-bottle.cg-drop .cg-cart{animation:cg-drop .55s cubic-bezier(.3,.7,.2,1)}
+ .cg-ad{transition:width .4s cubic-bezier(.3,.7,.2,1)}
+ .cg-colour button{transition:flex-grow .4s cubic-bezier(.3,.7,.2,1)}
+}
+/* colour */
+.cg-colour{display:flex;height:min(86vh,860px)}
+.cg-colour button{flex:1 1 0;min-width:0;position:relative;padding:var(--pad) clamp(14px,1.6cqi,24px);color:#fff;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.cg-colour button.cg-light{color:#000}
+.cg-colour button[aria-expanded=true]{flex-grow:2.600}
+.cg-colour .cg-w{font-size:clamp(24px,2.300cqi,36px);line-height:1;letter-spacing:-.035em;font-weight:700;transform-origin:0 0}
+.cg-colour [aria-expanded=true] .cg-w{font-size:clamp(40px,4.600cqi,76px)}
+.cg-colour .cg-v{font-size:18px;font-weight:700;line-height:1.4;white-space:nowrap}
+.cg-colour .cg-v span{display:none}
+.cg-colour [aria-expanded=true] .cg-v span{display:block}
+/* typography */
+.cg-type{padding:clamp(20px,3cqi,48px) var(--pad) var(--pad)}
+.cg-type p{font-size:clamp(42px,8.300cqi,140px);line-height:.95;letter-spacing:-.05em;margin-left:-.04em}
+.cg-type p+p{margin-top:.42em}
+.cg-type dl{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(56px,7cqi,112px);border-top:1px solid #000}
+.cg-type dl div{padding-top:12px;display:flex;justify-content:space-between;align-items:flex-start}
+.cg-type dl div+div{border-left:1px solid #000;padding-left:var(--pad)}
+.cg-type dl div:first-child{padding-right:var(--pad)}
+.cg-type dd{margin:0;font-size:clamp(90px,17cqi,280px);line-height:.95;letter-spacing:-.05em}
+/* layout */
+.cg-layout{background:#ececec;padding:var(--pad)}
+.cg-ctl{display:flex;justify-content:space-between;align-items:flex-start;gap:32px}
+.cg-layout .cg-opts{flex-flow:row wrap;gap:0 1.2em}
+.cg-layout .cg-opts button,.cg-ratios button{font-size:18px;line-height:1.8;letter-spacing:0}
+.cg-ratios{display:flex;gap:1.2em}
+.cg-ratios button[aria-pressed=true]{font-weight:700}
+.cg-bench{height:min(76vh,740px);margin-top:var(--pad);display:grid;place-items:center;container-type:size}
+.cg-ad{--r:16/9;aspect-ratio:var(--r);width:min(100cqw,100cqh*var(--r));background:#fff;container-type:size}
+.cg-ad-tex{position:absolute;inset:0 50% 0 0;background:var(--care) center/cover;color:#fff}
+.cg-ad{position:relative;overflow:hidden}
+.cg-ad-pack{position:absolute;inset:0 0 0 50%;display:grid;place-items:center;background:#fff;overflow:hidden}
+.cg-ad-pack .cg-bottle{height:86cqh}
+.cg-ad-copy{position:absolute;left:44%;top:27%;right:4%}
+.cg-ad-copy b{display:block;font-size:6.200cqw;line-height:1;letter-spacing:-.035em}
+.cg-ad-copy span{display:block;white-space:pre-line;font-weight:400;font-size:2.700cqw;line-height:1.12;margin-top:.3em;letter-spacing:-.02em}
+.cg-ad.is-pores .cg-ad-copy{left:8%}
+.cg-ad.is-tone .cg-ad-tex{color:#000}
+@container (max-aspect-ratio:3/4){
+ .cg-ad-tex{inset:0 0 50% 0}.cg-ad-pack{inset:50% 0 0 0}
+ .cg-ad-pack .cg-bottle{height:46cqh}
+ .cg-ad-copy,.cg-ad.is-pores .cg-ad-copy{left:8%;top:auto;bottom:10%}
+ .cg-ad-copy b{font-size:15cqw}.cg-ad-copy span{font-size:6.400cqw}
+}
+/* photography */
+.cg-photo{display:grid;grid-template-columns:repeat(3,1fr)}
+.cg-photo img{width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}
+.cg-photo img:nth-of-type(1){object-position:62% 0}
+.cg-photo img:nth-of-type(2){object-position:34% 0}
+.cg-photo img:nth-of-type(3){object-position:52% 0}
+@container cg (max-width:768px){
+ .cg-cover{display:flex;flex-direction:column}
+ .cg-cover-pic{display:contents}
+ .cg-cover img{height:92cqi;object-fit:cover;object-position:62% 0}
+ .cg-title{order:1;font-size:12.900cqi;padding:.16em 0 .32em calc(var(--pad) - .04em)}
+ .cg-cover-pic p{position:static;order:2;width:auto;padding:0 var(--pad) 32px;font-size:18px}
+ .cg-split{grid-template-columns:1fr;min-height:0}
+ .cg-logo .cg-half{height:112cqi}
+ .cg-logo .cg-c{height:76cqi}
+ .cg-logo .cg-lock{width:52cqi}
+ .cg-pick{border-right:0;border-top:1px solid #000;gap:28px;padding-block:32px}
+ .cg-blend h4{font-size:11cqi;margin-bottom:12px}
+ .cg-opts button{font-size:27px;line-height:1.3}
+ .cg-stage{padding:24px;order:-1}
+ .cg-stage .cg-bottle{height:96cqi}
+ .cg-colour{flex-direction:column;height:760px}
+ .cg-colour button{padding:18px var(--pad);flex-basis:0}
+ .cg-colour .cg-w{font-size:26px}
+ .cg-colour [aria-expanded=true] .cg-w{font-size:46px}
+ .cg-colour button:not([aria-expanded=true]){flex-direction:row;align-items:center}
+ .cg-type p{font-size:10.400cqi}
+ .cg-type dl div{flex-direction:column;gap:20px}
+ .cg-ctl{flex-direction:column;gap:12px}
+ .cg-layout .cg-opts button,.cg-ratios button{line-height:2.1}
+ .cg-bench{height:150cqi}
+ .cg-photo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+ .cg-photo::-webkit-scrollbar{display:none}
+ .cg-photo img{flex:0 0 86%;min-width:0;height:auto;scroll-snap-align:start}
+}
+}
