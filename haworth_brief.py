@@ -1,16 +1,16 @@
-"""Haworth brand guidelines, in brief: a short native section under the embedded guidelines site.
+"""Haworth brand guidelines, native on the project page: opens on the logo animation, with the slides
+redrawn live inside it (haworth_pieces.py) and the website prototype on the page's own ground.
 
 Written straight into the project page (no device frame): logo color, palette, typefaces,
 inspiration, infographics and sketch, and the icon set. The wording and values are the 2019
 brand book's own (page numbers in the comments); nothing here is paraphrased and there are no
 controls, because the book has none.
 
-    import haworth_brief; haworth_brief.html("../", VER)
+    import haworth_brief; haworth_brief.html("../", VER, site)
 """
 import html as _h
 import haworth_infographics as ig
-import haworth_infographics as ig
-import haworth_infographics as ig
+import haworth_pieces as pc
 esc = _h.escape
 
 C = {  # p31 to 33: name, group, hex, PMS
@@ -72,12 +72,13 @@ def _hex(k): return C[k][2] if k in C else k
 
 def _band(key, cls, head, text, body):
     return f"""<div class="hb-band {cls}" id="hb-{key}">
-    <div class="hb-head"><h3 class="hb-h">{esc(head)}</h3><p class="hb-p">{esc(text)}</p></div>
+    <div class="hb-head"><h3 class="hb-h">{esc(head)}</h3>{f'<p class="hb-p">{esc(text)}</p>' if text else ""}</div>
     {body}
   </div>"""
 
 
-def html(r, ver):
+def html(r, ver, site=""):
+    a = f"{r}assets/haworth/"
     gl = f"{r}prototypes/haworth/gl/"
 
     def fig(f, alt, cap="", ar=""):
@@ -94,7 +95,7 @@ def html(r, ver):
     logo = _band("logo", "hb-b-dark", "Our Logo",
                  "Our Haworth logo is the primary frame of reference for our brand and the unifying element across all communications. "
                  "It is based on mid-century letter forms with a geometric cut. The result is confident and elegant, a nod to Haworth’s heritage with an eye to the future.",
-                 f'<div class="hb-modes">{modes}</div>')
+                 f'{pc.LOCKUPS}<div class="hb-modes">{modes}</div>')
 
     rows = "".join(
         f'<div class="hb-swrow"><p class="hb-s">{g}</p><ul class="hb-sws">'
@@ -133,17 +134,33 @@ def html(r, ver):
                  "a longer story or concepts. Our icons follow a grid of 2.5 pt squares with all lines at 90° angles and curves created from perfect circles.",
                  f'<ul class="hb-ics">{icons}</ul>')
 
+    # texts below are the brand book's own (p43, 77, 80 on)
+    cards = _band("cards", "hb-b-cream", "Business Card",
+                  "Our business cards were designed to accommodate bilingual usage for global regions and different color usage for sub-brands.", pc.cards())
+    social = _band("social", "hb-b-dark", "Social",
+                   "On social media, people have less time to read and there is much more competing messaging. Social media applications should be more immediate "
+                   "and expressive in color, photography, and illustration.", pc.social(gl))
+    photo = _band("photo", "hb-b-gray", "Photography elevates the brand",
+                  "Photography humanizes the deep research that goes into our understanding of how people use space, and brings product to life in an aspirational way "
+                  "by showing how it fits into lives and spaces.", pc.photos(a))
+    invites = _band("invites", "hb-b-dark", "Invites", "Printed invites should capture the audience’s attention through color, imagery, and headlines.", pc.invites())
+    coll = _band("collateral", "hb-b-cream", "Collateral",
+                 "White papers showcase our depth of research and innovation. The product sheet shows product in use with a succinct summary of product features.", pc.collateral(a))
+    motion = (f'<div class="hb-motion"><video src="{a}haworth-motion.mp4" poster="{a}haworth-motion-1280.webp" width="1280" height="720" '
+              'aria-label="Haworth motion graphics" muted loop playsinline controls preload="none"></video></div>')
+    res = _band("research", "hb-b-gray", "Opportunity: Shift from manufacturer to premium solution provider.", "", pc.research()).replace(
+        '<div class="hb-head">', '<div class="hb-head"><p class="hb-s">Stakeholder Interviews</p>')
+
     nav = "".join(f'<a href="#hb-{k}">{t}</a>' for k, t in
-                  [("logo", "Logo"), ("color", "Color"), ("type", "Typography"), ("inspiration", "Inspiration"),
-                   ("infographics", "Infographics"), ("sketch", "Sketch"), ("icons", "Icons")])
-    return f"""<section class="sec hb" aria-label="Haworth brand guidelines, in brief">
+                  [("logo", "Logo"), ("color", "Color"), ("type", "Typography"), ("site", "Website"), ("social", "Social"), ("photo", "Photography"),
+                   ("collateral", "Collateral"), ("infographics", "Infographics"), ("icons", "Icons"), ("research", "Research")])
+    return f"""<section class="sec hb" aria-label="Haworth brand guidelines">
 <link rel="stylesheet" href="{r}css/haworth-brief.css?v={ver}">
 <link rel="stylesheet" href="{r}prototypes/haworth/infographics.css?v={ver}">
-<link rel="stylesheet" href="{r}prototypes/haworth/infographics.css?v={ver}">
-<link rel="stylesheet" href="{r}prototypes/haworth/infographics.css?v={ver}">
-<h2 class="sec-h">Brand guidelines, in brief</h2>
+<h2 class="sec-h">Brand guidelines</h2>
 {WM_SYMBOL}
 <div class="hb-site">
+  {pc.OPEN}
   <div class="hb-top">
     <a class="hb-top-mark" href="#hb-logo" aria-label="Haworth">{WM}</a>
     <p class="hb-top-t">Brand Guidelines</p>
@@ -152,11 +169,28 @@ def html(r, ver):
   {logo}
   {color}
   {typ}
+  {cards}
+</div>
+<div class="hb-web" id="hb-site">{site}</div>
+<div class="hb-site">
+  {social}
+  {photo}
+  {invites}
+  {coll}
   {inspo}
   {info}
   {sketch}
   {icon}
+  {motion}
+  {res}
   <div class="hb-foot"><p>© 2019 Haworth, Inc., Holland, Michigan. All rights reserved.</p></div>
 </div>
 <script src="{r}prototypes/haworth/infographics.js?v={ver}" defer></script>
+<script>
+(() => {{ // the logo animation and the motion piece run only while they are on screen
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, o = document.querySelector(".hb-open"), v = document.querySelector(".hb-motion video");
+  const io = new IntersectionObserver(es => es.forEach(e => e.target === v ? (e.isIntersecting && !still ? v.play().catch(() => {{}}) : v.pause()) : o.classList.toggle("is-on", e.isIntersecting)), {{ threshold: .2 }});
+  io.observe(o); io.observe(v);
+}})();
+</script>
 </section>"""

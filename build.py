@@ -318,9 +318,8 @@ SECTIONS = {
                 ("The Ultra campaign in store", R(56, 59), "deck",
                  "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible "
                  "and follows the brand guidelines.")],
-    "haworth": [("Identity", R(0, 3)), ("Website", [4, 5]), ("Social media", [6]),
-                ("Art direction and events", R(7, 15)), ("Research and motion", [16, 17, 18, 20]),
-                ("Brand guidelines, interactive", "guide"), ("Brand guidelines, in brief", "brief")],
+    # the slides (figs 0 to 20) are redrawn live in haworth_pieces.py and the website prototype sits inside the guidelines
+    "haworth": [("Brand guidelines", "brief")],
     "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
                        ("Campaigns, social and out of home", R(24, 31)),
                        ("Flagship installations and animation", "sguide"),
@@ -381,7 +380,7 @@ DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "
         "compass": set(R(2, 5)),
         # the opening title repeats the first minute of the CoLab motion piece
         "clinique": set(R(0, 7)),  # figs 0 to 2 are in the guidelines (1 and 2 as its campaign carousel), the store screens are the live prototype
-        "haworth": {19} | set(R(21, 114))}
+        "haworth": set(R(0, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
     man = os.path.join(OUT, "_incoming", p["slug"] + ".json")
@@ -403,7 +402,7 @@ for p in P:
 for p in P:
     if os.path.exists(os.path.join(OUT, "prototypes", p["slug"], "index.html")):
         secs = SECTIONS.setdefault(p["slug"], [])
-        if not any(x[1] == "site" for x in secs): secs.insert(0, ("Website", "site"))
+        if not any(x[1] in ("site", "brief") for x in secs): secs.insert(0, ("Website", "site"))
 
 def media_tag(f, r, n, sizes):
     s = img(f["src"], 2400)
@@ -793,7 +792,7 @@ for i, p in enumerate(P):
         if idx == "guide":
             out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
         if idx == "brief":
-            out.append(haworth_brief.html(r, VER)); continue
+            out.append(haworth_brief.html(r, VER, site_html(p["slug"], p["name"], r).replace('class="sec site"', 'class="site site-tall site-bare"'))); continue
         if idx == "vguide":
             out.append(verizon_guide.html(r, VER)); continue
         if idx == "uguide":
