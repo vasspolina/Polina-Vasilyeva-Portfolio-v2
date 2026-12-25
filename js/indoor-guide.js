@@ -5,20 +5,21 @@
   const $$ = s => [...book.querySelectorAll(s)], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const press = (all, on) => all.forEach(b => b.setAttribute("aria-pressed", b === on));
 
-  /* logo: drop, mark, logotype. Plays once when reached; the buttons, or the logo itself, step through it */
+  /* logo: drop, mark, then the name word by word. Plays once when reached; the buttons, or the mark itself, switch it */
   const stage = book.querySelector(".ig-stage"), steps = $$(".ig-steps button"), order = steps.map(b => b.dataset.s);
   let timers = [];
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
   const set = s => { stage.dataset.s = s; press(steps, steps[order.indexOf(s)]); };
-  const seed = () => { stage.classList.remove("is-up"); stage.classList.add("is-seed"); set("drop"); };
+  const seed = () => { stage.classList.remove("is-up"); stage.classList.add("is-seed", "is-bare"); set("drop"); };
   const grow = () => { stage.getBoundingClientRect(); stage.classList.add("is-up"); stage.classList.remove("is-seed"); };
-  steps.forEach(b => b.addEventListener("click", () => { stop(); grow(); set(b.dataset.s); }));
-  stage.addEventListener("click", () => { stop(); grow(); set(order[(order.indexOf(stage.dataset.s) + 1) % 3]); });
+  const name = () => stage.classList.remove("is-bare");
+  steps.forEach(b => b.addEventListener("click", () => { stop(); grow(); name(); set(b.dataset.s); }));
+  stage.addEventListener("click", () => { stop(); grow(); name(); set(order[(order.indexOf(stage.dataset.s) + 1) % 2]); });
   if (!still && "IntersectionObserver" in window) {
     seed();
     const io = new IntersectionObserver(es => {
       if (!es[0].isIntersecting) return;
-      io.disconnect(); timers = [setTimeout(grow, 200), setTimeout(() => set("mark"), 1500), setTimeout(() => set("logo"), 3300)];
+      io.disconnect(); timers = [setTimeout(grow, 200), setTimeout(() => set("mark"), 1500), setTimeout(name, 2800)];
     }, { threshold: .4 });
     io.observe(stage);
     /* the drops lean away from the pointer, each about its own tip */

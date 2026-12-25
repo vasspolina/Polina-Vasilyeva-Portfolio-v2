@@ -5,12 +5,15 @@ print is drawn over blank shirts, a bag and an apron, so every piece can move or
 
     import indoor_guide; indoor_guide.html("../", VER)
 """
-import json, os
+import json, os, re
 OL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indoor_outlines.json")))
 GREEN = "#027725"
 COLORS = [("Fern", GREEN), ("Leaf", "#009C1F"), ("Moss", "#837A02"), ("Bloom", "#F37702"), ("Water", "#0589CA")]
 # the four drops: colour, then the tip measured from the centre of the mark
 DROPS = [("#837A02", 0, -6.13), ("#F37702", 0, 88.6), ("#0589CA", -47.38, 41.22), ("#009C1F", 47.38, 41.24)]
+# the logotype split into its three words: 9, 7 and 6 contours
+_W = re.findall(r"M[^M]*", OL["word"])
+WORDS = ["".join(_W[a:b]) for a, b in ((0, 9), (9, 16), (16, 22))]
 GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@(){}!?+/.,"
 
 def mark(cls, fill=None, attrs=""):
@@ -21,8 +24,10 @@ def html(r, ver):
     a = f"{r}assets/indoor-plant-care/guide/"
     drops = "".join(f'<g class="ig-d" style="--x:{x}px;--y:{y}px;--i:{i}"><g class="ig-grow"><g class="ig-lean"><path fill="{c}" d="{OL["drop"]}"/></g></g></g>'
                     for i, (c, x, y) in enumerate(DROPS))
-    steps = "".join(f'<button type="button" data-s="{k}" aria-pressed="{"true" if k == "logo" else "false"}">{t}</button>'
-                    for k, t in (("drop", "Drop"), ("mark", "Mark"), ("logo", "Logotype")))
+    steps = "".join(f'<button type="button" data-s="{k}" aria-pressed="{"true" if k == "mark" else "false"}">{t}</button>'
+                    for k, t in (("drop", "Drop"), ("mark", "Mark")))
+    words = "".join(f'<path style="--i:{i}" fill="{GREEN}" d="{d}"/>' for i, d in enumerate(WORDS))
+    flat = "".join(f'<path fill="{c}" transform="translate({x - 427.4:.2f} {y})" d="{OL["drop"]}"/>' for c, x, y in DROPS)
     cols = "".join(f'<button type="button" class="ig-c" style="background:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><span>{n}</span>'
                    f'<span class="ig-v">{h}<br>{", ".join(str(int(h[i:i+2], 16)) for i in (1, 3, 5))}</span></button>' for n, h in COLORS)
     gl = "".join(f'<button type="button">{g.replace("&", "&amp;")}</button>' for g in GLYPHS)
@@ -41,8 +46,9 @@ def html(r, ver):
 <h2 class="sec-h">Brand book</h2>
 <div class="ig-book">
 <div class="ig-ch ig-logo"><h3>Logo</h3>
-  <button type="button" class="ig-stage" data-s="logo" aria-label="Indoor Plant Care logo, play the next step"><svg viewBox="-504.5 -270 1009 540" aria-hidden="true"><g class="ig-all">{drops}</g><g class="ig-word"><path fill="{GREEN}" d="{OL["word"]}"/></g></svg></button>
-  <div class="ig-steps" role="group" aria-label="Logo, step by step">{steps}</div></div>
+  <button type="button" class="ig-stage" data-s="mark" aria-label="Indoor Plant Care mark, switch between one drop and four"><svg viewBox="-504.5 -270 1009 540" aria-hidden="true"><g class="ig-all">{drops}</g><g class="ig-word">{words}</g></svg></button>
+  <div class="ig-steps" role="group" aria-label="Drop or mark">{steps}</div></div>
+<div class="ig-ch ig-full"><svg viewBox="-504.5 -88.7 1009 177.4" role="img" aria-label="Indoor Plant Care logo">{flat}<path fill="{GREEN}" d="{OL["word"]}"/></svg></div>
 <div class="ig-ch"><h3>Color</h3><div class="ig-cols">{cols}</div><p class="ig-say" role="status">Select a color to copy it</p></div>
 <div class="ig-ch ig-type"><h3>Type</h3><div class="ig-spec"><p class="ig-big" aria-hidden="true">a</p><div><p class="ig-name">PP Radio Grotesk Regular</p><div class="ig-gl">{gl}</div></div></div></div>
 <div class="ig-ch"><h3>Business cards</h3><div class="ig-cards">
