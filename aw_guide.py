@@ -54,11 +54,12 @@ def html(r, ver, campaign=""):
     global VER; VER = ver
     full, half = "(max-width: 900px) 94vw, 92vw", "(max-width: 900px) 94vw, 46vw"
     logos = "".join(f'<div class="aw-cell is-{g}{" is-a" if n.startswith("amark") else " is-b" if n.startswith("bodywear") else ""}">{svg(r, n, a)}</div>' for g, n, a in (
-        ("white", "lockup", "alexanderwang bodywear logo, red over blue"), ("red", "lockup-white", "alexanderwang bodywear logo, white on red"), ("blue", "lockup-white", "alexanderwang bodywear logo, white on blue"),
-        ("white", "amark", "The letter a over bodywear, red over blue"), ("red", "amark-white", "The letter a over bodywear, white on red"), ("blue", "amark-white", "The letter a over bodywear, white on blue"),
-        ("white", "lockup-red", "alexanderwang bodywear logo, all red"), ("white", "lockup-blue", "alexanderwang bodywear logo, all blue"), ("black", "lockup-white", "alexanderwang bodywear logo, white on black"),
-        ("white", "amark-red", "The letter a over bodywear, all red"), ("white", "amark-blue", "The letter a over bodywear, all blue"), ("black", "amark-white", "The letter a over bodywear, white on black"),
-        ("white", "bodywear", "The word bodywear on its own, red"), ("white", "bodywear-blue", "The word bodywear on its own, blue"), ("wall", "wall", "Wallpaper: the letter a in red and blue, alternating like a chessboard")))
+        # white and color take turns like a chessboard: odd tiles white, even tiles red, blue or black
+        ("white", "lockup", "alexanderwang bodywear logo, red over blue"), ("red", "amark-white", "The letter a over bodywear, white on red"), ("white", "bodywear", "The word bodywear on its own, red"),
+        ("blue", "lockup-white", "alexanderwang bodywear logo, white on blue"), ("white", "amark", "The letter a over bodywear, red over blue"), ("black", "amark-white", "The letter a over bodywear, white on black"),
+        ("white", "amark-red", "The letter a over bodywear, all red"), ("red", "lockup-white", "alexanderwang bodywear logo, white on red"), ("white", "amark-blue", "The letter a over bodywear, all blue"),
+        ("black", "lockup-white", "alexanderwang bodywear logo, white on black"), ("white", "bodywear-blue", "The word bodywear on its own, blue"), ("blue", "amark-white", "The letter a over bodywear, white on blue"),
+        ("white", "lockup-blue", "alexanderwang bodywear logo, all blue"), ("red", "bodywear-white", "The word bodywear on its own, white on red"), ("white", "lockup-red", "alexanderwang bodywear logo, all red")))
     cols = "".join(f'<button type="button" class="aw-c" style="--c:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><i></i><b>{n}</b><span>{h}</span></button>' for n, h in COLORS)
     weights = "".join(f'<button type="button" data-w="{w}" aria-pressed="{"true" if w == 700 else "false"}" style="font-weight:{w}">{n}</button>' for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
     slog = "".join(svg(r, f"slogan-{i + 1}", t) for i, t in enumerate(("New Classics to Live In", "All Day Every Day!", "Treat Your Body Right!")))
@@ -75,14 +76,15 @@ def html(r, ver, campaign=""):
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
 <div class="aw-book">
-<div class="aw-hero">{shot(r, "hero", 2400, 1350, "Bodywear packaging on a red tray in front of a white wall: cereal box, folded box, zip bag and milk carton", half, ver)}</div>
+<div class="aw-hero">{svg(r, "lockup", "alexanderwang bodywear", "", False)}</div>
 <div class="aw-ch"><h3>Logo</h3><div class="aw-logos">{logos}</div></div>
 <div class="aw-ch"><h3>Color</h3><div class="aw-cols">{cols}</div><p class="aw-say" role="status">Select a color to copy it</p></div>
 <div class="aw-ch"><h3>Type</h3><div class="aw-type"><div class="aw-w" role="group" aria-label="Weight">{weights}</div>
   <p class="aw-try" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="AW Chinatown Grotesque, type to try it">micro ribbed</p>
   <p><b>AW Chinatown Grotesque</b></p>
   <div class="aw-slog">{slog}</div></div></div>
-<div class="aw-ch"><h3>Packaging</h3><div class="aw-row aw-forms" tabindex="0" role="group" aria-label="Packaging formats, scroll sideways">{forms}</div></div>
+<div class="aw-ch"><h3>Packaging</h3><div class="aw-row aw-forms" tabindex="0" role="group" aria-label="Packaging formats, scroll sideways">{forms}</div>
+  <div class="aw-wide aw-tray">{shot(r, "hero", 2400, 1350, "Bodywear packaging on a red tray: cereal box, folded box, zip bag and milk carton", full, ver)}</div></div>
 <div class="aw-ch"><h3>Products</h3><div class="aw-make"><div class="aw-list" role="group" aria-label="Product">{picks}</div>
   <div class="aw-stage" data-f="carton"><div class="aw-pack">{svg(r, "pack-briefs", "Classic briefs, milk carton", "aw-front", False)}{svg(r, "st-x-small", "", "aw-s1")}{svg(r, "st-white", "", "aw-s2")}</div></div>
   <div class="aw-opts"><p>Size</p><div role="group" aria-label="Size">{stick("s", ("x-small", "small"))}</div><p>Color</p><div role="group" aria-label="Color">{stick("k", ("white", "black"))}</div>

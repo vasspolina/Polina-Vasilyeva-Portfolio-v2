@@ -34,12 +34,17 @@ for f in sorted(glob.glob(os.path.join(H, "../out/aw-*.png"))):
     if n in FINE: a = cv2.fastNlMeansDenoisingColored(a, None, 1.1, 2, 3, 9)   # sampled long enough to need only a touch
     else: a = cv2.fastNlMeansDenoisingColored(a, None, 2.2 if n in ("care", "band", "briefs", "underbrief", "underboxer") else 3.2, 4, 5, 13)
     if n in WHITE: b, m = on_white(a, f, n); a = finish(b, m, .5 if n in FINE else 1.5)
-    if n == "hero":   # white wall and table: light tones behind the packs (<name>-mask) go to white, the tray's warm bounce comes out; the packs keep their own shading
+    if n == "hero":   # the wall is cut away along the packs' outline (<name>-mask) and the table goes to white, keeping only the tray's shadow; the packs keep their own shading
         x = a.astype(np.float32); hi, lo = x.max(2, keepdims=True), x.min(2, keepdims=True); g = x.mean(2, keepdims=True)
         m = cv2.GaussianBlur(cv2.imread(f.replace(".png", "-mask.png")), (0, 0), 1.6)[:, :, :1].astype(np.float32) / 255
         k = np.clip(1 - (hi - lo - 22) / 30, 0, 1) * np.clip((lo - 90) / 60, 0, 1)
         out = x * (1 - k) + (g * .8 + x * .2) * 1.08 * k; packs = (x * (1 - .55 * k) + g * .55 * k) * .965
-        a = finish(np.clip(out * (1 - m) + packs * m, 0, 255), 1, .5)
+        h, w = m.shape[:2]; sm = lambda v: (lambda t: t * t * (3 - 2 * t))(np.clip(v, 0, 1))
+        s = np.clip(cv2.GaussianBlur(out.mean(2), (0, 0), 3) / 238, 0, 1)
+        e = sm(np.minimum(np.arange(w), np.arange(w)[::-1]) / (w * .05))[None] * sm((np.arange(h) / h - .625) / .05)[:, None] * sm((1 - np.arange(h) / h) / .1)[:, None]
+        out = np.repeat((255 * (1 - (1 - s) * e))[..., None], 3, 2)
+        m = np.clip((m - .5) * 2, 0, 1)   # half a pixel inside the outline, so no wallpaper color rims the packs
+        a = finish(np.clip(out * (1 - m) + packs * m, 0, 255), m, .5)
     if n in ("rclassic", "rstripe", "rclear"):   # take the blue bounce out of the white packs
         a = (a * [.965, 1.0, 1.06]).clip(0, 255).astype("uint8")
     i = Image.fromarray(a[:, :, ::-1])

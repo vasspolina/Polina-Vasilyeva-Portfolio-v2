@@ -15,8 +15,8 @@
 .aw-ch::before { content: ""; position: absolute; inset: 0 calc(var(--pad) * -1) auto; height: 8px; background: linear-gradient(var(--red) 3px, transparent 3px 5px, var(--blue) 5px); }
 .aw-ch > h3 { font-weight: 700; font-size: clamp(32px, 5.6vw, 88px); line-height: 1; text-transform: uppercase; padding: .22em 0 .5em; text-wrap: balance; }
 .aw-wide img, .aw-two img, .aw-forms img { border-radius: var(--r); }
-.aw-hero { width: 50%; margin: 0 auto; padding: clamp(20px, 3vw, 44px) 0; }
-.aw-hero img { border-radius: var(--r); }
+.aw-hero { padding: clamp(48px, 8vw, 130px) var(--in); }   /* the logo opens the section, as wide as the page */
+.aw-tray { padding-top: clamp(28px, 4vw, 64px); } .aw-tray img { aspect-ratio: 2.06; object-fit: cover; object-position: 50% 75%; }
 
 .aw-logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .aw-cell { aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: var(--r); overflow: hidden; }
@@ -25,7 +25,6 @@
 .aw-cell.is-red { background: var(--red); } .aw-cell.is-a img { width: 34%; }
 .aw-cell.is-blue { background: var(--blue); } .aw-cell.is-black { background: #0d0d0d; }
 .aw-cell.is-b img { width: 48%; }
-.aw-cell.is-wall img { width: 100%; height: 100%; object-fit: cover; }
 
 .aw-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .aw-c { display: flex; flex-direction: column; }
@@ -96,8 +95,7 @@
   .aw-net { overflow-x: auto; } .aw-net img { width: 780px; max-width: none; }
   .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }
 }
-@media (max-width: 900px) { .aw-hero { width: 100%; padding: var(--in); } }   /* the opening picture keeps white space around it on every screen */
-@media (max-width: 560px) { .aw-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-cell.is-wall { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .aw-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-logos { grid-auto-flow: dense; } .aw-cell:nth-child(4n+3) { grid-column: 2; } .aw-cell:nth-child(4n+4) { grid-column: 1; } .aw-cell:last-child { grid-column: 1 / -1; aspect-ratio: 3; } .aw-cell:last-child img { width: 31%; } }   /* two across: every other row swaps, still a chessboard */
 @media (prefers-reduced-motion: reduce) { .aw-book * { transition: none !important; } }
 
 /* the rest of the page (this file loads on it alone): pictures stand on the page, no gray ground */
