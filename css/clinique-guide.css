@@ -97,6 +97,15 @@
 .cg-photo img:nth-of-type(1){object-position:62% 0}
 .cg-photo img:nth-of-type(2){object-position:34% 0}
 .cg-photo img:nth-of-type(3){object-position:52% 0}
+/* campaign: the site's plain carousel, as wide as the chapter and in the guide's type */
+.cg-campaign{padding:0 var(--pad) var(--pad)}
+.cg-campaign .stack-row{margin:0}
+.cg-campaign .show.is-plain{max-width:calc((100vh - 150px)*var(--ar));margin:0}
+.cg-campaign .show.is-plain .show-bar{margin-bottom:0}
+.cg-campaign .show.is-plain .show-cap{font-size:18px;font-weight:400;letter-spacing:0;color:#000}
+.cg-campaign .show-pill{background:#000;border-radius:4px}
+.cg-campaign .show-line{background:#dcdcdc}
+.cg-campaign .show-pill svg{display:block}
 @container cg (max-width:768px){
  .cg-cover{display:flex;flex-direction:column}
  .cg-cover-pic{display:contents}

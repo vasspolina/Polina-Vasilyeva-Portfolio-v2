@@ -332,7 +332,7 @@ SECTIONS = {
     "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", R(2, 5)),
                    ("Furniture photography", R(6, 12) + [17, 18, 19] + R(20, 25))],
     # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
-    "clinique": [("Website", "site"), ("Campaign", R(0, 2)), ("Brand guidelines", "qguide")],
+    "clinique": [("Website", "site"), ("Brand guidelines", "qguide")],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");
     # the design library is its own live section (the prototype's library.html), not slides
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "live", "library.html"),
@@ -376,7 +376,7 @@ DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "
         "furniture": set(R(0, 36)),
         "compass": set(R(2, 5)),
         # the opening title repeats the first minute of the CoLab motion piece
-        "clinique": set(R(3, 7)),  # the store screens are the live prototype; figs 0 to 2 are the campaign carousel
+        "clinique": set(R(0, 7)),  # figs 0 to 2 are in the guidelines (1 and 2 as its campaign carousel), the store screens are the live prototype
         "haworth": {19} | set(R(21, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
@@ -416,11 +416,10 @@ def media_tag(f, r, n, sizes):
 SHOWS = {"verizon": [VZ_RETAIL_DECK],
          "alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17, 20]],
          # Haworth's research slides from the strategy deck click through as one deck
-         "haworth": [[16, 17, 18]],
-         "clinique": [[0, 1, 2]]}
+         "haworth": [[16, 17, 18]]}
 # Slideshows with no ground: the picture alone, a progress line, then caption and counter pill
 # (the click-through of the product design portfolio).
-PLAINSHOW = {("clinique", 0)}
+PLAINSHOW = {("clinique", 1)}
 # Slideshows that also step forward on their own, slowly, while on screen.
 AUTOSHOW = {"verizon"}
 # Pieces whose frame is white with no shadow (the piece already sits on white).
@@ -801,7 +800,7 @@ for i, p in enumerate(P):
         if idx == "mguide":
             out.append(van_guide.html(r, VER)); continue
         if idx == "qguide":
-            out.append(clinique_guide.html(r, VER)); continue
+            out.append(clinique_guide.html(r, VER, show_html([(figs[k], k) for k in (1, 2)], r, "clinique"))); continue
         if idx == "iguide":
             out.append(indoor_guide.html(r, VER)); continue
         if idx == "fguide":

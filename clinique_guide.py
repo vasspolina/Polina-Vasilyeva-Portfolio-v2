@@ -2,7 +2,7 @@
 
 Pictures come from prototypes/clinique/gl. The choices, colours and layout tester are filled in by js/clinique-guide.js.
 
-    import clinique_guide; clinique_guide.html("../", VER)
+    import clinique_guide; clinique_guide.html("../", VER, carousel)
 """
 BODY = """<svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="cg-c" viewBox="0 0 164 375"><path d="M50 0h64c33 0 50 18 50 52v128H90V30a8.500 8.500 0 0 0-17 0v314a8.500 8.500 0 0 0 17 0V196h74v127c0 34-17 52-50 52H50c-33 0-50-18-50-52V52C0 18 17 0 50 0z"/></symbol>
@@ -45,8 +45,10 @@ BODY = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
  <img loading="lazy" decoding="async" src="{G}face-fatigue.webp" width="946" height="762" alt="A woman holding a clear clinique iD bottle with an orange cartridge next to her face">
 </div></div>"""
 
-def html(r, ver):
+def html(r, ver, campaign):
+    """campaign: the carousel of campaign pictures, made by build.show_html."""
     g = r + "prototypes/clinique/gl/"
     return (f'<section class="sec cg" aria-label="clinique iD brand guidelines"><link rel="stylesheet" href="{r}css/clinique-guide.css?v={ver}">'
             f'<h2 class="sec-h">Brand guidelines</h2><div class="cg-book" data-gl="{g}">\n' + BODY.replace("{G}", g)
+            + f'\n<div class="cg-ch"><h3>campaign</h3><div class="cg-campaign">{campaign}</div></div>'
             + f'\n<div class="cg-vh cg-say" aria-live="polite"></div></div><script src="{r}js/clinique-guide.js?v={ver}" defer></script></section>')
