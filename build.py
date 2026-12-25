@@ -322,7 +322,7 @@ SECTIONS = {
                        ("Flagship installations and animation", "sguide"),
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
                        ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
-                       ("Stores and story cards", R(64, 68) + [72, 73, 74, 70])],
+                       ("Story cards", R(65, 67) + [72, 73, 74, 79, 80, 70])],
     "furniture": [("Website", "site"), ("Brand guidelines", "fguide"), ("Campaign and social media", "fwork")],
     "florida-blue": [("Loom, the concept", [0, 11, 7, 8]), ("Health Hub", [1, 2, 3, 4, 6, 13]),
                      ("Promise Card", [10]), ("Voice and sentiment", [9, 12, 14, 15]), ("Marketing site", [5])],
@@ -364,7 +364,8 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(3, 6)), "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 71} | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 57, 58: the vault screens, now the live prototype
+DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(3, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
+        "alexander-wang": {14, 15, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71} | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": {0, 1, 13, 14, 15, 16},
@@ -435,7 +436,7 @@ FIT = {("alexander-wang", 0): 1.1, ("alexander-wang", 1): 0.807, ("alexander-wan
 # Pieces forced to share one row, listed left to right by figure index.
 PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(2, 3), (18, 19)]}
 # Explicit rows (left to right, by figure index) that override the automatic two/three-up grouping.
-ROWS = {"alexander-wang": [(21, 22, 23), (24, 25, 26), (27, 31, 28), (29, 30), (50, 62, 75), (76, 77, 78), (72, 73, 74, 70)]}
+ROWS = {"alexander-wang": [(21, 22, 23), (24, 25, 26), (27, 31, 28), (29, 30), (50, 62, 75), (76, 77, 78), (72, 73, 74, 79, 80, 70)]}
 # Rows whose pieces share one grey ground, side by side at a common height (by the row's first index).
 ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 72), ("alexander-wang", 76), ("lenka-ilic", 2)}
 # Rows drawn a little smaller than the column, by the first figure index of the row.

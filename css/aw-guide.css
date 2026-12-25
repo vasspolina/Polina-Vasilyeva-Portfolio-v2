@@ -14,7 +14,7 @@
 .aw-ch { position: relative; padding: clamp(26px, 3vw, 44px) var(--in) clamp(56px, 7vw, 110px); }
 .aw-ch::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: linear-gradient(var(--red) 3px, transparent 3px 5px, var(--blue) 5px); }
 .aw-ch > h3 { font-weight: 700; font-size: clamp(32px, 5.6vw, 88px); line-height: 1; text-transform: uppercase; padding: .22em 0 .5em; text-wrap: balance; }
-.aw-wide img, .aw-two img, .aw-forms img, .aw-films img { border-radius: var(--r); }
+.aw-wide img, .aw-two img, .aw-forms img { border-radius: var(--r); }
 .aw-hero img, .aw-wide img, .aw-forms img, .aw-cell:is(.is-white, .is-plain, .is-wall) { outline: 1px solid var(--blue); outline-offset: -1px; }   /* pictures sit on white, their windows drawn in blue */
 .aw-hero img { border-radius: var(--r); }
 
@@ -47,7 +47,6 @@
 .aw-row > * { flex: none; scroll-snap-align: start; }
 .aw-forms figure { width: min(78vw, 34vw); }
 .aw-book figcaption { display: grid; padding-top: 12px; } .aw-book figcaption span { font-weight: 400; }
-.aw-films img { width: auto; height: clamp(360px, 44vw, 720px); }
 
 .aw-make { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: clamp(16px, 2.4vw, 40px); align-items: center; }
 .aw-list { display: grid; justify-items: start; }
@@ -63,7 +62,7 @@
 .aw-opts > div { display: flex; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; }
 .aw-opts button { width: 104px; transition: opacity .25s; } .aw-opts button:not([aria-pressed="true"], :hover) { opacity: .36; }
 
-.aw-net { background: #f3f3f1; border-radius: var(--r); padding: clamp(14px, 4vw, 64px); }
+.aw-net { padding: clamp(14px, 4vw, 64px); }
 .aw-net + .aw-wide { padding-top: 10px; }
 .aw-stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px) clamp(20px, 4vw, 64px); align-items: center; justify-items: center; }
 .aw-stickers div { width: 100%; } .aw-stickers .is-round img { width: 82%; margin: 0 auto; } .aw-stickers img { width: 100%; display: block; }
@@ -71,6 +70,8 @@
 .aw-book .aw-tags img { flex: 0 1 270px; width: 0; min-width: 0; border-radius: 4px; box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 1px 1px rgba(0,0,0,.07), 0 8px 18px -8px rgba(0,0,0,.24); }
 .aw-two { display: grid; grid-template-columns: 1.875fr 1fr; gap: 10px; padding-top: 10px; }
 .aw-two > img { height: 100%; object-fit: cover; }
+.aw-wear { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
+.aw-wear img { aspect-ratio: 1; border-radius: var(--r); outline: 1px solid var(--blue); outline-offset: -1px; }
 .aw-two.is-even { grid-template-columns: 1fr 1fr; }
 .aw-slogans { display: grid; align-content: space-between; padding: clamp(18px, 2.4vw, 36px); border-radius: var(--r); background: var(--red); color: #fff; font-weight: 700; font-size: clamp(30px, 4.6vw, 74px); line-height: 1.02; }
 .aw-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; padding-bottom: clamp(36px, 4vw, 64px) !important; }
@@ -84,9 +85,24 @@
   .aw-stickers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aw-list { display: flex; flex-wrap: wrap; gap: 0 20px; } .aw-list button { padding: 10px 0; }
   .aw-two, .aw-two.is-even { grid-template-columns: minmax(0, 1fr); }
+  .aw-wear { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-wear img:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 5px); margin: 0 auto; }
   .aw-net { overflow-x: auto; } .aw-net img { width: 780px; max-width: none; }
   .aw-slogans { gap: .9em; }
   .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }
 }
 @media (max-width: 560px) { .aw-logos { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .aw-book * { transition: none !important; } }
+
+/* the rest of the page (this file loads on it alone): pictures stand on the page, no gray ground */
+.stack-frame, .stack-full.is-group .stack-frame { background: none; padding: 0; width: 100%; overflow: visible; }
+.stack-trio .stack-frame { aspect-ratio: 4 / 5; }
+.stack-pair.is-wide .stack-frame { aspect-ratio: 3 / 2; }
+.stack-full:not(.is-tall, .is-group) .stack-item:not(.show) .stack-frame { aspect-ratio: auto; max-height: none; }
+.stack-full:not(.is-tall, .is-group) .stack-item:not(.show) .stack-frame img { width: 100%; max-height: none; }
+/* tall pairs sit side by side in the middle, captions under their own picture */
+@media (min-width: 901px) {
+  .stack-pair:not(.is-wide) { width: auto; grid-template-columns: auto auto; justify-content: center; }
+  .stack-pair:not(.is-wide) .stack-frame img { height: calc(100vh - 110px); max-height: 60vw; max-width: 46vw; }
+  .stack-pair.is-small .stack-frame img { max-height: 48vw; }
+}
+.stack-pair:not(.is-wide) .stack-frame { display: block; aspect-ratio: auto; max-height: none; } .stack-pair:not(.is-wide) .stack-frame img { display: block; }

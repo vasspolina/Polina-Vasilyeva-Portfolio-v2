@@ -17,12 +17,22 @@ PACKS = [("briefs", "Classic briefs", "carton"), ("thongs", "Classic thongs", "c
          ("v-neck bralettes", "V-neck bralettes", "brick"), ("triangle bralettes", "Triangle bralettes", "brick"),
          ("short sleeve crewnecks", "Short sleeve crewnecks", "box"), ("long sleeve crewnecks", "Long sleeve crewnecks", "box"),
          ("classic racer tanks", "Classic racer tanks", "box"), ("classic tanks", "Classic tanks", "box"), ("pouch", "Single pack", "pouch")]
-FILMS = [("b029-1", 1272), ("b030", 1346), ("b031-1", 1272), ("b033", 1142), ("b032", 1355)]
 # Lines from the campaign brief.
 RULES = [("Don’t stay home", "Going outside only in bodywear: museum, supermarket, shopping, in front of tourist spots"),
          ("All about the packaging", "Similar to food commercial, uncanny. Large supermarket items or oversized packaging"),
          ("Workout in bodywear", "Funny workout postures, high heels, bright background, a little mean faces"),
          ("Colored hair", "Fluffy hair, very long hair, a lot of hair on the photo")]
+
+# Garments cut to the bodywear as sold, rendered by _mockup/aw/wear.py.
+WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised in white on the band over a blue and a red line"),
+        ("brief-white", "White ribbed briefs, alexanderwang raised in white on the waistband under a red and a blue line"),
+        ("tank-logo", "White ribbed tank with the red and blue alexanderwang bodywear logo"),
+        ("brief-black", "Black ribbed briefs with a white logo waistband under a red and a blue line"),
+        ("bra-grey", "Grey marl ribbed bra with a wide white alexanderwang elastic"),
+        ("bike-black", "Black bike short with alexanderwang across the waistband"),
+        ("tank-black", "Black fitted tank with a small alexanderwang print"),
+        ("bra-black", "Black ribbed bra with a wide black alexanderwang elastic under a white line"),
+        ("scoop-black", "Black scoop neck bra top with alexanderwang across the hem")]
 
 VER = ""
 def span(s): return f"<span>{s}</span>"
@@ -45,11 +55,11 @@ def html(r, ver):
     forms = "".join(f'<figure>{shot(r, n, 1440, 1800, a, "(max-width: 900px) 78vw, 34vw", ver)}<figcaption><b>{t}</b>{u and span(u)}{s and span(s)}</figcaption></figure>' for n, t, u, s, a in FORMATS)
     picks = "".join(f'<button type="button" data-p="{n.replace(" ", "-")}" data-f="{f}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (n, t, f) in enumerate(PACKS))
     stick = lambda k, l: "".join(f'<button type="button" data-{k}="{n}" aria-pressed="{"true" if i == 0 else "false"}">{svg(r, "st-" + n, "Sticker: " + n)}</button>' for i, n in enumerate(l))
-    films = "".join(f'<img src="{r}{D}{n}-600.webp" srcset="{r}{D}{n}-600.webp 600w, {r}{D}{n}-{w}.webp {w}w" sizes="(max-width: 900px) 70vw, 30vw" alt="Bodywear campaign poster" loading="lazy" decoding="async">' for n, w in FILMS)
     stickers = "".join(f'<div class="is-{c}">{svg(r, "sticker-" + n, a)}</div>' for n, c, a in (
         ("fresh", "round", "Round blue sticker: packed with 100% Fresh! good taste"), ("fresh-gray", "round", "Round gray sticker: packed with 100% Fresh! good taste"), ("m", "round", "Round size sticker: M inside a red and a blue ring"), ("boxed", "round", "Square sticker: the letter a over bodywear in a red box"),
         ("valu", "wide", "Blue arrow sticker: Val-u packed"), ("valu-red", "wide", "Red arrow sticker: Val-u packed"), ("product", "wide", "Product sticker: micro ribbed classic brief, x-small, black"), ("count", "wide", "3, white, size M")))
     tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
+    wear = "".join(shot(r, f"wear-{n}", 2000, 2000, a, "(max-width: 900px) 46vw, 30vw", ver) for n, a in WEAR)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
@@ -72,6 +82,7 @@ def html(r, ver):
 <div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
   <div class="aw-wide">{shot(r, "label", 2100, 1400, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", full, ver)}</div></div>
 <div class="aw-ch"><h3>Underwear</h3><div class="aw-wide">{shot(r, "band", 2400, 1350, "White briefs over black boxer briefs, alexanderwang woven white on white into both waistbands under a red and a blue line", full, ver)}</div>
-  <div class="aw-two is-even"><div class="aw-slogans"><p>Treat your body right.</p><p>All day. Every day.</p></div>{shot(r, "briefs", 1440, 1800, "White ribbed briefs with the logo waistband on red", half, ver)}</div></div>
-<div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol><div class="aw-row aw-films" tabindex="0" role="group" aria-label="Campaign posters, scroll sideways">{films}</div></div>
+  <div class="aw-two is-even"><div class="aw-slogans"><p>Treat your body right.</p><p>All day. Every day.</p></div>{shot(r, "briefs", 1440, 1800, "White ribbed briefs with the logo waistband on red", half, ver)}</div>
+  <div class="aw-wear">{wear}</div></div>
+<div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol></div>
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""
