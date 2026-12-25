@@ -24,23 +24,7 @@
     { id: 'flipflop-wedge', name: 'aw nylon wedge flip flop', cat: ['accessories', 'women'], was: 295,
       d: 'wedge flip flop with a logo jacquard nylon strap and logo-printed sole.', sizes: ['35', '36', '37', '38', '39', '40'], out: ['35'] },
     { id: 'flipflop-flat', name: 'aw nylon flip flop', cat: ['accessories', 'men', 'women'], was: 225,
-      d: 'flat flip flop with a logo jacquard nylon strap and logo-printed sole.', sizes: ['38', '39', '40', '41', '42', '43'], out: [] },
-    { id: 'briefs-bag', name: 'classic briefs, single pack', cat: ['bodywear', 'women'], was: 30,
-      d: 'one pair of classic briefs in 100% organic cotton, packed in a resealable snack bag.', sizes: ['xs', 's', 'm', 'l'], out: [] },
-    { id: 'briefs-carton', name: 'classic briefs, 3 pack carton', cat: ['bodywear', 'women'], was: 75, tag: 'bodywear',
-      d: 'three pairs of classic briefs in a milk carton. shake well before opening.', sizes: ['xs', 's', 'm', 'l'], out: [] },
-    { id: 'briefs-box', name: 'classic briefs, 5 pack box', cat: ['bodywear', 'women'], was: 110,
-      d: 'five pairs of classic briefs in a cereal box. america\u2019s favourite underwear.', sizes: ['xs', 's', 'm', 'l'], out: ['xs'] },
-    { id: 'midrise', name: 'micro ribbed mid-rise briefs', cat: ['bodywear', 'men'], was: 85,
-      d: 'three pairs of mid-rise briefs in hi-fiber micro rib, packed with daily val-u.', sizes: ['s', 'm', 'l', 'xl'], out: [] },
-    { id: 'crewneck', name: 'micro ribbed crewneck, 3 pack', cat: ['bodywear', 'men'], was: 95,
-      d: 'three short sleeve crewnecks in micro rib. pre-shrunk, with a universal fit.', sizes: ['s', 'm', 'l', 'xl'], out: ['s'] },
-    { id: 'zip-black', name: 'val-u pack basic briefs, black', cat: ['bodywear', 'men', 'women'], was: 60,
-      d: 'a set of three basic briefs in black cotton, in a resealable zip bag.', sizes: ['xs', 's', 'm', 'l', 'xl'], out: [] },
-    { id: 'zip-grey', name: 'val-u pack basic briefs, heather', cat: ['bodywear', 'men', 'women'], was: 60, sold: true,
-      d: 'a set of three basic briefs in heather grey cotton, in a resealable zip bag.', sizes: ['xs', 's', 'm', 'l', 'xl'], out: ['xs', 's', 'm', 'l', 'xl'] },
-    { id: 'zip-white', name: 'val-u pack basic briefs, white', cat: ['bodywear', 'men', 'women'], was: 60,
-      d: 'a set of three basic briefs in white cotton, in a resealable zip bag.', sizes: ['xs', 's', 'm', 'l', 'xl'], out: [] }
+      d: 'flat flip flop with a logo jacquard nylon strap and logo-printed sole.', sizes: ['38', '39', '40', '41', '42', '43'], out: [] }
   ];
   P.forEach(function (p, i) { p.i = i; p.now = Math.round(p.was * 0.25); });
   var byId = {}; P.forEach(function (p) { byId[p.id] = p; });
