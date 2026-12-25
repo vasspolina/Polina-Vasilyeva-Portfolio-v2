@@ -6,7 +6,7 @@
 @font-face{font-family:"CSans";src:url(../prototypes/chobani/fonts/sans-medium.woff2) format("woff2");font-weight:500;font-display:swap}
 .chl{--green-900:#1A3C34;--green-400:#8D9C98;--navy-900:#002849;--cream-100:#EAE8E1;--oat-50:#F4F3F0;--white:#fff;
   --cat-mains:#513629;--cat-foodservice:#E38B29;--cat-breakfast:#FDB600;--cat-snack:#1A3C34;--cat-drinks:#AB7952;
-  --page:#FAFAFA;--line:#D9DAD6;--red:#F0333F;--sky:#C6D5E4;--sage:#B9C6B9;--yellow:#F5E95D;--salmon:#F2B8A2;
+  --page:#fff;--line:#D9DAD6;--red:#F0333F;--sky:#C6D5E4;--sage:#B9C6B9;--yellow:#F5E95D;--salmon:#F2B8A2;
   --serif:"CSerif","Tiempos Headline",Georgia,serif;--text:"CText","Lyon Text",Georgia,serif;--sans:"CSans","Graphik",-apple-system,"Helvetica Neue",Arial,sans-serif;
   --pad:clamp(20px,3vw,50px);--r-btn:4px;--r-card:6px;}
 .chl *{box-sizing:border-box}
@@ -62,7 +62,7 @@
 .chl .bar i{display:block;height:100%;background:var(--green-900);transition:width .4s}
 .chl .lines{flex:1;overflow:auto;margin:0 -4px;padding:0 4px}
 .chl .line{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid #eee}
-.chl .line .th{width:56px;height:56px;background:var(--oat-50);border-radius:4px;display:grid;place-items:center;padding:4px}
+.chl .line .th{width:56px;height:56px;border-radius:4px;display:grid;place-items:center;padding:4px}
 .chl .line .th img{max-height:100%;object-fit:contain}
 .chl .line b{font:400 15px var(--text);display:block}
 .chl .line small{font:400 11px var(--sans);opacity:.6}
@@ -86,7 +86,7 @@
 .chl .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chl .pcard{background:#fff;border:1px solid #ececea;border-radius:var(--r-card);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .3s,transform .3s}
 .chl .pcard:hover{box-shadow:0 10px 30px rgba(26,60,52,.1);transform:translateY(-3px)}
-.chl .pcard .ph{position:relative;background:var(--oat-50);aspect-ratio:1/1}
+.chl .pcard .ph{position:relative;aspect-ratio:1/1}
 .chl .pcard .ph img{position:absolute;left:12%;top:12%;width:76%;height:76%;object-fit:contain;transition:transform .5s}
 .chl .pcard:hover .ph img{transform:scale(1.05)}
 .chl .heart{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center}

@@ -13,7 +13,7 @@
 .cg-book{
 .cg-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* cover */
-.cg-cover-pic{position:relative;background:#f7f7f7}
+.cg-cover-pic{position:relative}
 .cg-cover img{width:100%}
 .cg-cover-pic p{position:absolute;left:var(--pad);top:var(--pad);width:min(29cqi,440px);font-size:clamp(16px,1.500cqi,22px);font-weight:400}
 .cg-title{font-size:13.300cqi;line-height:1;letter-spacing:-.035em;font-weight:700;white-space:nowrap;padding:.06em 0 .2em calc(var(--pad) - .06em)}
@@ -68,7 +68,7 @@
 .cg-type dl div:first-child{padding-right:var(--pad)}
 .cg-type dd{margin:0;font-size:clamp(90px,17cqi,280px);line-height:.95;letter-spacing:-.02em}
 /* layout */
-.cg-layout{background:#ececec;padding:var(--pad)}
+.cg-layout{padding:var(--pad)}
 .cg-ctl{display:flex;justify-content:space-between;align-items:flex-start;gap:32px}
 .cg-layout .cg-opts{flex-flow:row wrap;gap:0 1.2em}
 .cg-layout .cg-opts button,.cg-ratios button{font-size:18px;line-height:1.8;letter-spacing:0}

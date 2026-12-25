@@ -20,7 +20,7 @@
 .fg-hero{position:relative;height:clamp(440px,80vh,820px);background:#6b59ff;color:#fff;overflow:hidden}
 .fg-dots{position:absolute;inset:0;width:100%;height:100%}
 .fg-title{position:absolute;left:var(--p);bottom:clamp(20px,3vw,44px);font-weight:500;font-size:clamp(44px,8vw,124px);line-height:.98;letter-spacing:-.035em;pointer-events:none}
-.fg-band{padding:clamp(64px,8vw,120px) var(--p)}.fg-band.is-gray{background:#f3f4f5}
+.fg-band{padding:clamp(64px,8vw,120px) var(--p)}.fg-band.is-gray{background:#fff}
 .fg-head{margin-bottom:clamp(32px,4vw,60px)}
 .fg-h{font-weight:500;font-size:clamp(34px,5.4vw,84px);line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
 .fg-rule{display:block;height:2px;margin-top:clamp(24px,3.4vw,52px);background:radial-gradient(circle,currentColor 1px,transparent 1.2px) 0 0/10px 2px repeat-x}
