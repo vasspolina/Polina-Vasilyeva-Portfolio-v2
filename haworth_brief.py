@@ -31,15 +31,6 @@ CMYK = {"gray": "3 2 4 0", "cream": "3 3 12 0", "petrol": "100 47 22 82", "dred"
         "dblue": "100 47 0 48", "red": "0 97 100 3", "bblue": "82 11 0 0", "borange": "0 59 80 0", "bcream": "3 4 27 2", "bgreen": "48 0 45 0"}
 ON_DARK = {"petrol", "dred", "terra", "dgreen", "dblue"}  # swatches that take Cream Tint text
 
-LOGO = [  # p34: use, text, sample applications, pairs of background and logo color
-    ("Corporate", "The red logo is used in corporate communication where the main content is information about Haworth.",
-     ["Business cards", "Stationery", "ID badge, name badge"], [("#FFFFFF", "red"), ("red", "gray")]),
-    ("Standard", "The Petrol Black or knock-out neutral logo is used when the content and subject are products or activities or when the logo appears with photography or illustration.",
-     ["Marketing collateral", "Presentations", "White papers, case studies", "Website"], [("cream", "petrol"), ("petrol", "cream")]),
-    ("Expressive", "The expressive logo is applied in special cases where items require more flexibility and expression in their identity. Any color in the Haworth palette can be selectively applied to the logo.",
-     ["Fairs and special events", "Social media"], [("dblue", "bblue"), ("dgreen", "bgreen"), ("dred", "borange"), ("terra", "bcream")]),
-]
-
 FAMS = [  # key, name, role
     ("xc", "Founders Grotesk Bold XCnd", "Communicates headlines, titles, or top level short messages."),
     ("fg", "Founders Grotesk", "Used for supporting texts such as captions and for pure information (when, where, how to get there)."),
@@ -88,16 +79,10 @@ def html(r, ver, site=""):
         return (f'<figure{style}><img src="{gl}{f}.webp?v={ver}" alt="{esc(alt)}" loading="lazy" decoding="async">'
                 + (f"<figcaption>{cap}</figcaption>" if cap else "") + "</figure>")
 
-    modes = "".join(
-        f'<div class="hb-mode"><div class="hb-tiles{" is-4" if len(pairs) > 2 else ""}">'
-        + "".join(f'<div style="background:{_hex(b)};color:{_hex(f)}">{WM}</div>' for b, f in pairs)
-        + f'</div><h4 class="hb-h4">{m}</h4><p class="hb-p">{esc(t)}</p><p class="hb-s">Sample applications</p>'
-        + '<ul class="hb-ul">' + "".join(f"<li>{esc(u)}</li>" for u in uses) + "</ul></div>"
-        for m, t, uses, pairs in LOGO)
     logo = _band("logo", "hb-b-sand", "Our Logo",
                  "Our Haworth logo is the primary frame of reference for our brand and the unifying element across all communications. "
                  "It is based on mid-century letter forms with a geometric cut. The result is confident and elegant, a nod to Haworth’s heritage with an eye to the future.",
-                 f'{pc.LOCKUPS}<div class="hb-modes">{modes}</div>')
+                 pc.LOCKUPS)
 
     # the palette as columns that open one at a time while the page scrolls, from the first interactive guidelines
     def col(j, k, c):
@@ -118,7 +103,7 @@ def html(r, ver, site=""):
     typ = _band("type", "hb-b-dark", "Typography",
                 "The use of Founders Grotesk and Plantin is key to the integrity of the Haworth design system. They are used when the brand expression is the strongest "
                 "to convey clear and confident messaging. The interplay of this typeface combination is unique to Haworth and communicates design leadership.",
-                f'<div class="hb-fams">{fams}</div>')
+                f'<div class="hb-fams">{fams}</div>' + pc.typography())
 
     inspo = _band("inspiration", "hb-b-gray", "Inspiration",
                   "Some styles can be executed in-house while others may be commissioned to external illustrators to develop our illustration library.",
@@ -166,7 +151,7 @@ def html(r, ver, site=""):
 <h2 class="sec-h">Brand guidelines</h2>
 {WM_SYMBOL}
 <div class="hb-site">
-  {pc.OPEN}
+  {pc.opener(gl)}
   <div class="hb-top">
     <a class="hb-top-mark" href="#hb-logo" aria-label="Haworth">{WM}</a>
     <p class="hb-top-t">Brand Guidelines</p>
@@ -193,18 +178,22 @@ def html(r, ver, site=""):
 </div>
 <script src="{r}prototypes/haworth/infographics.js?v={ver}" defer></script>
 <script>
-(() => {{ // the logo panels and the motion piece run only while they are on screen
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, o = document.querySelector(".hb-open"), v = document.querySelector(".hb-motion video");
-  const from = ["inset(0 100% 0 0)", "inset(100% 0 0 0)", "inset(0 0 0 100%)", "inset(0 0 100% 0)"]; // each panel enters from the next side
-  let n = 0, t = 0;
-  const sweep = () => {{ // the panel at the bottom of the pile comes over the top; its logo sits in the same place, so the letters change color at the edge
-    const p = o.firstElementChild;
-    o.append(p);
-    p.animate({{ clipPath: [from[n++ % 4], "inset(0)"] }}, {{ duration: 1100, easing: "cubic-bezier(.76,0,.24,1)" }});
+(() => {{
+  const v = document.querySelector(".hb-motion video"); // the motion piece runs only while it is on screen
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !matchMedia("(prefers-reduced-motion: reduce)").matches ? v.play().catch(() => {{}}) : v.pause()), {{ threshold: .2 }}).observe(v);
+
+  // logo: each color pair wipes up over the last as the page scrolls
+  const wipe = document.querySelector(".hb-wipe"), wl = [...wipe.querySelectorAll(".hb-wl")];
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, clamp = x => Math.min(1, Math.max(0, x));
+  const draw = () => {{
+    const at = clamp(-wipe.getBoundingClientRect().top / (wipe.offsetHeight - innerHeight)) * (wl.length - 1);
+    wl.forEach((el, i) => {{
+      const e = i ? ease(clamp((at - i + .7) / .7)) : 1;
+      el.style.visibility = e > 0 ? "visible" : "hidden";
+      el.style.clipPath = `inset(${{(1 - e) * 100}}% 0 0 0)`;
+    }});
   }};
-  const run = on => {{ clearInterval(t); t = on && !still ? setInterval(sweep, 2200) : 0; }};
-  const io = new IntersectionObserver(es => es.forEach(e => e.target === v ? (e.isIntersecting && !still ? v.play().catch(() => {{}}) : v.pause()) : run(e.isIntersecting)), {{ threshold: .2 }});
-  io.observe(o); io.observe(v);
+  addEventListener("scroll", draw, {{ passive: true }}); addEventListener("resize", draw); draw();
 
   // palette: scrolling through the section opens one color after another; a click goes to that color's place in the scroll
   const sec = document.getElementById("hb-color"), cc = [...sec.querySelectorAll(".hb-cc")];

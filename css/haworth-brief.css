@@ -1,6 +1,6 @@
 /* Haworth brand guidelines: the native section on the Haworth project page.
    Set in the brand's own skin (Founders Grotesk, Plantin, the 2019 palette), in bands that
-   alternate Petrol Black, Gray Tint, Cream Tint and Bright Cream the way the brand book does. The logo animation moves on its own; the palette answers the scroll. */
+   alternate Petrol Black, Gray Tint, Cream Tint and Bright Cream the way the brand book does. The logo colors and the palette answer the scroll. */
 @font-face{font-family:"HB XCond";src:url(../prototypes/haworth/fonts/FoundersXCond-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"HB Founders";src:url(../prototypes/haworth/fonts/Founders-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"HB Founders";src:url(../prototypes/haworth/fonts/Founders-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -40,18 +40,23 @@
 .hb-p{font:400 clamp(16px,1.3vw,19px)/1.28 var(--serif);max-width:620px;text-wrap:pretty}
 .hb-s{font:500 16px/1.25 var(--sans);letter-spacing:0}
 
-/* logo color */
-.hb-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.4vw,36px)}
-.hb-mode{container-type:inline-size}
-.hb-tiles{display:grid;gap:8px}
-.hb-tiles.is-4{grid-template-columns:1fr 1fr}
-.hb-tiles>div{aspect-ratio:2/1;border-radius:4px;display:grid;place-items:center}
-.hb-tiles.is-4>div{aspect-ratio:auto;height:50cqw} /* as tall as two stacked 2:1 tiles */
-.hb-tiles .hb-wm{width:56%}
-.hb-tiles.is-4 .hb-wm{width:70%}
-.hb-mode .hb-p{font-size:16px}
-.hb-mode .hb-s{margin:18px 0 4px}
-.hb-ul{font-size:16px;opacity:.8}
+/* opener: the logo in every color pair, wiped up by the scroll */
+.hb-wipe{height:560vh}
+.hb-wipe-in{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
+.hb-wl{position:absolute;inset:0;will-change:clip-path}
+.hb-wl+.hb-wl{visibility:hidden}
+.hb-wl>.hb-wm{position:absolute;left:50%;top:44%;width:min(56%,820px);transform:translate(-50%,-50%)}
+.hb-wl-cols{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;color:var(--petrol)}
+.hb-wl-col{padding:0 var(--hp) clamp(28px,6vh,64px);display:flex;flex-direction:column}
+.hb-wl-mark{flex:1;display:grid;align-items:center;padding-top:70px;--lw:min(100%,640px)}
+.hb-wl-mark .hb-wm{width:calc(var(--lw) / 1.036)}
+.hb-wl-mark img{width:var(--lw);max-width:none;height:auto;display:block} /* wider by its ®, so the letters match */
+.hb-wl-t{min-height:10.5em;max-width:400px;margin-top:14px}
+.hb-wl-h{font:700 clamp(30px,3.1vw,46px)/.9 var(--head);letter-spacing:0;margin-bottom:14px;text-wrap:balance}
+:where(.hb-site) .hb-wl-h{margin-bottom:14px}
+.hb-wl-p{font:400 16px/1.28 var(--serif)}
+.hb-wl-d{position:absolute;left:var(--hp);bottom:clamp(28px,6vh,64px);width:min(360px,calc(100% - 2 * var(--hp)))}
+.hb-wl-c{position:absolute;right:var(--hp);bottom:clamp(28px,6vh,64px);width:240px}
 
 /* color */
 #hb-color{height:440vh;padding:0;scroll-margin-top:0} /* the length of the scroll through the twelve colors */
@@ -87,6 +92,35 @@
 .hb-f-fg{font-family:var(--sans);font-weight:500}
 .hb-f-pl{font-family:var(--serif);font-weight:400}
 
+.hb-f-md{font-family:var(--sans);font-weight:500}
+.hb-head-s{margin-top:clamp(72px,10vh,130px)}
+.hb-head-s .hb-h{font-size:clamp(32px,3.4vw,50px)}
+/* every style at its own size and leading: 1 pt = --s */
+.hb-sp{--s:clamp(1.7px,.205vw,3.1px);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:14px clamp(24px,4vw,64px);align-items:start;padding:clamp(26px,3vw,44px) 0;border-top:1.5px dotted rgba(245,240,223,.34)}
+.hb-sp:last-child,.hb-ls:last-child{border-bottom:1.5px dotted rgba(245,240,223,.34)}
+.hb-sp-t{font-size:max(16px,calc(var(--s) * var(--pt)));line-height:calc(var(--ld) / var(--pt))}
+.hb-sp-n{color:rgba(245,240,223,.72)}
+.hb-sp-n b{font-weight:500;color:var(--cream)}
+.hb-sp-n p:nth-child(3){margin-top:14px;color:var(--cream)}
+.hb-ls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:8px 20px;align-items:baseline;padding:clamp(18px,2vw,28px) 0;border-top:1.5px dotted rgba(245,240,223,.34)}
+.hb-ls>p:first-child{color:rgba(245,240,223,.72)}
+.hb-ls>p:last-child{display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(22px,3.4vw,54px);line-height:1}
+.hb-ls span+span{color:rgba(245,240,223,.6)}
+.hb-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.hb-kinds h4{margin:24px 0 10px}
+.hb-dash li{font:400 16px/1.28 var(--serif);padding-left:14px;position:relative;margin-bottom:5px}
+.hb-dash li::before{content:"";position:absolute;left:0;top:.58em;width:5px;height:1px;background:currentColor}
+.hb-kd{position:relative;aspect-ratio:10/7;container-type:inline-size;border-radius:4px;background:var(--sand);color:var(--petrol);overflow:hidden}
+.hb-kd p{font:500 2.9cqw/1.25 var(--sans)}
+.hb-kd>*{position:absolute;left:6.6%;right:6.6%}
+.hb-kd>.hb-wm{top:9%;width:24%}
+.hb-kd .hb-kd-h{top:20%;font:700 11cqw/.91 var(--head)}
+.hb-kd-f{bottom:8%;display:grid;grid-template-columns:1fr 1fr;gap:4%}
+.hb-kd-g{bottom:6%}
+.hb-kd .hb-kd-s{font:400 2.9cqw/1.25 var(--serif)}
+.hb-kd.is-no .hb-kd-h{font-size:9.6cqw}
+.hb-kd.is-no::after{content:"";position:absolute;inset:0;background:linear-gradient(to top left,transparent calc(50% - 1px),#F6424B calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+
 /* pictures, each at its own proportion */
 .hb-site figure img{display:block;width:100%;height:auto;border-radius:4px}
 .hb-site figcaption{margin-top:8px;font-size:16px;line-height:1.25}
@@ -106,12 +140,9 @@
 
 /* opening: full panels in the book's logo color pairs, swept over one another by the page script. The last in the pile shows,
    so the page opens on Petrol Black */
-.hb-open{position:relative;overflow:hidden;aspect-ratio:16/9;max-height:calc(100vh - 130px);width:100%;isolation:isolate}
-.hb-open>div{position:absolute;inset:0;display:grid;place-items:center}
-.hb-open .hb-wm{width:clamp(150px,30%,520px)}
 
 /* logotype on white, and the Collection lockup */
-.hb-lock{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:clamp(36px,4vw,60px)}
+.hb-lock{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hb-lock>div{aspect-ratio:2.1;border-radius:4px;display:grid;place-items:center;container-type:inline-size}
 .hb-lock .is-white{background:#fff;color:var(--petrol)}
 .hb-lock .is-petrol{background:var(--petrol);color:#E7DCAF}
@@ -249,11 +280,6 @@
 
 @media (max-width:900px){
   .hb-nav{display:none}
-  .hb-modes,.hb-fams{grid-template-columns:1fr}
-  .hb-modes{gap:44px}
-  .hb-tiles:not(.is-4){grid-template-columns:1fr 1fr}
-  .hb-tiles.is-4>div{aspect-ratio:2/1;height:auto}
-  .hb-tiles .hb-wm{width:70%}
   .hb-ics{grid-template-columns:repeat(3,minmax(0,1fr))}
   .hb-ils figure{flex-basis:calc(var(--ar) * 140px)}
 }
@@ -274,6 +300,13 @@
   .hb-ph img:first-child{flex-basis:100%}
   .hb-quotes{columns:1}
   .hb-motion video{width:calc(100% - var(--hp) * 2)}
-  .hb-open{aspect-ratio:4/3}
-  .hb-open .hb-wm{width:46%}
+}
+@media (max-width:900px){
+  .hb-wl>.hb-wm{width:78%;top:36%}
+  .hb-wl-col{padding:0 14px 0 var(--hp)}
+  .hb-wl-col+.hb-wl-col{padding:0 var(--hp) 0 14px}
+  .hb-wl-mark{flex:none;height:42%;--lw:calc(100% - 6px)}
+  .hb-wl-h{font-size:22px}
+  .hb-wl-c{right:auto;left:var(--hp);bottom:auto;top:calc(36% + 40px);width:calc(100% - 2 * var(--hp))}
+  .hb-sp,.hb-ls,.hb-kinds{grid-template-columns:1fr}
 }

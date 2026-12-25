@@ -7,12 +7,71 @@ Every word is the original piece's own.
 import os, re
 WM = '<svg class="hb-wm" viewBox="0 0 409.6 49.51" aria-hidden="true"><use href="#hb-wm"/></svg>'
 
-# the opener: the logotype alone on Petrol Black
-# the logo color pairs from the book (p34), one panel each; the page script sweeps them over one another
-OPEN = ('<div class="hb-open" role="img" aria-label="Haworth logo animation">'
-        + "".join(f'<div style="background:{b};color:{c}">{WM}</div>' for b, c in
-                  [("#F6424B", "#F5F4F9"), ("#004677", "#00A3E1"), ("#8C1D29", "#FF7F41"), ("#00534C", "#1FE78F"), ("#BC543B", "#E7DCAF"), ("#363D4D", "#F5F0DF")])
-        + "</div>")
+# the opener, from the first interactive guidelines: old and new logo side by side, then each logo color
+# pair of the book (p34) wipes up over the last as the page scrolls
+_EVO = [("2004–2018", "#FFFFFF", "Our Brand Evolution", "The Haworth logotype and design have evolved organically over time, showing the shift from a furniture manufacturer to a premium solutions provider."),
+        ("2019", "#F5F4F9", "Our Mark in the World", "Our logo stands out in the global landscape of commercial interiors. It communicates our stature as a leader in our industry and one of the largest privately owned furniture companies in the world.")]
+_STD = "The Petrol Black or knock-out neutral logo is used when the content and subject are products or activities or when the logo appears with photography or illustration."
+_EXP = "The expressive logo is applied in special cases where items require more flexibility and expression in their identity. Any color in the Haworth palette can be selectively applied to the logo."
+_STD_U, _EXP_U = "Marketing collateral, presentations, white papers, case studies, website", "Fairs and special events, social media"
+_WIPE = [  # background, logo, color names, use, text, sample applications
+    ("#FFFFFF", "#F6424B", "Bright Red on white", "Corporate", "The red logo is used in corporate communication where the main content is information about Haworth.", "Business cards, stationery, ID badge, name badge"),
+    ("#F6424B", "#F5F4F9", "Gray Tint on Bright Red", "Corporate", "Use Bright Red as an accent (e.g., logo or small callout); note that it’s also used for the business card background.", ""),
+    ("#F5F0DF", "#363D4D", "Petrol Black on Cream Tint", "Standard", _STD, _STD_U),
+    ("#363D4D", "#F5F0DF", "Knock-out Cream Tint on Petrol Black", "Standard", _STD, _STD_U),
+    ("#004677", "#00A3E1", "Bright Blue on Dark Blue", "Expressive", _EXP, _EXP_U),
+    ("#00534C", "#1FE78F", "Bright Green on Dark Green", "Expressive", _EXP, _EXP_U),
+    ("#8C1D29", "#FF7F41", "Bright Orange on Dark Red", "Expressive", _EXP, _EXP_U),
+    ("#BC543B", "#E7DCAF", "Bright Cream on Dark Terracotta", "Expressive", _EXP, _EXP_U)]
+
+
+def opener(gl):
+    txt = lambda h, p: f'<h3 class="hb-wl-h">{h}</h3><p class="hb-wl-p">{p}</p>'
+    cols = "".join(
+        f'<div class="hb-wl-col" style="background:{bg}"><div class="hb-wl-mark">'
+        + (WM if j else f'<img src="{gl}logo-2004.svg" alt="Haworth logotype, {y}">')
+        + f'</div><p class="hb-s">{y}</p><div class="hb-wl-t">{txt(h, p)}</div></div>' for j, (y, bg, h, p) in enumerate(_EVO))
+    tiles = "".join(
+        f'<div class="hb-wl" style="background:{bg};color:{fg}">{WM}<div class="hb-wl-d">{txt("Logo Color Usage: " + k, p)}</div>'
+        f'<div class="hb-wl-c"><p class="hb-s">{n}</p>' + (f"<p>{u}</p>" if u else "") + "</div></div>" for bg, fg, n, k, p, u in _WIPE)
+    return f'<div class="hb-wipe"><div class="hb-wipe-in"><div class="hb-wl"><div class="hb-wl-cols">{cols}</div></div>{tiles}</div></div>'
+
+
+# p44 to 47: type styles at their own size and leading, letter spacing, do and don't
+_SPEC = [
+    ("xc", 40, 36, "Founders Grotesk Headline", "Founders Grotesk Bold XCnd", "Reserved for the most important item on the page. Maximum 24 characters per line composed in maximum two lines."),
+    ("md", 22, 24, "Founders Grotesk Large Title", "Founders Grotesk Medium", "For titles in publications, brochures, i.e customer story. Maximum 24 characters per line."),
+    ("md", 15, 18, "Founders Grotesk Medium Title", "Founders Grotesk Medium", "For titles within copy, e.g., white paper. Maximum 30 characters in a maximum of 1 line."),
+    ("fg", 10, 12, "Founders Grotesk Standard Text", "Founders Grotesk Regular", "For technical body copy and information e.g. dates, time."),
+    ("fg", 8, 10, "Founders Grotesk Subtext", "Founders Grotesk Regular", "For captions, texts in diagrams, running titles, and short supportive copy."),
+    ("pl", 24, 30, "Plantin Large Text", "Plantin MT Pro Regular", "For emphasis on messaging. Maximum 24 characters per line. Two line max. Plantin MT Pro is not used for headlines."),
+    ("pl", 14, 18, "Plantin Medium Text", "Plantin MT Pro Regular", "For pull quotes and quotes within copy, and short paragraphs not spanning more than one page."),
+    ("pl", 9.65, 12, "Plantin Standard Text", "Plantin MT Pro Regular", "For body copy in messaging or long copy blocks spanning multiple pages. Plantin MT Pro is not used for captions and subheads.")]
+_LS = [("xc", "Founders Grotesk Bold XCnd"), ("md", "Founders Grotesk Medium"), ("fg", "Founders Grotesk Regular"), ("pl", "Plantin MT Pro Regular")]
+_DO = ["Use type to emphasize", "Be concise", "Use title case for headlines, without punctuation", "The larger the type size, the shorter the copy",
+       "Stack type rather than forcing it into one line", "Apply callout treatments sparingly to headlines", "Use quotations as pull quotes or introduced within the context of body copy"]
+_DONT = ["Never add a period or an exclamation point to a headline", "Never use all caps", "No floating quotations", "Don’t overemphasize everything—this feels too “shouty”",
+         "If what you’re trying to say is too long, maybe it should be a caption or body copy and not a headline",
+         "Avoid underlining text in all applications unless the text is a digital hyperlink"]
+
+
+def typography():
+    head = lambda h, p="": f'<div class="hb-head hb-head-s"><h3 class="hb-h">{h}</h3>' + (f'<p class="hb-p">{p}</p>' if p else "") + "</div>"
+    ul = lambda xs: '<ul class="hb-dash">' + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
+    spec = "".join(f'<div class="hb-sp"><p class="hb-sp-t hb-f-{f}" style="--pt:{pt};--ld:{ld}">{t}</p><div class="hb-sp-n"><p><b>{pt} pt</b></p><p><b>Leading {ld} pt</b></p><p>{n}</p><p>{u}</p></div></div>'
+                   for f, pt, ld, t, n, u in _SPEC)
+    ls = "".join(f'<div class="hb-ls"><p>{n}</p><p class="hb-f-{f}"><span>Just Right</span><span style="letter-spacing:-.05em">Too Tight</span><span style="letter-spacing:.07em">Too Loose</span></p></div>' for f, n in _LS)
+    join = "Join us to celebrate Interior Design’s Hall of Fame Awards at an exclusive pre-dinner reception."
+    return (head("Typography Prioritizes Messaging", "Typographic variations built into the use of multiple typefaces and styles define the brand look and feel. Typographic hierarchy is based on a 12 pt grid.")
+            + f"<div>{spec}</div>"
+            + head("Letter Spacing", "Letter spacing or tracking should typically be set to its default (0). However, when fine-tuning text up to -10 and 10 units of tracking are allowed. "
+                   "Never add additional tracking to Founders Grotesk or Plantin outside of the -10 and 10 bracket.")
+            + f"<div>{ls}</div>" + head("Typography for Different Kinds of Content")
+            + f'<div class="hb-kinds"><div><div class="hb-kd">{WM}<p class="hb-kd-h">Hall of Fame<br>Awards</p><div class="hb-kd-f"><p>Thursday, November 29<br>4:30–7 pm<br><br>The Rose Club<br>in the Plaza Hotel<br>768 5th Avenue</p><p class="hb-kd-s">{join}</p></div></div>'
+            + f'<h4 class="hb-s">Do</h4>{ul(_DO)}</div>'
+            + f'<div><div class="hb-kd is-no">{WM}<p class="hb-kd-h">You are invited to the Interior Design Hall of Fame Awards Pre-Dinner.</p><div class="hb-kd-g"><p class="hb-kd-s">{join}</p><p>Thursday, November 29 at 4:30–7 pm<br>The Rose Club in the Plaza Hotel, 768 5th Avenue</p></div></div>'
+            + f'<h4 class="hb-s">Don’t</h4>{ul(_DONT)}</div></div>')
+
 
 LOCKUPS = (f'<div class="hb-lock"><div class="is-white">{WM}</div>'
            f'<div class="is-petrol"><div class="hb-col" role="img" aria-label="Haworth Collection">{WM}<sup>®</sup><span>collection</span></div></div></div>')
