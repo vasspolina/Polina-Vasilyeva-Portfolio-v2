@@ -14,6 +14,7 @@ import aw_guide  # the bodywear packaging and art direction guidelines on the Al
 import clinique_guide  # the clinique iD brand guidelines on the Clinique page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
+import verizon_ultra  # the Ultra campaign guidelines on the same page
 import haworth_brief  # the short native guidelines section on the Haworth page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
@@ -311,6 +312,7 @@ SECTIONS = {
                 ("The checkmark", [0]),
                 # the guideline slides (figs 15 to 38) are rebuilt live in verizon_guide.py
                 ("Design guidelines", "vguide"), ("Retail SEM, strategy and future state", VZ_RETAIL_DECK),
+                ("Verizon Ultra campaign guidelines", "uguide"),
                 ("The Ultra campaign in store", R(56, 59), "deck",
                  "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible "
                  "and follows the brand guidelines.")],
@@ -772,7 +774,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "fguide", "fwork", "iguide", "mguide", "cguide", "wguide", "sguide", "qguide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "uguide", "fguide", "fwork", "iguide", "mguide", "cguide", "wguide", "sguide", "qguide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -791,6 +793,8 @@ for i, p in enumerate(P):
             out.append(haworth_brief.html(r, VER)); continue
         if idx == "vguide":
             out.append(verizon_guide.html(r, VER)); continue
+        if idx == "uguide":
+            out.append(verizon_ultra.html(r, VER)); continue
         if idx == "cguide":
             out.append(compass_guide.html(r, VER)); continue
         if idx == "sguide":

@@ -128,13 +128,12 @@
     new ResizeObserver(() => { if (c.clientWidth !== W || c.clientHeight !== H) { build(); if (!raf) raf = requestAnimationFrame(paint); } }).observe(c);
   });
 
-  /* ---- size and placement ---- */
-  const place = site.querySelector(".vg-place"), size = place.querySelector("input"), pct = place.querySelector(".vg-pct");
+  /* ---- placement ---- */
+  const place = site.querySelector(".vg-place");
   $$(".vg-spot", place).forEach((b, _, all) => b.addEventListener("click", () => {
-    place.classList.remove("is-drag"); place.dataset.pos = b.dataset.to;
+    place.dataset.pos = b.dataset.to;
     all.forEach(o => o.setAttribute("aria-pressed", o === b));
   }));
-  size.addEventListener("input", () => { place.classList.add("is-drag"); place.style.setProperty("--s", size.value); pct.textContent = size.value + "%"; });
 
   /* ---- sliced corner, for touch ---- */
   $$(".vg-slice").forEach(b => b.addEventListener("click", () => { if (matchMedia("(hover: none)").matches) b.classList.toggle("is-cut"); }));

@@ -125,7 +125,6 @@ def html(r, ver):
     {"".join(f'<button type="button" class="vg-spot is-{k}" data-to="{k}" aria-label="{n}" aria-pressed="{"true" if k == "c" else "false"}">{ck()}</button>' for k, n in spots)}
     <div class="vg-mover">{ck("vg-r")}<span class="vg-br"><b class="vg-pct">15%</b></span><span class="vg-mg">X/4</span></div>
   </div>
-  <label class="vg-size"><span>10%</span><input type="range" min="10" max="20" value="15" step="1" aria-label="Checkmark height, percent of the artboard"><span>20%</span></label>
 </div>""")
 
     apps = band("", head("Applications", "Quiet confidence")
