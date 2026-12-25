@@ -758,8 +758,6 @@ def type_html(p, r):
   </div>
   <div class="tester">
     <div class="tester-bar">
-      <label>Size <input type="range" min="16" max="320" value="120" class="tester-size"> <output>120px</output></label>
-      <label>Leading <input type="range" min="80" max="140" value="95" class="tester-lh"> <output>0.95</output></label>
       <span class="muted">Type to try it</span>
     </div>
     <p class="tester-text" contenteditable spellcheck="false">{esc(t['lines'][0])}</p>

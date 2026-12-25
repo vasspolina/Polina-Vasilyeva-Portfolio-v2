@@ -182,14 +182,8 @@
     addEventListener("resize", fit); fit();
   });
 
-  /* Typeface tester: size and leading sliders, glyph grid preview */
+  /* Typeface: glyph grid preview */
   $$(".type").forEach(t => {
-    const txt = $(".tester-text", t), size = $(".tester-size", t), lh = $(".tester-lh", t);
-    const set = () => {
-      txt.style.fontSize = size.value + "px"; size.nextElementSibling.value = size.value + "px";
-      txt.style.lineHeight = lh.value / 100; lh.nextElementSibling.value = (lh.value / 100).toFixed(2);
-    };
-    size.addEventListener("input", set); lh.addEventListener("input", set); set();
     const big = $(".glyph-big", t), cells = $$(".glyph", t);
     const pick = c => { cells.forEach(x => x.classList.toggle("is-on", x === c)); big.textContent = c.textContent; };
     cells.forEach(c => { c.addEventListener("mouseenter", () => pick(c)); c.addEventListener("focus", () => pick(c)); c.addEventListener("click", () => pick(c)); });
