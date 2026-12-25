@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  .burger i{display:block;height:1.5px;background:#000}
  .logo{margin-right:auto}.logo img{width:96px}
  .seal,.offer,.util,.search{display:none}
- .bag{border:0}.bag img{width:19px}
+ .bag{border:0;padding-left:16px}.bag img{width:25px}
  .nav{display:none}
  .nav.is-open{display:block}
  .nav .wrap{height:auto;display:block;padding:8px 16px 14px}
