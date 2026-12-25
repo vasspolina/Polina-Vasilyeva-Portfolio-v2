@@ -1,5 +1,5 @@
 // The bodywear range one piece at a time, lying flat and seen from above. Patterns are measured off the garments as sold
-// (units of the wear.py patterns, y down); every piece is cut from its outline over one height field, so seams, trims,
+// (about 1/34 inch to a unit, y down); every piece is cut from its outline over one height field, so seams, trims,
 // stitches and elastics share the same folds. Each picture is 14.6 units square.
 import * as T from 'three';
 import * as K from './kit.js';
