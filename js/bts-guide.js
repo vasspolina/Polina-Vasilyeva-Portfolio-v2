@@ -1,4 +1,4 @@
-/* BTS Advocaten brand book: the wordmark changes ground, colours copy, each typeface can be retyped, resized and read glyph by glyph. */
+/* BTS Advocaten brand book: the wordmark changes ground, colours copy, each typeface can be retyped and read glyph by glyph. */
 (() => {
   const book = document.querySelector(".bg-book");
   if (!book) return;
@@ -18,7 +18,6 @@
     const line = f.querySelector(".bg-try"), big = f.querySelector(".bg-big");
     if (line.contentEditable !== "plaintext-only") line.contentEditable = "true";   // older Firefox
     line.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
-    f.querySelector("input").addEventListener("input", e => line.style.setProperty("--k", e.target.value / 100));
     $$(".bg-gl button", f).forEach(b => ["pointerenter", "focus", "click"].forEach(ev => b.addEventListener(ev, () => { big.textContent = b.textContent; })));
   });
 })();

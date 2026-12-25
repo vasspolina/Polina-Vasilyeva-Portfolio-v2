@@ -30,14 +30,12 @@
 .vg-c:first-child { color: var(--navy); box-shadow: inset 0 0 0 1px rgba(0, 46, 109, .14); }
 .vg-say { padding-top: 14px; }
 
-/* type: a line to retype and resize, then every glyph */
+/* type: a line to retype, then every glyph */
 .vg-face + .vg-face { margin-top: clamp(48px, 6vw, 90px); }
-.is-serif { font-family: var(--serif); } .vg-face :is(.vg-name, .vg-size) { font-family: var(--sans); }
-.vg-try { --k: 1; font-size: calc(clamp(56px, 12.4vw, 190px) * var(--k)); line-height: 1.02; letter-spacing: -.01em; padding: .12em 0 .16em; overflow-wrap: anywhere; outline: 0; cursor: text; }
+.is-serif { font-family: var(--serif); } .vg-face .vg-name { font-family: var(--sans); }
+.vg-try { font-size: clamp(56px, 12.4vw, 190px); line-height: 1.02; letter-spacing: -.01em; padding: .12em 0 .16em; overflow-wrap: anywhere; outline: 0; cursor: text; }
 .is-sans .vg-try { color: var(--red); }
 .vg-try:focus-visible { outline: 0; box-shadow: 0 1.5px 0 #0e1adf; }
-.vg-size { display: flex; align-items: center; gap: 14px; max-width: 320px; }
-.vg-size input { flex: 1; accent-color: #002e6d; }
 .vg-spec { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: center; margin-top: 26px; }
 .vg-big { font-size: clamp(120px, 19vw, 300px); line-height: 1; text-align: center; }
 .vg-gl { display: grid; grid-template-columns: repeat(13, 1fr); font-size: clamp(20px, 2.3vw, 34px); }

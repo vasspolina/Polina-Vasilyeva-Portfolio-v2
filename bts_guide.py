@@ -15,7 +15,6 @@ def face(k, name, sample, big):
     gl = "".join(f'<button type="button">{g.replace("&", "&amp;")}</button>' for g in GLYPHS)
     return f"""<div class="bg-face is-{k}"><p class="bg-name">{name}</p>
   <p class="bg-try" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="{name}, type to try it">{sample}</p>
-  <label class="bg-size"><span>Size</span><input type="range" min="24" max="100" value="100" aria-label="{name} size"></label>
   <div class="bg-spec"><p class="bg-big" aria-hidden="true">{big}</p><div class="bg-gl">{gl}</div></div></div>"""
 
 def html(r, ver):
