@@ -7,9 +7,8 @@ Every word is the original piece's own.
 import os, re
 WM = '<svg class="hb-wm" viewBox="0 0 409.6 49.51" aria-hidden="true"><use href="#hb-wm"/></svg>'
 
-# the panel wipe that opens the motion piece: Dark Blue, Dark Green, then Petrol Black with the logo
-OPEN = (f'<div class="hb-open" role="img" aria-label="Haworth logo animation"><div class="hb-open-l">{WM}</div>'
-        '<i class="hb-open-p"></i></div>')
+# the opener: the logotype alone on Petrol Black
+OPEN = (f'<div class="hb-open" role="img" aria-label="Haworth logo animation">{WM}</div>')
 
 LOCKUPS = (f'<div class="hb-lock"><div class="is-white">{WM}</div>'
            f'<div class="is-petrol"><div class="hb-col" role="img" aria-label="Haworth Collection">{WM}<sup>®</sup><span>collection</span></div></div></div>')
