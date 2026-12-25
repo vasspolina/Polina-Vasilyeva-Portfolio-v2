@@ -517,3 +517,6 @@ main { padding: 0 var(--pad); }
 .is-toned .nav-pill a:hover, .is-toned .nav-pill a[aria-current="page"], .is-toned .contact-pill:hover span { background: color-mix(in srgb, var(--fg) 14%, transparent); }
 .is-toned .menu { background: var(--bg); }
 .footer-touch, .sec-h { border-color: currentColor; }
+
+/* guide pictures never stand taller than the window */
+.cg-cover-pic img, .aw-wide img, .awx-two img, .vg-ph > img, .hb-motion video, .cg-panel img, .cg-site img { max-height: calc(100svh - 24px); object-fit: contain; }
