@@ -39,13 +39,24 @@ body:has(.ig) { background: #fff; }
 .ig-v { white-space: nowrap; }
 .ig-say { padding-top: 16px; }
 
-/* type */
-.ig-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
-.ig-book .ig-big { font-size: min(44vw, 640px); line-height: 1; text-align: center; }
-.ig-name { padding-bottom: 28px; }
-.ig-gl { display: grid; grid-template-columns: repeat(10, 1fr); font-size: clamp(20px, 2.4vw, 36px); }
-.ig-gl button { padding: .28em 0; transition: opacity .2s; }
-.ig-gl:hover button:not(:hover) { opacity: .3; }
+/* type: one screen, the label on top, large letters at the bottom left that cut from one setting to the next */
+.ig-type { box-sizing: border-box; height: calc(100svh - 16px); min-height: 480px; display: flex; flex-direction: column; }
+.ig-type > h3 { padding-bottom: 12px; }
+.ig-book .ig-film { flex: 1 1 0; min-height: 0; display: grid; align-items: end; justify-items: start; -webkit-tap-highlight-color: transparent; }
+.ig-film > span { grid-area: 1 / 1; visibility: hidden; white-space: nowrap; letter-spacing: -.03em; }
+.ig-film i { font-style: normal; }
+[data-f="aa"] .f-aa, [data-f="apart"] .f-aa, [data-f="name"] .f-name, [data-f="line"] .f-line { visibility: visible; }
+.f-aa { font-size: min(62svh, 44vw); line-height: .8; margin: 0 0 -.03em -.015em; }
+.f-aa i { display: inline-block; transform-origin: 0 92%; }
+.f-name { font-size: min(27svh, 17.5vw); line-height: .9; margin: 0 0 -.06em -.045em; }
+.f-line { font-size: min(14.5svh, 7.6vw); line-height: 1; margin: 0 0 -.06em -.02em; }
+[data-f="apart"] .f-aa i:first-child { animation: ig-A 1.3s cubic-bezier(.6, 0, .1, 1) both; }
+[data-f="apart"] .f-aa i:last-child { animation: ig-a 1.3s cubic-bezier(.6, 0, .1, 1) both; }
+@keyframes ig-A { 45%, 100% { transform: translate(0, -.43em) scale(.5); } }
+@keyframes ig-a { 45% { transform: translate(.06em, 0) scale(.5); } 100% { transform: translate(-.32em, 0) scale(.5); } }
+[data-f="name"] .f-name i { animation: ig-type .01s calc(var(--i) * 35ms) both; }
+@keyframes ig-type { from { opacity: 0; } }
+.ig-film.is-held i { animation-play-state: paused !important; }
 
 /* business cards, front and back next to each other */
 .ig-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 3%; padding: 4% 0 6%; }
@@ -74,16 +85,13 @@ body:has(.ig) { background: #fff; }
   .ig-all { transform: translate(0, -150px) scale(4); }
   [data-s="drop"] .ig-all { transform: translate(0, -150px) scale(6.4); }
   .ig-word { transform: translate(-117.6px, 420px) scale(1.2); }
+  .f-aa { font-size: 62vw; } .f-name { font-size: 20vw; } .f-line { font-size: 7.2vw; }
   .ig-cols { flex-direction: column; height: 500px; border-radius: 12px; }
   .ig-cols .ig-c { flex-direction: row; padding: 16px; }
   .ig-v { text-align: right; }
-  .ig-spec { grid-template-columns: 1fr; }
-  .ig-book .ig-big { font-size: 70vw; }
-  .ig-gl { grid-template-columns: repeat(8, 1fr); font-size: 26px; }
-  .ig-gl button { min-height: 42px; }
   .ig-shirts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 4px; margin: 0 -10px; }
   .ig-shirts svg { width: 100%; }
   .ig-shirts :is(.is-bag-front, .is-bag-back) { width: 82%; justify-self: center; }
   .ig-shirts .is-apron { grid-column: 1 / -1; justify-self: center; width: 62%; }
 }
-@media (prefers-reduced-motion: reduce) { .ig-book *, .ig-book *::before { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ig-book *, .ig-book *::before { animation: none !important; transition: none !important; } }

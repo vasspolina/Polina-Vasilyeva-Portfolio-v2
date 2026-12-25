@@ -1,4 +1,4 @@
-/* Indoor Plant Care brand book: the logo grows from a drop, colours copy, glyphs enlarge, the shirt reprints. */
+/* Indoor Plant Care brand book: the logo grows from a drop, colours copy, the type plays, the shirt reprints. */
 (() => {
   const book = document.querySelector(".ig-book");
   if (!book) return;
@@ -41,8 +41,14 @@
     clearTimeout(t); t = setTimeout(() => { say.textContent = first; }, 2200);
   }));
 
-  const big = book.querySelector(".ig-big");
-  $$(".ig-gl button").forEach(b => ["pointerenter", "focus", "click"].forEach(ev => b.addEventListener(ev, () => { big.textContent = b.textContent; })));
+  /* type: Aa, the pair apart, the name, the line. Runs only while on screen; a click holds it */
+  const film = book.querySelector(".ig-film"), cuts = [["aa", 1500], ["apart", 1500], ["name", 2400], ["line", 2800]];
+  if (!still && "IntersectionObserver" in window) {
+    let at = 0, seen = false, held = false, tick;
+    const play = () => { clearTimeout(tick); if (seen && !held) { film.dataset.f = cuts[at][0]; tick = setTimeout(() => { at = (at + 1) % cuts.length; play(); }, cuts[at][1]); } };
+    new IntersectionObserver(es => { const on = es[0].isIntersecting; if (on && !seen) at = 0; seen = on; play(); }, { threshold: .3 }).observe(film);
+    film.addEventListener("click", () => { held = !held; film.classList.toggle("is-held", held); play(); });
+  }
 
   const shirt = book.querySelector(".ig-shirt"), inks = $$(".ig-inks button");
   inks.forEach(b => b.addEventListener("click", () => { shirt.style.setProperty("--ink", b.dataset.hex); press(inks, b); }));

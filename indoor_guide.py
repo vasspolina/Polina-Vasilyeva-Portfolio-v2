@@ -14,7 +14,6 @@ DROPS = [("#837A02", 0, -6.13), ("#F37702", 0, 88.6), ("#0589CA", -47.38, 41.22)
 # the logotype split into its three words: 9, 7 and 6 contours
 _W = re.findall(r"M[^M]*", OL["word"])
 WORDS = ["".join(_W[a:b]) for a, b in ((0, 9), (9, 16), (16, 22))]
-GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@(){}!?+/.,"
 
 def mark(cls, fill=None, attrs=""):
     d = "".join(f'<path fill="{fill or c}" transform="translate({x} {y})" d="{OL["drop"]}"/>' for c, x, y in DROPS)
@@ -30,7 +29,12 @@ def html(r, ver):
     flat = "".join(f'<path fill="{c}" transform="translate({x - 427.4:.2f} {y})" d="{OL["drop"]}"/>' for c, x, y in DROPS)
     cols = "".join(f'<button type="button" class="ig-c" style="background:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><span>{n}</span>'
                    f'<span class="ig-v">{h}<br>{", ".join(str(int(h[i:i+2], 16)) for i in (1, 3, 5))}</span></button>' for n, h in COLORS)
-    gl = "".join(f'<button type="button">{g.replace("&", "&amp;")}</button>' for g in GLYPHS)
+    # the type film: a pair of letters, the name of the face, a line from the shirts
+    def letters(*lines):
+        n = iter(range(99))
+        return "<br>".join("".join(f'<i style="--i:{next(n)}">{c}</i>' if c != " " else " " for c in l) for l in lines)
+    film = (f'<span class="f-aa" aria-hidden="true"><i>A</i><i>a</i></span><span class="f-name" aria-hidden="true">{letters("PP Radio", "Grotesk")}</span>'
+            '<span class="f-line" aria-hidden="true">Weekly service for office<br>and home plants.</span>')
     ink = "".join(f'<button type="button" style="--c:{h}" data-hex="{h}" aria-label="Print in {n.lower()}" aria-pressed="{"true" if h == GREEN else "false"}"></button>' for n, h in COLORS)
     # print positions are the ones in the identity file: page units, the photo sits at 223, 100.6
     def ink_mark(cx, cy, k):
@@ -50,7 +54,8 @@ def html(r, ver):
   <div class="ig-steps" role="group" aria-label="Drop or mark">{steps}</div></div>
 <div class="ig-ch ig-full"><svg viewBox="-504.5 -88.7 1009 177.4" role="img" aria-label="Indoor Plant Care logo">{flat}<path fill="{GREEN}" d="{OL["word"]}"/></svg></div>
 <div class="ig-ch"><h3>Color</h3><div class="ig-cols">{cols}</div><p class="ig-say" role="status">Select a color to copy it</p></div>
-<div class="ig-ch ig-type"><h3>Type</h3><div class="ig-spec"><p class="ig-big" aria-hidden="true">a</p><div><p class="ig-name">PP Radio Grotesk Regular</p><div class="ig-gl">{gl}</div></div></div></div>
+<div class="ig-ch ig-type"><h3>Type</h3><p class="ig-name">PP Radio Grotesk Regular</p>
+  <button type="button" class="ig-film" data-f="aa" aria-label="PP Radio Grotesk set large, pause or play">{film}</button></div>
 <div class="ig-ch"><h3>Business cards</h3><div class="ig-cards">
   <div class="ig-card"><p class="ig-say1">We are an Indoor Plant Care,<br>a service that maintains and<br>styles your business office<br>and residential interior space<br>with plants.</p></div>
   <div class="ig-card">{mark("ig-m")}<p class="ig-who"><span class="n">Anna Wang</span><br>Managing Director<br><span class="e">info@IndoorPlantCare.de</span><br>+49 (0) 176 371 46 271</p></div></div></div>
