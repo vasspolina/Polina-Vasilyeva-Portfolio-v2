@@ -103,12 +103,12 @@ export function pouch(front,back,o={}){const g=new T.Group(),k=JSON.stringify(o.
   g.userData=b;return g}
 // ---------- tray ----------
 let gl;const fibreglass=()=>{if(gl)return gl;const n=1024,a=noise(n,[[24,.35],[90,.45],[260,.7]],5),b=noise(n,[[5,.6],[30,.4]],9);
-  const map=pixels(n,i=>{const k=1+a[i]*.34+b[i]*.12;return[196*k,20*k,14*k]},1);
-  const rough=canvasTex(n,n,(c)=>{const d=c.createImageData(n,n);for(let i=0;i<n*n;i++){const v=92+b[i]*70+a[i]*24;d.data.set([v,v,v,255],i*4)}c.putImageData(d,0,0);let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){c.strokeStyle=`rgba(190,190,190,${.1+r()*.3})`;c.lineWidth=.6+r()*1.1;const x=r()*n,y=r()*n,q=r()*6.3,l=30+r()*230;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(q)*l/2+r()*16,y+Math.sin(q)*l/2+r()*16,x+Math.cos(q)*l,y+Math.sin(q)*l);c.stroke()}});
+  const map=pixels(n,i=>{const k=1+a[i]*.1+b[i]*.05;return[192*k,15*k,13*k]},1);
+  const rough=canvasTex(n,n,(c)=>{const d=c.createImageData(n,n);for(let i=0;i<n*n;i++){const v=62+b[i]*30+a[i]*10;d.data.set([v,v,v,255],i*4)}c.putImageData(d,0,0);let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){c.strokeStyle=`rgba(150,150,150,${.06+r()*.2})`;c.lineWidth=.6+r()*1.1;const x=r()*n,y=r()*n,q=r()*6.3,l=30+r()*230;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(q)*l/2+r()*16,y+Math.sin(q)*l/2+r()*16,x+Math.cos(q)*l,y+Math.sin(q)*l);c.stroke()}});
   for(const t of[map,rough])t.repeat.set(.12,.12);const nm=relief(512,noise(512,[[40,.5],[128,.5]],13),70);nm.repeat.set(.5,.5);
-  return gl={map,color:'#ffffff',roughnessMap:rough,roughness:1,normalMap:nm,normalScale:new T.Vector2(.25,.25)}};
+  return gl={map,color:'#ffffff',roughnessMap:rough,roughness:1,normalMap:nm,normalScale:new T.Vector2(.1,.1)}};
 export function tray(w,d,h=1.15,o={}){const g=new T.Group(),L=[[-.62,0,.45],[-.05,h-.05,.8],[0,h,.85],[-.05,h+.06,.8],[-.13,h+.04,.75],[-.2,h-.04,.7],[-.74,.16,.4],[-.9,.1,.35],[-1.4,.09,.3]];
-  const R=L.map(([i,y,r])=>loop(w+2*i,d+2*i,r,10).map(p=>[p[0],y,p[1]])),N=R[0].length,p=[],t=[],ix=[];R.forEach(r=>r.forEach(q=>{p.push(...q);t.push(q[0],q[2]+q[1])}));
+  const R=L.map(([i,y,r])=>loop(w+2*i,d+2*i,r,24).map(p=>[p[0],y,p[1],p[2]])),N=R[0].length,p=[],t=[],ix=[];let run=0;R.forEach((r,j)=>{if(j)run+=Math.hypot(L[j][0]-L[j-1][0],L[j][1]-L[j-1][1]);const S=r.at(-1)[3];r.forEach(q=>{p.push(q[0],q[1],q[2]);t.push(q[3]/S*80,run)})});
   for(let j=0;j<R.length-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N,e=c+1;ix.push(a,b,e,a,e,c)}
   const m=new T.MeshPhysicalMaterial({...fibreglass(),side:T.DoubleSide,...o});g.add(mesh(geo(p,t,ix),m));
   const f=mesh(plate(w-2.78,d-2.78,.02,.3),m);f.position.y=.068;g.add(f);g.userData.floor=.1;return g}

@@ -41,13 +41,16 @@ def html(r, ver):
         rows = [ph[i:i + 2] for i in range(0, len(ph), 2)]
         stores += (f'<div class="fl-ch"><h3>{t}</h3>{f"<p class=fl-sub>{sub}</p>" if sub else ""}'
                    + "".join('<div class="fl-row">' + "".join(photo(*p, "(max-width: 900px) 94vw, 46vw") for p in row) + "</div>" for row in rows) + "</div>")
+    # the storefront photo runs its lights on hover: the letter map comes from _mockup/aw/letters.py
+    live = (photo("drop03", 1080, 1350, "Storefront, the lit logo wall, angled crop", "(max-width: 900px) 94vw, 46vw")
+            .replace('class="fl-ph"', f'class="fl-ph is-live" data-src="{r}{D}drop03-1080.webp" data-map="{r}{D}guide/storefront-letters.webp?v={ver}"'))
     return f"""<section class="sec fl" aria-label="Alexander Wang flagship guidelines"><link rel="stylesheet" href="{r}css/aw-flag.css?v={ver}">
 <h2 class="sec-h">Flagship installations and animation</h2>
 <div class="fl-book">
 <div class="fl-open">{photo("drop06", 3600, 2393, "Beijing flagship, the full façade head on at night", full, True)}</div>
 <div class="fl-ch"><h3>Beijing flagship</h3><p class="fl-sub">Façade animation</p>
   <div class="fl-elev"><div class="fl-light"></div>{art("facade", "Line drawing of the Beijing façade: lit tubes, the logo, and a row of windows lit with the gradient below")}</div>
-  <div class="fl-row is-one">{photo("drop03", 1080, 1350, "Storefront, the lit logo wall, angled crop", "(max-width: 900px) 94vw, 46vw")}<div class="fl-tubes">{art("wordmark-white", "alexanderwang logo on the tubes")}</div></div></div>
+  <div class="fl-row is-one">{live}<div class="fl-tubes">{art("wordmark-white", "alexanderwang logo on the tubes")}</div></div></div>
 <div class="fl-ch"><h3>Logo</h3><div class="fl-logos"><div class="is-k">{art("wordmark-white", "alexanderwang logo, white on black")}</div><div class="is-w">{art("wordmark-black", "alexanderwang logo, black on white")}</div></div></div>
 <div class="fl-ch is-white"><h3>Type</h3><div class="fl-w" role="group" aria-label="Weight">{weights}</div>
   <p class="fl-try" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="AW Chinatown Grotesque, type to try it">alexanderwang</p>

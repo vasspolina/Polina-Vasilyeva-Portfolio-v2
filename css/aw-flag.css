@@ -21,6 +21,12 @@
 .fl-ph img { filter: grayscale(1) contrast(1.06); transition: filter .35s; }
 .fl-ph[aria-pressed="true"] img { filter: none; }
 @media (hover: hover) { .fl-ph:hover img { filter: none; } }
+/* the storefront photo with its lights running: a canvas over the photo, there only while it plays */
+.is-live { position: relative; }
+.is-live canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; filter: grayscale(1) contrast(1.06); transition: filter .35s; }
+.is-live.is-run canvas { visibility: visible; }
+.is-live[aria-pressed="true"] canvas { filter: none; }
+@media (hover: hover) { .is-live:hover canvas { filter: none; } }
 .fl-row { display: flex; gap: 10px; }
 .fl-row + .fl-row { padding-top: 10px; }
 .fl-row > .fl-ph { flex: var(--ar) 1 0; width: 0; }   /* a row of photos shares one height, uncropped */

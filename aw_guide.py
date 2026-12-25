@@ -7,12 +7,12 @@ Interaction: js/aw-guide.js. The section is complete without it.
     import aw_guide; aw_guide.html("../", VER)
 """
 D = "assets/alexander-wang/"
-COLORS = (("Red", "#E0271D"), ("Blue", "#0150B4"), ("White", "#FFFFFF"))
+COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
 # Names and sizes from the packaging brief.
 FORMATS = [("carton", "1/2 Gallon Milk Carton", "Underwear Pack", "Crease to base 7 3/4 in, width all sides 3 3/4 in", "White milk carton printed Micro Ribbed Classic Briefs, with a red corner flash on the roof"),
            ("box", "Cereal Box", "Shirt Pack", "Crease to base 9 3/4 in, face 8 1/4 in, side 2 11/16 in", "White cereal box printed Micro Ribbed Short Sleeve Crewnecks"),
            ("pouch", "Polybag", "Single Pack", "Length 9 1/2 in, top to closure 1 in, width 8 in", "White polybag with the alexanderwang bodywear logo, held by a wire stand"),
-           ("brick", "Bralettes", "", "", "White folded box printed Micro Ribbed Triangle Bralettes")]
+           ("brick", "Bralettes", "Triangle, V-Neck", "3 servings per package", "White folded box printed Micro Ribbed Triangle Bralettes")]
 PACKS = [("briefs", "Classic briefs", "carton"), ("thongs", "Classic thongs", "carton"), ("boxer briefs", "Classic boxer briefs", "carton"),
          ("v-neck bralettes", "V-neck bralettes", "brick"), ("triangle bralettes", "Triangle bralettes", "brick"),
          ("short sleeve crewnecks", "Short sleeve crewnecks", "box"), ("long sleeve crewnecks", "Long sleeve crewnecks", "box"),
@@ -26,7 +26,6 @@ RULES = [("Don’t stay home", "Going outside only in bodywear: museum, supermar
 # Garments cut to the bodywear as sold, rendered by _mockup/aw/wear.py.
 WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised in white on the band over a blue and a red line"),
         ("brief-white", "White ribbed briefs, alexanderwang raised in white on the waistband under a red and a blue line"),
-        ("tank-logo", "White ribbed tank with the red and blue alexanderwang bodywear logo"),
         ("brief-black", "Black ribbed briefs with a white logo waistband under a red and a blue line"),
         ("bra-grey", "Grey marl ribbed bra with a wide white alexanderwang elastic"),
         ("bike-black", "Black bike short with alexanderwang across the waistband"),
@@ -50,10 +49,12 @@ def shot(r, n, w, h, alt, sizes, ver):
 def html(r, ver):
     global VER; VER = ver
     full, half = "(max-width: 900px) 94vw, 92vw", "(max-width: 900px) 94vw, 46vw"
-    logos = "".join(f'<div class="aw-cell is-{g}">{svg(r, n, a)}</div>' for g, n, a in (
-        ("white", "lockup", "alexanderwang bodywear logo, red over blue"), ("red", "amark-white", "The letter a over bodywear, white on red"),
-        ("blue", "lockup-white", "alexanderwang bodywear logo, white on blue"), ("black", "lockup-white", "alexanderwang bodywear logo, white on black"),
-        ("plain", "bodywear", "The word bodywear on its own, red"), ("wall", "wall", "The logo repeated on a diagonal over white")))
+    logos = "".join(f'<div class="aw-cell is-{g}{" is-a" if n.startswith("amark") else " is-b" if n.startswith("bodywear") else ""}">{svg(r, n, a)}</div>' for g, n, a in (
+        ("white", "lockup", "alexanderwang bodywear logo, red over blue"), ("red", "lockup-white", "alexanderwang bodywear logo, white on red"), ("blue", "lockup-white", "alexanderwang bodywear logo, white on blue"),
+        ("white", "amark", "The letter a over bodywear, red over blue"), ("red", "amark-white", "The letter a over bodywear, white on red"), ("blue", "amark-white", "The letter a over bodywear, white on blue"),
+        ("white", "lockup-red", "alexanderwang bodywear logo, all red"), ("white", "lockup-blue", "alexanderwang bodywear logo, all blue"), ("black", "lockup-white", "alexanderwang bodywear logo, white on black"),
+        ("white", "amark-red", "The letter a over bodywear, all red"), ("white", "amark-blue", "The letter a over bodywear, all blue"), ("black", "amark-white", "The letter a over bodywear, white on black"),
+        ("white", "bodywear", "The word bodywear on its own, red"), ("white", "bodywear-blue", "The word bodywear on its own, blue"), ("wall", "wall", "The logo repeated on a diagonal over white")))
     cols = "".join(f'<button type="button" class="aw-c" style="--c:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><i></i><b>{n}</b><span>{h}</span></button>' for n, h in COLORS)
     weights = "".join(f'<button type="button" data-w="{w}" aria-pressed="{"true" if w == 700 else "false"}" style="font-weight:{w}">{n}</button>' for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
     slog = "".join(svg(r, f"slogan-{i + 1}", t) for i, t in enumerate(("New Classics to Live In", "All Day Every Day!", "Treat Your Body Right!")))
@@ -70,7 +71,7 @@ def html(r, ver):
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
 <div class="aw-book">
-<div class="aw-hero">{shot(r, "hero", 2400, 1350, "Bodywear packaging on a red tray in front of a white wall: cereal box, folded box, zip bag and milk carton", full, ver)}</div>
+<div class="aw-hero">{shot(r, "hero", 2400, 1350, "Bodywear packaging on a red tray in front of a white wall: cereal box, folded box, zip bag and milk carton", half, ver)}</div>
 <div class="aw-ch"><h3>Logo</h3><div class="aw-logos">{logos}</div></div>
 <div class="aw-ch"><h3>Color</h3><div class="aw-cols">{cols}</div><p class="aw-say" role="status">Select a color to copy it</p></div>
 <div class="aw-ch"><h3>Type</h3><div class="aw-type"><div class="aw-w" role="group" aria-label="Weight">{weights}</div>
