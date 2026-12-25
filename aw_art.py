@@ -158,18 +158,48 @@ def _triangle():
     n, a = _cv((43, -54), ((36, -30), (20, -8), (0, 5))), _cv((47.5, -54), ((54, -30), (66, -8), (88, 6)))
     n2, a2 = _par(n, -4.5), _par(a, 4.5); n2, a2 = _cut(n2, a2, MID), _cut(a2, n2, side)
     return _d(top, neck, arm, side, hem, up, st, n2, a2, _cut(_cv(n2[0], (n2[0][0], 60)), None, up))
+def _thin(d, k=.5, dash=""):
+    """Finer line inside a drawing: k of its line weight."""
+    return f'<g data-k="{k}"' + (f' stroke-dasharray="{dash}"' if dash else "") + f">{d}</g>"
+def _ribs(a, b, step):
+    """Rib knit between two edges: short lines across, evenly spaced along both."""
+    def ev(l, n):
+        s = [0]
+        for u, v in zip(l, l[1:]): s.append(s[-1] + math.dist(u, v))
+        o, k = [], 0
+        for i in range(1, n):
+            t = s[-1] * i / n
+            while s[k + 1] < t: k += 1
+            f = (t - s[k]) / (s[k + 1] - s[k]); o.append((l[k][0] + (l[k + 1][0] - l[k][0]) * f, l[k][1] + (l[k + 1][1] - l[k][1]) * f))
+        return o
+    n = max(3, round(sum(math.dist(u, v) for u, v in zip(a, a[1:])) / step))
+    return '<path d="' + "".join(f"M{p[0]:.2f} {p[1]:.2f}L{q[0]:.2f} {q[1]:.2f}" for p, q in zip(ev(a, n), ev(b, n))) + '"/>'
 def _tee(long):
-    """A medium tee laid flat, 7.2 units to the inch: chest 19 in, length 27 1/2, shoulders 17, neck 7 1/2, set-in sleeves."""
+    """A medium tee laid flat, 7.2 units to the inch: chest 19 in, length 27 1/2, shoulders 17, neck 7 1/2, set-in sleeves,
+    ribbed collar and cuffs, twin-needle hem. The folds differ left and right, as cloth does."""
     hs, sh, ua = (28, -98), (61, -85.5), (68, -35)   # neck point, shoulder point, underarm
-    neck = _cv(hs, ((27, -80), (16, -67), (0, -67))); shoulder = _cv(hs, ((40, -94), (51, -90), sh)); collar = _cv(hs, (20, -101.2))
+    neck = _cv(hs, ((27, -80), (16, -67), (0, -67))); shoulder = _cv(hs, ((40, -94), (51, -90.5), sh)); collar = _cv(hs, (20, -101.2))
     rib = _cut(_par(neck, 6.5), collar, MID); back = _cv(rib[0], ((16, -95.6), (8, -94.2), (0, -94.2))); back2 = _cut(_par(back, -5.5), rib, MID)
-    arm = _cv(sh, ((57.5, -70), (55, -50), ua)); hem = _cv((68.5, 100), ((48, 102), (24, 102.6), (0, 102.6))); side = _cv(ua, ((66, 6), (65.5, 52), (68.5, 100)))
-    if long: out, inn = _cv(sh, ((75, -79), (83, -64), (88, -42)), ((97, 0), (108, 58), (116, 104))), _cv((92.5, 109), ((88, 66), (79, 8), ua))
-    else: out, inn = _cv(sh, ((75, -80), (84, -71), (92, -61)), ((100, -51), (108, -41), (115, -31.5))), _cv((86.5, -7), ((81, -16), (76, -25), ua))
-    end = _cv(out[-1], inn[0])
-    folds = [_cv(ua, ((62, -30), (57, -24), (53, -16)))]   # the cloth pulls a little from the underarm
-    return (_d(neck, rib, [rib[0], hs], back, back2, shoulder, arm, side, hem, _cut(_par(hem, 6.5), side, MID), *folds)
-            + _d(out, end, inn, _cut(_par(end, 14 if long else 6.5), out, inn)))
+    arm = _cv(sh, ((57.5, -70), (55, -50), ua)); hem = _cv((69, 100), ((50, 103.4), (24, 102.8), (0, 102.8)))
+    side = _cv(ua, ((66.5, -14), (64, 2), (65.2, 22)), ((66.4, 40), (66, 74), (69, 100)))
+    if long:
+        out = _cv(sh, ((74, -80), (84, -67), (89, -47)), ((94, -24), (101, -8), (103.5, 12)), ((106, 34), (107.5, 68), (112, 103)))
+        inn = _cv((90.5, 107), ((89, 80), (87.5, 48), (83, 22)), ((80, 4), (74.5, -16), ua))
+    else: out, inn = _cv(sh, ((75, -80), (84, -71), (92, -61)), ((100, -51), (108, -42), (114, -31.5))), _cv((86.5, -7), ((82, -17), (76, -25), ua))
+    end = _cv(out[-1], ((out[-1][0] * .62 + inn[0][0] * .38 + .5, out[-1][1] * .62 + inn[0][1] * .38 + 1.4), (out[-1][0] * .3 + inn[0][0] * .7 + .5, out[-1][1] * .3 + inn[0][1] * .7 + 1.4), inn[0]))
+    cuff = _cut(_par(end, 13 if long else 6.5), out, inn)
+    half = (_d(neck, rib, [rib[0], hs], back, back2, shoulder, arm, side, hem, out, end, inn, cuff)
+            + _thin(_ribs(neck, rib, 2.6)) + _thin(_ribs(back, back2, 2.6))
+            + (_thin(_ribs(end, cuff, 2.3)) if long else _thin(_d(_cut(_par(end, 5), out, inn)), .6, "3 2.2"))
+            + _thin(_d(_cut(_par(hem, 6.2), side, MID), _cut(_par(hem, 7.8), side, MID)), .6, "3 2.2"))
+    f = lambda s, a, c: _cv((s * a[0], a[1]), tuple((s * x, y) for x, y in c))
+    fold = [f(1, (67, -33), ((60, -27), (52, -14), (50, 4))), f(1, (66.4, -26), ((62, -20), (59, -12), (58.5, -5))), f(-1, (67, -33), ((58, -29), (47, -21), (40, -8))),
+            f(-1, (65.2, 30), ((56, 34), (46, 42), (40, 53))), f(1, (65.8, 52), ((58, 55), (50, 61), (45, 69))), f(-1, (66.2, 66), ((60, 68), (55, 72), (52, 77))),
+            f(1, (57.6, -66), ((52, -62), (45, -60), (38, -61)))]
+    if long: fold += [f(1, (82.4, 19), ((87, 15), (92, 13), (97, 14))), f(1, (80.6, 11), ((85, 5), (89, 2), (94, 1))), f(1, (84.4, 29), ((88, 27), (92, 27), (95, 29))), f(-1, (81.6, 15), ((87, 9), (92, 7), (98, 8))), f(-1, (83.6, 25), ((88, 22), (92, 21), (96, 23))),
+                      f(1, (72, -40), ((76, -47), (80, -51), (86, -52))), f(-1, (71, -39), ((76, -44), (79, -46), (84, -46))), f(-1, (89, 82), ((93, 79), (97, 79), (101, 81))), f(1, (110, 90), ((106, 86), (102, 85), (98, 86)))]
+    else: fold += [f(1, (71, -38), ((77, -46), (83, -50), (90, -50))), f(1, (74, -30), ((79, -35), (84, -37), (89, -36))), f(-1, (71, -38), ((76, -44), (82, -47), (87, -45)))]
+    return half, _thin(_d(*fold), .8)
 def _tank(racer):
     x0, x1 = (24, 38) if racer else (28, 46); top = _cv((x0, -104), (x1, -104)); hem = _cv((68, 100), ((46, 103), (22, 104), (0, 104)))
     arm = _cv((x1, -104), ((36, -66), (40, -38), (64, -22))) if racer else _cv((x1, -104), ((46, -62), (50, -36), (66, -22)))
@@ -183,14 +213,16 @@ GARMENTS = {   # name: (drawing, half width, top, bottom)
     "boxer briefs": (_mir(*_boxer()), 92, 0, 138),
     "v-neck bralettes": (_mir(_vneck()), 90, -104, 33),
     "triangle bralettes": (_mir(_triangle()), 88, -108, 37),
-    "short sleeve crewnecks": (_mir(_tee(False)), 115, -101, 103),
-    "long sleeve crewnecks": (_mir(_tee(True)), 116, -101, 109),
+    "short sleeve crewnecks": (_mir(*_tee(False)), 115, -101, 103),
+    "long sleeve crewnecks": (_mir(*_tee(True)), 114, -101, 109),
     "classic racer tanks": (_mir(_tank(True)), 68, -104, 104),
     "classic tanks": (_mir(_tank(False)), 68, -104, 104),
 }
 def garment(name, cx, cy, width=None, height=None, sw=1.5, stroke=BLUE):
     g, hw, t, b = GARMENTS[name]
     k = min(width / (2 * hw) if width else 9e9, height / (b - t) if height else 9e9)
+    import re
+    g = re.sub(r'data-k="([\d.]+)"', lambda m: f'stroke-width="{sw / k * float(m[1]):.3f}"', g)
     return (f'<g transform="translate({cx:.2f} {cy - (t + b) / 2 * k:.2f}) scale({k:.4f})" fill="none" stroke="{stroke}" '
             f'stroke-width="{sw / k:.3f}" stroke-linecap="round" stroke-linejoin="round">{g}</g>')
 
@@ -400,7 +432,7 @@ def textures():
     T["band-white"] = band()
     for s in ("x-small", "small", "medium"): T["st-" + s] = svg(108, 62, at(54, 31, sticker(s)), "none")
     for s in ("white", "black"): T["st-" + s] = svg(108, 62, at(54, 31, sticker(s, "color")), "none")
-    T["wall"] = svg(2400, 1600, "".join(at(300 + i * 600 + (j % 2) * 300, 133 + j * 266, lockup(0, -25, 260), -52) for i in range(-1, 5) for j in range(-1, 7)), "#fff")
+    T["wall"] = svg(2400, 1600, "".join(at(50 + i * 100, 50 + j * 100, amark_a(0, -29.3, 63, (RED, BLUE)[(i + j) % 2])) for i in range(24) for j in range(16)), "#fff")
     T["band-black"] = band(a="#fff", b="#fff", bg="#0d0d0d")
     return T
 def wrap2(front, w, d, h): return svg(2 * (w + d), h, front + at(w + d, 0, front))
@@ -457,8 +489,8 @@ def assets(d):
         put("bodywear" + n, "0 0 1000 135", bodywear(500, 104, 1000, a))
     for n, c in (("white", "#fff"), ("black", "#000"), ("red", RED), ("blue", BLUE)): put("wordmark-" + n, "0 0 1000 98", wordmark(500, 74, 1000, c))
     put("facade", "50 520 1700 500", facade())
-    # wallpaper: the two logos in black, taking turns square by square like a chessboard
-    put("wall", "0 0 1200 800", f'<defs><g id="l">{lockup(0, -24.7, 250, "#000", "#000")}</g><g id="a">{amark(0, -70, 120, "#000", "#000")}</g></defs><path fill="#fff" d="M0 0h1200v800H0z"/>' + "".join(f'<use href="#{"la"[(i + j) % 2]}" x="{150 + i * 300}" y="{100 + j * 200}"/>' for i in range(4) for j in range(4)))
+    # wallpaper: the letter a, red and blue taking turns square by square like a chessboard
+    put("wall", "0 0 1200 800", f'<defs><g id="r">{amark_a(0, -39.1, 84)}</g><g id="b">{amark_a(0, -39.1, 84, BLUE)}</g></defs><path fill="#fff" d="M0 0h1200v800H0z"/>' + "".join(f'<use href="#{"rb"[(i + j) % 2]}" x="{66.67 + i * 133.33:.2f}" y="{66.67 + j * 133.33:.2f}"/>' for i in range(9) for j in range(6)))
     for g in SPLIT:
         k = "brick" if "bralette" in g else "box" if ("tank" in g or "crew" in g) else "carton"
         fn, w, h = {"brick": (front_brick, 545, 650), "box": (front_box, 825, 975), "carton": (front_carton, 375, 775)}[k]

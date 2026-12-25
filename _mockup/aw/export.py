@@ -3,7 +3,7 @@ import cv2, glob, os, sys
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(H, "../../assets/alexander-wang/guide")
-WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band")   # packs cut from their backdrop's own light: true white around a real shadow
+WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band", "underbrief", "underboxer")   # packs cut from their backdrop's own light: true white around a real shadow
 FINE = ("hero", "label", "carton", "cartons", "box", "brick", "xred", "xshelf", "xcrate", "xbag", "xwhite")   # rendered at 300 samples or more, print at full resolution
 GAIN = {"carton": 1.05, "box": 1.05, "brick": 1.05, "pouch": 1.04}
 def on_white(a, f, n):
@@ -30,7 +30,7 @@ for f in sorted(glob.glob(os.path.join(H, "../out/aw-*.png"))):
     dead = cv2.dilate(((a.max(2) < 12) & (med.max(2) > 60)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0   # pixels the tracer lost
     a[dead] = med[dead]
     if n in FINE: a = cv2.fastNlMeansDenoisingColored(a, None, 1.1, 2, 3, 9)   # sampled long enough to need only a touch
-    else: a = cv2.fastNlMeansDenoisingColored(a, None, 2.2 if n in ("care", "band", "briefs") else 3.2, 4, 5, 13)
+    else: a = cv2.fastNlMeansDenoisingColored(a, None, 2.2 if n in ("care", "band", "briefs", "underbrief", "underboxer") else 3.2, 4, 5, 13)
     if n in WHITE: b, m = on_white(a, f, n); a = finish(b, m, .5 if n in FINE else 1.5)
     if n == "hero":   # white wall and table: light tones behind the packs (<name>-mask) go to white, the tray's warm bounce comes out; the packs keep their own shading
         x = a.astype(np.float32); hi, lo = x.max(2, keepdims=True), x.min(2, keepdims=True); g = x.mean(2, keepdims=True)

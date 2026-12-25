@@ -90,6 +90,11 @@ export function bag({w=8,h=9.5,nx=110,top=1.15,bot=.18,side=.2,P=.02,it=520,seed
       for(let n=0;n<N;n++){const k=n*3+2;if(flat[n])X[k]*=.35;if(X[k]<0)X[k]=0;if(X[k]>capA[n])X[k]=capA[n]+(X[k]-capA[n])*.45;if(fill){const g=fill(I[k-2],I[k-1]);if(X[k]<g)X[k]=g}}}
   }
   const uv=new Float32Array(N*2),ix=[];for(let n=0;n<N;n++){uv[n*2]=(I[n*3]+w/2)/w;uv[n*2+1]=I[n*3+1]/h}
+  // filling the bag pulls its edges in; the header is a stiff strip and the seals are welded flat, so zip, stripes and all four edges run dead straight
+  {const jh=Math.round((h-top)/dy),row=j=>Float32Array.from({length:nx+1},(_,i)=>X[id(i,j)*3+1]),R=row(jh),B=row(0),avg=r=>r.reduce((a,b)=>a+b)/(nx+1),y0=avg(R),y1=avg(B),x0=X[id(0,jh)*3],x1=X[id(nx,jh)*3],ez=t=>{t=Math.max(0,t);return t*t*(3-2*t)};
+    for(let j=0;j<=ny;j++){const l=x0-X[id(0,j)*3],r=x1-X[id(nx,j)*3];for(let i=0;i<=nx;i++){const k=id(i,j)*3,u=i/nx;
+      if(j>=jh){X[k]=x0+(x1-x0)*u;X[k+1]=y0+(j-jh)*dy;X[k+2]=0}
+      else{X[k]+=l*(1-u)+r*u;X[k+1]+=(y0-R[i])*ez(1-(jh-j)*dy/4)+(y1-B[i])*ez(1-j*dy/4)}}}}
   let mn=1e9;for(let n=0;n<N;n++)mn=Math.min(mn,X[n*3+1]);for(let n=0;n<N;n++)X[n*3+1]-=mn;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=id(i,j),b=a+1,c=a+nx+1,d=c+1;ix.push(a,b,d,a,d,c)}
   const make=(sg)=>{const p=new Float32Array(X);for(let n=0;n<N;n++){p[n*3+2]=sg*X[n*3+2]+sg*.006;if(n%(nx+1)===0||n%(nx+1)===nx)p[n*3+2]=0}const uu=uv.slice();if(sg<0)for(let n=0;n<N;n++)uu[n*2]=1-uu[n*2];const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uu,2));g.setIndex(sg>0?ix.slice():ix.map((_,i)=>ix[i-i%3+2-i%3]));g.computeVertexNormals();return g};
