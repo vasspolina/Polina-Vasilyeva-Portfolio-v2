@@ -16,7 +16,7 @@ export const scenes={
  async hero(s){s.add(K.room('#eceae6',null,-13,await tex('wall',4096)));const f=.1;s.add(put(K.tray(26,14),0,0,0,.012));
   s.add(put(await boxOf('short sleeve crewnecks'),-5.3,f,-2.9,.16));s.add(put(await cartonOf('briefs'),8.7,f,-1.1,-.5));
   s.add(put(await brickOf('v-neck bralettes'),-7.7,f,2.3,.3));s.add(leaning(await pouchOf(),2.5,1.5,-.05,f));
-  return{env:sun(),cam:[-1.2,12.4,46],at:[.3,4.9,0],fov:22.4,size:[2400,1350],exp:.5,lens:.22,focus:[0,4,3]}},
+  return{env:sun(),cam:[-1.2,12.4,46],at:[.3,4.9,0],fov:22.4,size:[2400,1350],exp:.57,lens:.22,focus:[0,4,3]}},
  async carton(s){s.add(K.cyc(WHITE));s.add(put(await cartonOf('briefs'),0,0,0,-.5));return{env:sun(-66,46),cam:[0,10,30],at:[0,5,0],fov:25,size:[1440,1800],exp:.5}},
  async cartons(s){s.add(K.cyc('#dfdedb'));for(const[g,x,z,r]of[['thongs',-4.7,-.6,.3],['briefs',0,.6,0],['boxer briefs',4.7,-.6,-.3]])s.add(put(await cartonOf(g),x,0,z,r));return{env:soft(),cam:[0,9,34],at:[0,4.9,0],fov:24,size:[2100,1400],exp:.86}},
  async box(s){s.add(K.cyc(WHITE));s.add(put(await boxOf('short sleeve crewnecks'),0,0,0,-.45));return{env:sun(-66,46),cam:[0,10,34],at:[0,4.6,0],fov:25,size:[1440,1800],exp:.5}},
