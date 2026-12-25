@@ -1,0 +1,88 @@
+/* Alexander Wang bodywear guidelines: a white pack laid open. Blue AW Chinatown Grotesque, the red and blue double line
+   between chapters. Complete without JS. */
+@font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+.aw-book { --red: #e0271d; --blue: #0150b4; --shelf: #9dbfe6; --in: clamp(16px, 2.6vw, 38px); --r: 4px; background: #fff; color: var(--blue); border-radius: var(--r); overflow: clip;
+  font: 500 17px/1.34 "AWG", "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+:where(.aw-book) :where(h3, p, ol, figure) { margin: 0; padding: 0; font-size: inherit; list-style: none; }
+:where(.aw-book) button { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.aw-book b { font-weight: 700; }
+.aw-book img { display: block; width: 100%; height: auto; }
+.aw-book :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.aw-ch { position: relative; padding: clamp(26px, 3vw, 44px) var(--in) clamp(56px, 7vw, 110px); }
+.aw-ch::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: linear-gradient(var(--red) 3px, transparent 3px 5px, var(--blue) 5px); }
+.aw-ch > h3 { font-weight: 700; font-size: clamp(32px, 5.6vw, 88px); line-height: 1; text-transform: uppercase; padding: .22em 0 .5em; text-wrap: balance; }
+.aw-wide img, .aw-two img, .aw-routes img, .aw-forms img, .aw-films img { border-radius: var(--r); }
+
+.aw-logos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.aw-cell { aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: var(--r); overflow: hidden; }
+.aw-cell img { width: 62%; }
+.aw-cell.is-white, .aw-cell.is-plain { background: #f3f3f1; }
+.aw-cell.is-red { background: var(--red); } .aw-cell.is-red img { width: 34%; }
+.aw-cell.is-blue { background: var(--blue); } .aw-cell.is-black { background: #0d0d0d; }
+.aw-cell.is-plain img { width: 48%; }
+.aw-cell.is-wall img { width: 100%; height: 100%; object-fit: cover; }
+
+.aw-cols { display: grid; grid-template-columns: 1.6fr 1.6fr 1.6fr 1fr; gap: 10px; }
+.aw-c { display: flex; flex-direction: column; }
+.aw-c i { height: clamp(150px, 22vw, 340px); border-radius: var(--r); background: var(--c); margin-bottom: 12px; }
+.aw-c[data-hex="#FFFFFF"] i { box-shadow: inset 0 0 0 1px #dcdcda; }
+.aw-c span { font-weight: 400; }
+.aw-say { padding-top: 22px; }
+
+.aw-w { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.aw-w button { padding: 8px 0; opacity: .4; transition: opacity .25s; }
+.aw-w button:is([aria-pressed="true"], :hover) { opacity: 1; }
+.aw-try { font-size: clamp(38px, 9.9vw, 164px); font-weight: 700; line-height: 1.06; overflow-wrap: anywhere; outline: 0; cursor: text; padding-bottom: .12em; }
+.aw-book .aw-try:focus-visible { outline: 0; box-shadow: 0 3px 0 var(--red); }
+.aw-slog { display: flex; flex-wrap: wrap; align-items: center; gap: 20px clamp(24px, 4vw, 64px); padding: clamp(40px, 5vw, 80px) 0 20px; }
+.aw-slog img { width: auto; height: clamp(34px, 5vw, 80px); max-width: 100%; }
+
+.aw-row { display: flex; gap: 10px; overflow-x: auto; margin: 0 calc(var(--in) * -1); padding: 0 var(--in) 4px; scroll-padding: var(--in); scroll-snap-type: x proximity; scrollbar-width: none; }
+.aw-row::-webkit-scrollbar { display: none; }
+.aw-row > * { flex: none; scroll-snap-align: start; }
+.aw-forms figure { width: min(78vw, 34vw); }
+.aw-book figcaption { display: grid; padding-top: 12px; } .aw-book figcaption span { font-weight: 400; }
+.aw-films img { width: auto; height: clamp(360px, 44vw, 720px); }
+
+.aw-make { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: clamp(16px, 2.4vw, 40px); align-items: center; }
+.aw-list { display: grid; justify-items: start; }
+.aw-list button { padding: 7px 0; font-weight: 700; transition: opacity .25s; }
+.aw-list:has(:hover, [aria-pressed="true"]) button:not([aria-pressed="true"], :hover) { opacity: .36; }
+.aw-stage { background: var(--shelf); border-radius: var(--r); padding: 5% 4%; }
+.aw-pack { position: relative; width: min(100%, 620px); margin: 0 auto; filter: drop-shadow(0 1px 1px rgba(0, 30, 80, .16)) drop-shadow(0 16px 18px rgba(0, 30, 80, .16)); }
+.aw-book .aw-pack [class^="aw-s"] { position: absolute; width: 12%; left: var(--x); top: var(--y); transform: rotate(-5deg); }
+.aw-book .aw-pack .aw-s2 { transform: translateY(115%) rotate(3deg); }
+[data-f="carton"] { --x: 56.5%; --y: 11%; } [data-f="brick"] { --x: 65.5%; --y: 64%; } [data-f="box"] { --x: 81%; --y: 43%; } [data-f="pouch"] { --x: 78%; --y: 29%; }
+.aw-opts { display: grid; gap: 10px; justify-items: start; }
+.aw-opts > div { display: flex; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; }
+.aw-opts button { width: 104px; transition: opacity .25s; } .aw-opts button:not([aria-pressed="true"], :hover) { opacity: .36; }
+
+.aw-net { background: #f3f3f1; border-radius: var(--r); padding: clamp(14px, 4vw, 64px); }
+.aw-net + .aw-wide { padding-top: 10px; }
+.aw-tags { display: flex; justify-content: center; gap: clamp(16px, 5vw, 84px); padding: clamp(20px, 4vw, 64px) 0 clamp(44px, 7vw, 110px); }
+.aw-book .aw-tags img { flex: 0 1 270px; width: 0; min-width: 0; border-radius: 4px; box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 1px 1px rgba(0,0,0,.07), 0 8px 18px -8px rgba(0,0,0,.24); }
+.aw-two { display: grid; grid-template-columns: 1.875fr 1fr; gap: 10px; padding-top: 10px; }
+.aw-two > img { height: 100%; object-fit: cover; }
+.aw-two.is-even { grid-template-columns: 1fr 1fr; }
+.aw-slogans { display: grid; align-content: space-between; padding: clamp(18px, 2.4vw, 36px); border-radius: var(--r); background: var(--red); color: #fff; font-weight: 700; font-size: clamp(30px, 4.6vw, 74px); line-height: 1.02; }
+.aw-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; padding-bottom: clamp(36px, 4vw, 64px) !important; }
+.aw-rules b, .aw-rules span { display: block; } .aw-rules b { font-size: 20px; line-height: 1.2; padding-bottom: 8px; text-wrap: balance; } .aw-rules span { font-weight: 400; }
+.aw-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 10px; }
+
+@media (max-width: 900px) {
+  .aw-book { font-size: 16px; }
+  .aw-cols { grid-template-columns: 1fr 1fr; gap: 24px 10px; }
+  .aw-forms figure { width: 76vw; }
+  .aw-make { grid-template-columns: minmax(0, 1fr); }
+  .aw-stage { order: -1; }
+  .aw-list { display: flex; flex-wrap: wrap; gap: 0 20px; } .aw-list button { padding: 10px 0; }
+  .aw-two, .aw-two.is-even, .aw-routes { grid-template-columns: minmax(0, 1fr); }
+  .aw-net { overflow-x: auto; } .aw-net img { width: 780px; max-width: none; }
+  .aw-slogans { gap: .9em; }
+  .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }
+}
+@media (max-width: 560px) { .aw-logos { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .aw-book * { transition: none !important; } }

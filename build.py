@@ -9,6 +9,7 @@ import json, os, re, shutil, sys, html, argparse, importlib.util, time
 import furniture_guide  # the digitised brand guidelines on the Furniture.com page
 import compass_guide  # the 2018 Campaign Style Guide, live, on the Compass page
 import van_guide  # the live brand book on the Van Meekren page
+import aw_guide  # the bodywear packaging and art direction guidelines on the Alexander Wang page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
 import haworth_brief  # the short native guidelines section on the Haworth page
@@ -314,7 +315,7 @@ SECTIONS = {
     "haworth": [("Identity", R(0, 3)), ("Website", [4, 5]), ("Social media", [6]),
                 ("Art direction and events", R(7, 15)), ("Research and motion", [16, 17, 18, 20]),
                 ("Brand guidelines, interactive", "guide"), ("Brand guidelines, in brief", "brief")],
-    "alexander-wang": [("Identity and packaging", R(0, 4) + R(7, 11)), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
+    "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", [6, 5, 12, 13, 16, 17, 20, 18, 19]),
                        ("Campaigns, social and out of home", R(21, 31)),
                        ("Flagship installations and animation", [32, 71] + R(33, 47)),
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
@@ -360,7 +361,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(3, 6)), "alexander-wang": {14, 15, 51, 57, 58},  # 57, 58: the vault screens, now the live prototype
+DROP = {"verizon": {61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(3, 6)), "alexander-wang": {14, 15, 51, 57, 58} | set(R(0, 4)) | set(R(7, 11)),  # 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": {0, 1, 13, 14, 15, 16},
@@ -751,7 +752,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "fguide", "fwork", "iguide", "mguide", "cguide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "fguide", "fwork", "iguide", "mguide", "cguide", "wguide") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -772,6 +773,8 @@ for i, p in enumerate(P):
             out.append(verizon_guide.html(r, VER)); continue
         if idx == "cguide":
             out.append(compass_guide.html(r, VER)); continue
+        if idx == "wguide":
+            out.append(aw_guide.html(r, VER)); continue
         if idx == "mguide":
             out.append(van_guide.html(r, VER)); continue
         if idx == "iguide":
