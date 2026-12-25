@@ -198,8 +198,7 @@
 .is-wait .vg-hand{translate:calc(-250*var(--u)) calc(150*var(--u));opacity:0}
 .is-held .vg-hand{opacity:0}
 
-.vg-packs{display:block;width:100%;height:auto;background:#e9ecee}
-.vg-packs.is-stone{background:#c9c8c4}
+.vg-packs{display:block;width:100%;height:auto;background:#fff}
 .vg-packs text{letter-spacing:-.022em}
 .vg-sign{display:grid;justify-items:end}
 .vg-sign .vg-ck{width:min(100%,560px);height:auto}

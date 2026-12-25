@@ -33,7 +33,7 @@
 
 /* text: the website's paragraphs; the selection steps through the words set in serif */
 .bg-read { display: grid; gap: 10px; }
-.bg-read > div { position: relative; padding: clamp(28px, 5vw, 76px) clamp(18px, 4vw, 60px); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(90, 0, 15, .14); }
+.bg-read > div { position: relative; overflow: hidden; padding: clamp(28px, 5vw, 76px) clamp(18px, 4vw, 60px); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(90, 0, 15, .14); }
 .bg-read > .is-sky { background: #d8f1fa; color: var(--red); box-shadow: none; }
 .bg-read p { font-size: clamp(22px, 3vw, 46px); line-height: 1.3; text-indent: 1em; max-width: 30em; text-wrap: pretty; }
 .bg-read .bg-e { white-space: nowrap; }
