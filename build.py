@@ -343,8 +343,8 @@ SECTIONS = {
     "haworth": [("Brand guidelines", "brief")],
     "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", [6, 5, 12, 13, 16, 17, 18, 19]),
                        ("Flagship installations and animation", "sguide"),
-                       ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
-                       ("SISTERS campaign", [52, 53, 54, 55, 56, 59]),
+                       ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78, 59]),
+                       ("SISTERS campaign", [52]), ("Heiress bag", [56]),
                        ("Story cards", [65, 72, 79, 80, 66, 81, 82, 83, 67, 84, 70, 85])],
     "furniture": [("Website", "site"), ("Brand guidelines", "fguide")],
     # every slide of the deck is rebuilt live in florida_guide.py
@@ -390,7 +390,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
 DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
-        "alexander-wang": {14, 15, 20, 51, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
+        "alexander-wang": {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": set(R(0, 25)),
@@ -480,7 +480,7 @@ ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 65), ("alexander-wang", 6
 # Rows drawn a little smaller than the column, by the first figure index of the row.
 SMALLROW = set()
 # Figures replaced by a live piece.
-LIVE = {("alexander-wang", 52): sisters_title.title, ("alexander-wang", 53): sisters_title.stories,
+LIVE = {("alexander-wang", 52): sisters_title.campaign, ("alexander-wang", 56): sisters_title.heiress,
         ("alexander-wang", 50): aw_emails.row(50), ("alexander-wang", 76): aw_emails.row(76)}
 # Pieces that run edge to edge across their row: no grey ground, no padding.
 BLEED = {("alexander-wang", 46), ("alexander-wang", 71)}

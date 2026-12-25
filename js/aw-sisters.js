@@ -1,5 +1,14 @@
 /* SISTERS title and story frames: the type builds, photographs cut through it, and it settles back to white on red.
    Runs only on screen; a click on the title pauses it. Cuts stay near two a second. */
+// the film loads from Vimeo only once it is asked for
+document.querySelectorAll("[data-film]").forEach(a => a.addEventListener("click", e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const box = document.createElement("div"), f = document.createElement("iframe");
+  box.className = "si-film"; f.title = "SISTERS, the film"; f.allow = "autoplay; fullscreen; picture-in-picture";
+  f.src = `https://player.vimeo.com/video/${a.dataset.film}?autoplay=1&dnt=1`;
+  box.append(f); a.replaceWith(box); f.focus();
+}));
 (() => {
   const card = document.querySelector(".si-title"), row = document.querySelector(".si-row");
   if (!card || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (card) card.disabled = true; return; }

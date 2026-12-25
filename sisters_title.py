@@ -1,8 +1,11 @@
-"""The SISTERS title and story frames, set live: outlines from the campaign decks, photographs cutting through the type.
+"""The SISTERS campaign: its title and story frames set live,
+then every outcome as large tiles (pieces from _mockup/aw/sisters_campaign.py).
+
+The title and stories: outlines from the campaign decks, photographs cutting through the type.
 
 Outlines and crops come from _mockup/aw/sisters_art.py. Motion: js/aw-sisters.js. Complete and still without JS.
 """
-import json, os
+import json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = json.load(open(os.path.join(HERE, "sisters_outlines.json")))
 D = "assets/alexander-wang/sis-"
@@ -26,3 +29,55 @@ def stories(r, ver):
 <div class="si-fr is-upright"><svg viewBox="0 0 339 602.7" role="img" aria-label="SISTERS, 06.07.2021"><g class="si-type">{paths("upright")}</g><text x="169.5" y="533.7" text-anchor="middle" font-size="9" textLength="76">06 . 07 . 2021</text></svg></div>
 <div class="si-fr is-credit"><svg viewBox="0 0 339 602.7" role="img" aria-label="written and directed by PAVEL BRENNER"><text x="169.5" y="304.7" text-anchor="middle" font-size="9" textLength="243">written and directed by PAVEL BRENNER</text></svg></div></div>
 <figcaption>Story frames for the film, written and directed by Pavel Brenner</figcaption></figure></div><script src="{r}js/aw-sisters.js?v={ver}" defer></script>"""
+
+# ---------- the outcomes, as large tiles ----------
+from PIL import Image
+C = "assets/alexander-wang/sisters/"
+def pic(r, ver, n, alt):
+    a, b = Image.open(os.path.join(HERE, C + n + ".webp")).size
+    return f'<img src="{r}{C}{n}.webp?v={ver}" width="{a}" height="{b}" alt="{alt}" loading="lazy" decoding="async">'
+def row(kind, inner, cap=""):
+    return f'<figure class="si-set"><div class="si-g is-{kind}">{inner}</div>' + (f"<figcaption>{cap}</figcaption>" if cap else "") + "</figure>"
+
+def drawing():
+    """The lettering as a drawing: outline, points, and the lines it stands on."""
+    pts, boxes = [], []
+    for p in A["title"]:
+        q = []
+        for c, a in re.findall(r"([MLC])([^MLCZ]*)", p):
+            v = [float(x) for x in a.split()]; q.append((v[-2], v[-1]))
+        pts += q; boxes.append((min(x for x, _ in q), max(x for x, _ in q), min(y for _, y in q), max(y for _, y in q)))
+    top, foot = min(b[2] for b in boxes), max(b[3] for b in boxes); left, right = boxes[0][0], boxes[-1][1]
+    L = "".join(f"M{x:.1f} {top - 70:.1f}V{foot + 70:.1f}" for b in boxes for x in b[:2]) + "".join(f"M{left - 160:.1f} {y:.1f}H{right + 160:.1f}" for y in (top, (top + foot) / 2, foot))
+    dots = "".join(f"M{x - 2.2:.1f} {y - 2.2:.1f}h4.4v4.4h-4.4z" for x, y in sorted(set(pts)))
+    return (f'<svg class="si-draw" viewBox="{left - 160:.0f} {top - 110:.0f} {right - left + 320:.0f} {foot - top + 220:.0f}" role="img" aria-label="SISTERS, the lettering as a drawing">'
+            f'<path class="g" d="{L}"/><path class="o" d="{"".join(A["title"])}"/><path class="d" d="{dots}"/></svg>')
+
+def campaign(r, ver):
+    p = lambda n, alt: pic(r, ver, n, alt)
+    faces = "Warrior, Princess and Mentor in three strips over the word SISTERS"
+    big = "".join(p(f"poster-{n}", f"Poster: {faces}") for n in ("00", "20", "21", "33"))
+    wall = "".join(p(f"poster-{n}", "") for n in ("01", "02", "03", "10", "11", "12", "22", "13", "23", "30", "31", "32"))
+    film = (f'<a class="si-film" href="https://vimeo.com/560908404" data-film="560908404" aria-label="Play SISTERS, the film">{p("still-1", "")}'
+            '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 5L54 30L12 55Z"/></svg></a>')
+    return (title(r, ver)
+        + row("one", film, "SISTERS, the film, directed by Pavel Brenner")
+        + row("two", p("card-warrior", "Title card: WARRIOR") + p("still-5", "Four riders standing on moving motorcycles, arms out")
+              + p("still-2", "Princess and her friends in a classroom") + p("card-princess", "Title card: PRINCESS")
+              + p("card-mentor", "Title card: MENTOR") + p("still-mop", "Mentor swinging a mop like a staff"), "Title cards and film stills")
+        + stories(r, ver)
+        + row("four", big, "Posters")
+        + row("one", drawing())
+        + row("one", f'<div class="si-wall" role="img" aria-label="Twelve more poster layouts">{wall}</div>', "Poster layouts")
+        + row("two", p("shelter-1", "Bus shelter with the Warrior poster") + p("shelter-2", "Bus shelter with the Princess poster"), "Bus shelter posters")
+        + row("four", p("post-40", "Post introducing Ashley Wang as Princess") + p("post-51", "Princess post, the name on top") + p("post-72", "Princess post, the name over the photograph") + p("post-53", "Princess post with a large date"), "Announcement posts")
+        + row("four", p("story-90", "Story: ashley wang as PRINCESS") + p("story-91", "Story: She rules the school and leads by example") + p("story-92", "Story: SISTERS, 06. 07. 2021") + p("story-93", "Story: written and directed by Pavel Brenner"), "Story sequence")
+        + row("one", p("ifc-bikes", "Light box: four riders in a garage under the alexanderwang wordmark"))
+        + row("two", p("ifc-table", "Light box: Mentor at the head of a boardroom table") + p("ifc-squad", "Light box: Princess and her friends in a paneled hall"))
+        + row("one", p("ifc-logo", "Light box: the wordmark in red on black"), "Screens and light boxes, IFC mall, Shanghai")
+        + row("fit", f'<img src="{r}assets/alexander-wang/sisters-teaser-1170.webp?v={ver}" width="1170" height="2532" alt="Teaser on a phone" loading="lazy" decoding="async">' + p("email", "Launch email: sisters, now playing")
+              + f'<div class="si-col">{p("still-couch", "The three sisters on a leather sofa")}{p("still-4", "Princess and Mentor on a staircase")}</div>', "Teaser, launch email, film stills"))
+
+def heiress(r, ver):
+    return row("four", "".join(pic(r, ver, f"heiress-{n}", a) for n, a in ((1, "Crystal mesh pushing up through a floor drain"), (2, "The mesh crossing the locker room floor"), (3, "The Heiress bag formed on a bench"), (4, "Two Heiress bags pulling apart"))),
+               "The Heiress bag, 3D animation stills")

@@ -249,7 +249,7 @@ main { padding: 0 var(--pad); }
 .show-2, .show-3 { display: flex; gap: 3%; align-items: center; justify-content: center; }
 .show-2 img, .show-3 img, .show-2 video, .show-3 video { max-width: 31%; }
 .show-2 img, .show-2 video { max-width: 40%; }
-.stack-item figcaption { margin: 10px 0 14px; font-size: 14px; color: var(--muted); }
+.stack-item figcaption, .si-set figcaption { margin: 10px 0 14px; font-size: 14px; color: var(--muted); }
 
 /* ---------- footer ---------- */
 .site-footer { padding: 190px var(--pad) 30px; }
@@ -452,7 +452,7 @@ main { padding: 0 var(--pad); }
 
 /* Small text (captions, counters, labels): Hochuli, Detail in Typography: tracking opens as size drops;
    only display sizes are drawn tighter. */
-.stack-item figcaption, .show-cap, .show-n, .single figcaption, .piece figcaption,
+.stack-item figcaption, .si-set figcaption, .show-cap, .show-n, .single figcaption, .piece figcaption,
 .deck.is-all .slide figcaption { letter-spacing: 0.01em; }
 
 /* ---------- client wordmark opening (Lenka Ilic) ---------- */
