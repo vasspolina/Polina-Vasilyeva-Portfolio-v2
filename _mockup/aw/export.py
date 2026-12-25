@@ -26,7 +26,9 @@ def finish(a, m=1, grain=1.5, seed=4):
 for f in sorted(glob.glob(os.path.join(H, "../out/aw-*.png"))):
     n = os.path.basename(f)[3:-4]
     if n.startswith("t-") or n.endswith(("-plate", "-mask")) or (sys.argv[1:] and n not in sys.argv[1:]): continue
-    a = cv2.imread(f)
+    a = cv2.imread(f); med = cv2.medianBlur(a, 5)
+    dead = cv2.dilate(((a.max(2) < 12) & (med.max(2) > 60)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0   # pixels the tracer lost
+    a[dead] = med[dead]
     if n in FINE: a = cv2.fastNlMeansDenoisingColored(a, None, 1.1, 2, 3, 9)   # sampled long enough to need only a touch
     else: a = cv2.fastNlMeansDenoisingColored(a, None, 2.2 if n in ("care", "band", "briefs") else 3.2, 4, 5, 13)
     if n in WHITE: b, m = on_white(a, f, n); a = finish(b, m, .5 if n in FINE else 1.5)
