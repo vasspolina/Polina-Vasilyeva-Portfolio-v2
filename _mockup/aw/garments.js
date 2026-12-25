@@ -122,5 +122,5 @@ async function tank(){const G=new Garment(630,678,12),k=G.k,body=fabric(BLACK,{d
 
 const shot=make=>async s=>{s.add(mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:'#f4f4f4',roughness:.85})));s.children[0].position.z=-.02;s.add(await make());
   return{env:K.env([[-64,30,22,18,13],[76,36,34,26,1.5],[0,80,60,12,1.2]],.5,.3),cam:[0,-.01,46],up:[0,1,0],at:[0,0,0],fov:2*Math.atan(7.3/46)*57.2958,size:[2000,2000],exp:1.1}};
-const pair=(c,o)=>async()=>{const g=new T.Group();g.add(put(await brief(c,o),0,3.85,0));return g};
+const pair=(c,o)=>async()=>{const g=new T.Group();g.add(put(await brief(c,{worn:1,...o}),0,4.4,0));return g};
 export const garments={'wear-bralette-white':shot(()=>bralette()),'wear-bralette-black':shot(()=>bralette(1)),'wear-brief-white':shot(pair(WHITE)),'wear-brief-black':shot(pair(BLACK,{dark:1})),'wear-bra-grey':shot(()=>bra(1)),'wear-bike-black':shot(bike),'wear-tank-black':shot(tank),'wear-bra-black':shot(()=>bra(0)),'wear-scoop-black':shot(scoop)};
