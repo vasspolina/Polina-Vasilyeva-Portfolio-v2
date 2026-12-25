@@ -24,10 +24,10 @@ def html(r, ver):
 <h2 class="sec-h">Brand book</h2>
 <div class="bg-book">
 <div class="bg-ch"><h3>Logo</h3><div class="bg-body"><div class="bg-stage" data-g="white" role="img" aria-label="Bektesevic Ter Steeg Advocaten wordmark">
-  <p class="bg-word"><span>BEKTESEVIC</span><span>TER STEEG</span><span class="bg-e">ADVOCATEN</span></p></div>
+  <p class="bg-word"><span>BEKTESEVIC</span><span>TER STEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p></div>
   <div class="bg-pick"><div role="group" aria-label="Ground">{grounds}</div><button type="button" class="bg-play" hidden>Pause</button></div>
-  <div class="bg-lock"><div class="bg-front" role="img" aria-label="Wordmark centered, website front page"><p><span>BEKTESEVIC</span><span>TER STEEG</span><span class="bg-e">ADVOCATEN</span></p></div>
-  <div class="bg-head" role="img" aria-label="Wordmark, website header"><p><span>BEKTESEVIC</span><span>TER STEEG</span><span class="bg-e">ADVOCATEN</span></p></div></div></div></div>
+  <div class="bg-lock"><div class="bg-front" role="img" aria-label="Wordmark centered, website front page"><p><span><b>B</b>EKTESEVIC</span><span><b>T</b>ER <b>S</b>TEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p></div>
+  <div class="bg-head" role="img" aria-label="Wordmark, website header"><p><span><b>B</b>EKTESEVIC</span><span><b>T</b>ER <b>S</b>TEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p></div></div></div></div>
 <div class="bg-ch"><h3>Color</h3><div class="bg-body"><div class="bg-cols">{cols}</div><p class="bg-say" role="status">Select a color to copy it</p></div></div>
 <div class="bg-ch"><h3>Type</h3><div class="bg-body">{"".join(face(*f) for f in FACES)}</div></div>
 <div class="bg-ch"><h3>Text</h3><div class="bg-body bg-read">
@@ -35,7 +35,7 @@ def html(r, ver):
   <div class="is-sky"><p>In every case, we seek <span class="bg-e">creative solutions</span> and formulate <span class="bg-e">innovative legal arguments</span> aimed at achieving the best possible outcome.</p></div></div></div>
 <div class="bg-ch"><h3>Art direction</h3><div class="bg-body bg-shots">{"".join(f'<img src="{r}prototypes/bts-advocaten/assets/{n}.png" width="550" height="550" alt="{t}" loading="lazy" decoding="async">' for n, t in (("dino", "Portrait of Dino Bektesevic in black and white"), ("laura", "Portrait of Laura ter Steeg in black and white"), ("lotte", "Portrait of Lotte in black and white")))}</div></div>
 <div class="bg-ch"><h3>Business card</h3><div class="bg-body"><div class="bg-desk">
-  <div class="bg-card"><p style="--y:123"><span class="bg-w">BEKTESEVIC TER STEEG</span><span class="bg-e">ADVOCATEN</span></p>
+  <div class="bg-card"><p style="--y:123"><span class="bg-w">BEKTESEVIC TER STEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p>
     <p style="--y:310"><span>BTSADVOCATEN.NL</span><span>+31 (0) 20 215 15 03</span></p>
     <p style="--y:490" class="bg-e"><span>KEIZERSGRACHT 332</span><span>1016 EZ AMSTERDAM</span></p></div>
   <div class="bg-card"><p style="--y:126"><span class="bg-w">LAURA TER STEEG</span></p>

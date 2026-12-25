@@ -1,14 +1,14 @@
-/* The BTS wordmark in motion. Hairlines find the letters, corner blocks select them, the name folds to B T S and opens again.
+/* The BTS wordmark in motion. Hairlines find the letters, the initials are blue, the name folds to B T S and opens again.
    Used by the website's front page (OPEN, once) and by the brand book (LOOP). Every line is measured from the live type.
      const m = BTSMark(word, stage, "open" | "loop");  m.play(); m.pause(); m.seek(seconds) */
 window.BTSMark = (word, stage, name) => {
   const SCORES = {
     // each track: [second, value] pairs, eased between
     loop: { end: 10, loop: true,
-      lines: [[.6, 0], [1.5, 1], [7.3, 1], [8.1, 0]], frame: [[1.4, 0], [2, 1], [7.1, 1], [7.5, 0]], ink: [[0, 3]],
+      lines: [[.6, 0], [1.5, 1], [7.3, 1], [8.1, 0]], ink: [[0, 3]],
       fade: [[2.4, 0], [3.2, 1], [5.8, 1], [6.8, 0]], fold: [[2.9, 0], [3.8, 1], [5.3, 1], [6.2, 0]], inner: [[3.7, 0], [4.2, 1], [5, 1], [5.4, 0]] },
     open: { end: 3.9, loop: false,
-      lines: [[0, 0], [.7, 1], [3.1, 1], [3.8, 0]], frame: [[.6, 0], [1, 1], [3, 1], [3.4, 0]], ink: [[.3, 0], [1.1, 3]],
+      lines: [[0, 0], [.7, 1], [3.1, 1], [3.8, 0]], ink: [[.3, 0], [1.1, 3]],
       fade: [[2.2, 1], [3.1, 0]], fold: [[1.8, 1], [2.6, 0]], inner: [[1, 0], [1.3, 1], [1.6, 1], [1.9, 0]] }
   };
   const S = SCORES[name], KEY = [0, 10, 13];   // B(ektesevic) T(er) S(teeg)
@@ -38,13 +38,13 @@ window.BTSMark = (word, stage, name) => {
     row.forEach(([el, x], i) => { if (i) el.style.marginLeft = ((x - row[i - 1][1]) - (now[i] - now[i - 1])) / px + "em"; letters.push({ el }); });
   });
 
-  letters.forEach((l, i) => { if (!KEY.includes(i)) l.el.style.willChange = "opacity"; });
+  letters.forEach((l, i) => { if (KEY.includes(i)) l.el.style.color = "#0808ff"; else l.el.style.willChange = "opacity"; });
 
   const rig = document.createElement("div"), part = css => { const d = document.createElement("i"); d.style.cssText = "position:absolute;left:0;top:0;background:currentColor;opacity:0;will-change:transform,opacity;" + css; rig.append(d); return d; };
   rig.setAttribute("aria-hidden", "true"); rig.className = "bts-rig";
   rig.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#ec180e";
   const V = [0, 1].map(() => part("width:1px;height:100%")), H = [0, 1].map(() => part("height:1px;width:100%"));
-  const I = [0, 1].map(() => part("width:1px;height:100%")), Q = [0, 1, 2, 3].map(() => part(""));
+  const I = [0, 1].map(() => part("width:1px;height:100%"));
   stage.append(rig);
 
   const ctx = document.createElement("canvas").getContext("2d");
@@ -66,11 +66,11 @@ window.BTSMark = (word, stage, name) => {
     const x0 = cx - wide * k / 2, base = cy + cap * k / 2, ox = x0 + w.actualBoundingBoxLeft * k;
     const go = ["", "B", "BT"].map(p => ox + ctx.measureText(p).width * k);
     letters.forEach(l => { l.n = (l.l - full[0]) / (full[2] - full[0]); });
-    M = { W: s.width, H: s.height, em, full, key: [x0, cy - cap * k / 2, x0 + wide * k, base], k, go, base, pad: em * .2, q: Math.max(7, em * .15) };
+    M = { W: s.width, H: s.height, em, full, key: [x0, cy - cap * k / 2, x0 + wide * k, base], k, go, base, pad: em * .2 };
   };
 
   const draw = () => {
-    const v = {}; ["lines", "frame", "ink", "fade", "fold", "inner"].forEach(k => { v[k] = at(k, t); });
+    const v = {}; ["lines", "ink", "fade", "fold", "inner"].forEach(k => { v[k] = at(k, t); });
     const fx = 1 - (1 - v.fold) ** 2, fy = v.fold ** 2, fk = v.fold ** 1.5;   // the lines part before the letters spread, so none cross
     letters.forEach((l, i) => {
       const j = KEY.indexOf(i);
@@ -83,10 +83,6 @@ window.BTSMark = (word, stage, name) => {
     put(V[0], mix(b[0], 0, far), 0, v.lines * .55); put(V[1], mix(b[2], M.W, far), 0, v.lines * .55);
     put(H[0], 0, mix(b[1], 0, far), v.lines * .55); put(H[1], 0, mix(b[3], M.H, far), v.lines * .55);
     I.forEach((el, i) => put(el, mix(M.go[i + 1], i ? b[2] : b[0], 1 - v.inner), 0, v.inner * .55));
-    Q.forEach((el, i) => {
-      el.style.width = el.style.height = px(M.q) + "px";
-      put(el, i % 2 ? b[2] : b[0] - M.q, i > 1 ? b[3] : b[1] - M.q, clamp(v.frame * 4 - [0, 2, 1, 3][i]));
-    });
   };
   const tick = now => {
     t += Math.min(.2, (now - last) / 1000); last = now;

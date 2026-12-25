@@ -19,7 +19,7 @@
   // each paragraph once, when it comes into view; pointing at a serif word selects it again
   if (!still) $$(".bg-read > div").forEach(box => {
     const words = $$(".bg-e", box), sel = document.createElement("span"); let timer, cur;
-    sel.className = "bg-sel"; sel.setAttribute("aria-hidden", "true"); sel.innerHTML = "<i></i><i></i><i></i><i></i>"; box.append(sel);
+    sel.className = "bg-sel"; sel.setAttribute("aria-hidden", "true"); box.append(sel);
     const pick = w => {
       cur = w;
       const a = w.getBoundingClientRect(), b = box.getBoundingClientRect(), hidden = sel.style.opacity !== "1";

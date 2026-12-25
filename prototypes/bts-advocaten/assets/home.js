@@ -6,11 +6,12 @@
   addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
 
   const inside = document.referrer.startsWith(new URL(".", location.href).href);   // coming back from another page of the site
-  if (inside || location.hash || scrollY > 5 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const still = inside || location.hash || scrollY > 5 || matchMedia("(prefers-reduced-motion: reduce)").matches;
   word.style.visibility = "hidden";
   document.fonts.ready.then(() => {
     try {
       const m = BTSMark(word, front, "open");
+      if (still) return m.seek(99);   // already open, initials blue
       const see = new IntersectionObserver(([e]) => { if (e.isIntersecting) { see.disconnect(); m.play(); setTimeout(() => { m.pause(); m.seek(99); }, 6000); } }, { threshold: .5 });
       see.observe(front);
     } finally { word.style.visibility = ""; }
