@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch party poster, YSoA Literature Paper No.1</title>
+<style>
+html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+#poster { height: 100%; cursor: pointer; outline: none; }
+#poster:focus-visible { box-shadow: inset 0 0 0 3px #f0f; }
+#poster svg { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="poster"></div>
+<script src="poster-data.js"></script>
+<script src="poster.js"></script>
+<script>window.poster = LPPoster.mount(document.getElementById("poster"));</script>
+</body>
+</html>

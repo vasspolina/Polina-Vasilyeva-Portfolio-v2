@@ -209,6 +209,8 @@ def art(slug, r, shots, posters=""):
     word = "".join(f"<span>{c}</span>" if c != " " else "<span>&nbsp;</span>" for c in "ART DIRECTION") if slug == "pratt" else name
     mast = svg(S["wsj"]["word"], "ws-mast", "The Wall Street Journal") if slug == "wsj" else ""
     below = f'<div class="ip-posters">{posters}</div>' if posters else ""
+    if slug == "literature-paper":  # the launch poster, cut into its pieces and set in motion: prototypes/literature-paper/poster.js
+        below = f'<div class="ip-posters"><iframe class="li-poster" src="{r}prototypes/literature-paper/poster.html" title="Launch party poster, animated" loading="lazy"></iframe></div>'
     lab = ' aria-label="Art direction"' if slug == "pratt" else ""
     return panel("ip-art", tone, ink, f'{mast}<h3 class="ip-h"{lab}>{word}</h3><div class="ip-row" tabindex="0" role="group" aria-label="{name}, pictures">{shots}</div>{below}')
 
