@@ -11,6 +11,7 @@ import compass_guide  # the 2018 Campaign Style Guide, live, on the Compass page
 import bts_guide  # the live brand book on the BTS Advocaten page
 import van_guide  # the live brand book on the Van Meekren page
 import aw_emails  # the emails on the same page, set live
+import vault_guide  # the 72-hour archive sale, black and white, under its website
 import flagship_guide  # the black and white flagship guidelines on the same page
 import sisters_title  # the SISTERS title and story frames, live vector
 import aw_guide  # the bodywear packaging and art direction guidelines on the Alexander Wang page
@@ -342,6 +343,7 @@ SECTIONS = {
     # the slides (figs 0 to 20) are redrawn live in haworth_pieces.py and the website prototype sits inside the guidelines
     "haworth": [("Brand guidelines", "brief")],
     "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", [6, 5, 12, 13, 16, 17, 18, 19]),
+                       ("Website", "site"), ("Vault brand guidelines", "vault"),
                        ("Flagship installations and animation", "sguide"),
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78, 59]),
                        ("SISTERS campaign", [52]), ("Heiress bag", [56]),
@@ -675,8 +677,6 @@ def flow_html(title, figs, idx, slug, r, kind, note):
 
 # desktop window height at 1440 wide, where the original screens are not 1440x900
 SITE_H = {"pratt": 811}
-# prototypes shown desktop-first: the browser 15% larger and centred, the phone underneath
-SITE_TALL = {"clinique", "lenka-ilic", "pratt", "furniture", "indoor-plant-care", "van-meekren", "bts-advocaten"}
 # prototypes whose phone opens on another page than the browser, so the two never show the same pictures
 SITE_PHONE = {"furniture": "sofa.html", "alexander-wang": "newsletter.html"}
 # a second page of the prototype that the browser can switch to: (page, button label)
@@ -715,10 +715,9 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
     if page == "index.html" and slug in SITE_PAGE:
         extra = f'<button type="button" class="pill-btn" data-page="{SITE_PAGE[slug][0]}" aria-pressed="false">{SITE_PAGE[slug][1]}</button>'
     src = f"{r}prototypes/{slug}/{page}"
-    tall = " site-tall" if slug in SITE_TALL else ""
     fh = f' data-h="{SITE_H[slug]}"' if slug in SITE_H and page == "index.html" else ""
     phone = f"{r}prototypes/{slug}/{SITE_PHONE[slug]}" if slug in SITE_PHONE and page == "index.html" else src
-    return f"""<section class="sec site{tall}" aria-label="{esc(name)} {what}">
+    return f"""<section class="sec site site-tall" aria-label="{esc(name)} {what}">
   <h2 class="sec-h">{esc(heading)}</h2>
   <div class="site-bar">
     <div class="site-views">{extra}</div>
@@ -814,7 +813,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "ident", "wguide", "sguide", "qguide") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -830,7 +829,7 @@ for i, p in enumerate(P):
         if idx == "guide":
             out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
         if idx == "brief":
-            out.append(haworth_brief.html(r, VER, site_html(p["slug"], p["name"], r).replace('class="sec site"', 'class="site site-tall site-bare"'))); continue
+            out.append(haworth_brief.html(r, VER, site_html(p["slug"], p["name"], r).replace('class="sec site site-tall"', 'class="site site-tall site-bare"'))); continue
         if idx == "vguide":
             out.append(verizon_guide.html(r, VER)); continue
         if idx == "rguide":
@@ -845,6 +844,8 @@ for i, p in enumerate(P):
             out.append(florida_guide.html(r, VER, idx[3:])); continue
         if idx == "cguide":
             out.append(compass_guide.html(r, VER, art_figs("compass", figs, r, "(max-width: 767px) 94vw, 92vw"))); continue
+        if idx == "vault":
+            out.append(vault_guide.html(r, VER)); continue
         if idx == "sguide":
             out.append(flagship_guide.html(r, VER)); continue
         if idx == "ident":

@@ -8,6 +8,7 @@
 .em-txt p { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; }
 .em-txt .em-go { display: table; margin-top: 1.5em; line-height: 1.2; border-bottom: 1px solid; }
 @media (max-width: 700px) {
+  .stack-row:has(.em-row) { grid-template-columns: minmax(0, 1fr); } .stack-item:has(.em-row) { min-width: 0; }
   .em-row { overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; scrollbar-width: none; }
   .em-row::-webkit-scrollbar { display: none; }
   .em { flex: 0 0 78%; scroll-snap-align: start; }
