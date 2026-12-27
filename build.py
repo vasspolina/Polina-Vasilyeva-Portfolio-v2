@@ -8,6 +8,7 @@ Images are copied from <src>/assets at three widths: thumb, slide, cover.
 import json, os, re, shutil, sys, html, argparse, importlib.util, time
 import furniture_guide  # the digitised brand guidelines on the Furniture.com page
 import compass_guide  # the 2018 Campaign Style Guide, live, on the Compass page
+import compass_marks  # the logo sheet and the coordinate marks, in vector
 import compass_print  # the print pieces, originals and new settings
 YEARS = {"compass": "2017–2018"}  # the only date on the page
 import bts_guide  # the live brand book on the BTS Advocaten page
@@ -357,7 +358,7 @@ SECTIONS = {
     "florida-blue": [("Loom, the concept", "fb:loom"), ("Health Hub", "fb:hub"), ("Promise Card", "fb:card"),
                      ("Voice and sentiment", "fb:voice"), ("Marketing site", "fb:site")],
     # the digital and data slides were flat pages of the style guide, now live in compass_guide.py
-    "compass": [("Brand guidelines", "cguide"), ("Print and collateral", "cprint"), ("Logo concepts", R(14, 17))],
+    "compass": [("Brand guidelines", "cguide"), ("Print and collateral", "cprint"), ("Logo concepts", "cmarks")],
     "wsj": [("Brand guidelines", "ident")],  # the rest play live in the guidelines
     "koerber": [("Website", "site"), ("Design library", "ident")],
     "willow-and-wu": [("Film identity", "ident")],
@@ -405,7 +406,7 @@ DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
         "furniture": set(R(0, 36)),
-        "compass": set(R(0, 13)),
+        "compass": set(R(0, 17)),
         # the opening title repeats the first minute of the CoLab motion piece
         "clinique": set(R(0, 7)),  # figs 0 to 2 are in the guidelines (1 and 2 as its campaign carousel), the store screens are the live prototype
         "haworth": set(R(0, 114))}
@@ -817,7 +818,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "cprint", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -847,9 +848,11 @@ for i, p in enumerate(P):
         if str(idx).startswith("fb:"):
             out.append(florida_guide.html(r, VER, idx[3:])); continue
         if idx == "cguide":
-            out.append(compass_guide.html(r, VER, art_figs("compass", figs, r, "(max-width: 767px) 94vw, 92vw"))); continue
+            out.append(compass_guide.html(r, VER, compass_print.mailer_fig(r, VER) + "".join(art_figs("compass", figs, r, "(max-width: 767px) 94vw, 60vw", idx=[k]) + compass_print.reverse_fig(b, r, VER) for k, b in zip(ART["compass"][2:], ("brochure-back", "erez-back"))))); continue
         if idx == "cprint":
             out.append(compass_print.html(r, VER, figs, media_tag)); continue
+        if idx == "cmarks":
+            out.append(compass_marks.html(r, VER)); continue
         if idx == "vault":
             out.append(vault_guide.html(r, VER)); continue
         if idx == "sguide":

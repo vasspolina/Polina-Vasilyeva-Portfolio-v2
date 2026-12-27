@@ -1,0 +1,25 @@
+/* Compass marks: the logo sheet, and the three coordinate marks together on one screen.
+   A dial turns once and comes to rest; its needle swings past the bearing and settles, as a compass does. */
+/* the same gray ground as the print pieces, edge to edge */
+.cms { background: #d8d8d8; box-shadow: 0 0 0 100vmax #d8d8d8; clip-path: inset(0 -100vmax); padding-bottom: 80px; }
+.cms figure { margin: 0; min-width: 0; }
+.cm-sheet img { display: block; width: 100%; height: auto; }
+.cms figcaption { margin-top: 12px; font-size: 14px; line-height: 1.15; color: #000; }
+.cm-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; margin-top: 60px; }
+.cm { display: block; width: 100%; height: auto; fill: #231f20; }
+.cm-dial { transform-origin: var(--o); animation: cm-dial 12s infinite; }
+.cm-needle { transform-origin: var(--n); animation: cm-needle 12s infinite; }
+.cm-item:nth-child(2) path { animation-delay: .7s; }
+.cm-item:nth-child(3) path { animation-delay: 1.4s; }
+@keyframes cm-dial { 0% { transform: rotate(0); animation-timing-function: cubic-bezier(.6, 0, .15, 1); } 55%, 100% { transform: rotate(360deg); } }
+@keyframes cm-needle {
+  0% { transform: rotate(0); } 14% { transform: rotate(-64deg); } 29% { transform: rotate(38deg); } 42% { transform: rotate(-21deg); }
+  54% { transform: rotate(11deg); } 64% { transform: rotate(-5deg); } 72% { transform: rotate(2deg); } 79%, 100% { transform: rotate(0); }
+}
+.cm-needle { animation-timing-function: ease-in-out; }
+@media (max-width: 767px) {
+  .cm-row { grid-template-columns: 1fr; justify-items: center; gap: 14px; margin-top: 40px; }
+  .cms .cm-item { width: min(72vw, calc((100svh - 190px) / 3)); }
+  .cms .cm-item figcaption { margin-top: 6px; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .cm path { animation: none; } }
