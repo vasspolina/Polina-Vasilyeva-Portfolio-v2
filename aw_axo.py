@@ -1,6 +1,6 @@
 """Alexander Wang bodywear, technical drawings: the packs and the display units as vector axonometry.
 
-Two hands, after the OFFICE and Everything volumes designed by Joris Kritis: hairlines with solid black for whatever is
+Two kinds of drawing: hairlines with solid black for whatever is
 cut through, and a measured map of flat solids. Packs are plain: white for the white clothing, blue for the black. Everything is drawn from the sizes in
 _mockup/aw/units.js, lineup.js and expand.js (one unit is one inch), hidden lines removed, nothing traced.
 Words and numbers are live type on the page, so they keep one size on every screen.
@@ -256,11 +256,11 @@ def draw(V, items, sort=True):
 def dash(V, *segs, c=INK): return f'<path fill="none" stroke="{c}" stroke-width=".6" stroke-dasharray="1.5 3.5" d="{"".join(path([V(p) for p in s], False) for s in segs)}"/>'
 
 NOTES = {}
-def save(name, body, box_, V=None, marks=(), scale=None):
+def save(name, body, box_, marks=()):
     x0, y0, x1, y1 = box_; w, h = x1-x0, y1-y0
     defs = "".join(f'<g id="{n}">{logo(n)}</g>' for n in sorted(set(re.findall(r'<use href="#([^"]+)"', body)))); defs = defs and f"<defs>{defs}</defs>"
     open(os.path.join(HERE, D, f"axo-{name}.svg"), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{n1(x0)} {n1(y0)} {n1(w)} {n1(h)}" stroke-linejoin="round">{defs}{body}</svg>')
-    NOTES[name] = {"w": round(w), "h": round(h), "k": round((V.k if V else scale)/w*100, 4), "marks": [[n, round((x-x0)/w*100, 2), round((y-y0)/h*100, 2)] for n, (x, y) in marks]}
+    NOTES[name] = {"w": round(w), "h": round(h), "marks": [[n, round((x-x0)/w*100, 2), round((y-y0)/h*100, 2)] for n, (x, y) in marks]}
     print(name, round(w), round(h), os.path.getsize(os.path.join(HERE, D, f"axo-{name}.svg"))//1024, "KB")
 def near(V, p, dx=-13, dy=0): x, y = V(p); return x+dx, y+dy
 def beside(V, it, left=True, at=.5, off=14):
@@ -286,7 +286,7 @@ def sheet_map():
     it += T(tr, 14.5, 9.5, -.16)
     cr = crate()+[carton("B" if x in (1, 2) else "w").moved(-6.06+x*4.04, .22, z) for z in (-2.02, 2.02) for x in range(4)]
     it += T(cr, 27.5, -12, .3)
-    save("map", body+draw(V, it), (V((X0, 0, 0))[0], V((0, 0, Z0))[1], V((X1, 0, 0))[0], V((0, 0, Z1))[1]), V,
+    save("map", body+draw(V, it), (V((X0, 0, 0))[0], V((0, 0, Z0))[1], V((X1, 0, 0))[0], V((0, 0, Z1))[1]),
          [(2, beside(V, it[2], True)), (1, beside(V, it[5], False)), (4, beside(V, it[7], False, .25)), (3, beside(V, it[9], False))])
 
 def sheet_case():
@@ -295,12 +295,12 @@ def sheet_case():
         it += posts(bx)+header(bx)+base(bx)+shelf(bx, S1)+shelf(bx, S2)+back(bx)+rail(bx)+stock(bx, (1, 2, 3))
         for s in sd: it += glass(bx+s*(BW/2-1.3))
     P = [V(p) for p in ((-48.1, 0, 0), (48.1, 0, 0))]
-    save("case", draw(V, it), extent(V, it, 4), V, [(n, near(V, (-48.1, y+4, -BD))) for n, y in ((1, BB), (2, S1), (3, S2))]+[(4, near(V, (48.1, S2+4, 0), 13))])
+    save("case", draw(V, it), extent(V, it, 4), [(n, near(V, (-48.1, y+4, -BD))) for n, y in ((1, BB), (2, S1), (3, S2))]+[(4, near(V, (48.1, S2+4, 0), 13))])
 
 def sheet_section():
     V = iso(6.3); c = 0; it = posts(0, cut=c)+header(0, cut=c)+base(0, cut=c)+shelf(0, S1, c)+shelf(0, S2, c)+back(0, c)+rail(0, c)+stock(0, (1, 2, 3), c)+glass(BW/2-1.3)
     slab = box(c, -1.6, -BD-9, BW/2+6, 0, 9, "s", [([(c, -1.6, -BD-9), (c, -1.6, 9), (c, 0, 9), (c, 0, -BD-9)], "cut")])
-    save("section", draw(V, [slab]+it), extent(V, [slab]+it, 4), V, [(n, near(V, (c, y+3, -BD))) for n, y in ((1, BB), (2, S1), (4, S2))])
+    save("section", draw(V, [slab]+it), extent(V, [slab]+it, 4), [(n, near(V, (c, y+3, -BD))) for n, y in ((1, BB), (2, S1), (4, S2))])
 
 def sheet_exploded():
     V = iso(6.3); g1, g2, g3, g4 = 17, 36, 55, 66; dx = 38; it = []
@@ -311,7 +311,7 @@ def sheet_exploded():
     it += side(-1)+side(1)
     a, F, K = BW/2-BP, -.75, -BD+.8
     lines = [[(x, BB, z), (x, HB+g4, z)] for x in (-a, a) for z in (F, K)]+[[(s*(a+dx), y, z), (s*a, y, z)] for s in (-1, 1) for y in (.2, BB) for z in (F,)]
-    save("exploded", dash(V, *lines)+draw(V, it), extent(V, it, 4), V, [(n, near(V, (-a, y+3, -27), -26)) for n, y in ((1, BB), (2, S1+g1), (3, S2+g2))]+[(4, near(V, (a, S2+g2+4, -2), 24))])
+    save("exploded", dash(V, *lines)+draw(V, it), extent(V, it, 4), [(n, near(V, (-a, y+3, -27), -26)) for n, y in ((1, BB), (2, S1+g1), (3, S2+g2))]+[(4, near(V, (a, S2+g2+4, -2), 24))])
 
 def served(front, y, x, z, b):
     L = [cereal("B" if b == 0 else "w").moved(-2.9, .1, -2.95, .06), carton("B" if b == 1 else "w").moved(5.05, .1, -1.9, -.1), (brick("B" if b == 2 else "w").moved(.6, .1, 2.75, .04) if front else pouch("B" if b == 2 else "w").moved(.2, .1, 2.35, .03))]
@@ -330,11 +330,11 @@ def sheet_tiers():
     for k in (2, 1, 0): it += [p for i in range(4) for p in served(i % 2, Y[k], (i-1.5)*21.6, z[k], (i+k) % 3)]
     full = [prism(stadium(a, q), 0, y) for q, y in zip(R, Y)]+it
     # every tier's front row stands before the tier above, so the rows are laid over the decks as they are
-    save("tiers", under+decks+draw(V, it), extent(V, full, 4), V)
+    save("tiers", under+decks+draw(V, it), extent(V, full, 4))
 
 def sheet_tray():
     V = iso(21); it = [tray(), cereal("w").moved(-3.1, .1, -3.2, .05), brick("w").moved(-2.6, .1, 2.7, .1), carton("B").moved(5, .1, -.2, -.06)]
-    save("tray", draw(V, it), extent(V, it, 4), V, [(1, beside(V, it[1], True, .3, 24)), (4, beside(V, it[2], True, .8, 24)), (2, beside(V, it[3], False, .3, 24))])
+    save("tray", draw(V, it), extent(V, it, 4), [(1, beside(V, it[1], True, .3, 24)), (4, beside(V, it[2], True, .8, 24)), (2, beside(V, it[3], False, .3, 24))])
 
 def sheet_plan():
     """The two cases cut above the second shelf, seen straight down."""
@@ -349,15 +349,11 @@ def sheet_plan():
         for s in (-1, 1):
             for z in (-BP/2, -BD+BP/2): x = bx+s*(BW/2-BP/2); rect(x-BP/2, z-BP/2, x+BP/2, z+BP/2, INK, INK)
     for x in (-46.8, 0, 46.8): rect(x-.3, -BD+BP, x+.3, -BP, w=.5)
-    save("plan", "".join(o), (-48.6*k, -BD*k-3, 48.6*k, 3), scale=k)
+    save("plan", "".join(o), (-48.6*k, -BD*k-3, 48.6*k, 3))
 
 # ---------- page ----------
 FR = "<i>1/2</i>"
 KEY = {1: "Cereal Box", 2: f"{FR} Gallon Milk Carton", 3: "Polybag", 4: "Bralettes"}
-def _bar(n, inches=0, step=0):
-    """The scale: ticks at the drawing's own size, so it stays true at any width."""
-    inches = inches or {"tray": 5}.get(n, 20); step = inches//5 or 1; k = NOTES_[n]["k"]; q = inches//step
-    return f'<div class="axo-bar" style="width:{k*inches:.3f}%" aria-hidden="true">{"<i></i>"*(q+1)}<b>0</b><b>{inches}&#160;in</b></div>'
 def _fig(r, ver, n, alt):
     d = NOTES_[n]; b = "".join(f'<b style="left:{x}%;top:{y}%">{t}</b>' for t, x, y in d["marks"])
     return f'<div class="axo-draw"><img src="{r}{D}axo-{n}.svg?v={ver}" width="{d["w"]}" height="{d["h"]}" alt="{alt}" loading="lazy" decoding="async"><span aria-hidden="true">{b}</span></div>'
@@ -367,13 +363,13 @@ except FileNotFoundError: NOTES_ = {}
 def packs(r, ver):
     return f"""<div class="axo axo-map"><link rel="stylesheet" href="{r}css/aw-axo.css?v={ver}"><div class="axo-scroll" tabindex="0" role="group" aria-label="Packs on a measured ground, scroll sideways"><figure>{_fig(r, ver, "map", "Axonometric plan on a five inch grid: a blue and a red shopping bag, milk cartons, cereal boxes, folded boxes and polybags in white and blue, a red tray and a blue crate of cartons")}</figure></div>{_key((1, 2, 3, 4))}</div>"""
 def units(r, ver):
-    """The three cases stand at one scale, each as wide as its drawing; the ruler over the first holds for all."""
-    f = lambda n, t, alt, bar=False: f'<figure class="is-{n}" style="--w:{NOTES_[n]["w"]}">{_bar(n) if bar else ""}{_fig(r, ver, n, alt)}{f"<figcaption>{t}</figcaption>" if t else ""}</figure>'
-    return f"""<div class="axo axo-units"><div class="axo-cases">{f("case", "Axonometry", "Axonometric line drawing of two coolers, plain white and blue packs on every shelf, bodywear in red on the headers", True)}
+    """The three cases stand at one scale, each as wide as its drawing."""
+    f = lambda n, t, alt: f'<figure class="is-{n}" style="--w:{NOTES_[n]["w"]}">{_fig(r, ver, n, alt)}{f"<figcaption>{t}</figcaption>" if t else ""}</figure>'
+    return f"""<div class="axo axo-units"><div class="axo-cases">{f("case", "Axonometry", "Axonometric line drawing of two coolers, plain white and blue packs on every shelf, bodywear in red on the headers")}
 {f("section", "Section", "Sectional axonometry of one cooler, cut through the middle: header, shelves, base and floor in solid black")}
 {f("exploded", "Exploded view", "One cooler taken apart along its axes: glass sides, base, two stocked shelves, rail with hangers, header")}</div>
-<div class="axo-foot">{_key((1, 2, 3, 4))}<figure class="axo-plan">{_bar("plan")}{_fig(r, ver, "plan", "Plan of the two coolers above the second shelf, posts and back in solid black")}<figcaption>Plan</figcaption></figure></div>
-<div class="axo-stands">{f("tiers", "", "Axonometric line drawing of the tiered platform on its pipe scaffold, white and blue packs on twelve red trays", True)}{f("tray", "", "Axonometric drawing of a red tray with a cereal box, a folded box in white and a milk carton in blue", True)}</div></div>"""
+<div class="axo-foot">{_key((1, 2, 3, 4))}<figure class="axo-plan">{_fig(r, ver, "plan", "Plan of the two coolers above the second shelf, posts and back in solid black")}<figcaption>Plan</figcaption></figure></div>
+<div class="axo-stands">{f("tiers", "", "Axonometric line drawing of the tiered platform on its pipe scaffold, white and blue packs on twelve red trays")}{f("tray", "", "Axonometric drawing of a red tray with a cereal box, a folded box in white and a milk carton in blue")}</div></div>"""
 
 if __name__ == "__main__":
     for s in (sheet_map, sheet_case, sheet_section, sheet_exploded, sheet_tiers, sheet_tray, sheet_plan): s()

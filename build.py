@@ -8,6 +8,8 @@ Images are copied from <src>/assets at three widths: thumb, slide, cover.
 import json, os, re, shutil, sys, html, argparse, importlib.util, time
 import furniture_guide  # the digitised brand guidelines on the Furniture.com page
 import compass_guide  # the 2018 Campaign Style Guide, live, on the Compass page
+import compass_print  # the print pieces, originals and new settings
+YEARS = {"compass": "2017–2018"}  # the only date on the page
 import bts_guide  # the live brand book on the BTS Advocaten page
 import van_guide  # the live brand book on the Van Meekren page
 import aw_emails  # the emails on the same page, set live
@@ -355,7 +357,7 @@ SECTIONS = {
     "florida-blue": [("Loom, the concept", "fb:loom"), ("Health Hub", "fb:hub"), ("Promise Card", "fb:card"),
                      ("Voice and sentiment", "fb:voice"), ("Marketing site", "fb:site")],
     # the digital and data slides were flat pages of the style guide, now live in compass_guide.py
-    "compass": [("Brand guidelines", "cguide"), ("Print and collateral", [0, 1, 7, 8, 10, 11]), ("Logo concepts", R(14, 17))],
+    "compass": [("Brand guidelines", "cguide"), ("Print and collateral", "cprint"), ("Logo concepts", R(14, 17))],
     "wsj": [("Brand guidelines", "ident")],  # the rest play live in the guidelines
     "koerber": [("Website", "site"), ("Design library", "ident")],
     "willow-and-wu": [("Film identity", "ident")],
@@ -403,7 +405,7 @@ DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
         "furniture": set(R(0, 36)),
-        "compass": set(R(2, 5)) | {6, 9, 12, 13},
+        "compass": set(R(0, 13)),
         # the opening title repeats the first minute of the CoLab motion piece
         "clinique": set(R(0, 7)),  # figs 0 to 2 are in the guidelines (1 and 2 as its campaign carousel), the store screens are the live prototype
         "haworth": set(R(0, 114))}
@@ -461,7 +463,7 @@ SHOWS = {"alexander-wang": [[3, 4] + list(range(7, 12)), [6, 5, 12, 13, 16, 17]]
          # Haworth's research slides from the strategy deck click through as one deck
          "haworth": [[16, 17, 18]]}
 # Slideshows with no ground: the picture alone, a progress line, then caption and counter pill
-# (the click-through of the product design portfolio).
+# (a click-through).
 PLAINSHOW = {("clinique", 1)}
 # Slideshows that also step forward on their own, slowly, while on screen.
 AUTOSHOW = set()
@@ -585,7 +587,7 @@ def show_html(items, r, slug=""):
             '<button type="button" class="pill-btn show-next" aria-label="Next image">→</button></span></div></div></div>')
 
 def deck_html(title, figs, r, first, idx=(), slug="", note=""):
-    """Stacked media, the way the reference case study runs: wide pieces get a full-width frame,
+    """Stacked media: wide pieces get a full-width frame,
     tall ones sit two or three to a row, and set runs play as one slideshow frame."""
     idx = list(idx) or list(range(len(figs)))
     items = list(zip(figs, idx))
@@ -815,7 +817,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "cprint", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -846,6 +848,8 @@ for i, p in enumerate(P):
             out.append(florida_guide.html(r, VER, idx[3:])); continue
         if idx == "cguide":
             out.append(compass_guide.html(r, VER, art_figs("compass", figs, r, "(max-width: 767px) 94vw, 92vw"))); continue
+        if idx == "cprint":
+            out.append(compass_print.html(r, VER, figs, media_tag)); continue
         if idx == "vault":
             out.append(vault_guide.html(r, VER)); continue
         if idx == "sguide":
@@ -880,7 +884,7 @@ for i, p in enumerate(P):
     items = "".join(f"<li>{esc(x)}</li>" for x in p["desc"])
     overview = (f'<section class="sec overview"><div class="overview-head"><h2 class="sec-h">Overview</h2>'
                 f'<p class="overview-sub">{esc(sub)}</p></div><ul class="overview-body{" is-one" if len(p["desc"]) == 1 else ""}">{items}</ul></section>') if p["desc"] and p["slug"] not in NO_OVERVIEW else ""
-    # Overview sits after the first piece of work, the way the case study opens on the work itself.
+    # Overview sits after the first piece of work, so the page opens on the work itself.
     # (a site prototype followed by its business cards counts as that first piece)
     lead = 2 if len(secs) > 1 and secs[0][1] == "site" and secs[1][1] == "cards" else 1
     body = out[:lead] + [overview] + out[lead:]
@@ -896,7 +900,7 @@ for i, p in enumerate(P):
 {hero}
 <dl class="case-meta">
   <div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div>
-  <div><dt>Year</dt><dd>{esc(p['year'])}</dd></div>
+  <div><dt>Year</dt><dd>{esc(YEARS.get(p['slug'], p['year']))}</dd></div>
   {f'<div><dt>Role</dt><dd>{esc(role)}</dd></div>' if role else '<div><dt>Scope</dt><dd>' + esc(meta_parts[-1]) + '</dd></div>'}
   <div class="case-services"><dt>Services</dt><dd><ul>{services}</ul></dd></div>
 </dl>

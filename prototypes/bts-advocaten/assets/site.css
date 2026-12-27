@@ -25,7 +25,7 @@
   --front: calc(var(--fr) * var(--s));
   --lead: 1.1;                            /* text leading */
   --small-lead: 1.15;
-  --indent: 1em;                          /* Hochuli: indent one em, no paragraph space */
+  --indent: 1em;                          /* Rule: indent one em, no paragraph space */
   --caps: 0.06em;                         /* capitals are always letterspaced */
   --front-adv: calc(var(--front) * 0.917);
 }
@@ -47,7 +47,7 @@ body {
   font-family: "PP Mori", "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
-  /* Typesetting after Joost Hochuli (Detail in Typography): kerning and ligatures on,
+  /* Typesetting rules: kerning and ligatures on,
      ragged right with hyphenation, no widows, punctuation hung in the margin. */
   font-kerning: normal;
   font-feature-settings: "kern", "liga";

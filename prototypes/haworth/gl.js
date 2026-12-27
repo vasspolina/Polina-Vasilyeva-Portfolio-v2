@@ -135,7 +135,7 @@ Object.assign(STORY, {
 });
 const story = (k, label) => `<div class="st st-${k}"${label ? ` role="img" aria-label="${STORY[k].l}"` : ""}><div class="st-in" aria-hidden="true">${STORY[k].html}</div></div>`;
 
-// Haworth's own photography, art directed for the brand (kept apart from the reference images above)
+// Haworth's own photography, art directed for the brand
 
 /* ---------------- top bar: dropdowns, menu, links ---------------- */
 $$(".dd").forEach(dd => {

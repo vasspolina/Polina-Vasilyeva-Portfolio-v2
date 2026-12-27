@@ -38,7 +38,7 @@ FAMS = [  # key, name, role
     ("pl", "Plantin MT Pro", "Used for body copy that is longer than one paragraph such as white papers or customer stories."),
 ]
 
-INSPO = [  # p61 and 62, reference work credited in the book: file, aspect, illustrator, style
+INSPO = [  # p61 and 62: file, aspect, illustrator, style
     ("p61-6", .797, "Mike McQuade", "Collage"), ("p61-4", 1.406, "Cristiana Couceiro", "Collage"), ("p61-1", 1, "Matthew Hancock", "Collage"),
     ("p61-7", 1.41, "Timo Kuilder", "Line art"), ("p61-2", .724, "Lennard Kok", "Line art"), ("p61-5", 1.499, "Jonathan Calugi", "Line art"),
     ("p62-2", .762, "Noémie Cédille", "Abstract"), ("p62-1", .752, "John Zabawa", "Abstract"), ("p62-3", .758, "Ana Montiel", "Abstract"),

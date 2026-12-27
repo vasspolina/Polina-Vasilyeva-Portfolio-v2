@@ -25,7 +25,7 @@ def _font(w):
         _f[w] = (f, f.getGlyphSet(), f.getBestCmap(), f["head"].unitsPerEm)
     return _f[w]
 
-# ---------- setting type, after Jost Hochuli, Detail in Typography ----------
+# ---------- setting type ----------
 # Pairs are kerned. Small type is given air and large type is drawn in; capitals always stand a little apart. Words are held
 # together by a space no wider than they need. Hyphens and dashes rise beside capitals, fractions are cut as fractions, and
 # dashes and apostrophes are the real ones. Only the logos, whose spacing is measured off the originals, pass a fixed track.
@@ -132,8 +132,7 @@ def amark(cx, top, width, a=RED, b=BLUE):
     out = text("a", cx, top + 1307 * k * (553 / 565), 1000 * 1307 / 565 * k, "Bold", a, "m", 0, sx)
     return out + bodywear(cx, top + (1791 + 741 * .1895 - 338) * k, width, b)
 
-# ---------- garments: front flats, centred on 0, one line weight ----------
-# Each drawing is one half, mirrored. Bands and hems are true parallels of the outline, trimmed where they meet it.
+# ---------- garments ----------
 import math
 def _cv(*p, n=64):
     """Points along joined cubics: start, then (c1, c2, end) for each, or a single point for a straight."""
@@ -146,64 +145,15 @@ def _cv(*p, n=64):
             for i in range(1, n + 1):
                 t = i / n; u = 1 - t; o.append(tuple(u**3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t**3 * d[k] for k in (0, 1)))
     return o
-def _par(l, d, ext=14):
-    """The parallel d to the right of the direction of travel, run on at both ends so it can be trimmed."""
-    o = []
-    for i, (x, y) in enumerate(l):
-        a, b = l[max(0, i - 1)], l[min(len(l) - 1, i + 1)]; tx, ty = b[0] - a[0], b[1] - a[1]; m = math.hypot(tx, ty); o.append((x - ty / m * d, y + tx / m * d))
-    def on(a, b): m = math.hypot(a[0] - b[0], a[1] - b[1]); return (a[0] + (a[0] - b[0]) / m * ext, a[1] + (a[1] - b[1]) / m * ext)
-    return [on(o[0], o[1])] + o + [on(o[-1], o[-2])]
-def _hit(l, c):
-    r = []
-    for i in range(len(l) - 1):
-        (x1, y1), (x2, y2) = l[i], l[i + 1]
-        for k in range(len(c) - 1):
-            (x3, y3), (x4, y4) = c[k], c[k + 1]; q = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3)
-            if abs(q) < 1e-9: continue
-            t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / q; u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / q
-            if -1e-6 <= t <= 1 + 1e-6 and -1e-6 <= u <= 1 + 1e-6: r.append((i, (x1 + t * (x2 - x1), y1 + t * (y2 - y1))))
-    return r
-def _cut(l, a=None, b=None):
-    """Start the line where it meets a, end it where it meets b."""
-    if a:
-        i, q = _hit(l, a)[0]; l = [q] + l[i + 1:]
-    if b:
-        i, q = _hit(l, b)[-1]; l = l[:i + 1] + [q]
-    return l
-MID = [(0, -300), (0, 300)]
-_flat = {}
-def flat(name, n=9):
-    """(outline, seams) as points: an outline and its seams, the folds, ribs and stitches left out. One drawing for the packs and for aw_axo.py."""
-    if (name, n) in _flat: return _flat[name, n]
-    cv, cut, par, M = (lambda *p: _cv(*p, n=n)), _cut, _par, MID
-    if name in ("briefs", "thongs"):
-        sy, leg, foot = ((87.5, 40), ((56, 46), (29, 68), (17.5, 108)), ((11, 110.5), (5, 111.5), (0, 111.5))) if name == "briefs" else ((89.5, 31), ((48, 36), (18, 58), (9, 122)), ((6, 123.2), (3, 123.6), (0, 123.6)))
-        waist, side, leg = cv((93, -3), ((62, 6), (30, 9), (0, 9))), cv((93, -3), sy), cv(sy, leg); half = waist[::-1]+side+leg+cv(leg[-1], foot); seams = [cut(par(waist, -19), side, M)]
-    elif name == "boxer briefs":
-        waist, side, hem = cv((76, 0), ((50, 4), (25, 5), (0, 5))), cv((76, 0), (78, 24), ((82, 58), (88, 96), (92, 128))), cv((92, 128), ((68, 135), (42, 138), (14, 138)))
-        ins = cv((14, 138), ((9, 125), (4, 112), (0, 101))); half = waist[::-1]+side+hem+ins; band = cut(par(waist, -19), side, M)
-        seams = [band, cut(cv((22, 10), ((36, 48), (28, 82), (0, 101))), band)]
-    elif "bralettes" in name:
-        v = name[0] == "v"; t, lo = ((90, -4), (88, 27)) if v else ((88, 6), (86, 31)); side = cv(t, lo); hem = cv(lo, ((58, lo[1]+5), (28, lo[1]+6), (0, lo[1]+6)))
-        neck = cv((34, -104), ((33, -62), (22, -26), (0, -2))) if v else cv((42, -108), (42, -54), ((36, -30), (20, -8), (0, 5))); arm = cv((54, -104), ((56, -58), (63, -24), t)) if v else cv((49, -108), (49, -54), ((54, -30), (66, -8), t))
-        half = neck[::-1]+arm+side+hem; seams = [cut(par(hem, 16), side, M)]
-    elif "crewnecks" in name:
-        long = name[0] == "l"; hs, sh, ua = (28, -98), (61, -85.5), (68, -35); neck = cv(hs, ((27, -80), (16, -67), (0, -67))); back = cv((0, -95), ((8, -95), (20, -97), hs))
-        side = cv(ua, ((66.5, -14), (64, 2), (65.2, 22)), ((66.4, 40), (66, 74), (69, 100))); hem = cv((69, 100), ((50, 103.4), (24, 102.8), (0, 102.8)))
-        out, inn = (cv(sh, ((74, -80), (84, -67), (89, -47)), ((94, -24), (101, -8), (103.5, 12)), ((106, 34), (107.5, 68), (112, 103))), cv((90.5, 107), ((89, 80), (87.5, 48), (83, 22)), ((80, 4), (74.5, -16), ua))) if long else (cv(sh, ((75, -80), (84, -71), (92, -61)), ((100, -51), (108, -42), (114, -31.5))), cv((86.5, -7), ((82, -17), (76, -25), ua)))
-        half = back+[sh]+out+inn+side+hem; seams = [neck, cv(sh, ((57.5, -70), (55, -50), ua)), cut(par([out[-1], inn[0]], 13 if long else 7), out, inn)]
-    else:
-        q = "racer" in name; x0, x1 = (24, 38) if q else (28, 46); arm = cv((x1, -104), ((36, -66), (40, -38), (64, -22))) if q else cv((x1, -104), ((46, -62), (50, -36), (66, -22)))
-        side = cv(arm[-1], ((arm[-1][0], 20), (67, 62), (68, 100))); hem = cv((68, 100), ((46, 103), (22, 104), (0, 104))); e = -80 if q else -86
-        back = cv((0, e), ((12, e), (x0-5, -90), (x0, -104))); neck = cv((x0, -104), ((24, -66), (14, -48), (0, -48))) if q else cv((x0, -104), ((28, -58), (17, -38), (0, -38)))
-        half = back+arm+side+hem; seams = [neck]
-    m = lambda l: [(-x, y) for x, y in l]; _flat[name, n] = (half+m(half)[::-1], [q for l in seams for q in (l, m(l))]); return _flat[name, n]
 def garment(name, cx, cy, width=None, height=None, sw=1.5, stroke=BLUE):
-    o, L = flat(name, 40); X, Y = [p[0] for p in o], [p[1] for p in o]; t, b = min(Y), max(Y)
-    k = min(width / (2 * max(X)) if width else 9e9, height / (b - t) if height else 9e9); m = (t + b) / 2
-    p = lambda l, z="": "M" + "L".join(f"{cx + x * k:.2f} {cy + (y - m) * k:.2f}" for x, y in l) + z
-    return (f'<g fill="none" stroke="{stroke}" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="{sw:.2f}" d="{p(o, "Z")}"/>'
-            f'<path stroke-width="{sw * .7:.2f}" d="{"".join(p(l) for l in L)}"/></g>')
+    """The garment in axonometry (aw_garments.py), its middle on cx, cy."""
+    if not _worn: import json; _worn.update(json.load(open(os.path.join(HERE, "aw_garments.json"))))
+    A, B = _worn[name]; X, Y = [p[0] for l in A for p in l], [p[1] for l in A for p in l]; x, y = (min(X) + max(X)) / 2, (min(Y) + max(Y)) / 2
+    k = min(width / (max(X) - min(X)) if width else 9e9, height / (max(Y) - min(Y)) if height else 9e9)
+    d = lambda L: "".join("M" + "L".join(f"{cx + (u - x) * k:.2f} {cy + (v - y) * k:.2f}" for u, v in l) for l in L)
+    return (f'<g fill="none" stroke="{stroke}" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="{sw:.2f}" d="{d(A)}"/>'
+            + (f'<path stroke-width="{sw * .7:.2f}" d="{d(B)}"/>' if B else "") + "</g>")
+_worn = {}
 
 # ---------- shared pieces ----------
 def rules(x0, x1, y, h=2.2, gap=3.2):

@@ -11,7 +11,7 @@
   --gap: 12px;
   --r: 8px;
   --ease: cubic-bezier(.2, .7, .1, 1);
-  /* one soft, Apple-like shadow for every piece of work, a smaller one for floating controls */
+  /* Rule: every piece of work uses --shadow; floating controls use the smaller one. */
   --shadow: 0 0 0 .5px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.04), 0 8px 20px -6px rgba(0,0,0,.08), 0 22px 44px -16px rgba(0,0,0,.10);
   --shadow-sm: 0 0 0 .5px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.05), 0 4px 12px -4px rgba(0,0,0,.07);
 }
@@ -346,7 +346,7 @@ main { padding: 0 var(--pad); }
 }
 
 
-/* typeface specimen, set the way foundries set theirs: one big line, facts, tester, waterfall, glyphs */
+/* Rule: a typeface specimen runs in this order: one big line, facts, tester, waterfall, glyphs. */
 .type { --face: inherit; }
 .type [contenteditable] { outline: none; }
 .type-hero { font-family: var(--face), sans-serif; font-size: min(clamp(80px, 17vw, 300px), 42svh); line-height: .86; text-transform: uppercase; letter-spacing: 0; padding: 30px 0 40px; overflow-wrap: anywhere; }
@@ -450,7 +450,7 @@ main { padding: 0 var(--pad); }
   .stack-row.is-scaled { width: auto; }
 }
 
-/* Small text (captions, counters, labels): Hochuli, Detail in Typography: tracking opens as size drops;
+/* Rule: small text (captions, counters, labels) opens its tracking as the size drops;
    only display sizes are drawn tighter. */
 .stack-item figcaption, .si-set figcaption, .show-cap, .show-n, .single figcaption, .piece figcaption,
 .deck.is-all .slide figcaption { letter-spacing: 0.01em; }
@@ -487,7 +487,7 @@ main { padding: 0 var(--pad); }
 }
 
 /* a slideshow with no ground: the picture alone, a progress line, then caption and counter pill;
-   the pill's arrows slide out on hover, as on the product design portfolio */
+   the pill's arrows slide out on hover */
 .show.is-plain { width: 100%; max-width: min(1099px, calc((100vh - 150px) * var(--ar))); margin: 0 auto; }
 .show.is-plain .show-frame { display: grid; aspect-ratio: var(--ar); border-radius: 4px; overflow: hidden; }
 .show.is-plain .show-slide { overflow: hidden; }
