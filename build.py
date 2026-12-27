@@ -394,7 +394,7 @@ SMALL = set()
 # Front and back (or a set of pieces) on one grey ground, side by side at one height, sized to the
 # screen: scale 1 is 80% of the window's height. Keyed by the row's first index; figures of a "duo"
 # section that start no row here fall back to the two-up grid.
-DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: ((8, 9), .625),
+DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), 1.081), 6: ((6, 7), .88), 8: ((8, 9), .625),
                         11: ((11, 13), 1), 10: ((10, 12), 1)}}
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
@@ -642,11 +642,12 @@ def duo_html(figs, row, scale, r):
     return (f'<figure class="piece duo" style="--s:{scale};--ar:{ar:.4f};--n:{len(figs)}">'
             f'<div class="duo-ground">{imgs}</div><figcaption>{esc(cap)}</figcaption></figure>')
 
-def malign(duo, slug, k, r):
-    """The Malign Influence poster turns over, front to back, with its title running (pieces cut by malign_motion.py)."""
-    if (slug, k) != ("isaac-howell", 2): return duo
+def malign(figs, row, scale, slug, k, r):
+    """The Malign Influence poster is one sheet: text and photos blow in over the page and it turns over (pieces cut by malign_motion.py)."""
+    if (slug, k) != ("isaac-howell", 2): return duo_html(figs, row, scale, r)
+    duo = duo_html(figs[:1], row[:1], scale, r)
     a = f"{r}assets/isaac-howell/"
-    return (duo.replace('class="piece duo"', f'class="piece duo malign" data-atlas="{a}malign-atlas.webp?v={VER}" data-back="{a}drop11-1600.webp"', 1)
+    return (duo.replace('class="piece duo"', f'class="piece duo malign" data-atlas="{a}malign-atlas.webp?v={VER}" data-back="{a}drop11-1600.webp" data-photo="{a}malign-photo.webp?v={VER}"', 1)
             + f'<script src="{r}js/malign-data.js?v={VER}" defer></script><script src="{r}js/malign.js?v={VER}" defer></script>')
 
 # The swipe dots printed on Sasha's posters, redrawn live over the print so the blue one swipes along:
@@ -676,7 +677,7 @@ def flow_html(title, figs, idx, slug, r, kind, note):
             if k in seen: continue
             if k in rows and all(x in by for x in rows[k][0]):
                 flush(); row, sc = rows[k]; seen.update(row)
-                blocks.append(malign(duo_html([by[x] for x in row], row, sc, r), slug, k, r))
+                blocks.append(malign([by[x] for x in row], row, sc, slug, k, r))
             else:
                 plain.append(by[k]); plain_keys.append(k); seen.add(k)
         flush()

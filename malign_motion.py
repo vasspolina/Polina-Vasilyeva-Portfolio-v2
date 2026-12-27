@@ -1,7 +1,8 @@
 """Cuts the Malign Influence poster into the pieces js/malign.js animates.
 
 Reads the front and back artwork in assets/isaac-howell and writes malign-atlas.webp (every title letter
-and every line of text, lifted from the print itself, nothing redrawn) and js/malign-data.js (where each
+and every word of text, lifted from the print itself, nothing redrawn), malign-photo.webp (the one photo the
+title is printed across, with the letters taken off it, for its flight) and js/malign-data.js (where each
 piece sits, the curve the title runs on, the corners of the four photos on the back).
 Run it only when the artwork changes: python3 malign_motion.py
 """
@@ -58,13 +59,27 @@ cuts = [(big[k][0] + big[k - 1][0]) / 2 for k in sorted(gaps)]
 rows = [[] for _ in range(LINES)]
 for y, i in body: rows[int(np.searchsorted(cuts, y))].append(i)
 
+# and the rows into words, at the gaps wider than the row's own letter spacing
+words = []
+for row in rows:
+    ext = []
+    for i in row:
+        q = np.argwhere(lab == i)[:, ::-1] @ np.array([np.cos(ANG), np.sin(ANG)]); ext.append((q.min(), q.max(), i))
+    ext.sort(); tall = np.median([np.ptp(np.argwhere(lab == i)[:, ::-1] @ np.array([-np.sin(ANG), np.cos(ANG)])) for i in row])
+    word, end = [ext[0][2]], ext[0][1]
+    for a, b, i in ext[1:]:
+        if a - end > .34 * tall: words.append(word); word = []
+        word.append(i); end = max(end, b)
+    words.append(word)
+print(len(words), "words")
+
 def piece(ids):
     x0 = min(st[i, 0] for i in ids) - PAD; y0 = min(st[i, 1] for i in ids) - PAD
     x1 = max(st[i, 0] + st[i, 2] for i in ids) + PAD; y1 = max(st[i, 1] + st[i, 3] for i in ids) + PAD
     x0, y0, x1, y1 = [int(q) for q in (max(x0, 0), max(y0, 0), min(x1, W), min(y1, H))]
     a = (ink * np.isin(owner, ids))[y0:y1, x0:x1]
     return a, (x0, y0, x1 - x0, y1 - y0)
-pieces = [piece(ids) for _, ids in title] + [piece(r) for r in rows]
+pieces = [piece(ids) for _, ids in title] + [piece(w) for w in words]
 
 # shelf packing
 aw, x, y, sh, spots = 2048, 0, 0, 0, {}
@@ -131,10 +146,25 @@ def refine(q):
     print("photo", out, [round(l[2], 2) for l in ls]); return out
 photos = [refine(q) for q in PHOTOS]
 
+# the last photo without the title printed across it: the letters filled in from around them, with the grain put back
+q = np.array(photos[3]); x0, y0 = np.floor(q.min(0)).astype(int); x1, y1 = np.ceil(q.max(0)).astype(int)
+over = cv2.warpAffine(np.isin(owner, list(used)).astype("uint8")[:, ::-1] * (ink[:, ::-1] > .02).astype("uint8"), np.float32([[1, 0, sh], [0, 1, 0]]), (W, H))
+over = cv2.dilate(over, np.ones((7, 7), "uint8"))
+inside = np.zeros((H, W), "uint8"); cv2.fillPoly(inside, [np.round(q).astype(int)], 1)
+hole = (over & cv2.erode(inside, np.ones((5, 5), "uint8")))[y0:y1, x0:x1]
+crop = B[y0:y1, x0:x1].copy(); outside = 1 - cv2.erode(inside, np.ones((5, 5), "uint8"))[y0:y1, x0:x1]
+fill = cv2.inpaint(crop, ((hole | outside) * 255).astype("uint8"), 9, cv2.INPAINT_TELEA).astype(float)
+grain = np.random.default_rng(2).normal(0, 7, hole.shape); grain = cv2.GaussianBlur(grain, (0, 0), .8) * 1.6
+fill += (grain * (hole | outside))[..., None]
+clean = np.where((hole | outside)[..., None] > 0, fill, crop).clip(0, 255).astype("uint8")
+Image.fromarray(clean[..., ::-1]).resize((round((x1 - x0) * .75), round((y1 - y0) * .75)), Image.LANCZOS).save(os.path.join(ART, "malign-photo.webp"), quality=84, method=6)
+hits = [k for k, (_, ids) in enumerate(title) if (cv2.warpAffine(np.isin(lab, ids).astype("uint8")[:, ::-1].copy(), np.float32([[1, 0, sh], [0, 1, 0]]), (W, H)) & inside).any()]
+
 r1 = lambda a: [round(float(q), 1) for q in a]
 data = {"w": W, "h": H, "shift": sh,
         "letters": [[*spots[k], *pieces[k][1], round(float(sk[k]), 1)] for k in range(len(title))],
-        "lines": [[*spots[k], *pieces[k][1]] for k in range(len(title), len(pieces))],
-        "step": round(float(g[1]), 3), "x": r1(P[:, 0]), "y": r1(P[:, 1]), "rot": [round(float(q), 4) for q in rot], "size": r1(size), "photos": photos}
+        "words": [[*spots[k], *pieces[k][1]] for k in range(len(title), len(pieces))],
+        "step": round(float(g[1]), 3), "x": r1(P[:, 0]), "y": r1(P[:, 1]), "rot": [round(float(q), 4) for q in rot], "size": r1(size), "photos": photos,
+        "clean": [int(x0), int(y0), int(x1 - x0), int(y1 - y0)], "over": hits}
 open(os.path.join(HERE, "js", "malign-data.js"), "w").write("window.MALIGN = " + json.dumps(data, separators=(",", ":")) + ";\n")
 print("atlas", atlas.shape, os.path.getsize(os.path.join(ART, "malign-atlas.webp")) // 1024, "KB;", [len(r) for r in rows])
