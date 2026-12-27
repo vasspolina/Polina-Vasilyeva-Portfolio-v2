@@ -15,7 +15,7 @@
 .aw-ch::before { content: ""; position: absolute; inset: 0 calc(var(--pad) * -1) auto; height: 8px; background: linear-gradient(var(--red) 3px, transparent 3px 5px, var(--blue) 5px); }
 .aw-ch > h3 { font-weight: 700; font-size: clamp(32px, 5.6vw, 88px); line-height: 1; text-transform: uppercase; padding: .22em 0 .5em; text-wrap: balance; }
 .aw-wide img, .aw-two img, .aw-forms img { border-radius: 0; }
-.aw-hero { padding: clamp(48px, 8vw, 130px) var(--in); }   /* the logo opens the section, as wide as the page */
+.aw-hero { padding: clamp(72px, 12vw, 195px) var(--in); }   /* the logo opens the section, as wide as the page */
 .aw-labels { display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 8fr); gap: 10px; }   /* 3:2 beside 4:5, the same height */
 .aw-labels img { width: 100%; height: auto; border-radius: 0; }
 
