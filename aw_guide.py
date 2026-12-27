@@ -6,7 +6,9 @@ Interaction: js/aw-guide.js. The section is complete without it.
 
     import aw_guide; aw_guide.html("../", VER)
 """
+import os
 import aw_expansion
+HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/"
 COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
 # Names and sizes from the packaging brief.
@@ -49,6 +51,9 @@ def shot(r, n, w, h, alt, sizes, ver):
     b = f"{r}{D}guide/{n}"
     return f'<img src="{b}-1200.webp?v={ver}" srcset="{b}-700.webp?v={ver} 700w, {b}-1200.webp?v={ver} 1200w, {b}-{w}.webp?v={ver} {w}w" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
 
+UNITS = (("tiers", 2400, 1290, 58, "Tiered display unit: three white steps on a pipe scaffold base, bodywear packs on twelve red trays"),
+         ("tray", 2400, 2400, 34, "Red display tray with a cereal box, a small box and a milk carton"),
+         ("case", 2400, 2314, 58, "Two white bodywear coolers stocked with boxes, milk cartons and bags, wooden hangers on the rail"))
 def html(r, ver, campaign=""):
     """campaign: figures of the campaign pictures, made by build.art_figs."""
     global VER; VER = ver
@@ -73,6 +78,7 @@ def html(r, ver, campaign=""):
     wear = "".join(shot(r, f"wear-{n}", 2000, 2000, a, "(max-width: 900px) 46vw, 30vw", ver) for n, a in WEAR)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
     posters = "".join(f'<figure><img src="{r}{D}guide/poster-{n}-{min(w, 1200)}.webp?v={VER}" srcset="' + ", ".join(f"{r}{D}guide/poster-{n}-{x}.webp?v={VER} {x}w" for x in sorted({700, min(w, 1200), w})) + f'" sizes="(max-width: 900px) 76vw, 29vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">{c and f"<figcaption>{c}</figcaption>"}</figure>' for n, w, h, a, c in POSTERS)
+    units = "".join(f'<img class="is-{n}" src="{r}{D}guide/unit-{n}-1200.webp?v={ver}" srcset="' + ", ".join(f"{r}{D}guide/unit-{n}-{k}.webp?v={ver} {k}w" for k in (700, 1200, 2400)) + f'" sizes="(max-width: 900px) 94vw, {z}vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">' for n, w, h, z, a in UNITS if os.path.exists(os.path.join(HERE, D, f"guide/unit-{n}-2400.webp")))
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
 <div class="aw-book">
@@ -83,8 +89,7 @@ def html(r, ver, campaign=""):
   <p class="aw-try" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="AW Chinatown Grotesque, type to try it">micro ribbed</p>
   <p><b>AW Chinatown Grotesque</b></p>
   <div class="aw-slog">{slog}</div></div></div>
-<div class="aw-ch"><h3>Packaging</h3><div class="aw-row aw-forms" tabindex="0" role="group" aria-label="Packaging formats, scroll sideways">{forms}</div>
-  <div class="aw-wide aw-tray">{shot(r, "hero", 2400, 1350, "Bodywear packaging on a red tray: cereal box, folded box, zip bag and milk carton", full, ver)}</div></div>
+<div class="aw-ch"><h3>Packaging</h3><div class="aw-row aw-forms" tabindex="0" role="group" aria-label="Packaging formats, scroll sideways">{forms}</div></div>
 <div class="aw-ch"><h3>Products</h3><div class="aw-make"><div class="aw-list" role="group" aria-label="Product">{picks}</div>
   <div class="aw-stage" data-f="carton"><div class="aw-pack">{svg(r, "pack-briefs", "Classic briefs, milk carton", "aw-front", False)}{svg(r, "st-x-small", "", "aw-s1")}{svg(r, "st-white", "", "aw-s2")}</div></div>
   <div class="aw-opts"><p>Size</p><div role="group" aria-label="Size">{stick("s", ("x-small", "small"))}</div><p>Color</p><div role="group" aria-label="Color">{stick("k", ("white", "black"))}</div>
@@ -93,12 +98,12 @@ def html(r, ver, campaign=""):
 <div class="aw-ch"><h3>Milk carton</h3><div class="aw-net">{svg(r, "net", "Milk carton dieline: four sides 3 3/4 inches wide and 7 3/4 inches tall, gable roof, half inch sealed edge")}</div>
   <div class="aw-wide">{shot(r, "cartons", 3000, 2000, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
 <div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
-  <div class="aw-wide">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", full, ver)}</div></div>
+  <div class="aw-labels">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", "(max-width: 900px) 94vw, 60vw", ver)}{shot(r, "care", 1680, 2100, "Care label sewn into a side seam: size, fiber content, wash symbols and care instructions", "(max-width: 900px) 94vw, 33vw", ver)}</div></div>
 <div class="aw-ch"><h3>Underwear</h3><div class="aw-two is-even">{shot(r, "underbrief", 2000, 1500, "White ribbed briefs, alexanderwang woven white on white into the waistband under a red and a blue line", half, ver)}{shot(r, "underboxer", 2000, 1500, "Black ribbed boxer briefs with a white alexanderwang waistband under a red and a blue line", half, ver)}</div>
   <div class="aw-wear">{wear}</div></div>
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol>
   <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div>
   <div class="aw-row aw-shots" tabindex="0" role="group" aria-label="Campaign pictures">{campaign}</div></div>
 {aw_expansion.html(r, ver)}
-<div class="aw-ch"><h3>Display units</h3><div class="aw-unit"><img src="{r}{D}b028-1200.webp" srcset="{r}{D}b028-600.webp 600w, {r}{D}b028-1200.webp 1200w, {r}{D}b028-1860.webp 1860w" sizes="{full}" width="1860" height="1412" alt="Tiered display unit: three white steps on a scaffold base, bodywear packs on red trays" loading="lazy" decoding="async"></div></div>
+<div class="aw-ch"><h3>Display units</h3><div class="aw-units">{units}</div></div>
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""

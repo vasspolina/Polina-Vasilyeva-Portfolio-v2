@@ -3,6 +3,7 @@ import * as K from './kit.js';
 import {sewn} from './cloth.js';
 import {brief,boxer} from './brief.js';
 import {garments} from './garments.js';
+import {care} from './care.js';
 const {tex,put,V}=K, SKY='#8db0dc', WHITE='#f4f4f4';
 const cartonOf=async g=>K.carton(await tex('carton-'+g,8192),await tex('roof-flash',1024));
 const boxOf=async g=>K.box(await tex('box-'+g,8192),8.25,2.69,9.75);
@@ -16,7 +17,16 @@ const cotton=()=>K.env([[-64,30,22,18,13],[76,36,34,26,1.5],[0,80,60,12,1.2]],.5
 const down={cam:[0,-.01,30],up:[0,1,0]};
 const back=(c)=>K.mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:c,roughness:.85}));
 const trio=async(s,bagM,cm,bm,o={})=>{s.add(K.cyc(o.bg||SKY));const b=K.chip(bagM);s.add(put(b,-6.4,0,.4,.2,-.03));s.add(put(cm,.4,0,1.2,-.32));s.add(put(bm,7.2,0,-.2,-.24));return{env:soft(),cam:[0,9.5,46],at:[.4,5.5,0],fov:22.5,size:[2100,1400],exp:.86}};
-export const scenes={...garments,
+// micro rib up close: stitches as relief on a tile of eight wales, for cloth laid on modelled ribs
+export function knit(n=1024){
+  let q=9;const rnd=()=>(q=(q*16807)%2147483647)/2147483647,J=Float32Array.from({length:n*n},rnd),H=new Float32Array(n*n),am=Float32Array.from({length:128},()=>.82+rnd()*.36);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/128,i=u|0,e=Math.abs(u-i-.5)*2,w=y/64+.62*e,c=Math.floor(w)&15,t=w-Math.floor(w);H[y*n+x]=am[c*8+i]*Math.pow(Math.sin(t*Math.PI),.7)*(1-e**7)*(1-.45*Math.exp(-((e/.16)**2)))}
+  const S=H.slice();for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0;for(let k=-3;k<4;k++)v+=J[((y+k*2+n)%n)*n+(x+k+n)%n];H[y*n+x]+=(v/7-.5)*.5}
+  const px=(f,c)=>K.canvasTex(n,n,g=>{const d=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*n+x,v=f(x,y,k);d.data.set([v[0],v[1],v[2],255],k*4)}g.putImageData(d,0,0)},c),G=(x,y)=>H[((y+n)%n)*n+(x+n)%n];
+  const nm=px((x,y)=>[128+(G(x-2,y)-G(x+2,y))*170,128-(G(x,y-2)-G(x,y+2))*170,225]),col=px((x,y,k)=>{const v=255*(.85+.15*Math.min(1,S[k]*1.15))*(.985+.03*J[k]);return[v,v,v*.992]},1);
+  const m=K.cloth('#f5f4f1',{map:col,normalMap:nm,normalScale:new T.Vector2(.8,.8),roughness:.95});
+  return{m,px}}
+export const scenes={...garments,...care(knit),
  async hero(s){s.add(K.room('#eceae6',null,-13,await tex('wall',4096)));const f=.1;s.add(put(K.tray(26,14),0,0,0,.012));
   s.add(put(await boxOf('short sleeve crewnecks'),-5.3,f,-2.9,.16));s.add(put(await cartonOf('briefs'),8.7,f,-1.1,-.5));
   s.add(put(await brickOf('v-neck bralettes'),-7.7,f,2.3,.3));s.add(leaning(await pouchOf({crease:2.5,cap:.6},{roughness:.17}),2.5,1.5,-.05,f));
@@ -28,12 +38,7 @@ export const scenes={...garments,
  async pouch(s){s.add(K.cyc(WHITE));s.add(leaning(await pouchOf(),0,0,-.22));return{env:sun(-74,34),cam:[0,8,33],at:[0,4.5,-.6],fov:24,size:[1440,1800],exp:.5}},
  // the inside of a ribbed neck, close up: every wale is modelled, the stitches on it are relief, the labels are woven and sewn down
  async label(s){s.add(put(back(WHITE),0,0,-.9));const W=5.6,P=.078,n=1024;
-  let q=9;const rnd=()=>(q=(q*16807)%2147483647)/2147483647,J=Float32Array.from({length:n*n},rnd),H=new Float32Array(n*n),am=Float32Array.from({length:128},()=>.82+rnd()*.36);
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/128,i=u|0,e=Math.abs(u-i-.5)*2,w=y/64+.62*e,c=Math.floor(w)&15,t=w-Math.floor(w);H[y*n+x]=am[c*8+i]*Math.pow(Math.sin(t*Math.PI),.7)*(1-e**7)*(1-.45*Math.exp(-((e/.16)**2)))}
-  const S=H.slice();for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0;for(let k=-3;k<4;k++)v+=J[((y+k*2+n)%n)*n+(x+k+n)%n];H[y*n+x]+=(v/7-.5)*.5}
-  const px=(f,c)=>K.canvasTex(n,n,g=>{const d=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*n+x,v=f(x,y,k);d.data.set([v[0],v[1],v[2],255],k*4)}g.putImageData(d,0,0)},c),G=(x,y)=>H[((y+n)%n)*n+(x+n)%n];
-  const nm=px((x,y)=>[128+(G(x-2,y)-G(x+2,y))*170,128-(G(x,y-2)-G(x,y+2))*170,225]),col=px((x,y,k)=>{const v=255*(.85+.15*Math.min(1,S[k]*1.15))*(.985+.03*J[k]);return[v,v,v*.992]},1);
-  const m=K.cloth('#f5f4f1',{map:col,normalMap:nm,normalScale:new T.Vector2(.8,.8),roughness:.95});
+  const{m,px}=knit(n);
   const wale=x=>{const e=Math.abs(x/P-Math.floor(x/P)-.5)*2;return .021*Math.sqrt(Math.max(0,1-e**2.6))};
   const top=x=>1.5+.075*x*x,calm=(x,y)=>1-.94*Math.exp(-((x/2.3)**4))*Math.exp(-(((y-.7)/2)**4)),z=(x,y)=>calm(x,y)*(.14*Math.sin(x*.7+y*.5)*Math.sin(y*.6)+.05*Math.sin(x*1.6-y)+.012*Math.sin(x*4.1+y*2.3));   // the knit lies flat behind the label, so the label hangs level
   const N=Math.round(2*W/P)*8;

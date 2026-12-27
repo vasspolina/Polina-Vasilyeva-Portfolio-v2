@@ -7,7 +7,7 @@ slogans are outlined Helvetica Neue Condensed Black, slanted, as on the printed 
     python3 aw_art.py            # writes assets/alexander-wang/guide/*.svg (needs the desktop fonts)
     python3 aw_art.py --tex DIR  # writes the texture SVGs for the mockups
 """
-import os, sys
+import os, re, sys
 RED, BLUE, SHELF = "#E0271D", "#0150B4", "#9DBFE6"
 HERE = os.path.dirname(os.path.abspath(__file__))
 AW = "/Library/Fonts/AWChinatownGrotesque-%s.ttf"
@@ -19,6 +19,7 @@ def _font(w):
         from fontTools.ttLib import TTFont, TTCollection
         if w == "Slogan":
             f = next(x for x in TTCollection(HN).fonts if "Condensed Black" in str(x["name"].getDebugName(4)))
+        elif w == "Han": f = TTCollection("/System/Library/Fonts/Hiragino Sans GB.ttc").fonts[0]
         elif w == "Round": f = next(x for x in TTCollection(HN).fonts if str(x["name"].getDebugName(4)) == "Helvetica Neue Bold")
         else: f = TTFont(AW % w)
         _f[w] = (f, f.getGlyphSet(), f.getBestCmap(), f["head"].unitsPerEm)
@@ -391,10 +392,33 @@ def tag_back(w=200, h=360):
     return svg(w, h, f'<circle cx="{w / 2}" cy="24" r="7" fill="#bbb"/>' + facts(20, 72, 160, True, 9.4, 27, 1) + rules(0, w, 292, 2, 3) + barcode(50, 306, 100, 34))
 def tag_a(w=200, h=360):
     return svg(w, h, amark(w / 2, 112, 124, "#fff", "#fff") + f'<circle cx="{w / 2}" cy="24" r="7" fill="#8f140d"/>', RED)
-def label_main(w=240, h=90):
-    return svg(w, h, lockup(w / 2, 26, 186))
+def label_main(w=240, h=90):   # the neck binding covers the top 9: the logo is centered in what shows
+    return svg(w, h, lockup(w / 2, 30.5, 186))
 def label_size(w=70, h=56, s="M"):
-    return svg(w, h, text(s, w / 2, 36, 26, "Bold"))
+    return svg(w, h, text(s, w / 2, 41, 26, "Bold"))
+CARE = (("made in china", "fabriqué en chine", "中国制造"),
+        ("machine wash cold with like", "colors. do not bleach. tumble", "dry low. cool iron if necessary.", "do not dry clean."),
+        ("laver à la machine à l'eau froide", "avec des couleurs similaires.", "ne pas javelliser. sécher par", "culbutage à basse température.", "repasser à basse température", "si nécessaire. ne pas nettoyer", "à sec."),
+        (("body", "100% cotton"), ("extérieur", "100% coton"), ("面料", "100%棉")))
+def care(w=472, h=1273, k="#161616"):
+    """The sewn-in care label, WL001: the label file of 19 August 2021 redrawn as outlines, at its own proportions."""
+    def t(s, x, y, size, a="s"):   # Latin in the brand face, Chinese in the system face
+        latin = all(ord(c) < 0x2000 for c in s); runs = re.findall(r"[\x00-\u1fff]+|[\u2000-\uffff]+", s); o = ""
+        if latin: return text(s, x, y, size, "Medium", k, a)
+        for r in runs:
+            z = ord(r[0]) >= 0x2000; f = "Han" if z else "Medium"; o += text(r, x, y, size * (1.1 if z else 1), f, k, a); x += _run(r, f, size * (1.1 if z else 1), 0)[2] + 1
+        return o
+    o = lockup(w / 2, 76, 392, k, k) + t("WL001", w / 2, 203, 17.4, "m") + t("170/76 (L)", w / 2, 227, 17.4, "m")
+    for i, s in enumerate(CARE[0]): o += t(s, w / 2, 249.5 + i * 23 + (7 if i == 2 else 0), 17.4, "m")
+    for y0, g in ((349, CARE[1]), (467, CARE[2])):
+        for i, s in enumerate(g): o += t(s, 40, y0 + i * 23.3, 17.4)
+    g = lambda x, d: f'<path transform="translate({x} 664)" d="{d}"/>'
+    o += (f'<g fill="none" stroke="{k}" stroke-width="1.9" stroke-linejoin="round">'
+          + g(42, "M0 3L5 29H31L36 3M0 3q4.5 5 9 0t9 0t9 0t9 0M6 33.5H30M6 37.5H30") + g(91, "M17 3L3 32H31zM1 3L33 35M33 3L1 35") + g(134, "M1 5H29V33H1zM25.500 19a10.500 10.500 0 1 1-21 0a10.500 10.500 0 1 1 21 0z")
+          + g(177, "M1 31H31L27 10H11M1 31q1-11 11-12H28.500") + g(220, "M30 19a13.500 13.500 0 1 1-27 0a13.500 13.500 0 1 1 27 0zM1 3L32 35M32 3L1 35") + "</g>"
+          + f'<g fill="{k}"><circle cx="149" cy="683" r="1.9"/><circle cx="195.500" cy="689" r="1.9"/></g>' + text("30", 60, 687, 13, "Medium", k))
+    for i, (a, b) in enumerate(CARE[3]): o += t(a, 42, 744 + i * 46.5, 17.4) + t(b, 236, 744 + i * 46.5, 17.4)
+    return svg(w, h, o)
 def band(w=2400, h=150, a=RED, b=BLUE, bg="#fff", word="lockup"):
     """The waistband: 1.5 in elastic, the double line along its top edge, the logo woven in and repeating."""
     o = rules(0, w, 12, 5, 5)
@@ -469,28 +493,31 @@ def net():
             + dim(X[0], 1425, X[1], 1425, "3 3/4 in") + dim(R, y0, R, y0 + h, "7 3/4 in") + dim(R, t, R, y0 - rf, "1/2 in") + "</svg>")
 
 def facade():
-    """The Beijing façade head on, traced from the photograph at 1800 px wide, with its light running: white rolls down the
-    tubes, the letters dim and relight in turn, the gradient climbs every window from the doors outward. Still if motion is reduced."""
+    """The Beijing façade head on, traced from the photograph at 1800 px wide, with its light running: solid tubes, softly lit,
+    white rolling down them slowly; the logo stays white, glowing on the tubes; the gradient climbs the windows. Still if motion is reduced."""
     ln = lambda d, w=1.6: f'<path fill="none" stroke="#fff" stroke-width="{w}" d="{d}"/>'
     wait = lambda s: f'style="animation-delay:{s:.2f}s"'
-    tubes = "".join(f'<rect class="t" {wait(i * .16 - 6)} x="84" y="{546 + i * 13.1:.1f}" width="1638" height="9.6" rx="4.8"/>' for i in range(23))
-    # the wordmark, one path a letter
+    n, pitch = 16, 18.8
+    row = lambda k, extra="": "".join(f'<rect class="{k}" {extra or wait(i * .9 - 28)} x="84" y="{546 + i * pitch:.1f}" width="1638" height="{pitch}"/>' for i in range(n))
+    # the wordmark in one piece, solid white
     s, size = "alexanderwang", 186 * 950 / 1920
     _, lo, hi = _run(s, "Bold", 186.0, 0); tr = (1920 - (hi - lo)) / 12 / 186.0
-    _, lo, hi = _run(s, "Bold", size, tr); runs = [_run(s[:i], "Bold", size, tr)[0] for i in range(len(s) + 1)]
-    word = "".join(f'<path class="l" {wait(i * .16 - 6)} d="{runs[i + 1][len(runs[i]):]}"/>' for i in range(len(s)))
+    d, lo, hi = _run(s, "Bold", size, tr)
     thick, thin = (272, 324, 378, 431, 572, 633, 842, 963, 1174, 1235, 1378, 1431, 1484, 1537), (92, 168, 218, 246, 902, 1562, 1590, 1641, 1716)
     X = sorted(thick + thin); P = 560   # P: one turn of the gradient
-    panes = "".join(f'<rect class="w" {wait(abs((a + b) / 2 - 904) / 812 * 3 - 12)} x="{a}" y="853" width="{b - a}" height="{P + 134}"/>' for a, b in zip(X, X[1:]))
+    panes = "".join(f'<rect class="w" {wait(abs((a + b) / 2 - 904) / 812 * 9 - 40)} x="{a}" y="853" width="{b - a}" height="{P + 134}"/>' for a, b in zip(X, X[1:]))
     hues = ("#2c60f0", "#8575f4", "#b374f6", "#c60acf", "#ef389f", "#fbb9cf", "#ef389f", "#c60acf", "#8575f4", "#2c60f0")
+    grad = lambda i, cs, box="": f'<linearGradient id="{i}" x1="0" y1="0" x2="0" y2="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in cs) + "</linearGradient>"
     stops = "".join(f'<stop offset="{i / (len(hues) - 1):.3f}" stop-color="{c}"/>' for i, c in enumerate(hues))
-    css = (".t{fill:#000;stroke:#fff;stroke-width:1.3;animation:t 6s ease-in-out infinite}@keyframes t{0%,45%,100%{fill:#000}22%{fill:#fff}}"
-           ".l{fill:#fff;animation:l 6s ease-in-out infinite}@keyframes l{0%,50%,100%{fill:#fff}25%{fill:#4a4a4a}}"
-           f".w{{fill:url(#g);animation:w 12s linear infinite}}@keyframes w{{to{{transform:translateY(-{P}px)}}}}"
-           "@media (prefers-reduced-motion:reduce){.t,.l,.w{animation:none}.w{transform:translateY(-250px)}}")
-    return (f'<style>{css}</style><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="853" x2="0" y2="{853 + P}" spreadMethod="repeat">{stops}</linearGradient>'
-            f'<clipPath id="c"><path d="M92 853H1716V987H92z"/></clipPath></defs>' + tubes
-            + f'<g transform="translate({903 - (lo + hi) / 2:.2f} 720)" stroke="#000" stroke-width="9" stroke-linejoin="round" paint-order="stroke">{word}</g><g clip-path="url(#c)">{panes}</g>'
+    css = (".t{fill:url(#t);animation:t 28s ease-in-out infinite}@keyframes t{0%,100%{opacity:1}50%{opacity:.42}}"
+           f".w{{fill:url(#g);animation:w 40s linear infinite}}@keyframes w{{to{{transform:translateY(-{P}px)}}}}"
+           "@media (prefers-reduced-motion:reduce){.t,.w{animation:none}.w{transform:translateY(-250px)}}")
+    return (f'<style>{css}</style><defs>' + grad("t", ((0, "#0b0b0b"), (.1, "#0b0b0b"), (.26, "#4a4a4a"), (.45, "#f4f4f4"), (.6, "#8b8b8b"), (.85, "#2a2a2a"), (1, "#0b0b0b")))
+            + f'<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="853" x2="0" y2="{853 + P}" spreadMethod="repeat">{stops}</linearGradient>'
+            '<linearGradient id="e"><stop stop-opacity=".6"/><stop offset=".22" stop-opacity="0"/><stop offset=".78" stop-opacity="0"/><stop offset="1" stop-opacity=".6"/></linearGradient>'
+            '<filter id="b" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="5"/></filter><filter id="k" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>'
+            f'<clipPath id="c"><path d="M92 853H1716V987H92z"/></clipPath></defs>' + row("t") + '<rect x="84" y="546" width="1638" height="301" fill="url(#e)"/>'
+            + f'<g transform="translate({903 - (lo + hi) / 2:.2f} 720)"><path filter="url(#k)" opacity=".55" transform="translate(0 4)" d="{d}"/><path filter="url(#b)" fill="#fff" opacity=".85" d="{d}"/><path fill="#fff" d="{d}"/></g><g clip-path="url(#c)">{panes}</g>'
             + "".join(ln(f"M{x} 853V987", 3) for x in thick) + "".join(ln(f"M{x} 853V987") for x in thin) + ln("M92 853H1716M92 987H1716") + ln("M50 1013H1750", 2.4))
 
 def assets(d):

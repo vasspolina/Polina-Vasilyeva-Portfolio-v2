@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#333"><script type=importmap>{"imports":{"three":"./lib/three.module.js","three-mesh-bvh":"./lib/bvh.js","three/examples/jsm/postprocessing/Pass.js":"./lib/Pass.js"}}</script>
+<script type=module>
+// units.html?s=tiers&n=300&k=1&o=name  (gl: quick look, plate: floor alone, mask: the unit white on black, alb: flat color)
+import * as T from 'three'; import {WebGLPathTracer} from './lib/pt.js';
+const q=new URLSearchParams(location.search),n=q.get('s'),spp=+(q.get('n')||60),k=+(q.get('k')||1);window.state='loading';
+try{
+const {scenes}=await import('./units.js?'+Date.now());
+const s=new T.Scene(),d=await scenes[n](s),[w,h]=d.size.map(v=>Math.round(v*k)),post=c=>fetch('/?name=unit-'+(q.get('o')||n),{method:'POST',body:c.toDataURL('image/png')});
+for(const v of['cam','at'])if(q.get(v))d[v]=q.get(v).split(',').map(Number);if(q.get('fov'))d.fov=+q.get('fov');if(q.get('exp'))d.exp=+q.get('exp');
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(w,h);r.domElement.style.width='100vw';r.domElement.style.height='auto';document.body.append(r.domElement);
+r.toneMapping=T.NeutralToneMapping;r.toneMappingExposure=d.exp||1;
+if(q.has('plate'))s.children.slice(1).forEach(o=>s.remove(o));
+const flat=q.has('mask')||q.has('alb');
+if(flat){s.children.forEach((g,i)=>g.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.userData.glass){o.visible=false;return}o.material=q.has('mask')?new T.MeshBasicMaterial({color:i?'#fff':'#000',side:T.DoubleSide}):new T.MeshBasicMaterial({color:m.color,map:m.map,side:T.DoubleSide})}));r.toneMapping=T.NoToneMapping}
+s.environment=d.env;s.background=new T.Color(q.has('mask')?'#000':d.bg);s.updateMatrixWorld(true);
+const c=new T.PerspectiveCamera(d.fov,w/h,5,6000);c.position.set(...d.cam);c.lookAt(...d.at);if(d.shift)c.setViewOffset(w,h,d.shift[0]*w,d.shift[1]*h,w,h);c.updateMatrixWorld();c.updateProjectionMatrix();
+let tris=0;s.traverse(o=>{if(o.isMesh)tris+=(o.geometry.index||o.geometry.attributes.position).count/3});window.tris=tris;
+if(q.has('gl')||flat){r.render(s,c);await post(r.domElement);window.state='done gl '+tris}else{
+const p=new WebGLPathTracer(r);p.bounces=d.bounces||6;p.filterGlossyFactor=.5;const tl=+(q.get('tl')||3);p.tiles.set(tl,tl);const ts=+(q.get('ts')||d.ts);p.textureSize.set(ts,ts);p.renderDelay=0;p.fadeDuration=0;p.minSamples=1;p.rasterizeScene=false;p.renderToCanvas=true;
+window.state='building '+tris;await new Promise(r=>setTimeout(r,50));p.setScene(s,c);const t0=performance.now(),ch=new MessageChannel(),px=new Uint8Array(4),gl=r.getContext();
+const free=()=>{p.dispose&&p.dispose();r.dispose();r.forceContextLoss()};addEventListener('pagehide',free);
+const step=()=>{if(gl.isContextLost()){window.state='ERR context lost at '+p.samples;return}p.renderSample();r.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);window.state=p.samples.toFixed(1)+'/'+spp+' '+((performance.now()-t0)/1000|0)+'s';if(p.samples<spp)ch.port2.postMessage(0);else post(r.domElement).then(()=>{window.state='done '+window.state;free()})};
+ch.port1.onmessage=step;step()}
+}catch(e){window.state='ERR '+e.stack}
+</script>

@@ -1,4 +1,4 @@
-/* Alexander Wang flagship guidelines: black, white, and the light. Photos are grayscale until hovered or tapped. Complete without JS. */
+/* Alexander Wang flagship guidelines: black, white, and the light, always in color. Complete without JS. */
 @font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
 @font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "AWG"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
@@ -16,18 +16,11 @@
 .fl-ch > h3:has(+ .fl-sub) { padding-bottom: .16em; }
 .fl-sub { padding-bottom: clamp(20px, 2.6vw, 40px) !important; }
 
-.fl-ph { display: block; width: 100%; overflow: hidden; border-radius: var(--r); }
+.fl-ph { position: relative; width: 100%; overflow: hidden; border-radius: var(--r); }
 .fl-open .fl-ph { border-radius: 0; }
-.fl-ph img { filter: grayscale(1) contrast(1.06); transition: filter .35s; }
-.fl-ph[aria-pressed="true"] img { filter: none; }
-@media (hover: hover) { .fl-ph:hover img { filter: none; } }
-/* the storefront photo with its lights running: a canvas over the photo, there only while it plays */
-.is-live { position: relative; }
-.is-live canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; filter: grayscale(1) contrast(1.06); transition: filter .35s; }
-.is-live.is-run canvas { visibility: visible; }
-.is-live[aria-pressed="true"] canvas { filter: none; }
-@media (hover: hover) { .is-live:hover canvas { filter: none; } }
 .fl-ph img { max-height: calc(100svh - 40px); object-fit: cover; }
+.fl-ph canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s; }   /* the same photo with its light running */
+.fl-ph.is-run canvas { opacity: 1; }
 .fl-row { display: flex; gap: 10px; }
 .fl-row + .fl-row { padding-top: 10px; }
 .fl-row > .fl-ph { flex: var(--ar) 1 0; width: 0; }   /* a row of photos shares one height, uncropped */
@@ -54,12 +47,11 @@
 .fl-c { display: flex; flex-direction: column; }
 .fl-c i { flex: 1 0 auto; height: clamp(72px, 9vw, 140px); border-radius: var(--r); background: var(--c); margin-bottom: 10px; }
 .fl-c span { font-weight: 400; }
-.fl-bw { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.fl-bw i { height: clamp(150px, 22vw, 340px); }
-.fl-c[data-hex="#000000"] i { box-shadow: inset 0 0 0 1px #333; }
-.fl-grads { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; padding-top: 40px; }
+.fl-grads { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; }
 .fl-g { display: flex; flex-direction: column; }
-.fl-g :is(video, .fl-blue) { height: clamp(260px, 34vw, 540px); object-fit: cover; border-radius: var(--r); }
+.fl-flow { height: clamp(260px, 34vw, 540px); border-radius: var(--r); overflow: hidden; }
+.fl-flow i { display: block; height: 200%; animation: fl-flow 16s cubic-bezier(.45, 0, .55, 1) infinite alternate; will-change: transform; }
+@keyframes fl-flow { 0%, 6% { transform: none; } 94%, 100% { transform: translateY(-41%); } }   /* the bottom color all but takes over, then gives back */
 .fl-g figcaption { padding: 12px 0 26px; }
 .fl-stops { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .fl-g.is-tall .fl-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fl-g.is-tall .fl-c i { height: clamp(40px, 3.4vw, 56px); }
@@ -68,10 +60,11 @@
 @media (max-width: 900px) {
   .fl-book { font-size: 16px; }
   .fl-grads { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .fl-row.n4 { display: grid; grid-template-columns: 1fr 1fr; } .fl-row.n4 > .fl-ph { width: 100%; }
   .fl-w { gap: 0 16px; font-size: 14px; } .fl-w button { padding: 12px 0; }
 }
 @media (max-width: 560px) {
-  .fl-logos, .fl-row { display: grid; grid-template-columns: minmax(0, 1fr); } .fl-row > .fl-ph { width: 100%; }
+  .fl-logos, .fl-row, .fl-row.n4 { display: grid; grid-template-columns: minmax(0, 1fr); } .fl-row > .fl-ph { width: 100%; }
   .is-one > .fl-tubes { aspect-ratio: 3 / 2; } .fl-stops, .fl-g.is-tall .fl-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .fl-book * { transition: none !important; animation: none !important; } }

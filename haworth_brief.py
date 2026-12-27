@@ -10,6 +10,7 @@ controls, because the book has none.
 """
 import html as _h
 import haworth_infographics as ig
+import haworth_layouts as lay
 import haworth_pieces as pc
 esc = _h.escape
 
@@ -125,6 +126,9 @@ def html(r, ver, site=""):
                  f'<ul class="hb-ics">{icons}</ul>')
 
     # texts below are the brand book's own (p43, 77, 80 on)
+    layout = _band("layout", "hb-b-sand", "Modular Layout",
+                   "Our modular system is based on dividing the page in fourths. Compositions are created by placing content inside the modular fourths. "
+                   "Recommended modular layouts are half-half and 1 to 3.", lay.html(gl))  # p42 and 43
     cards = _band("cards", "hb-b-cream", "Business Card",
                   "Our business cards were designed to accommodate bilingual usage for global regions and different color usage for sub-brands.", pc.cards())
     social = _band("social", "hb-b-dark", "Social",
@@ -143,7 +147,7 @@ def html(r, ver, site=""):
         '<div class="hb-head">', '<div class="hb-head"><p class="hb-s">Brand strategy</p>')
 
     nav = "".join(f'<a href="#hb-{k}">{t}</a>' for k, t in
-                  [("logo", "Logo"), ("color", "Color"), ("type", "Typography"), ("site", "Website"), ("social", "Social"), ("photo", "Art direction"),
+                  [("logo", "Logo"), ("color", "Color"), ("type", "Typography"), ("layout", "Layout"), ("site", "Website"), ("social", "Social"), ("photo", "Art direction"),
                    ("collateral", "Collateral"), ("infographics", "Infographics"), ("icons", "Icons"), ("research", "Brand strategy")])
     return f"""<section class="sec hb" aria-label="Haworth brand guidelines">
 <link rel="stylesheet" href="{r}css/haworth-brief.css?v={ver}">
@@ -160,6 +164,7 @@ def html(r, ver, site=""):
   {logo}
   {color}
   {typ}
+  {layout}
   {cards}
 </div>
 <div class="hb-web" id="hb-site">{site}</div>
@@ -202,6 +207,14 @@ def html(r, ver, site=""):
     lab.querySelector(".hb-lab-stage").dataset.mode = b.dataset.mode;
     lab.querySelectorAll("[data-note]").forEach(n => n.hidden = n.dataset.note !== b.dataset.mode);
   }}));
+
+  // layout rows: scrolled by hand or one page at a time with the buttons
+  document.querySelectorAll(".hb-rail-w").forEach(w => {{
+    const r = w.firstElementChild, bs = [...w.querySelectorAll("button")];
+    const sync = () => {{ bs[0].disabled = r.scrollLeft < 4; bs[1].disabled = r.scrollLeft > r.scrollWidth - r.clientWidth - 4; }};
+    bs.forEach(b => b.addEventListener("click", () => r.scrollBy({{ left: b.dataset.d * (r.children[1].offsetLeft - r.children[0].offsetLeft), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }})));
+    r.addEventListener("scroll", sync, {{ passive: true }}); addEventListener("resize", sync); sync();
+  }});
 
   // palette: scrolling through the section opens one color after another; a click goes to that color's place in the scroll
   const sec = document.getElementById("hb-color"), cc = [...sec.querySelectorAll(".hb-cc")];

@@ -14,6 +14,7 @@ import aw_emails  # the emails on the same page, set live
 import vault_guide  # the 72-hour archive sale, black and white, under its website
 import flagship_guide  # the black and white flagship guidelines on the same page
 import sisters_title  # the SISTERS title and story frames, live vector
+import aw_gallery  # the bodywear store photographs under them
 import aw_guide  # the bodywear packaging and art direction guidelines on the Alexander Wang page
 import clinique_guide  # the clinique iD brand guidelines on the Clinique page
 import chobani_library  # the design library, straight on the Chobani page
@@ -45,10 +46,10 @@ _inc = os.path.join(OUT, "_incoming")
 for _f in sorted(os.listdir(_inc)) if os.path.isdir(_inc) else []:
     if not _f.endswith(".json"): continue
     _m = json.load(open(os.path.join(_inc, _f))); _pr = _m.get("project"); _slug = _f[:-5]
-    if not _pr or _slug in _seen or not _m.get("slides"): continue
+    if not _pr or _slug in _seen or not (_m.get("slides") or _m.get("prototype")): continue
     _meta = ", ".join(x for x in [_pr.get("client", _pr["name"]), _pr.get("role", ""), _pr.get("scope", "")] if x)
     P.append({"slug": _slug, "name": _pr["name"], "tags": _pr.get("tags", []), "work": _pr.get("scope", ""),
-              "year": str(_pr.get("year", "")), "group": "", "cover": _m["slides"][0]["src"],
+              "year": str(_pr.get("year", "")), "group": "", "cover": _m["slides"][0]["src"] if _m.get("slides") else "",
               "desc": _pr.get("desc", []), "meta": _meta, "figs": [], "_new": True})
 # Work-page order: these lead, in this order; every other project follows in content.json order.
 LEAD = ["verizon", "alexander-wang", "applecare-one", "literature-paper", "isaac-howell", "lenka-ilic"]
@@ -199,11 +200,12 @@ SIZES = {"lg": "(max-width: 900px) 100vw, 66vw", "sm": "(max-width: 900px) 100vw
 LOGO_CSS = f'\n<link rel="stylesheet" href="css/logos.css?v={VER}">'
 def cover_tile(p, root, sizes, want=1600, lazy=True):
     """A project's face: its logo on the brand's ground, or its poster, whole and with nothing behind it."""
-    t = logos.tile(p["slug"])
+    t = logos.tile(p["slug"], root)
     if t: return t.replace('class="lg ', f'role="img" aria-label="{esc(p["name"])}" class="lg ', 1)
     src = logos.POSTER[p["slug"]]
-    return (f'<img class="is-poster" src="{root}{img(src, want)}" srcset="{srcset(src, root)}" sizes="{sizes}" alt="{esc(p["name"])}, poster" '
-            f'{"loading=lazy " if lazy else ""}decoding="async">')
+    still = (f'<img class="is-poster" src="{root}{img(src, want)}" srcset="{srcset(src, root)}" sizes="{sizes}" alt="{esc(p["name"])}, poster" '
+             f'{"loading=lazy " if lazy else ""}decoding="async">')
+    return f'<span class="lg-poster" data-poster="{root}prototypes/{p["slug"]}/">{still}</span>' if p["slug"] in logos.MOVING else still
 def card(p, root, size, want=1600):
     return f"""<article class="card card-{size}" data-tags="{' '.join(p['tags'])}">
   <a href="{root}projects/{p['slug']}.html">
@@ -342,7 +344,7 @@ SECTIONS = {
                 ("Verizon Ultra campaign guidelines", "uguide")],  # figs 56 to 59, the campaign in store, are its art direction
     # the slides (figs 0 to 20) are redrawn live in haworth_pieces.py and the website prototype sits inside the guidelines
     "haworth": [("Brand guidelines", "brief")],
-    "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", [6, 5, 12, 13, 16, 17, 18, 19]),
+    "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", "wshop"),
                        ("Website", "site"), ("Vault brand guidelines", "vault"),
                        ("Flagship installations and animation", "sguide"),
                        ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78, 59]),
@@ -392,7 +394,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), .94), 6: ((6, 7), .88), 8: (
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
 DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
-        "alexander-wang": {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
+        "alexander-wang": {5, 6} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": set(R(0, 25)),
@@ -853,6 +855,8 @@ for i, p in enumerate(P):
                        art_figs(p["slug"], figs, r, "(max-width: 800px) 94vw, 50vw", idx=POSTERS[p["slug"]]) if p["slug"] in POSTERS else "")); continue
         if idx == "wguide":
             out.append(aw_guide.html(r, VER, art_figs("alexander-wang", figs, r, "(max-width: 900px) 76vw, 40vw"))); continue
+        if idx == "wshop":
+            out.append(aw_gallery.html(r, VER)); continue
         if idx == "bguide":
             out.append(bts_guide.html(r, VER)); continue
         if idx == "mguide":

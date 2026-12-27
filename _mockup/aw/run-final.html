@@ -1,0 +1,5 @@
+<!doctype html><body style="margin:0;background:#222"><iframe id=f style="width:100vw;height:95vh;border:0"></iframe><script>
+// several renders one after another: run-final.html?l=scene.html~s=care&n=300|expand.html~s=xscale&n=300
+const L=decodeURIComponent(location.hash.slice(1)).split('|'),w=ms=>new Promise(r=>setTimeout(r,ms));window.log=[];
+(async()=>{for(const x of L){f.src=x.replace('~','?');await w(2000);let st='';while(!/^(done|ERR)/.test(st)){try{st=f.contentWindow.state||''}catch(e){}await w(400)}f.src='about:blank';await w(800);log.push(x+': '+st.slice(0,300))}window.fin=1})()
+</script>

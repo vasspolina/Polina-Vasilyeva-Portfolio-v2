@@ -54,7 +54,7 @@ export function carton(map,roof,o={}){             // 3.75 square, crease at 7.7
   for(const s of[1,-1]){const q=new T.BoxGeometry(w-2*e,.55,.034,48,14,1),P=q.attributes.position;for(let i=0;i<P.count;i++){const X=P.getX(i),Y=P.getY(i)+.275;P.setZ(i,P.getZ(i)+s*(.018+(Y>.44?.012:0))+.03*(Y/.55)*Math.sin(X*1.5+.6)+.007*Math.sin(Y*48)*(Y>.1&&Y<.42?1:0))}q.computeVertexNormals();q.translate(0,h+R+.265,0);g.add(mesh(q,wm))}
   return g}
 // closed top: the wall turns over a soft fold into one flat board, so no gap can open along an edge
-function cap(w,d,h,r,e=.04){const p=[],t=[],ix=[],R=[];for(let k=0;k<=6;k++){const a=k/6*Math.PI/2;R.push([e*(1-Math.cos(a)),h+e*Math.sin(a)])}R.push([e+.02,h+e]);
+export function cap(w,d,h,r,e=.04){const p=[],t=[],ix=[],R=[];for(let k=0;k<=6;k++){const a=k/6*Math.PI/2;R.push([e*(1-Math.cos(a)),h+e*Math.sin(a)])}R.push([e+.02,h+e]);
   let N=0;for(const[i,y]of R){const L=loop(w-2*i,d-2*i,Math.max(r-i,.005));N=L.length;for(const[x,z]of L){p.push(x,y,z);t.push(x/w+.5,z/d+.5)}}
   for(let j=0;j<R.length-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N,f=c+1;ix.push(a,b,f,a,f,c)}
   const c=p.length/3,q=(R.length-1)*N;p.push(0,h+e,0);t.push(.5,.5);for(let i=0;i<N-1;i++)ix.push(q+i,q+i+1,c);return geo(p,t,ix)}

@@ -17,7 +17,7 @@ def letters(txt): return "".join(f'<span style="--i:{i}">{"&nbsp;" if c == " " e
 
 def verizon():
     o, s = VZ["logo"], 292/484
-    return V(f'0 0 {o["w"]-2+292} {o["h"]+48}', f'<g transform="translate(0 48)">{P(o["d"], "lg-up")}</g><g transform="translate({o["w"]-2} 0) scale({s:.4f})"><path class="lg-ck" fill="#e00" d="M0 283H88L176 472 396 0H484L220 567H132Z"/></g>')
+    return V(f'0 0 {o["w"]-1.7+292:.1f} {o["h"]+49.8:.1f}', f'<g transform="translate(0 49.8)">{P(o["d"], "lg-up")}</g><g transform="translate({o["w"]-1.7:.1f} 0) scale({s:.4f})"><path class="lg-ck" fill="#e00" d="M0 289.7H88L176 482.9 396 0H484L220 579.4H132Z"/></g>')
 def haworth():
     s = rd("prototypes/haworth/img/wordmark.svg"); d = re.search(r' d="([^"]+)"', s).group(1)
     return V("0 0 409.6 49.51", P(d, "lg-wipe"))
@@ -40,7 +40,13 @@ def clinique():
     s = rd("clinique_guide.py"); d = re.findall(r'd="([^"]+)"', re.search(r'id="cg-lockup".*?</symbol>', s, re.S).group(0))
     m = re.search(r'<symbol id="cg-lockup"[^>]*>(.*?)</symbol>', s, re.S).group(1)
     return V("0 0 478 536", m)
-def florida(): return V("4 3 60 58", P(FB["mark"], "lg-turn") + P(FB["mark2"], "lg-turn is-b")) + '<b class="lg-fb">Loom</b>'
+def florida():
+    """The Loom prototype itself, playing on a phone."""
+    return '<iframe class="lg-loom" src="{root}prototypes/florida-blue/loom.html?embed" title="Florida Blue Loom prototype" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>'
+def compass():
+    """The letters hold still; only the needle inside the O moves."""
+    ps = subs(CO["pieces"]["logo"]["d"]); needle = 8
+    return V("528.4 482.1 863.2 115.8", P("".join(p for i, p in enumerate(ps) if i != needle), "") + P(ps[needle], "lg-needle"))
 def indoor():
     drops = "".join(f'<path class="lg-l" style="--i:{i}" fill="{c}" transform="translate({x} {y})" d="{IG["drop"]}"/>' for i, (c, x, y) in enumerate(DROPS))
     return V("-504.5 -140 1009 280", f'<g transform="translate(-412 0)">{drops}</g>' + P(IG["word"], "lg-wipe"))
@@ -54,9 +60,9 @@ def willow(): return V("60 0 880 1000" if 0 else f'0 0 {S["willow"]["w"]} {S["wi
 L = {
     "verizon": ("#FFFFFF", "#000000", 62, verizon), "haworth": ("#2B313E", "#F5F0DF", 66, haworth), "alexander-wang": ("#E0271D", "#FFFFFF", 70, aw),
     "furniture": ("#6B59FF", "#FFFFFF", 66, furniture), "koerber": ("#0060FF", "#FFFFFF", 46, koerber), "bts-advocaten": ("#D8F1FA", "#5A000F", 52, bts),
-    "clinique": ("#11852D", "#FFFFFF", 27, clinique), "florida-blue": ("#FFFFFF", "#1D4EA4", 60, florida), "indoor-plant-care": ("#FFFFFF", "#1A3C34", 70, indoor),
+    "clinique": ("#11852D", "#FFFFFF", 27, clinique), "florida-blue": ("#3A76D6", "#FFFFFF", 0, florida), "indoor-plant-care": ("#FFFFFF", "#1A3C34", 70, indoor),
     "pratt": ("#CCDFDB", "#000000", 66, pratt), "chobani": ("#1A3C34", "#EAE8E1", 58, lambda: T("chobani")), "wsj": ("#16A076", "#FFFFFF", 74, lambda: T("wsj", "word")),
-    "compass": ("#1F1E1D", "#FFFFFF", 60, lambda: V("528.4 482.1 863.2 115.8", P(CO["pieces"]["logo"]["d"], "lg-wipe"))),
+    "compass": ("#1F1E1D", "#FFFFFF", 60, compass),
     "sarah-crowner": ("#0A73A2", "#8E2A2C", 66, lambda: T("crown", "title")), "willow-and-wu": ("#000000", "#FFFFFF", 52, willow),
     "applecare-one": ("#000000", "#FFFFFF", 0, lambda: f'<b class="lg-t is-apple">{letters("AppleCare One")}</b>'),
     "lenka-ilic": ("#FFFFFF", "#6F6F6F", 0, lambda: '<b class="lg-t is-lenka"><span>Lenka Ilic</span></b>'),
@@ -67,7 +73,9 @@ L = {
 # projects that are posters are shown by one
 POSTER = {"literature-paper": "literature-paper/drop05-1839.webp", "isaac-howell": "isaac-howell/drop12-3600.webp", "sasha-sedelnikov": "sasha-sedelnikov/drop01-3508.webp"}
 
-def tile(slug):
+MOVING = {"literature-paper"}  # its poster plays in the tile (js/site.js mounts it over the still one)
+
+def tile(slug, root=""):
     if slug not in L: return None
     g, k, w, fn = L[slug]
-    return f'<span class="lg lg-{slug}" style="--g:{g};--k:{k};--w:{w}%">{fn()}</span>'
+    return f'<span class="lg lg-{slug}" style="--g:{g};--k:{k};--w:{w}%">{fn().replace("{root}", root)}</span>'

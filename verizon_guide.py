@@ -18,6 +18,8 @@ SZ = json.load(open(os.path.join(HERE, "assets/verizon/guide/sizes.json")))
 
 # The mark, measured off the "Same checkmark, but better" slide. 484 x 567, 65 degree strokes.
 NEW = "M0 283H88L176 472 396 0H484L220 567H132Z"
+# The checkmark inside the logo is a little taller; this one is the vector on the logo page of the PDF.
+LCK = "M0 289.7H88L176 482.9 396 0H484L220 579.4H132Z"
 OLD = "M0 284H87L167 457 380 0H466L202 567H132Z"
 def ck(cls=""): return f'<svg class="vg-ck {cls}" viewBox="0 0 484 567" aria-hidden="true"><path d="{NEW}"/></svg>'
 
@@ -81,15 +83,15 @@ def html(r, ver):
                 f'<rect class="vg-box" pathLength="1" width="1452" height="1535"/><rect class="vg-box" pathLength="1" x="484" y="484" width="484" height="567"/>'
                 f'<g class="vg-r" transform="translate(484 484)">{gh}</g></svg>')
     lw, lh = OL["logo"]["w"], OL["logo"]["h"]
-    # On the slide the logo's checkmark is 292 x 342 units at the traced word's scale, its top 48 above the word.
-    s = 292 / 484; cx, W, H, u = lw - 2, lw - 2 + 292, lh + 48, 292
-    def g2(x, y, rot=""): return f'<g transform="translate({x} {y}) {rot} scale({s:.4f})">{gh}</g>'
+    # In the PDF the logo's checkmark is 292 x 349.6 units at the word's scale, its top 49.8 above the word.
+    s = 292 / 484; cx, W, H, u = lw - 1.7, lw - 1.7 + 292, lh + 49.8, 292
+    def g2(x, y, rot=""): return f'<g transform="translate({x} {y}) {rot} scale({s:.4f})"><path d="{LCK}"/></g>'
     clear_logo = (f'<svg class="vg-clear" viewBox="-6 -6 {W+2*u+12} {H+2*u+12}" role="img" aria-label="Clear space around the masterbrand logo: one checkmark width on every side">'
                   f'<g class="vg-ghosts"><g style="--fx:{u}px">{g2(0, u)}</g><g style="--fx:-{u}px">{g2(u+W, u)}</g>'
-                  f'<g style="--fy:{u}px">{g2(u+W/2-171, u, "rotate(-90)")}</g><g style="--fy:-{u}px">{g2(u+W/2-171, 2*u+H, "rotate(-90)")}</g></g>'
+                  f'<g style="--fy:{u}px">{g2(u+W/2-174.8, u, "rotate(-90)")}</g><g style="--fy:-{u}px">{g2(u+W/2-174.8, 2*u+H, "rotate(-90)")}</g></g>'
                   f'<rect class="vg-box" pathLength="1" width="{W+2*u}" height="{H+2*u}"/><rect class="vg-box" pathLength="1" x="{u}" y="{u}" width="{W}" height="{H}"/>'
-                  f'<g transform="translate({u} {u})"><g transform="translate(0 48)">{logo()}</g><g class="vg-r">{g2(cx, 0)}</g></g></svg>')
-    logo_svg = (f'<svg class="vg-logo" viewBox="0 0 {W} {H}" role="img" aria-label="Verizon"><g transform="translate(0 48)">{logo()}</g>'
+                  f'<g transform="translate({u} {u})"><g transform="translate(0 49.8)">{logo()}</g><g class="vg-r">{g2(cx, 0)}</g></g></svg>')
+    logo_svg = (f'<svg class="vg-logo" viewBox="0 0 {W} {H}" role="img" aria-label="Verizon"><g transform="translate(0 49.8)">{logo()}</g>'
                 f'<g class="vg-r">{g2(cx, 0)}</g></svg>')
     clear = band("is-gray", head("Clear space and minimum size use", text="Ensure there is adequate space around the checkmark and logo. When using the marks at small sizes do not go smaller than the measurements specified.")
         + f'<div class="vg-spaces"><div class="vg-draw">{clear_ck}<p class="vg-min"><span style="width:30px">{ck("vg-r")}</span><b>30px min</b></p></div>'
@@ -176,7 +178,7 @@ def html(r, ver):
     vert = band("is-gray", head("", "Vertical NHG Bold in retail", [
         "Vertical NHG Bold will become a distinctive typographic treatment for the retail experience. Vertical type will be incorporated into static signage, on-screen graphics, and packaging.",
         "Vertical typography allows us to use text at a larger sizes and acts as a clearer wayfinding tool within the store.".replace("at a larger", "at larger")])
-        + figs(2, fig("vert1", "Store front with vertical signage"), fig("vert2", "In-store screen with vertical menu names"), art(packs_phone().replace('<svg x="314" y="38" width="184" height="41.3" viewBox="0 0 2081 467">@LOGO@</svg>', f'<svg x="314" y="36" width="184" height="{184*H/W:.1f}" viewBox="0 0 {W} {H}"><g transform="translate(0 48)">{logo()}</g><g fill="#e00">{g2(cx, 0)}</g></svg>')), art(packs_family())))
+        + figs(2, fig("vert1", "Store front with vertical signage"), fig("vert2", "In-store screen with vertical menu names"), art(packs_phone().replace('<svg x="314" y="38" width="184" height="41.3" viewBox="0 0 2081 467">@LOGO@</svg>', f'<svg x="314" y="36" width="184" height="{184*H/W:.1f}" viewBox="0 0 {W} {H}"><g transform="translate(0 49.8)">{logo()}</g><g fill="#e00">{g2(cx, 0)}</g></svg>')), art(packs_family())))
     custom = band("", head("NHG Customized", text="We’ll continue to create customized display versions of NHG for special campaigns, programs, and shorter-lived applications: season campaigns, keynote presentations, special events, internal campaigns.")
         + figs(2, fig("cust1", "Holiday, in outlined letters with stars and trees"), fig("cust2", "NHG Super Italic"), fig("tee", "NAV lettering on a black T-shirt"), fig("cust4", "5G Lab Palo Alto badge")))
 

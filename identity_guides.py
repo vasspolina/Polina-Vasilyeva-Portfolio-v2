@@ -143,6 +143,32 @@ def le_stand(sign):
             + face("is-side", (12, 0, 0), (12, 0, 12), (12, 12, 12), (12, 12, 0)) + face("", (D, 0, 12), (12, 0, 12), (12, 12, 12), (D, 12, 12))
             + face("", (0, 12, 0), (12, 12, 0), (12, 12, 12), (D, 12, 12), (D, 12, t), (t, 12, t), (t, 12, 12), (0, 12, 12))
             + lab((6, 12, 0), 20, -50, "12″") + lab((0, 12, 6), -40, -20, "12″", "end") + lab((12, 6, 0), 40, 20, "12″", "start") + lab((D, 0, 12), 0, 90, "⅜″") + '</svg>')
+LE_PIECES = {"stand": (12, 12, 48, "mark", "Conscious Stand"), "bench": (36, 18, 96, "mark-bench", "Conscious Bench")}   # length, height, eye distance, stamp, name
+def le_front(piece="stand", attrs='class="le-front"', pitch=40.9):
+    """a piece lying on its side, hairline on white, through a real camera aimed at its middle: every edge, and the stamp on
+    the inside face, is projected from the same eye. The pitch is solved from the studio photograph of the Stand (drop17).
+    Sizes from the spec sheets: Stand 12 x 12 x 12 in, Bench 36 x 12 x 18 in, both of 3/8 in sheet."""
+    from math import sin, cos, radians
+    L, H, dist, key, name = LE_PIECES[piece]
+    t, D, i = .375, L - .375, .08   # sheet thickness, the far leg, the inset of the strip on the leg ends, equal on all four sides
+    cp, sp = cos(radians(pitch)), sin(radians(pitch))
+    def P(x, y, z):
+        x, y, z = x - L / 2, y - 6, z - H / 2
+        y, z = y * cp - z * sp, y * sp + z * cp
+        return 100 * dist * x / (dist - z), -100 * dist * y / (dist - z)
+    pts = []
+    def face(*q):
+        v = [P(*p) for p in q]; pts.extend(v)
+        return '<path class="le-h" d="M' + "L".join("%.1f %.1f" % p for p in v) + 'Z"/>'
+    nums = lambda m: " ".join("%.2f %.2f" % P(t + float(x) / 300, 12 - float(y) / 300, t) for x, y in re.findall(r"(-?[\d.]+) (-?[\d.]+)", m[0]))
+    mark = re.sub(r"-?[\d.]+ -?[\d.]+(?: -?[\d.]+ -?[\d.]+)*", nums, S["lenka"][key])
+    end = lambda a, b: face((a, 12, H), (b, 12, H), (b, 0, H), (a, 0, H)) + face((a + i, 12 - i, H), (b - i, 12 - i, H), (b - i, i, H), (a + i, i, H))
+    body = (face((t, 12, t), (D, 12, t), (D, 0, t), (t, 0, t)) + f'<path fill-rule="evenodd" d="{mark}"/>'
+            + face((t, 12, t), (t, 12, H), (t, 0, H), (t, 0, t)) + face((D, 12, H), (D, 12, t), (D, 0, t), (D, 0, H)) + end(0, t) + end(D, L)
+            + face((0, 12, 0), (L, 12, 0), (L, 12, H), (D, 12, H), (D, 12, t), (t, 12, t), (t, 12, H), (0, 12, H)))
+    xs, ys = zip(*pts)
+    return (f'<svg {attrs} viewBox="{min(xs) - 10:.0f} {min(ys) - 10:.0f} {max(xs) - min(xs) + 20:.0f} {max(ys) - min(ys) + 20:.0f}" role="img" '
+            f'aria-label="Line drawing of the {name} on its side, with the stamp on its inside face">{body}</svg>')
 def lenka(r, marks=""):
     s = S["lenka"]["sign"]
     d = (le_dim(0, -130, LE_X, -130, le_in(LE_X), -1) + le_dim(LE_X, -130, LE_R, -130, le_in(LE_R - LE_X), -1) + le_dim(LE_R, -130, LE_W, -130, le_in(LE_W - LE_R), -1)
@@ -164,7 +190,7 @@ def lenka(r, marks=""):
     table = ('<table class="le-table"><thead><tr><th scope="col">Roobert Regular</th><th scope="col">Type size</th><th scope="col">Height</th><th scope="col">Line height</th></tr></thead><tbody>'
              + "".join(rows) + "</tbody></table>")
     font = f'<style>@font-face{{font-family:"Roobert LI";src:url("{r}prototypes/lenka-ilic/fonts/Roobert-Regular.woff2") format("woff2");font-display:block}}</style>'
-    return "The Lenka Ilic mark", (font + panel("le-place", "#FFFFFF", "#000000", le_stand(s) + face) + panel("le-type", "#FFFFFF", "#000000", spec + table)
+    return "The Lenka Ilic mark", (font + "".join(panel("le-draw", "#FFFFFF", "#000000", le_front(k)) for k in LE_PIECES) + panel("le-place", "#FFFFFF", "#000000", le_stand(s) + face) + panel("le-type", "#FFFFFF", "#000000", spec + table)
                                    + (panel("le-marks", "#FFFFFF", "#000000", marks) if marks else ""))
 
 # ---------------------------------------------------------------- Yale Literature Paper

@@ -4,7 +4,7 @@
 Lettering is thresholded between its own two colours, outlined at subpixel precision, split at its corners
 and fitted with cubic curves (Schneider). Nothing is redrawn by hand.
 
-    python3 identity_trace.py
+    python3 identity_trace.py && python3 logo_vectors.py   # the second puts the exact logos back over the traced ones
 """
 import glob, json, os, re
 import cv2

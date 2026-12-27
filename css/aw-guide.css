@@ -16,7 +16,8 @@
 .aw-ch > h3 { font-weight: 700; font-size: clamp(32px, 5.6vw, 88px); line-height: 1; text-transform: uppercase; padding: .22em 0 .5em; text-wrap: balance; }
 .aw-wide img, .aw-two img, .aw-forms img { border-radius: var(--r); }
 .aw-hero { padding: clamp(48px, 8vw, 130px) var(--in); }   /* the logo opens the section, as wide as the page */
-.aw-tray { padding-top: clamp(28px, 4vw, 64px); } .aw-tray img { aspect-ratio: 2.06; object-fit: cover; object-position: 50% 75%; }
+.aw-labels { display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 8fr); gap: 10px; }   /* 3:2 beside 4:5, the same height */
+.aw-labels img { width: 100%; height: auto; border-radius: var(--r); }
 
 .aw-logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .aw-cell { aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: var(--r); overflow: hidden; }
@@ -73,7 +74,8 @@
 .aw-stickers div { width: 100%; } .aw-stickers .is-round img { width: 82%; margin: 0 auto; } .aw-stickers img { width: 100%; display: block; }
 .aw-tags { display: flex; justify-content: center; gap: clamp(16px, 5vw, 84px); padding: clamp(20px, 4vw, 64px) 0 clamp(44px, 7vw, 110px); }
 .aw-book .aw-tags img { flex: 0 1 270px; width: 0; min-width: 0; border-radius: 4px; box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 1px 1px rgba(0,0,0,.07), 0 8px 18px -8px rgba(0,0,0,.24); }
-.aw-unit img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }   /* the render sits on white, trimmed top and bottom */
+.aw-units { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: end; }   /* renders on the page's own white */
+.aw-units img { width: 100%; height: auto; } .aw-units .is-case { grid-column: 1 / -1; width: min(100%, 860px); margin-inline: auto; }
 .aw-two { display: grid; grid-template-columns: 1.875fr 1fr; gap: 10px; padding-top: 10px; }
 .aw-two > img { height: 100%; object-fit: cover; }
 .aw-wear { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
@@ -84,6 +86,7 @@
 .aw-rules b, .aw-rules span { display: block; } .aw-rules b { font-size: 20px; line-height: 1.2; padding-bottom: 8px; text-wrap: balance; } .aw-rules span { font-weight: 400; }
 
 @media (max-width: 900px) {
+  .aw-labels { grid-template-columns: minmax(0, 1fr); }
   .aw-book { font-size: 16px; }
   .aw-forms figure { width: 76vw; }
   .aw-posters figure { width: 76vw; } .aw-shots img { height: 112vw; }
@@ -91,7 +94,7 @@
   .aw-stage { order: -1; }
   .aw-stickers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aw-list { display: flex; flex-wrap: wrap; gap: 0 20px; } .aw-list button { padding: 10px 0; }
-  .aw-unit { overflow: hidden; } .aw-unit img { aspect-ratio: 4 / 3; transform: scale(1.5); }
+  .aw-units { grid-template-columns: minmax(0, 1fr); } .aw-units .is-tray { width: 76%; margin-inline: auto; }
   .aw-two, .aw-two.is-even { grid-template-columns: minmax(0, 1fr); }
   .aw-wear { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-wear img:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 5px); margin: 0 auto; }
   .aw-net { overflow-x: auto; } .aw-net img { width: 780px; max-width: none; }

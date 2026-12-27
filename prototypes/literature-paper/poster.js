@@ -18,7 +18,8 @@
   const TYPE = [["launch", "#000"], ["party", "#000"], ["pang", "#0ff"], ["place", "#000"], ["paper", "#000"], ["date", "#000"], ["time", "#f0f"]];
   const FLY = 1300, WORDS = 5500, WORD = 520, BYE = 16700;
 
-  function mount(host, base = "") {
+  // quiet: a cover on another page. It opens on the finished poster and leaves clicks to the link around it.
+  function mount(host, base = "", quiet = false) {
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Launch party poster for YSoA Literature Paper No.1, páng xiè. Nov. 17th, 8.30pm, Edgewood 32 E.I.K. Space" });
     const anims = [], add = (node, frames) => {
       if (still) return;
@@ -74,9 +75,9 @@
     // plays while on screen; a click pauses it
     let seen = false, held = false;
     const run = () => anims.forEach(a => seen && !held ? a.play() : a.pause());
-    anims.forEach(a => a.pause());
+    anims.forEach(a => { a.pause(); if (quiet) a.currentTime = 13500; });
     new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; run(); }, { threshold: .15 }).observe(host);
-    if (!still) {
+    if (!still && !quiet) {
       host.tabIndex = 0; host.setAttribute("role", "button"); host.setAttribute("aria-label", "Pause or play the poster");
       const flip = () => { held = !held; host.setAttribute("aria-pressed", held); run(); };
       host.addEventListener("click", flip);

@@ -1,0 +1,5 @@
+<!doctype html><body style="margin:0;background:#222"><iframe id=f style="width:100vw;height:95vh;border:0"></iframe><script>
+// run-units.html#s=tiers&n=40&o=a|s=case&gl&o=b   : several renders, one after another
+const L=decodeURIComponent(location.hash.slice(1)).split('|'),w=ms=>new Promise(r=>setTimeout(r,ms));window.log=[];
+(async()=>{for(const x of L){f.src='units.html?'+x;await w(1000);let st;while(1){st=f.contentWindow.state||'';window.now=x+' '+st;if(/^(done|ERR)/.test(st))break;await w(400)}f.src='about:blank';await w(600);log.push(x+': '+st.slice(0,400));fetch('/?name=unit-log',{method:'POST',body:log.join('\n')})}window.fin=1})()
+</script>

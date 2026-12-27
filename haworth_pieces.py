@@ -79,12 +79,12 @@ _SPEC = [
     ("xc", 40, 36, "Founders Grotesk Headline", "Founders Grotesk Bold XCnd", "Reserved for the most important item on the page. Maximum 24 characters per line composed in maximum two lines."),
     ("md", 22, 24, "Founders Grotesk Large Title", "Founders Grotesk Medium", "For titles in publications, brochures, i.e customer story. Maximum 24 characters per line."),
     ("md", 15, 18, "Founders Grotesk Medium Title", "Founders Grotesk Medium", "For titles within copy, e.g., white paper. Maximum 30 characters in a maximum of 1 line."),
-    ("fg", 10, 12, "Founders Grotesk Standard Text", "Founders Grotesk Regular", "For technical body copy and information e.g. dates, time."),
-    ("fg", 8, 10, "Founders Grotesk Subtext", "Founders Grotesk Regular", "For captions, texts in diagrams, running titles, and short supportive copy."),
+    ("rg", 10, 12, "Founders Grotesk Standard Text", "Founders Grotesk Regular", "For technical body copy and information e.g. dates, time."),
+    ("rg", 8, 10, "Founders Grotesk Subtext", "Founders Grotesk Regular", "For captions, texts in diagrams, running titles, and short supportive copy."),
     ("pl", 24, 30, "Plantin Large Text", "Plantin MT Pro Regular", "For emphasis on messaging. Maximum 24 characters per line. Two line max. Plantin MT Pro is not used for headlines."),
     ("pl", 14, 18, "Plantin Medium Text", "Plantin MT Pro Regular", "For pull quotes and quotes within copy, and short paragraphs not spanning more than one page."),
     ("pl", 9.65, 12, "Plantin Standard Text", "Plantin MT Pro Regular", "For body copy in messaging or long copy blocks spanning multiple pages. Plantin MT Pro is not used for captions and subheads.")]
-_LS = [("xc", "Founders Grotesk Bold XCnd"), ("md", "Founders Grotesk Medium"), ("fg", "Founders Grotesk Regular"), ("pl", "Plantin MT Pro Regular")]
+_LS = [("xc", "Founders Grotesk Bold XCnd"), ("md", "Founders Grotesk Medium"), ("rg", "Founders Grotesk Regular"), ("pl", "Plantin MT Pro Regular")]
 _DO = ["Use type to emphasize", "Be concise", "Use title case for headlines, without punctuation", "The larger the type size, the shorter the copy",
        "Stack type rather than forcing it into one line", "Apply callout treatments sparingly to headlines", "Use quotations as pull quotes or introduced within the context of body copy"]
 _DONT = ["Never add a period or an exclamation point to a headline", "Never use all caps", "No floating quotations", "Don’t overemphasize everything—this feels too “shouty”",

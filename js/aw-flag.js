@@ -1,11 +1,9 @@
-/* Alexander Wang flagship guidelines: tap a photo for its color, retype and reweight the type line, copy a color. Videos run only in view.
-   The storefront photo runs its lights while hovered or pressed: tubes, letters, windows and the pavement under them. */
+/* Alexander Wang flagship guidelines: retype and reweight the type line, copy a color, and run the light in the store photos.
+   The light is one slow loop, 32 seconds: the color climbs from the floor, settles, and falls back to the photo's own. */
 (() => {
   const book = document.querySelector(".fl-book");
   if (!book) return;
   const $ = s => book.querySelector(s), $$ = s => [...book.querySelectorAll(s)];
-
-  $$(".fl-ph").forEach(b => b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
 
   const line = $(".fl-try"), weights = $$(".fl-w button");
   if (line.contentEditable !== "plaintext-only") line.contentEditable = "true";   // older Firefox
@@ -19,100 +17,92 @@
     clearTimeout(t); t = setTimeout(() => { say.textContent = first; }, 2200);
   }));
 
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const io = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { rootMargin: "100px" });
-    $$("video").forEach(v => io.observe(v));
-    $$(".is-live").forEach(live);
-  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  /* The photo stays the photo: the shader only dims and relights the tubes and letters, and re-colors light that is already blue. */
-  function live(b) {
-    const FRAG = `precision highp float;
-      uniform sampler2D photo, map; uniform float t, on; varying vec2 p;
-      // the store gradient as pure hues: blue, violet, magenta, pink, and back
-      vec3 hue(float x) {
-        x = fract(x) * 5.;
-        vec3 a = vec3(0., .36, 1.), b = vec3(.32, .12, 1.), c = vec3(.74, .06, 1.), d = vec3(1., .08, .66), e = vec3(.62, .1, 1.);
-        return x < 1. ? mix(a, b, x) : x < 2. ? mix(b, c, x - 1.) : x < 3. ? mix(c, d, x - 2.) : x < 4. ? mix(d, e, x - 3.) : mix(e, a, x - 4.);
-      }
-      // light rolling past: full, down to low, and full again, starting from full
-      float roll(float w, float low) { return w < 0. ? 1. : mix(low, 1., .5 + .5 * cos(w * 6.2832)); }
-      void main() {
-        vec3 c = texture2D(photo, p).rgb, m = texture2D(map, p).rgb;
-        vec2 q = p * vec2(1080., 1350.);
-        // the wall, seen at an angle: v runs down it, u along it at true scale
-        float top = mix(270., 608., p.x), foot = mix(888., 957., p.x);
-        float v = (q.y - top) / (foot - top), u = p.x * 349. / mix(618., 349., p.x);
-        float wall = smoothstep(-.008, .004, v) * (1. - smoothstep(.992, 1.004, v));
-        float tubes = roll(t * .3 - v * .9 - u * .25, .16);
-        float letter = floor(m.g * 255. / 20. + .5);
-        float sign = roll(t * .3 - letter * .055, .5);
-        vec3 lit = c * mix(1., mix(tubes, sign, m.r), wall);
-        // a dim tube still catches the letters beside it
-        lit += c * wall * (1. - m.r) * (1. - tubes) * .12 * sign;
-        // the windows, and the same light lying on the pavement
-        float sill = mix(1172., 1118., p.x), head = mix(893., 962., p.x);
-        float d = q.y < sill ? (q.y - head) / (sill - head) : 1. - (q.y - sill) / 190. * .6;
-        float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));
-        float blue = smoothstep(.04, .16, c.b - c.r) * smoothstep(-.02, .02, c.b - c.g) * step(1., v + .02);
-        float w = max(0., t * .13 - (1. - d) * .3 - u * .12);
-        lit = mix(lit, lo + (hi - lo) * hue(w), blue * smoothstep(0., .12, w));
-        gl_FragColor = vec4(mix(c, lit, on), 1.);
-      }`;
-    let gl, cv, ready = false, over = false, seen = true, on = 0, t = 0, last = 0, raf = 0;
-    const want = () => ready && (over || b.getAttribute("aria-pressed") === "true");
-
-    function draw(now) {
-      raf = 0;
-      const dt = Math.min(.05, (now - last) / 1000); last = now;
-      const go = want();
-      on = Math.max(0, Math.min(1, on + (go ? dt / .5 : -dt / .45)));
-      t += dt;
-      if (!on && !go) { t = 0; b.classList.remove("is-run"); return; }
-      gl.uniform1f(gl.getUniformLocation(gl.prog, "t"), t);
-      gl.uniform1f(gl.getUniformLocation(gl.prog, "on"), on * on * (3 - 2 * on));
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      b.classList.add("is-run");
-      if (seen) raf = requestAnimationFrame(draw);
+  /* The photo stays the photo: only light of the screens' own hue turns, at its own brightness and depth; tubes breathe a little. */
+  const LOOP = 32, FRAME = 1000 / 30, FRAG = `precision highp float;
+    uniform sampler2D photo, map; uniform float t; uniform vec3 light; varying vec2 p;
+    vec3 hsv(vec3 c) {
+      float hi = max(c.r, max(c.g, c.b)), d = hi - min(c.r, min(c.g, c.b)) + 1e-5;
+      float h = hi == c.r ? mod((c.g - c.b) / d, 6.) : hi == c.g ? (c.b - c.r) / d + 2. : (c.r - c.g) / d + 4.;
+      return vec3(h * 60., d / (hi + 1e-5), hi);
     }
-    const run = () => { if (!raf && seen && (want() || on)) { last = performance.now(); raf = requestAnimationFrame(draw); } };
+    vec3 rgb(vec3 c) { vec3 k = clamp(abs(mod(c.x / 60. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); return c.z * mix(vec3(1.), k, c.y); }
+    void main() {
+      vec3 c = texture2D(photo, p).rgb, m = texture2D(map, p).rgb, h = hsv(c);
+      float off = abs(mod(h.x - light.x + 540., 360.) - 180.);
+      float is = m.r * (1. - smoothstep(light.y, light.y + 14., off)) * smoothstep(.05, .2, h.y) * smoothstep(.015, .07, h.y * h.z);
+      float go = .5 - .5 * cos(6.28318 * (t - .15 * (1. - p.y)));   // the floor leads, the ceiling follows
+      vec3 turned = rgb(vec3(h.x + light.z * go, h.y, h.z)), eye = vec3(.3, .59, .11);
+      float a = dot(c, eye), b = dot(turned, eye);
+      turned = mix(turned, vec3(h.z), .75 * max(0., a - b) / max(.02, h.z - b));   // as bright to the eye as before: blue goes to lilac, not to ink
+      turned *= mix(1., min(1., a / max(b, .01)), .4);
+      vec3 lit = mix(c, turned, is);
+      lit *= 1. - m.g * .42 * (.5 - .5 * cos(6.28318 * (2. * t - p.y * 1.6)));
+      float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+      gl_FragColor = vec4(lit + (n - .5) / 255., 1.);
+    }`;
+  let gl, cv, prog, u = {}, raf = 0, last = 0;
+  const on = new Set();   // photos in view, each with its textures
 
-    const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-    async function setup() {
-      cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350; cv.setAttribute("aria-hidden", "true");
-      gl = cv.getContext("webgl", { alpha: false, antialias: false });
-      if (!gl) return;
-      const imgs = await Promise.all([load(b.dataset.src), load(b.dataset.map)]);
-      const pr = gl.prog = gl.createProgram();
-      [[gl.VERTEX_SHADER, "attribute vec2 a; varying vec2 p; void main() { p = vec2(a.x + 1., 1. - a.y) / 2.; gl_Position = vec4(a, 0., 1.); }"], [gl.FRAGMENT_SHADER, FRAG]].forEach(([k, src]) => {
-        const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s);
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-        gl.attachShader(pr, s);
-      });
-      gl.linkProgram(pr); gl.useProgram(pr);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      const a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      ["photo", "map"].forEach((n, i) => {
-        gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, imgs[i]);
-        const f = i ? gl.NEAREST : gl.LINEAR;
-        [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(x => gl.texParameteri(gl.TEXTURE_2D, ...x));
-        gl.uniform1i(gl.getUniformLocation(pr, n), i);
-      });
-      cv.addEventListener("webglcontextlost", () => { ready = false; on = 0; b.classList.remove("is-run"); });
-      b.append(cv); ready = true; run();
-    }
-
-    // loaded as the photo comes near, so the first hover answers at once
-    let asked = false;
-    new IntersectionObserver(es => {
-      seen = es[es.length - 1].isIntersecting;
-      if (seen && !asked) { asked = true; setup().catch(() => {}); }   // without it the photo still lights up in color
-      run();
-    }, { rootMargin: "300px" }).observe(b);
-    b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") { over = true; run(); } });
-    b.addEventListener("pointerleave", () => { over = false; run(); });
-    b.addEventListener("click", run);
+  function init() {
+    cv = document.createElement("canvas");
+    gl = cv.getContext("webgl", { alpha: false, antialias: false });
+    if (!gl) return false;
+    prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, "attribute vec2 a; varying vec2 p; void main() { p = vec2(a.x + 1., 1. - a.y) / 2.; gl_Position = vec4(a, 0., 1.); }"], [gl.FRAGMENT_SHADER, FRAG]].forEach(([k, src]) => {
+      const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(prog, s);
+    });
+    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    ["photo", "map", "t", "light"].forEach(n => { u[n] = gl.getUniformLocation(prog, n); });
+    gl.uniform1i(u.photo, 0); gl.uniform1i(u.map, 1);
+    cv.addEventListener("webglcontextlost", () => { gl = null; on.forEach(x => x.el.classList.remove("is-run")); on.clear(); });
+    return true;
   }
+  const texture = img => {
+    const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(q => gl.texParameteri(gl.TEXTURE_2D, ...q));
+    return x;
+  };
+  function draw(now) {
+    raf = on.size && gl ? requestAnimationFrame(draw) : 0;
+    if (!raf || now - last < FRAME - 4) return;
+    last = now;
+    gl.uniform1f(u.t, now / 1000 % LOOP / LOOP);
+    on.forEach(x => {
+      if (cv.width !== x.w || cv.height !== x.h) { cv.width = x.w; cv.height = x.h; }
+      gl.viewport(0, 0, x.w, x.h); gl.uniform3f(u.light, ...x.light);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.photo); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.map);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); x.cx.drawImage(cv, 0, 0);
+      x.el.classList.add("is-run");
+    });
+  }
+  async function start(el) {
+    if (el.busy || el.off) return; el.busy = true;
+    try {
+      if (!gl && !init()) { el.off = true; return; }
+      const img = el.querySelector("img"), map = new Image(); map.src = el.dataset.map; img.loading = "eager";
+      await Promise.all([img.decode(), map.decode()]);
+      if (!el.near || !gl) return;
+      const w = Math.min(2000, Math.round(img.clientWidth * Math.min(devicePixelRatio, 2)));
+      let c = el.querySelector("canvas"); if (!c) { c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); el.append(c); }
+      // drawn at the photo's own shape; CSS crops it the way it crops the photo
+      c.width = w; c.height = Math.round(w * img.naturalHeight / img.naturalWidth);
+      gl.activeTexture(gl.TEXTURE0);
+      on.add(el.on = { el, w: c.width, h: c.height, cx: c.getContext("2d", { alpha: false }), light: el.dataset.light.split(",").map(Number), photo: texture(img), map: texture(map) });
+      if (!raf) raf = requestAnimationFrame(draw);
+    } catch (e) { el.off = true; } finally { el.busy = false; }   // without it the photo simply stands still
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const el = e.target; el.near = e.isIntersecting;
+    if (el.near && !el.on) start(el);
+    else if (!el.near && el.on) { if (gl) { gl.deleteTexture(el.on.photo); gl.deleteTexture(el.on.map); } on.delete(el.on); el.on = null; el.classList.remove("is-run"); }
+  }), { rootMargin: "200px" });
+  $$(".fl-ph").forEach(el => io.observe(el));
 })();

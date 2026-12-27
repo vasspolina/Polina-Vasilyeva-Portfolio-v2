@@ -120,9 +120,11 @@
 /* ---- Lenka Ilic: the debossed mark measured on the Stand, at the scale it is cut */
 .idg-lenka-ilic .ip { font-family: "Roobert LI", sans-serif; }
 .idg-lenka-ilic .ip svg text { fill: currentColor; font-family: inherit; font-weight: 400; letter-spacing: 0; }
-.le-f { fill: #fff; stroke: #000; stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .le-f.is-side { fill: #f3f3f1; }
+.le-f { fill: #fff; stroke: #000; stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .le-f.is-side { fill: #fff; }
 .le-l, .le-g { fill: none; stroke: #000; stroke-width: 1px; vector-effect: non-scaling-stroke; } .le-g { stroke: #b9b9b5; }
 .le-face .le-n { font-size: 104px; } .le-stand .le-n { font-size: 46px; } .le-spec .le-n { font-size: 52px; }
+.le-h { fill: #fff; stroke: #5c5a59; stroke-width: .8px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ip.le-draw { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding-block: 12vh; } .le-front { width: 100%; height: 100%; min-height: 0; }
 .ip.le-place { grid-template: minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: center; }
 .le-place svg { width: 100%; height: 100%; min-height: 0; }
 .ip.le-type { height: auto; min-height: 0; grid-template: none; gap: clamp(32px, 6vh, 72px); }
@@ -154,6 +156,7 @@
 
 @media (max-width: 800px) {
   .ip { padding: 96px var(--pad) 40px; }
+  .ip.le-draw { height: auto; min-height: 0; padding-block: 64px; } .le-front { height: auto; }
   .ip.le-place { height: auto; grid-template: none; gap: 48px; } .le-place svg { height: auto; } .le-face .le-n { font-size: 150px; } .le-stand { max-width: 300px; justify-self: center; } .le-stand .le-n { font-size: 74px; }
   .le-spec .le-n { display: none; } .le-table { font-size: 14px; } .le-table :is(th, td) { padding-right: 10px; } .ip.le-marks { grid-template-columns: 1fr; }
   .ws-mast { height: auto; width: 100%; } .ws-sq { height: auto; width: 100%; align-self: center; }
