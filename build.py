@@ -639,6 +639,13 @@ def duo_html(figs, row, scale, r):
     return (f'<figure class="piece duo" style="--s:{scale};--ar:{ar:.4f};--n:{len(figs)}">'
             f'<div class="duo-ground">{imgs}</div><figcaption>{esc(cap)}</figcaption></figure>')
 
+def malign(duo, slug, k, r):
+    """The Malign Influence poster turns over, front to back, with its title running (pieces cut by malign_motion.py)."""
+    if (slug, k) != ("isaac-howell", 2): return duo
+    a = f"{r}assets/isaac-howell/"
+    return (duo.replace('class="piece duo"', f'class="piece duo malign" data-atlas="{a}malign-atlas.webp?v={VER}" data-back="{a}drop11-1600.webp"', 1)
+            + f'<script src="{r}js/malign-data.js?v={VER}" defer></script><script src="{r}js/malign.js?v={VER}" defer></script>')
+
 # The swipe dots printed on Sasha's posters, redrawn live over the print so the blue one swipes along:
 # left edge, run width, dot size and centre line in % of the poster, the printed position, the grey.
 SWIPE = {("sasha-sedelnikov", k): (38.740, 18.187, 2.366, 94.866, 1, "#6f6f6f") for k in (0, 2, 3, 4, 5)}
@@ -666,7 +673,7 @@ def flow_html(title, figs, idx, slug, r, kind, note):
             if k in seen: continue
             if k in rows and all(x in by for x in rows[k][0]):
                 flush(); row, sc = rows[k]; seen.update(row)
-                blocks.append(duo_html([by[x] for x in row], row, sc, r))
+                blocks.append(malign(duo_html([by[x] for x in row], row, sc, r), slug, k, r))
             else:
                 plain.append(by[k]); plain_keys.append(k); seen.add(k)
         flush()

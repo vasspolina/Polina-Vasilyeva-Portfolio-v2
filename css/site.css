@@ -310,6 +310,15 @@ main { padding: 0 var(--pad); }
 .duo-ground img { display: block; width: auto; max-width: none;
   height: min(calc(80svh * var(--s)), calc((100cqw - (var(--n) - 1) * var(--dg, 96px)) / var(--ar)));
   }
+/* the Malign Influence poster turning over (js/malign.js) */
+.malign .duo-ground { cursor: pointer; }
+.mg-sheet { position: relative; display: block; perspective: 2400px; }
+.malign.is-live .mg-sheet > img { visibility: hidden; }
+.mg-turn, .mg-face, .mg-face canvas, .mg-face i { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mg-turn { transform-style: preserve-3d; will-change: transform; }
+.mg-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.mg-face.is-back { transform: rotateY(180deg); }
+.mg-face i { background: #000; opacity: 0; }
 .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); align-items: start; }
 .duo-grid .piece img { width: auto; max-width: 100%; max-height: calc(100svh - 150px); }
 .duo-grid.is-stacked { grid-template-columns: 1fr; gap: 60px; width: calc((100% - var(--gap)) / 2 * 1.3); margin-inline: auto; }
