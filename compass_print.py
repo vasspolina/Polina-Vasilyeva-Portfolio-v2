@@ -201,6 +201,39 @@ def catalogue(name, head, items, first, flip):
 def listings(): return catalogue("report-listings", "Current listings", NOW, 1, 0)
 def sold(): return catalogue("report-sold", "Recently sold", SOLD, 10, 1)
 
+# ---------- Compass DC, By the Numbers ----------
+# The magazine page redrawn flat from its photograph (assets/compass/guide/numbers-2000.webp). A bar is a row of needles that can be counted: one
+# needle is one unit, a part of a unit is a shorter needle, and a fall leans the other way. The third chart's title is outside
+# the photograph, so it carries the dates its footnote gives. Footnote words that cannot be read in the photograph are left out.
+SHARE = [("Compass", 12.2), ("L&F", 12), ("TTR", 11.7), ("WFP", 11), ("Keller Williams", 6.5), ("Coldwell Banker", 5.5)]
+DAYS = [("Compass", 22), ("L&F", 47), ("Coldwell Banker", 50), ("WFP", 56), ("TTR", 57)]
+GROWTH = [("Compass", 41.8), ("WFP", 17.8), ("Redfin", 15.3), ("TTR", 13), ("Keller Williams", -3.7), ("Coldwell Banker", -5), ("L&F", -5.1)]
+def tally(x, y, w, head, rows, unit, lo, hi, ticks, suf, dy=33):
+    """A chart: names at the left, needles from zero, the value where they stop, the scale of the original underneath."""
+    N, H = 104, 17; k = (w - N - 62) / (hi - lo); x0 = N - lo * k; o = f'<div class="abs hd" style="left:{x}px;top:{y - 19 * head.count("<br>")}px">{head}</div>'; d = {0: "", 1: ""}; top = y + 46
+    for i, (name, v) in enumerate(rows):
+        b, me, sg = i * dy + H, name == "Compass", 1 if v >= 0 else -1; n = abs(v) / unit; full = int(n + 1e-6)
+        for j in range(full + (n - full > 1e-6)):
+            f = min(1, n - j); px = x0 + sg * (j + .5) * unit * k
+            d[me] += f"M{px - sg * 4 :.2f} {b}L{px - sg * 4 + sg * 8 * f:.2f} {b - H * f:.2f}"
+        val = f"{v:g}{suf}".replace("-", "–"); vx = x + (x0 + max(v, 0) * k + 9)
+        c = " me" if me else ""
+        o += f'<div class="abs nl{c}" style="left:{x}px;top:{top + b - 15}px">{esc(name)}</div><div class="abs nv{c}" style="left:{vx:.1f}px;top:{top + b - (25 if me else 15)}px">{val}</div>'
+    h = len(rows) * dy + 4
+    ax = f"M{x0 + lo * k:.2f} {h}H{x0 + hi * k:.2f}" + "".join(f"M{x0 + t * k:.2f} {h}v4" for t in ticks)
+    o += "".join(f'<div class="abs nt" style="left:{x + x0 + t * k - 20:.1f}px;top:{top + h + 6}px">{t}{suf}</div>' for t in ticks)
+    return o + (f'<svg class="abs" style="left:{x}px;top:{top}px" width="{w}" height="{h + 6}" viewBox="0 0 {w} {h + 6}"><path d="{d[0]}" stroke="currentColor" stroke-width=".8"/>'
+                f'<path d="{d[1]}" stroke="currentColor" stroke-width="2.7"/><path d="{ax}" stroke="currentColor" stroke-width=".5"/></svg>')
+def numbers():
+    return ("by-the-numbers", 1224, 792, True, f"""<div class="abs" style="left:36px;top:34px;font-size:34px;line-height:1.1">Compass DC</div>
+<div class="abs" style="left:34px;top:70px;font-size:76px;line-height:1.05;white-space:nowrap" data-s>By the Numbers</div>
+<div class="abs" style="left:36px;top:184px;font-size:17px;line-height:22px" data-s>Compass agents expertly navigate the city’s luxury landscape,<br>selling more real estate in less time than any other local brokerage.</div>
+{tally(36, 434, 540, "Washington, DC Market Share By Volume*", SHARE, .2, 0, 15, (0, 3, 6, 9, 12, 15), "%")}
+{tally(648, 40, 540, "1/1/17—9/30/17 vs. 1/1/16—9/30/16**", GROWTH, 1, -10, 50, (0, 10, 20, 30, 40, 50), "%")}
+{tally(648, 434, 540, "Days on Market for Homes Priced<br>$1.5 Million and Above***", DAYS, 1, 0, 60, (0, 10, 20, 30, 40, 50, 60), "")}
+<div class="abs nf" style="left:36px;top:736px;width:540px">*For the duration of Q3 2017 **1/1/17—9/30/17 vs. 1/1/16—9/30/16 ***Between 1/1 and 9/30 2017</div>
+<div class="abs nf" style="left:648px;top:736px;width:540px">Compass is a licensed real estate brokerage that abides by Equal Housing Opportunity laws. All material presented herein is intended for informational purposes only. All measurements and square footages are approximate. This is not intended to solicit property already listed.</div>""")
+
 F = "/Library/Fonts/"
 FONTS = {"L": "TiemposHeadline-Regular.otf", "S": "HarmoniaSansPro-SemiBd.ttf", "R": "HarmoniaSansPro-Regular.ttf", "B": "TiemposHeadline-Semibold.otf", "X": "TimesLTStd-ExtraBold.otf", "O": "TimesLTStd-ExtraBold.otf"}
 def face(k): return next(d + FONTS[k] for d in (F, os.path.expanduser("~/Library/Fonts/")) if os.path.exists(d + FONTS[k]))
@@ -217,9 +250,11 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .ax b{{position:relative;width:108px;height:4px;border-top:.5px solid {INK};font-weight:400}}.ax{{height:25px;align-items:flex-start;margin-top:-3px}}.ax u{{position:absolute;top:3px;transform:translateX(-50%);text-decoration:none;font-size:6.8px;line-height:9px}}
 .mc{{left:36px;bottom:50px;font-size:8px}}
 .sc{{position:absolute;top:32px;width:256px}}.sc h4{{margin-bottom:6px}}.key{{font-size:8px;margin-bottom:12px}}.key i{{display:inline-block;margin:0 4px 0 12px}}.key .k1{{margin-left:0}}.k1{{width:2.1px;height:8px;background:#a6a6a6;vertical-align:-1px}}.k2{{width:12px;height:1px;background:{INK};vertical-align:2.5px}}
-.sr{{margin-bottom:27px}}.sr h5{{margin-bottom:5px}}.sr svg{{display:block;margin-left:27px}}.sr text{{font-family:L;font-size:6.8px;fill:{INK}}}
+.sr{{margin-bottom:27px}}.sr h5{{margin-bottom:5px}}.sr svg{{display:block;margin-left:27px}}.hd{{font-family:S;font-size:15px;line-height:19px;white-space:nowrap}}.nl,.nv,.nt,.nf{{font-family:R;white-space:nowrap}}.nl,.nv{{font-size:11.5px;line-height:18px}}.nl.me{{font-family:S}}.nv.me{{font-family:S;font-size:30px;line-height:32px}}
+.nt{{width:40px;text-align:center;font-size:8.6px;line-height:11px}}.nf{{font-size:7.2px;line-height:9.6px;white-space:normal}}
+.sr text{{font-family:L;font-size:6.8px;fill:{INK}}}
 """
-def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), ad(), billboard(), brochure(), erez(), report_cover(), letter(), figures(), listings(), sold()]
+def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), ad(), billboard(), brochure(), erez(), report_cover(), letter(), figures(), listings(), sold(), numbers()]
 
 # ---------- layout to outlines ----------
 # The sheets are laid out by a browser and saved as vector: every letter becomes an outline from the font file, as in the style

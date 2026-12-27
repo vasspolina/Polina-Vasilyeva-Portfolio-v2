@@ -24,6 +24,12 @@
       });
     });
   });
+  /* galleries: the arrows go back and forth, a click on the layout itself goes on; both run round */
+  $$(".cg-gal").forEach(g => {
+    const tabs = $$("[role=tab]", g), go = d => pick(tabs[(tabs.findIndex(t => t.getAttribute("aria-selected") === "true") + d + tabs.length) % tabs.length]);
+    $$(".cg-go", g).forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+    if (g.classList.contains("is-click")) g.querySelector(".cg-views").addEventListener("click", e => { if (!e.target.closest("button,.cg-seg")) go(1); });
+  });
   $$(".cg-toc a").forEach(a => a.addEventListener("click", e => {
     const id = a.hash.slice(1), tab = document.getElementById("cg-tab-" + id.slice(3)); if (tab) pick(tab);
     e.preventDefault(); (tab ? tab.closest(".cg-band") : document.getElementById(id)).scrollIntoView({ behavior: still ? "auto" : "smooth" });

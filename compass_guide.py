@@ -4,7 +4,7 @@ Source: "Compass 2018 Campaign Style Guide_JPS_R01.pdf". Everything here is on a
 Its body copy is placeholder Latin and its contents page has no numbers, so neither is shown, and there are no written rules to quote.
 Lettering is outlines taken from the book (Compass Sans, Compass Serif, GT Pressura Mono), never a web font. The ads are redrawn as
 vector: every dash sits at the place and angle measured from the artwork. compass_outlines.json holds the outlines and coordinates.
-Added for the screen only: dashes turn towards the pointer, tables sort, stats and cities can be singled out (js/compass-guide.js).
+Added for the screen only: the data layouts are galleries, dashes turn towards the pointer, tables sort, stats and cities can be singled out (js/compass-guide.js).
 
     import compass_guide; compass_guide.html("../", VER)
 """
@@ -95,7 +95,11 @@ def faces(a, b, name):
 def picker(key, views):
     bt = "".join(f'<button type="button" role="tab" id="cg-{key}-t{i}" aria-controls="cg-{key}-{i}" aria-selected="{"true" if i == 1 else "false"}" aria-label="{esc(say(key))}, layout {i}">{i}</button>' for i in range(1, len(views) + 1))
     pn = "".join(f'<div class="cg-view" role="tabpanel" id="cg-{key}-{i}" aria-labelledby="cg-{key}-t{i}">{v}</div>' for i, v in enumerate(views, 1))
-    return f'<div class="cg-nums" role="tablist" aria-label="{esc(say(key))}, layouts">{bt}</div><div class="cg-views">{pn}</div>'
+    ar = "".join(f'<button type="button" class="cg-go" data-go="{d}" aria-label="{esc(say(key))}, {w} layout"><svg viewBox="0 0 72 44" aria-hidden="true" focusable="false"><path d="{path}"/></svg></button>'
+                 for d, w, path in ((-1, "previous", "M70 22H3M23 2L3 22L23 42"), (1, "next", "M2 22H69M49 2L69 22L49 42")))
+    # a click anywhere on a layout goes on to the next; in the tables a click sorts, so there only the arrows turn the page
+    return (f'<div class="cg-gal{"" if key == "tables" else " is-click"}"><div class="cg-bar"><div class="cg-nums" role="tablist" aria-label="{esc(say(key))}, layouts">{bt}</div><div class="cg-arrows">{ar}</div></div>'
+            f'<div class="cg-views">{pn}</div></div>')
 def rows(ts, ss, cuts):
     """split a column of lines at the given heights"""
     out = []
@@ -173,7 +177,6 @@ def art(shots):
 def html(r, ver, shots=""):
     defs = "".join(f'<path id="cg-{k}" d="{d}"/>' for k, d in J["glyphs"].items()) + "".join(f'<path id="cg-p-{k}" d="{p["d"]}" fill-rule="evenodd"/>' for k, p in PC.items())
     links = lambda ks: "".join(f'<li><a href="#cg-{k}" aria-label="{esc(say(k))}">{T(k)}</a></li>' for k in ks)
-    ph = f"{r}assets/compass/guide/numbers"
     return f"""<section class="sec cg" aria-label="Compass Campaign Style Guide 2018">
 <link rel="stylesheet" href="{r}css/compass-guide.css?v={ver}">
 <h2 class="sec-h">Brand guidelines</h2>
@@ -185,7 +188,7 @@ def html(r, ver, shots=""):
 {chapter("g1", "g2")}
 {formats(r)}
 {chapter("d1", "d2")}
-<img class="cg-photo" src="{ph}-1080.webp" srcset="{ph}-1080.webp 1080w, {ph}-2000.webp 2000w" sizes="(max-width: 1500px) 96vw, 1440px" width="1080" height="701" alt="Compass DC, By the Numbers: bar charts on a black magazine page" loading="lazy" decoding="async">
+<div class="cg-flat" tabindex="0" role="group" aria-label="Compass DC, By the Numbers"><img src="{r}assets/compass/print/by-the-numbers.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers. Washington, DC market share by volume: Compass 12.2%, L&amp;F 12%, TTR 11.7%, WFP 11%, Keller Williams 6.5%, Coldwell Banker 5.5%. January to September 2017 against 2016: Compass 41.8%, WFP 17.8%, Redfin 15.3%, TTR 13%, Keller Williams −3.7%, Coldwell Banker −5%, L&amp;F −5.1%. Days on market for homes priced $1.5 million and above: Compass 22, L&amp;F 47, Coldwell Banker 50, WFP 56, TTR 57." loading="lazy" decoding="async"></div>
 {band("stats", stats())}{band("multi", multi())}{band("tables", tables())}{band("maps", maps())}
 {art(shots)}
 </div>

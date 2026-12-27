@@ -35,14 +35,23 @@
 .is-set .cg-ad{width:100%}.is-b300{grid-area:a}.is-b600{grid-area:b}.is-b728{grid-area:c;width:75%!important}.is-b970{grid-area:d}
 .cg-photo{display:block;width:100%;height:auto}
 .cg-formats .cg-photo{border-radius:3px}
+.cg-flat{background:#000;overflow-x:auto}.cg-flat img{display:block;width:100%;height:auto}
 .cg-s{display:block;max-width:100%;height:auto;fill:currentColor;overflow:visible}
 .cg-l{fill:none;stroke:currentColor}.cg-k,.cg-w{fill:#fff}.cg-hit{fill:transparent}
 .cg-g{transition:opacity .25s}.has .cg-g:not(.on),.has .cg-base{opacity:.16}
 .cg-g:focus{outline:0}
 .cg-nums{display:none;gap:22px;padding:18px 0;font-size:20px}.is-live .cg-nums{display:flex}
 .cg-nums button{min-width:28px;min-height:36px;opacity:.35;text-align:left}.cg-nums [aria-selected=true]{opacity:1}
+.cg-bar{display:none;justify-content:space-between;align-items:flex-start;gap:24px}.is-live .cg-bar{display:flex}
+.cg-arrows{display:flex;gap:clamp(12px,1.6vw,26px);padding-top:clamp(16px,1.8vw,28px)}
+.cg-go{display:grid;place-items:center;min-width:44px;min-height:44px}.cg-go svg{display:block;width:clamp(56px,6.4vw,100px);height:auto;fill:none;stroke:currentColor;stroke-width:2.4}
+@media (hover:hover){.cg-arrows:hover .cg-go:not(:hover){opacity:.3}}
+.is-live .is-click .cg-view{cursor:pointer}
 .cg-view{padding:clamp(24px,4vw,64px) 0}.cg-view>.cg-s,.cg-scroll>.cg-s{margin:0 auto}
 .is-live .cg-views{display:grid;align-items:center}
+/* the layouts share one place, so the page keeps its height as they change */
+@media (min-width:768px){.is-live .is-click .cg-view{display:block;grid-area:1/1;min-width:0}.is-live .is-click .cg-view:not(.on){visibility:hidden}
+  #cg-multi .cg-view{padding:32px 0 0}#cg-multi .cg-s{max-height:max(380px,calc(100svh - 400px))}}
 .cg-scroll{overflow-x:auto}
 .cg-six{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:center;gap:clamp(48px,7vw,110px) 24px}
 .cg-trio{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;gap:26px 40px}.cg-trio .cg-s:last-child{grid-column:1/-1;justify-self:center}
@@ -62,6 +71,8 @@
   .cg-six{grid-template-columns:minmax(0,1fr);justify-items:center;gap:44px}
   .cg-trio{grid-template-columns:minmax(0,1fr);justify-items:center}
   .cg-s.is-wide{max-width:none;width:620px!important}
+  .cg-bar{gap:12px}.cg-nums{gap:10px}.cg-arrows{gap:10px}.cg-go svg{width:48px}
+  .cg-flat img{width:200%;max-width:none}.cg-flat{scroll-snap-type:x proximity}
 }
 @media (prefers-reduced-motion:reduce){.cg-row,.cg-g{transition:none}}
 
