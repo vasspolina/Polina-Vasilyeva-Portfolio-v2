@@ -10,7 +10,7 @@ line out of a mask, dotted rules that draw across, cards that arrive once.
     import verizon_guide; verizon_guide.html("../", VER)
 """
 import html as _h, json, os
-import verizon_packs
+import verizon_axo, verizon_packs
 esc = _h.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 OL = json.load(open(os.path.join(HERE, "verizon_outlines.json")))
@@ -178,7 +178,7 @@ def html(r, ver):
     vert = band("is-gray", head("", "Vertical NHG Bold in retail", [
         "Vertical NHG Bold will become a distinctive typographic treatment for the retail experience. Vertical type will be incorporated into static signage, on-screen graphics, and packaging.",
         "Vertical typography allows us to use text at a larger sizes and acts as a clearer wayfinding tool within the store.".replace("at a larger", "at larger")])
-        + figs(2, fig("vert1", "Store front with vertical signage"), fig("vert2", "In-store screen with vertical menu names"), art(packs_phone().replace('<svg x="314" y="38" width="184" height="41.3" viewBox="0 0 2081 467">@LOGO@</svg>', f'<svg x="314" y="36" width="184" height="{184*H/W:.1f}" viewBox="0 0 {W} {H}"><g transform="translate(0 49.8)">{logo()}</g><g fill="#e00">{g2(cx, 0)}</g></svg>')), art(packs_family())))
+        + figs(2, fig("vert1", "Store front with vertical signage"), fig("vert2", "In-store screen with vertical menu names"), art(packs_phone().replace('<svg x="314" y="38" width="184" height="41.3" viewBox="0 0 2081 467">@LOGO@</svg>', f'<svg x="314" y="36" width="184" height="{184*H/W:.1f}" viewBox="0 0 {W} {H}"><g transform="translate(0 49.8)">{logo()}</g><g fill="#e00">{g2(cx, 0)}</g></svg>')), art(packs_family())) + verizon_axo.html(r, ver))
     custom = band("", head("NHG Customized", text="We’ll continue to create customized display versions of NHG for special campaigns, programs, and shorter-lived applications: season campaigns, keynote presentations, special events, internal campaigns.")
         + figs(2, fig("cust1", "Holiday, in outlined letters with stars and trees"), fig("cust2", "NHG Super Italic"), fig("tee", "NAV lettering on a black T-shirt"), fig("cust4", "5G Lab Palo Alto badge")))
 

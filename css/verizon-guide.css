@@ -245,3 +245,18 @@
   .vg-lgs .vg-br b{left:auto;right:0;top:calc(100% + 10px);translate:none;text-align:right}
 }
 @media(prefers-reduced-motion:reduce){.vg-site *{transition:none!important}}
+
+/* line drawings of the packs (verizon_axo.py, css/axo.css) */
+.vg-axo.axo-row{width:min(100%,(100svh - 200px)*1.8)}
+.vg-axo-all{padding-top:clamp(64px,8vw,128px)}
+.vg-axo-map{flex:1036 1 0;min-width:0}
+.vg-axo+.axo-key{grid-template-columns:repeat(4,max-content);column-gap:32px;width:min(100%,(100svh - 200px)*1.8);margin-inline:auto;word-spacing:.06em}
+@media(max-width:900px){
+  .vg-axo-map{flex:none;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--vp)*-1);padding-inline:var(--vp)}
+  .vg-axo-map .axo{width:860px}
+  .vg-axo-all{display:flex;flex-direction:column}
+  .vg-axo.axo-row{display:contents}
+  .vg-axo>.axo{order:2;margin-top:64px}
+  .vg-axo+.axo-key{width:100%}
+  .vg-axo+.axo-key{grid-template-columns:minmax(0,1fr)}
+}

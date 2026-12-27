@@ -519,4 +519,4 @@ main { padding: 0 var(--pad); }
 .footer-touch, .sec-h { border-color: currentColor; }
 
 /* guide pictures never stand taller than the window */
-.cg-cover-pic img, .aw-wide img, .awx-two img, .vg-ph > img, .hb-motion video, .cg-panel img, .cg-site img { max-height: calc(100svh - 24px); object-fit: contain; }
+.cg-cover-pic img, .aw-wide img, .vg-ph > img, .hb-motion video, .cg-panel img, .cg-site img { max-height: calc(100svh - 24px); object-fit: contain; }

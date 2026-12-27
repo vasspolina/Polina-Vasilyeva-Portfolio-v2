@@ -1,0 +1,24 @@
+/* Axonometric drawings (axo.py: Sheet.figure and key). The typeface is the project's own, inherited.
+   Small type is opened a little as it gets smaller, words stay close, figures share one width. */
+.axo, .axo-key { font-size: 13px; line-height: 1.36; font-weight: 400; letter-spacing: .018em; word-spacing: -.04em; font-kerning: normal; text-rendering: geometricPrecision; }
+.axo { position: relative; min-width: 0; margin: 0; }
+.axo-draw { position: relative; }
+.axo-draw img { display: block; width: 100%; height: auto; }
+.axo-draw span { position: absolute; inset: 0; pointer-events: none; }
+.axo-draw b { position: absolute; translate: -50% -50%; font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: 0; font-feature-settings: "tnum", "case"; }
+.axo figcaption { padding-top: 14px; }
+
+/* ruler: true to the drawing under it at any width */
+.axo-bar { position: relative; display: flex; justify-content: space-between; height: 9px; margin: 0 0 40px; }
+.axo-bar i { width: 0; border-left: 1px solid; }
+.axo-bar b { position: absolute; top: 13px; left: 0; font-size: 11px; line-height: 1; font-weight: 400; letter-spacing: .028em; word-spacing: 0; white-space: nowrap; font-feature-settings: "tnum", "case"; }
+.axo-bar b + b { left: 100%; translate: -.35em 0; }
+
+.axo-key { display: grid; gap: 1px; margin: 0; padding: 24px 0 0; list-style: none; }
+.axo-key li { display: grid; grid-template-columns: 1.5em 1fr; }
+.axo-key b { font-weight: 500; letter-spacing: 0; font-feature-settings: "tnum", "case"; }
+
+/* several drawings at one scale, standing on one line, inside one screen: set --ratio to the sum of the widths over the tallest height */
+.axo-row { display: flex; align-items: flex-end; gap: 2.5%; width: min(100%, (100svh - 110px) * var(--ratio, 1.6)); margin-inline: auto; }
+.axo-row > .axo { flex: var(--w) 1 0; }
+@media (max-width: 900px) { .axo-row { display: grid; gap: 56px; width: 100%; } }

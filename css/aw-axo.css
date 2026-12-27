@@ -1,0 +1,43 @@
+/* Alexander Wang technical drawings (aw_axo.py). Sits inside .aw-book (css/aw-guide.css).
+   Type after Hochuli, Detail in Typography: at these sizes letters need air, so tracking opens as the size drops and words
+   stay close; figures sit in their own column, all one width; nothing here is set large, so nothing is drawn tight. */
+.axo { color: #111; font-size: 13px; line-height: 1.36; font-weight: 400; letter-spacing: .018em; word-spacing: -.04em; font-kerning: normal; text-rendering: geometricPrecision; }
+.axo figure { position: relative; min-width: 0; }
+.axo-draw { position: relative; }
+.axo-draw span { position: absolute; inset: 0; pointer-events: none; }
+.axo-draw b { position: absolute; translate: -50% -50%; font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: 0; font-feature-settings: "tnum", "case"; }
+.axo-map .axo-draw b, .axo-map .axo-key li b { color: var(--red); }
+.axo-key li span { font-weight: 400; }
+.aw-book .axo figcaption { display: block; padding-top: 14px; }
+
+/* the ruler: a tick every step, true to the drawing below it */
+.axo-bar { position: relative; display: flex; justify-content: space-between; height: 9px; margin: 0 0 40px; }
+.axo-bar i { width: 0; border-left: 1px solid #111; }
+.axo-bar b { position: absolute; top: 13px; left: 0; font-size: 11px; line-height: 1; font-weight: 400; letter-spacing: .028em; word-spacing: 0; white-space: nowrap; font-feature-settings: "tnum", "case"; }
+.axo-bar b + b { left: 100%; translate: -.35em 0; }
+
+.axo-key ol { display: grid; gap: 1px; }
+.axo-key li { display: grid; grid-template-columns: 1.5em 1fr; }
+.axo-key li b { font-weight: 500; letter-spacing: 0; font-feature-settings: "tnum", "case"; }
+.axo-key i { font-style: normal; font-feature-settings: "frac"; letter-spacing: 0; }
+
+.axo-map { padding: clamp(40px, 6vw, 96px) 0 0; }
+.axo-map .axo-key { padding-top: 16px; }
+.axo-map .axo-key ol { grid-template-columns: repeat(4, max-content); gap: 1px 32px; }
+.axo-scroll { overflow-x: auto; scrollbar-width: none; }
+
+.axo-units { padding-top: clamp(64px, 9vw, 140px); }
+.axo-cases { display: flex; align-items: flex-end; gap: 2.5%; width: min(100%, (100svh - 70px) * 1.58); margin-inline: auto; }   /* the whole row in one screen */
+.axo-cases figure { flex: var(--w) 1 0; }
+.axo-cases .is-case .axo-bar { position: absolute; top: 0; left: 0; }
+.axo-foot { display: flex; justify-content: space-between; align-items: flex-end; width: min(100%, (100svh - 70px) * 1.58); margin: clamp(40px, 5vw, 72px) auto 0; }
+.axo-plan { width: 34%; }
+.axo-stands { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: end; padding-top: clamp(72px, 10vw, 150px); }
+
+@media (max-width: 900px) {
+  .axo-scroll { margin-inline: calc(var(--in) * -1); padding-inline: var(--in); } .axo-scroll figure { width: 1000px; }
+  .axo-map .axo-key ol { grid-template-columns: minmax(0, 1fr); }
+  .axo-cases, .axo-foot { display: grid; gap: 56px; justify-items: start; width: 100%; }
+  .axo-cases figure { width: calc(var(--w) / 848 * 100%); } .axo-plan { width: 100%; }
+  .axo-stands { grid-template-columns: minmax(0, 1fr); gap: 64px; } .axo-stands .is-tray { width: 76%; }
+}

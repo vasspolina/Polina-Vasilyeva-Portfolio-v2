@@ -7,7 +7,7 @@ Interaction: js/aw-guide.js. The section is complete without it.
     import aw_guide; aw_guide.html("../", VER)
 """
 import os
-import aw_expansion
+import aw_axo, aw_expansion
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/"
 COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
@@ -105,5 +105,5 @@ def html(r, ver, campaign=""):
   <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div>
   <div class="aw-row aw-shots" tabindex="0" role="group" aria-label="Campaign pictures">{campaign}</div></div>
 {aw_expansion.html(r, ver)}
-<div class="aw-ch"><h3>Display units</h3><div class="aw-units">{units}</div></div>
+<div class="aw-ch"><h3>Display units</h3><div class="aw-units">{units}</div>{aw_axo.units(r, ver)}</div>
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""
