@@ -50,7 +50,7 @@
 .vs-tier{display:flex;flex-direction:column}
 .vs-tier>p{font-size:clamp(17px,1.5vw,23px);line-height:1.12;color:#5c6063;margin-bottom:24px;flex:1}
 .vs-tier>p b{display:block;color:var(--rr)}
-.vs-tier>div{container-type:inline-size;aspect-ratio:302/297;background:#efefef;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.vs-tier>div{container-type:inline-size;aspect-ratio:302/297;background:#efefef;border-radius:0;display:flex;align-items:center;justify-content:center}
 .vs-tier .is-1{gap:16%}
 .is-1 span{box-sizing:border-box;background:#fff;height:84cqw;width:25cqw;writing-mode:vertical-rl;rotate:180deg;display:flex;align-items:center;justify-content:flex-end;padding-bottom:4cqw;font-weight:700;font-size:16.500cqw;letter-spacing:-.02em;line-height:1}
 .vs-tier .is-2{flex-direction:column;gap:10%}

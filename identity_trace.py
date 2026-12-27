@@ -4,7 +4,7 @@
 Lettering is thresholded between its own two colours, outlined at subpixel precision, split at its corners
 and fitted with cubic curves (Schneider). Nothing is redrawn by hand.
 
-    python3 identity_trace.py && python3 logo_vectors.py   # the second puts the exact logos back over the traced ones
+    python3 identity_trace.py && python3 pratt_shapes.py && python3 logo_vectors.py   # the second puts the exact logos back over the traced ones
 """
 import glob, json, os, re
 import cv2
@@ -147,22 +147,6 @@ def wsj():
                    (("1", d3, (.28, .2, .7, .585), RED), ("4", d9, (.12, .33, .85, .74), G), ("6", big("wsj/drop10"), (.17, .125, .84, .295), G))}
     return o
 
-def pratt():
-    o = {}  # Pratt Shows
-    y, g = big("pratt/postcard-yellow"), big("pratt/drop02")
-    mint = rgb("#CCDFDB"); h, w = y.shape[:2]
-    out = (np.abs(y - np.array(mint)).sum(2) < 40).astype(np.uint8)   # the ground outside the form
-    n, lab, st, _ = cv2.connectedComponentsWithStats(out, connectivity=4)
-    grd = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 9000 and (st[i, 0] == 0 or st[i, 1] == 0 or st[i, 0]+st[i, 2] == w or st[i, 1]+st[i, 3] == h)])
-    blob = (~grd).astype(np.uint8); blob[:235, 495:] = 0; blob = cv2.morphologyEx(blob, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(blob); blob = (lab == 1 + st[1:, 4].argmax()).astype(np.float32)
-    cs, _ = edge(blob, 2); b = max(cs, key=lambda q: cv2.contourArea(q.astype(np.float32))); k = 1600/w
-    let = parts(y, (.09, .13, .91, .84), (255, 255, 0), W_, W=.82*1600, minarea=.004)
-    for p in let["p"]: p["x"] = round(p["x"] + .09*1600, 1); p["y"] = round(p["y"] + .13*h*k, 1)
-    o["pratt"] = {"w": 1600, "h": round(h*k, 1), "blob": path([b], 0, 0, k, 1.2, 38), "let": let["p"],
-                  "spring": word(y, (.3, .02, .7, .1), K, mint, minarea=.0002), "logo": word(y, (.86, .89, .995, .985), K, mint, minarea=.0002)}
-    return o
-
 def lit():
     o = {}  # Yale Literature Paper
     a, c, e, f = (big(f"literature-paper/drop0{i}") for i in (1, 3, 4, 2))
@@ -200,8 +184,8 @@ def main():
     from multiprocessing import Pool
     o = {}
     with Pool(4) as p:
-        for d in p.map(run, ["wsj", "pratt", "lit", "crown", "lenka", "willow", "logos"], 1): o.update(d)
-    for k, n in (("pratt", "let"), ("willow", "p")): o[k][n].sort(key=lambda q: (q["y"] + q["h"] / 2 > o[k]["h"] / 2, q["x"]))   # reading order
+        for d in p.map(run, ["wsj", "lit", "crown", "lenka", "willow", "logos"], 1): o.update(d)
+    for k, n in (("willow", "p"),): o[k][n].sort(key=lambda q: (q["y"] + q["h"] / 2 > o[k]["h"] / 2, q["x"]))   # reading order
     f = os.path.join(HERE, "identity_shapes.json"); json.dump(o, open(f, "w"), separators=(",", ":")); print(os.path.getsize(f)//1024, "KB")
 
 if __name__ == "__main__": main()

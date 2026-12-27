@@ -1,7 +1,7 @@
 /* clinique iD brand guidelines on the project page. One idea: the campaign's half-and-half frame, colour or type on one side,
    product on the other. Sizes follow the book's own width (cqi), so it reads the same at any column width. */
 @keyframes cg-drop{from{transform:translateY(-22%)}to{transform:none}}
-.cg-book{--care:#11852d;--pad:clamp(16px,2.8cqi,40px);container:cg/inline-size;background:#fff;color:#000;border-radius:4px;overflow:clip;
+.cg-book{--care:#11852d;--pad:clamp(16px,2.8cqi,40px);container:cg/inline-size;background:#fff;color:#000;border-radius: 0;overflow:clip;
  font:300 18px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;-webkit-font-smoothing:antialiased}
 :where(.cg-book) :where(h3,h4,h5,p,dl,dd){margin:0;padding:0;font-size:inherit}
 :where(.cg-book) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
@@ -103,7 +103,7 @@
 .cg-campaign .show.is-plain{max-width:calc((100vh - 150px)*var(--ar));margin:0}
 .cg-campaign .show.is-plain .show-bar{margin-bottom:0}
 .cg-campaign .show.is-plain .show-cap{font-size:18px;font-weight:400;letter-spacing:0;color:#000}
-.cg-campaign .show-pill{background:#000;border-radius:4px}
+.cg-campaign .show-pill{background:#000;border-radius:0}
 .cg-campaign .show-line{background:#dcdcdc}
 .cg-campaign .show-pill svg{display:block}
 @container cg (max-width:768px){

@@ -73,7 +73,7 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
 /* recipe card (carousel) */
-.rcard{flex:0 0 auto;width:clamp(240px,22vw,360px);border-radius:2px;overflow:hidden;display:flex;flex-direction:column;background:var(--green-900);color:#fff;scroll-snap-align:start;transition:transform .3s}
+.rcard{flex:0 0 auto;width:clamp(240px,22vw,360px);border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:var(--green-900);color:#fff;scroll-snap-align:start;transition:transform .3s}
 .rcard:hover{transform:translateY(-4px)}
 .rcard .ph{aspect-ratio:1/1.12;overflow:hidden}
 .rcard .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
@@ -155,7 +155,7 @@ p{margin:0}
 .bar i{display:block;height:100%;background:var(--green-900);transition:width .4s}
 .lines{flex:1;overflow:auto;margin:0 -4px;padding:0 4px}
 .line{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid #eee}
-.line .th{width:56px;height:56px;border-radius:4px;display:grid;place-items:center;padding:4px}
+.line .th{width:56px;height:56px;border-radius:0;display:grid;place-items:center;padding:4px}
 .line .th img{max-height:100%;object-fit:contain}
 .line b{font:400 15px var(--text);display:block}
 .line small{font:400 11px var(--sans);opacity:.6}
@@ -393,11 +393,11 @@ p{margin:0}
 .sw-g{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
 .sw-g h3{font:500 12px var(--sans);margin-bottom:10px}
 .sw{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #eee;font:400 12.5px var(--sans);cursor:pointer;width:100%;text-align:left}
-.sw i{width:22px;height:22px;border-radius:3px;border:1px solid rgba(0,0,0,.08)}
+.sw i{width:22px;height:22px;border-radius:0;border:1px solid rgba(0,0,0,.08)}
 .sw em{font-style:normal;opacity:.6}
 .sw:hover{background:#fff}
 .tiles-c{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:30px}
-.tiles-c div{aspect-ratio:1;border-radius:6px;display:flex;align-items:flex-end;padding:10px;font:400 11px var(--sans)}
+.tiles-c div{aspect-ratio:1;border-radius:0;display:flex;align-items:flex-end;padding:10px;font:400 11px var(--sans)}
 .ty{display:grid;grid-template-columns:180px 1fr 90px;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding:18px 0}
 .ty .nm{font:500 12px var(--sans)}
 .ty .nm span{display:block;font-weight:400;opacity:.6;margin-top:2px}
@@ -428,12 +428,12 @@ p{margin:0}
 .bdg{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .tag{font:500 10px var(--sans);letter-spacing:.1em;padding:5px 9px;border-radius:2px;text-transform:uppercase}
 .icons{display:flex;gap:10px;flex-wrap:wrap}
-.icons span{width:58px;height:58px;border:1px solid #e6e6e2;border-radius:6px;display:grid;place-items:center;background:#fff}
+.icons span{width:58px;height:58px;border:1px solid #e6e6e2;border-radius:0;display:grid;place-items:center;background:#fff}
 .icons svg{width:22px;height:22px}
 .marks{display:flex;gap:10px}
 .mark{width:72px;height:72px;border-radius:50%;border:1.5px solid var(--green-900);display:grid;place-items:center;text-align:center;font:500 9px/1.2 var(--sans);letter-spacing:.06em}
 .logos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.logos div{aspect-ratio:2.9/1;display:grid;place-items:center;border-radius:6px;border:1px solid #eee}
+.logos div{aspect-ratio:2.9/1;display:grid;place-items:center;border-radius:0;border:1px solid #eee}
 .logos img{width:58%}
 .modhero{display:grid;grid-template-columns:1fr 1fr;background:var(--green-900);color:#fff;aspect-ratio:2.33/1;overflow:hidden}
 .modhero h3{font-size:clamp(26px,2.5vw,40px);padding:30px;line-height:1.1}

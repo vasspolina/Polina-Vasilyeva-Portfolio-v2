@@ -8,7 +8,7 @@
 .vr li{display:flex;flex-direction:column}
 .vr .is-wide{grid-column:span 2}
 .vr h4{font-weight:700;font-size:clamp(17px,1.4vw,22px);line-height:1.04;letter-spacing:-.012em;margin-bottom:12px}
-.vr-tile{display:block;box-sizing:border-box;width:100%;aspect-ratio:540/231;border-radius:3px;overflow:hidden}
+.vr-tile{display:block;box-sizing:border-box;width:100%;aspect-ratio:540/231;border-radius:0;overflow:hidden}
 .vr-tile text{font-family:"VZ NHG","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:-.02em}
 .vr-pic{display:grid;place-items:center}
 .vr-pic img{display:block;width:68%;height:auto}

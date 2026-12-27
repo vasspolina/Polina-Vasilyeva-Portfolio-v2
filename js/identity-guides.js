@@ -72,7 +72,7 @@
   $$(".ko-fnd").forEach(p => { const c = $(".ko-cols", p); tabs(p, $$(".ko-bps button", p), 1500, (n, b) => c.dataset.n = b.dataset.n); });
 
   /* Pratt: three colourways; the form as a window */
-  $$("[data-pratt]").forEach(p => { const s = $(".pr-svg", p), c = $("[data-cap]", p); tabs(p, $$(".pr-tabs button", p), 3000, (n, b) => { s.style.setProperty("--form", b.dataset.form); s.style.setProperty("--let", b.dataset.let); c.textContent = b.dataset.cap; }); });
+  $$("[data-pratt]").forEach(p => { const s = $(".pr-svg", p), c = $("span[data-cap]", p); tabs(p, $$(".pr-tabs button", p), 3000, (n, b) => { s.style.setProperty("--form", b.dataset.form); s.style.setProperty("--let", b.dataset.let); c.style.visibility = n ? "hidden" : ""; }); });
   $$("[data-cycle]").forEach(g => { const f = [...g.children]; let i = 0; every(g.closest(".ip"), 2600, () => { f[i].classList.remove("is-on"); f[i = (i + 1) % f.length].classList.add("is-on"); }); });
 
   /* Lenka Ilic: light on pressed metal */

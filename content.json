@@ -3033,21 +3033,21 @@
     "cap": "Pratt Shows, the homepage with the painting"
    },
    {
-    "src": "pratt/b089-1-1772.webp",
-    "w": 1772,
-    "h": 1000,
+    "src": "pratt/video-headset-2556.webp",
+    "w": 2556,
+    "h": 1434,
     "cap": "Video art direction"
    },
    {
-    "src": "pratt/b089-2-1771.webp",
-    "w": 1771,
-    "h": 999,
+    "src": "pratt/video-studio-2556.webp",
+    "w": 2556,
+    "h": 1434,
     "cap": ""
    },
    {
-    "src": "pratt/b090-992.webp",
-    "w": 992,
-    "h": 698,
+    "src": "pratt/prattfolio-2017-3600.webp",
+    "w": 3600,
+    "h": 2534,
     "cap": "Prattfolio, Fall/Winter 2017, the cover. Merit winner, Society of Publication Designers 53"
    },
    {
@@ -3087,9 +3087,9 @@
     "cap": "Cast forms"
    },
    {
-    "src": "pratt/drop07-3600.webp",
-    "w": 3600,
-    "h": 1350,
+    "src": "pratt/scps-2019-5400.webp",
+    "w": 5400,
+    "h": 2025,
     "cap": "SCPS Fall 2019 brochure, Artists and Leaders"
    },
    {
@@ -3099,10 +3099,28 @@
     "cap": "Pratt Shows Spring 2018, banner on the Brooklyn campus"
    },
    {
-    "src": "pratt/metropolis-ad-1800.webp",
-    "w": 1800,
-    "h": 2520,
+    "src": "pratt/metropolis-2017-2400.webp",
+    "w": 2400,
+    "h": 3360,
     "cap": "Pratt Shows: Design 2017, full-page ad for the Metropolis design guide"
+   },
+   {
+    "src": "pratt/museum-1-1460.webp",
+    "w": 1460,
+    "h": 545,
+    "cap": "Toward a Pratt Museum of Design, exhibition brochure, outside"
+   },
+   {
+    "src": "pratt/museum-2-1460.webp",
+    "w": 1460,
+    "h": 533,
+    "cap": "Toward a Pratt Museum of Design, exhibition brochure, inside"
+   },
+   {
+    "src": "pratt/billboard-1034.webp",
+    "w": 1034,
+    "h": 516,
+    "cap": "Pratt Shows 2018, billboard"
    }
   ]
  },

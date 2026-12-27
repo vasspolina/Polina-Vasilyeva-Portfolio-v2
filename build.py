@@ -30,6 +30,7 @@ import verizon_ultra  # the Ultra campaign guidelines on the same page
 import applecare_phones  # the three prototypes on the AppleCare One page, each on its own phone
 import haworth_brief  # the short native guidelines section on the Haworth page
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
+import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
 import logos  # logo tiles for the front page, the hero and the Work page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
@@ -371,7 +372,8 @@ SECTIONS = {
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 12, 14])],
+    "pratt": [("Website", "site"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 15, 16, 12, 14, 17]),
+              ("Young Alumni", "yalumni")],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
     "indoor-plant-care": [("Website", "site"), ("Brand book", "iguide")],
@@ -827,7 +829,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -869,6 +871,8 @@ for i, p in enumerate(P):
         if idx == "ident":
             out.append(identity_guides.html(p["slug"], r, VER, art_figs(p["slug"], figs, r, "(max-width: 800px) 86vw, 60vw") if p["slug"] in ART else "",
                        art_figs(p["slug"], figs, r, "(max-width: 800px) 94vw, 50vw", idx=POSTERS[p["slug"]]) if p["slug"] in POSTERS else "")); continue
+        if idx == "yalumni":
+            out.append(young_alumni_axo.html(r, VER)); continue
         if idx == "wguide":
             out.append(aw_guide.html(r, VER, art_figs("alexander-wang", figs, r, "(max-width: 900px) 76vw, 40vw"))); continue
         if idx == "wshop":

@@ -24,7 +24,7 @@
 .is-light .ig-col u{--ig-back:#F5F0DF}
 
 /* one trillion */
-.ig-area{position:relative;flex:1;min-height:340px;overflow:hidden;container-type:inline-size;border-radius:4px;background:#363D4D}
+.ig-area{position:relative;flex:1;min-height:340px;overflow:hidden;container-type:inline-size;border-radius:0;background:#363D4D}
 .ig-area svg{position:absolute;inset:0;width:100%;height:100%;fill:#1FE78F}
 .ig-area p{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:#363D4D}
 .ig-area b{display:block;font:700 13.2cqw/1 var(--head)}

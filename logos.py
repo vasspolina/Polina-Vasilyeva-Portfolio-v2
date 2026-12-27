@@ -51,8 +51,8 @@ def indoor():
     drops = "".join(f'<path class="lg-l" style="--i:{i}" fill="{c}" transform="translate({x} {y})" d="{IG["drop"]}"/>' for i, (c, x, y) in enumerate(DROPS))
     return V("-504.5 -140 1009 280", f'<g transform="translate(-412 0)">{drops}</g>' + P(IG["word"], "lg-wipe"))
 def pratt():
-    p = S["pratt"]
-    return V(f'-4 -4 {p["w"]+8} {p["h"]+8}', f'<path class="lg-form" d="{p["blob"]}"/>' + "".join(f'<g transform="translate({q["x"]} {q["y"]})"><path class="lg-l lg-line" style="--i:{i}" fill-rule="evenodd" d="{q["d"]}"/></g>' for i, q in enumerate(p["let"])))
+    p = S["pratt"]; cut = ' clip-path="url(#lg-cut)"'
+    return V(f'-4 -4 {p["w"]+8} {p["h"]+8}', f'<defs><clipPath id="lg-cut"><path d="{p["blob"]}"/></clipPath></defs><path class="lg-form" d="{p["blob"]}"/>' + "".join(f'<g{cut if q.get("cut") else ""}><g transform="translate({q["x"]} {q["y"]})"><path class="lg-l lg-line" style="--i:{i}" fill-rule="evenodd" d="{q["d"]}"/></g></g>' for i, q in enumerate(p["let"])) + f'<path class="lg-edge" d="{p["blob"]}"/>')
 def T(k, h=None): o = S[k] if h is None else S[k][h]; return V(f'0 0 {o["w"]} {o["h"]}', P(o["d"], "lg-up"))
 def willow(): return V("60 0 880 1000" if 0 else f'0 0 {S["willow"]["w"]} {S["willow"]["h"]}', "".join(f'<g transform="translate({q["x"]} {q["y"]})">{P(q["d"], "lg-l", chr(115)+"tyle="+chr(34)+"--i:"+str(i)+chr(34))}</g>' for i, q in enumerate(S["willow"]["p"])))
 

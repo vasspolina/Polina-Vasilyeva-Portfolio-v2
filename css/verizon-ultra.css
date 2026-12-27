@@ -26,7 +26,7 @@
 .vu-grad{background:linear-gradient(90deg,#fdd734,#fcc52d,#f6941e,#f06225,#ed2f24,#ed1e25,#e2193f,#d6036a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.12em}
 
 .vu-apps{display:grid;gap:10px}
-.vu-art{display:block;width:100%;height:auto;background:#000;border-radius:3px}
+.vu-art{display:block;width:100%;height:auto;background:#000;border-radius:0}
 .vu-art text{font-family:"VZ NHG","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700}
 
 @media(max-width:600px){
@@ -39,6 +39,6 @@
 /* art direction: the campaign in the store */
 .vu-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,2.4vw,36px) 10px}
 .vu-shots figure{margin:0}
-.vu-shots img{display:block;width:100%;height:auto;aspect-ratio:1476/1000;object-fit:cover;border-radius:3px}
+.vu-shots img{display:block;width:100%;height:auto;aspect-ratio:1476/1000;object-fit:cover;border-radius: 0}
 .vu-shots figcaption{margin-top:12px;font-size:16px;font-weight:700;line-height:1.25}
 @media(max-width:700px){.vu-shots{grid-template-columns:minmax(0,1fr)}}

@@ -1,6 +1,6 @@
 /* SISTERS, set live: photographs cut hard through the lettering. The colors are the deck's own. Uses the AWG face from aw-flag.css. */
 .si-title, .si-fr { --red: #ee2c2f; --ease: cubic-bezier(.2, .8, .2, 1); }
-.si-title { display: block; width: 100%; border: 0; padding: 0; background: var(--red); border-radius: 4px; overflow: hidden; cursor: pointer; }
+.si-title { display: block; width: 100%; border: 0; padding: 0; background: var(--red); border-radius: 0; overflow: hidden; cursor: pointer; }
 .si-title:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
 .si-title svg, .si-fr svg { display: block; width: 100%; height: auto; }
 .si-type, .si-title text, .si-fr text { fill: #fafafa; }
@@ -38,19 +38,19 @@
 .stack-full > .stack-item:has(> .si-title), .stack-full > .stack-item:has(> .si-row) { width: 100%; }
 .si-set { margin: 0 0 var(--gap); }
 .si-g { --red: #ee2c2f; display: grid; gap: var(--gap); }
-.si-g img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.si-g img { display: block; width: 100%; height: auto; border-radius: 0; }
 .si-g.is-two { grid-template-columns: 1fr 1fr; }
 .si-g.is-two img[src*="still-"], .si-g.is-two img[src*="card-"] { aspect-ratio: 16 / 9; object-fit: cover; }
 .si-g.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .si-g.is-four img[src*="poster-"] { aspect-ratio: 940 / 1673; object-fit: cover; }
-.si-wall { background: var(--red); border-radius: 4px; padding: 4%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2vw; }
-.si-wall img { border-radius: 2px; }
-.si-draw { display: block; width: 100%; height: auto; background: #231f20; border-radius: 4px; }
+.si-wall { background: var(--red); border-radius: 0; padding: 4%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2vw; }
+.si-wall img { border-radius: 0; }
+.si-draw { display: block; width: 100%; height: auto; background: #231f20; border-radius: 0; }
 .si-draw path { vector-effect: non-scaling-stroke; }
 .si-draw .g { fill: none; stroke: rgba(250, 250, 250, .28); stroke-width: 1; }
 .si-draw .o { fill: none; stroke: var(--red); stroke-width: 2; }
 .si-draw .d { fill: #fafafa; }
-.si-film { position: relative; display: block; aspect-ratio: 2000 / 1122; background: #000; border-radius: 4px; overflow: hidden; }
+.si-film { position: relative; display: block; aspect-ratio: 2000 / 1122; background: #000; border-radius: 0; overflow: hidden; }
 .si-film svg { position: absolute; inset: 0; margin: auto; width: 6%; min-width: 44px; fill: #fafafa; }
 .si-film:hover svg { fill: var(--red); }
 .si-film:focus-visible { outline: 2px solid #000; outline-offset: 3px; }

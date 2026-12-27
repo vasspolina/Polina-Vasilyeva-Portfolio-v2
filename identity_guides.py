@@ -93,19 +93,24 @@ def koerber(r):
     return "Design library", one + col + typ + btn + fnd
 
 # ---------------------------------------------------------------- Pratt Shows
+def pratt_glyph(ch, i=0):   # the black line is 12 units; a letter with extra weight carries it in its stroke
+    if ch == " ": return '<i class="pr-sp"></i>'
+    w, d, e, *y = S["pratt"]["abc"][ch]; pre = f'<svg viewBox="-24 -24 {w+48} 748" style="--w:{w+48};--i:{i}" aria-hidden="true"><path '
+    at = f'fill-rule="evenodd" d="{d}"' + (f' transform="translate(0 {y[0]})"' if y else "")
+    return pre + (f'{at} stroke="#000" stroke-width="{e+12:g}"/><path {at} fill="currentColor" stroke="currentColor" stroke-width="{e-12:g}"/></svg>' if e else f'{at} fill="currentColor" stroke="#000" stroke-width="12"/></svg>')
 def pratt(r):
     p = S["pratt"]; W, H = p["w"], p["h"]
-    let = "".join(f'<g transform="translate({q["x"]} {q["y"]})"><path class="ig-l" style="--i:{i}" fill-rule="evenodd" d="{q["d"]}"/></g>' for i, q in enumerate(p["let"]))
+    let = "".join(f'<g{" clip-path=" + chr(34) + "url(#pr-cut)" + chr(34) if q.get("cut") else ""}><g transform="translate({q["x"]} {q["y"]})"><path class="ig-l" style="--i:{i}" fill-rule="evenodd" d="{q["d"]}"/></g></g>' for i, q in enumerate(p["let"]))
     def small(o, x, y, w): k = w/o["w"]; return f'<path transform="translate({x} {y}) scale({k:.4f})" fill-rule="evenodd" d="{o["d"]}"/>'
     sets = [("#CCDFDB", "#FFFFFF", "#FFFF00", "Pratt Shows Spring 2018, postcard"), ("#B2B3B7", "#CCDFDB", "#FFFFFF", "White on grey"), ("#FDDCE3", "#CCDFDB", "#B2B3B7", "Grey on pink")]
     tabs = "".join(f'<button type="button" data-t="{a}" data-form="{b}" data-let="{c}" data-cap="{esc(t)}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{esc(t)}"><i style="background:{a}"></i><i style="background:{b}"></i><i style="background:{c}"></i></button>' for i, (a, b, c, t) in enumerate(sets))
-    one = panel("pr-lock", "#CCDFDB", "#000000", f'<svg class="pr-svg" viewBox="-4 -4 {W+8} {H+8}" role="img" aria-label="Spring 2018, Pratt Shows" style="--form:#fff;--let:#FFFF00"><path class="pr-form" pathLength="1" d="{p["blob"]}"/><g class="pr-let">{let}</g>{small(p["spring"], 555, 30, 490)}{small(p["logo"], 1400, 818, 172)}</svg>'
+    one = panel("pr-lock", "#CCDFDB", "#000000", f'<svg class="pr-svg" viewBox="-4 -4 {W+8} {H+8}" role="img" aria-label="Spring 2018, Pratt Shows" style="--form:#fff;--let:#FFFF00"><defs><clipPath id="pr-cut"><path d="{p["blob"]}"/></clipPath></defs><path class="pr-form is-fill" d="{p["blob"]}"/><g class="pr-let">{let}</g><path class="pr-form is-line" pathLength="1" d="{p["blob"]}"/>{small(p["spring"], 555.23, 31.98, 486.7)}{small(p["logo"], 1398.78, 816.38, 171.15)}</svg>'
                 f'<div class="pr-tabs" role="group" aria-label="Colourways">{tabs}</div>', [("br", "<span data-cap>Pratt Shows Spring 2018, postcard</span>")], "data-pratt")
     pics = [("prototypes/pratt/img/painting-rect.webp", ""), ("prototypes/pratt/img/msaud-model.webp", "")]
     win = panel("pr-win", "#FFFF00", "#000000", f'<svg class="pr-svg" viewBox="-4 -4 {W+8} {H+8}" role="img" aria-label="The form as a window over student work"><defs><clipPath id="pr-clip"><path d="{p["blob"]}"/></clipPath></defs><g clip-path="url(#pr-clip)" data-cycle>'
                 + "".join(f'<image class="{"is-on" if i == 0 else ""}" href="{r}{f}" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice"/>' for i, (f, _) in enumerate(pics)) + f'</g><path class="pr-form is-line" pathLength="1" d="{p["blob"]}"/></svg>')
-    lines = [("PRATT SHOWS", ""), ("ABCDEFGHIJKLM", ""), ("NOPRSTUVWXYZ", ""), ("0123456789", "")]
-    face = panel("pr-face", "#FDDCE3", "#000000", '<div class="pr-lines" aria-label="Pratt Shows lettering">' + "".join(f'<p style="--k:{len(t)}">' + "".join(f'<span style="--i:{i}">{"&nbsp;" if ch == " " else ch}</span>' for i, ch in enumerate(t)) + '</p>' for t, _ in lines) + '</div>')
+    lines = ["PRATT SHOWS", "ABCDEFGHIJKLM", "NOPRSTUVWXYZ", "0123456789"]
+    face = panel("pr-face", "#FDDCE3", "#000000", '<div class="pr-lines" role="img" aria-label="Pratt Shows lettering, capitals and figures">' + "".join("<p>" + "".join(pratt_glyph(c, i) for i, c in enumerate(t)) + "</p>" for t in lines) + "</div>")
     return "Brand guidelines", f'<style>@font-face{{font-family:"Pratt Shows";src:url("{r}prototypes/pratt/pratt-shows.woff2") format("woff2");font-display:block}}</style>' + one + win + face
 
 # ---------------------------------------------------------------- Lenka Ilic: no captions on this page
@@ -232,7 +237,7 @@ def art(slug, r, shots, posters=""):
     name = "Publication design" if slug == "literature-paper" else "Art direction"
     if slug == "koerber":
         shots = "".join(f'<figure><img src="{r}prototypes/koerber/img/{n}.webp" alt="{esc(a)}" loading="lazy" decoding="async"></figure>' for n, a in KO_PICS)
-    word = "".join(f"<span>{c}</span>" if c != " " else "<span>&nbsp;</span>" for c in "ART DIRECTION") if slug == "pratt" else name
+    word = "".join(map(pratt_glyph, "ART DIRECTION")) if slug == "pratt" else name
     mast = svg(S["wsj"]["word"], "ws-mast", "The Wall Street Journal") if slug == "wsj" else ""
     below = f'<div class="ip-posters">{posters}</div>' if posters else ""
     if slug == "literature-paper":  # the launch poster, cut into its pieces and set in motion: prototypes/literature-paper/poster.js

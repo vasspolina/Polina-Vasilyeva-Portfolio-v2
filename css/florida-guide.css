@@ -1,7 +1,7 @@
 /* Florida Blue: the concept deck as live text and screens. --u is one pixel of the 2400 wide slide. Complete without JS. */
 @font-face { font-family: "FB Loom"; src: url("../fonts/FBLoom-Light.woff2") format("woff2"); font-display: swap; }
 .fb { --blue: #3a77cf; --sans: Helvetica, "Helvetica Neue", Arial, sans-serif; --av: Avenir, "Avenir Next", "Nunito Sans", "Helvetica Neue", Arial, sans-serif; }
-.fb-s { container-type: inline-size; background: #fff; color: #000; border-radius: 4px; overflow: hidden; margin-bottom: var(--gap); }
+.fb-s { container-type: inline-size; background: #fff; color: #000; border-radius: 0; overflow: hidden; margin-bottom: var(--gap); }
 .fb-in { --u: calc(100cqw / 2400); position: relative; height: calc(1350 * var(--u)); font: 400 calc(28 * var(--u))/calc(41 * var(--u)) var(--av); letter-spacing: 0; }
 .fb-s.is-sun { background: #f5c97a; }
 :where(.fb-s) :where(p, h3, h4, blockquote, ul) { margin: 0; padding: 0; font: inherit; list-style: none; }
