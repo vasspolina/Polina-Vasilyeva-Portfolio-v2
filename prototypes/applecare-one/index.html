@@ -6,17 +6,14 @@
 <title>AppleCare One prototype — Polina Vasilyeva</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Clickable iPhone prototype of the AppleCare One purchase and device management flows in Settings.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffffff">
-<!-- AppleCare One (working name Nautilus) as a clickable prototype. The screens are cut from the
-     "AppleCare Digital Use Case Flows" keynote into img/; FLOWS below says which screen follows
-     which and where the tap is (x, y, w, h in % of the screen).
-     ?embed shows the phone only; the case page picks a flow with postMessage({opt}) and plays it through window.__tour. -->
 <script>(function(){var h=document.documentElement;if(location.search.indexOf("embed")!==-1)h.classList.add("embed")})()</script>
 <style>
 @font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"PP Fraktion Mono";src:url("fonts/PPFraktionMono-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-:root{--ground:#fff;--ink:#121212;--ink-2:#5c5b57;--line:rgba(18,18,18,.3);--mark:#f59cf6;--link:#054eed;--bezel:#121212;--frame:#054eed}
+:root{--ground:#fff;--ink:#121212;--ink-2:#5c5b57;--line:rgba(18,18,18,.3);--mark:#f59cf6;--link:#054eed;--bezel:#121212;--frame:#dcdde0}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--ground);color:var(--ink);font-family:"PP Telegraf","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.01em;line-height:1.2;padding:40px 56px 64px}
@@ -41,9 +38,13 @@ body{background:var(--ground);color:var(--ink);font-family:"PP Telegraf","Helvet
 .btn:hover{background:var(--ink);color:var(--ground)}
 .btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 
-#phone{position:relative;width:403px;height:840px;border-radius:58px;border:4px solid var(--frame);background:var(--bezel);flex:none;overflow:hidden}
-#phone::after{content:"";position:absolute;inset:0;border:10px solid var(--bezel);border-radius:54px;pointer-events:none;z-index:5}
-.screen{position:absolute;inset:10px;border-radius:44px;overflow:hidden;background:#000}
+/* the phone is one design on every prototype: 402 x 874 with a 4px blue frame and 10px bezel, this status bar, island and home bar */
+#phone{position:relative;width:402px;height:874px;border-radius:64px;border:4px solid var(--frame);background:var(--bezel);flex:none;overflow:hidden}
+/* the keynote screens are 375 x 812: drawn 2% larger they fill the glass, and the taller status bar takes the room above */
+.glass{position:absolute;left:10px;top:10px;width:374px;height:846px;border-radius:52px;overflow:hidden;clip-path:inset(0 round 52px);background:#000;isolation:isolate}
+.screen{position:absolute;left:-4.25px;bottom:0;width:375px;height:812px;transform:scale(1.02);transform-origin:0 100%}
+.statusbar{position:absolute;z-index:6;left:0;top:0;width:390px;height:63px;padding:0 30px 6px 44px;transform:scale(.959);transform-origin:0 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font:600 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;color:#fff;background:#000;transition:background .28s,color .28s}
+.island{position:absolute;left:50%;top:11px;width:122px;height:35px;border-radius:999px;background:#000;transform:translateX(-50%)}
 .screen .shot{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.7,.2,1);transform:translateY(14px);user-select:none;-webkit-user-drag:none}
 .screen .shot.on{opacity:1;transform:none;z-index:1}
 .screen .shot.was{opacity:1;transform:none;z-index:0;transition:none}
@@ -68,6 +69,13 @@ body{background:var(--ground);color:var(--ink);font-family:"PP Telegraf","Helvet
 .tap{position:absolute;z-index:4;left:50%;top:60%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(120,120,128,.32);border:2px solid rgba(255,255,255,.8);pointer-events:none;opacity:0;transform:scale(.6);transition:left .7s cubic-bezier(.65,0,.35,1),top .7s cubic-bezier(.65,0,.35,1),opacity .2s,transform .2s}
 .tap.on{opacity:1;transform:scale(1);animation:tap-rest 1.8s ease-in-out infinite}
 .tap.on.press{animation:tour-press .32s ease-out}
+/* the circle is outlined in blue, and the outline pulses so the tap is easy to find */
+.tap{border-color:#054eed}.tap::after{content:"";position:absolute;inset:-2px;border:3px solid #054eed;border-radius:50%;animation:tap-ring 1.4s ease-out infinite}
+@keyframes tap-ring{0%{transform:scale(1);opacity:1}70%,100%{transform:scale(1.75);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tap::after{animation:none}}
+/* guided mode: the circle holds still on the suggested control and only dips when it presses */
+.tap.on.guide{animation:none}
+.tap.on.guide.press{animation:tour-press .32s ease-out}
 @keyframes tap-rest{50%{transform:scale(.86)}}
 @keyframes tour-press{50%{transform:scale(.78);background:rgba(120,120,128,.5)}}
 .done{position:absolute;z-index:3;left:50%;bottom:34px;transform:translateX(-50%);white-space:nowrap;font:inherit;font-size:14px;padding:9px 16px;border-radius:999px;border:0;background:rgba(18,18,18,.86);color:#fff;cursor:pointer}
@@ -79,14 +87,15 @@ html.embed .rail,html.embed .backlink,html.embed .done{display:none}
 html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
 @media (max-width:860px){
   body{padding:24px 16px 48px}
-  .stage{grid-template-columns:1fr;gap:32px;justify-items:center}
-  .rail{width:100%;max-width:403px}
+  .stage{grid-template-columns:minmax(0,1fr);gap:32px;justify-items:center}
+  .rail{width:100%;max-width:402px}
   #phone{transform-origin:top center}
 }
-@media (prefers-reduced-motion:reduce){.screen .shot{transition:none;transform:none}.tap,.tap.on,.tap.on.press,.hot.show{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.screen .shot{transition:none;transform:none}.tap,.tap.on,.tap.on.press,.tap.on.guide.press,.hot.show{animation:none;transition:none}}
 </style>
 </head>
 <body>
+<a class="backlink mono" href="../../projects/applecare-one.html">← AppleCare One</a>
 <div class="stage">
   <div class="rail">
     <p class="eyebrow mono">iOS Settings</p>
@@ -98,10 +107,13 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
     <button class="btn" id="restart" type="button">Start over</button>
   </div>
   <div id="phone">
+    <div class="glass">
+    <div class="statusbar" id="statusbar" aria-hidden="true"><span>9:41</span><span class="island"></span><svg width="74" height="13" viewBox="0 0 74 13" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8.5" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6.5" rx="1"/><rect x="10" y="3.5" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="12" rx="1"/><path transform="translate(24 .5)" d="M8.5 2.3c2.4 0 4.6.9 6.3 2.5l1.2-1.2C14 1.6 11.3.5 8.5.5S3 1.6 1 3.6l1.2 1.2C3.9 3.2 6.1 2.3 8.5 2.3zm0 3.4c1.5 0 2.8.5 3.9 1.5L13.6 6C12.2 4.7 10.4 4 8.5 4S4.8 4.7 3.4 6l1.2 1.2c1.1-1 2.4-1.5 3.9-1.5zm0 3.4c.6 0 1.1.2 1.5.6L8.5 11.2 7 9.7c.4-.4.9-.6 1.5-.6z"/><rect x="47.5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="49" y="2" width="20" height="9" rx="2.5"/><path d="M72 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" opacity=".45"/></g></svg></div>
     <div class="screen" id="screen">
       <button class="hot" id="hot" type="button"></button>
       <span class="tap" id="tap"></span>
       <button class="done" id="done" type="button" hidden>End of flow · start over</button>
+    </div>
     </div>
     <p class="vh" id="live" aria-live="polite"></p>
   </div>
@@ -109,6 +121,7 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
 <script>
 (function () {
   var DIR = "img/";
+  var REV = ".webp?v=3";   // assets are cached for a year: raise this whenever the screens are redrawn
   var CTA = [6, 82.5, 88, 8], ROW = [3, 30.5, 94, 7], PAY = [18, 85, 64, 13];
   var CLOSE = [86, 8.5, 13, 7], SCROLL = [0, 55, 100, 45];
   // where the tap circle rests on each screen (% of the screen): the control the finger presses
@@ -191,13 +204,15 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
   // The rows are the keynote's own list under "Benefits Included"; the first is already on the image.
   var LONG = { "p21-3": { cut: 1244 }, "p10-3": { cut: 1296, edge: true } };
   var CARD_TOP = 1165;
+  // the colour behind each screen's clock, carried up into the shared status bar
+  var BAR = {"p07-1":"#f2f1f6","p07-2":"#1a1a1a","p07-3":"#1a1a1a","p07-4":"#070707","p08-1":"#1a1a1a","p08-2":"#000000","p08-3":"#000000","p08-4":"#f2f1f6","p10-1":"#000000","p10-2":"#000000","p10-3":"#000000","p10-4":"#000000","p14-1":"#f0eff4","p14-2":"#000000","p14-3":"#090909","p14-4":"#1a1a1a","p15-1":"#000000","p15-2":"#000000","p17-1":"#f2f1f6","p17-2":"#1a1a1a","p17-3":"#1a1a1a","p17-4":"#000000","p21-1":"#000000","p21-2":"#000000","p21-3":"#000000","p21-4":"#333333","p22-1":"#000000","p22-2":"#000000","p26-1":"#000000","p26-2":"#000000","p26-3":"#181818","p26-4":"#000000","p51-1":"#1a1a1a","p51-2":"#1a1a1a","p51-3":"#1a1a1a","p52-1":"#1a1a1a","p52-2":"#1a1a1a","p52-3":"#1a1a1a"};
   var ICON = {
     inf: '<svg viewBox="0 0 25 25" fill="none" stroke="#000" stroke-width="1.6"><circle cx="12.5" cy="12.5" r="11.2"/><path d="M12.5 12.5c-1.6-2-2.9-3-4.4-3a3 3 0 0 0 0 6c1.5 0 2.8-1 4.4-3zm0 0c1.6 2 2.9 3 4.4 3a3 3 0 0 0 0-6c-1.5 0-2.8 1-4.4 3z"/></svg>',
     bat: '<svg viewBox="0 0 25 25" fill="none" stroke="#000" stroke-width="1.6"><rect x="1.5" y="7" width="19" height="11" rx="3"/><path d="M23 10.5v4" stroke-linecap="round"/><path d="M12.4 9 8.6 13h3.6l-1.6 3.4 4-4.4h-3.6z" fill="#000" stroke-width=".8" stroke-linejoin="round"/></svg>'
   };
   var ROWS = [null, ["inf", "Unlimited Incidents"], ["bat", "Battery Support"]];
   function longShot(name, o) {
-    var url = "url(" + DIR + name + ".webp)", cut = o.cut / 2, skip = (o.cut - CARD_TOP) / 2;
+    var url = "url(" + DIR + name + REV + ")", cut = o.cut / 2, skip = (o.cut - CARD_TOP) / 2;
     var el = document.createElement("div"); el.className = "shot long";
     var rows = ROWS.map(function (r) { return '<div class="l-row">' + (r ? ICON[r[0]] + "<span>" + r[1] + "</span>" : "") + "</div>"; }).join("");
     el.innerHTML = '<div class="l-top"></div><div class="l-body"><div class="l-img"></div><div class="l-more' + (o.edge ? " edge" : "") +
@@ -218,7 +233,7 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
       else {
         im = new Image(); im.alt = ""; im.decoding = "async"; im.draggable = false; im.className = "shot";
         if (k > 0) im.loading = "lazy";
-        im.src = DIR + st[0] + ".webp";
+        im.src = DIR + st[0] + REV;
       }
       imgs[st[0]] = im; screen.insertBefore(im, hot);
     });
@@ -230,16 +245,15 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
     var st = FLOWS[f].steps[s], cur = screen.querySelector(".shot.on"), nx = imgs[st[0]];
     screen.querySelectorAll(".shot.was").forEach(function (i) { i.classList.remove("was"); });
     if (cur && cur !== nx) { cur.classList.remove("on"); cur.classList.add("was"); }
+    var bar = BAR[st[0]] || "#000", sb = $("statusbar");
+    sb.style.background = bar; sb.style.color = parseInt(bar.slice(1, 3), 16) > 128 ? "#111" : "#fff";
     nx.loading = "eager"; nx.classList.add("on");
     var lb = nx.querySelector(".l-body"); if (lb && nx !== cur) lb.scrollTop = 0;
     var t = st[2];
     hot.hidden = !t; done.hidden = !!t;
-    if (t) {
-      hot.style.cssText = "left:" + t[0] + "%;top:" + t[1] + "%;width:" + t[2] + "%;height:" + t[3] + "%";
-      var mk = MARK[st[0]] || [t[0] + t[2] / 2, t[1] + t[3] / 2];
-      tap.style.left = mk[0] + "%"; tap.style.top = mk[1] + "%";
-    }
-    tap.classList.toggle("on", !!t); tap.classList.remove("press");
+    if (t) hot.style.cssText = "left:" + t[0] + "%;top:" + t[1] + "%;width:" + t[2] + "%;height:" + t[3] + "%";
+    // once the visitor has taken over, the circle stays where it was and waits for the hint to call it
+    if (!guided || playing) rest(); else tap.classList.remove("on");
     var nextCap = t ? FLOWS[f].steps[s + 1][1] : "";
     hot.setAttribute("aria-label", t ? "Continue to: " + nextCap : "");
     live.textContent = FLOWS[f].name + ", step " + (s + 1) + " of " + FLOWS[f].steps.length + ": " + st[1];
@@ -256,22 +270,69 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
   function advance() { if (FLOWS[f].steps[s][2]) { s++; show(); } }
   // the circle rests on the next tap target; a press dips it before the screen changes
   function finger() { tap.classList.remove("press"); void tap.offsetWidth; tap.classList.add("press"); }
+  // where the circle presses on the current screen, in % of the screen; null on the last screen
+  function mark() { var st = FLOWS[f].steps[s], t = st[2]; return t ? MARK[st[0]] || [t[0] + t[2] / 2, t[1] + t[3] / 2] : null; }
+  function rest() {
+    var mk = mark(); if (mk) { tap.style.left = mk[0] + "%"; tap.style.top = mk[1] + "%"; }
+    tap.classList.toggle("on", !!mk); tap.classList.remove("press");
+  }
+  var calm = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  function spot(el) {
+    var r = el.getBoundingClientRect(), o = screen.getBoundingClientRect(), z = o.width / screen.offsetWidth;
+    return [(r.left - o.left + r.width / 2) / z, (r.top - o.top + r.height / 2) / z];
+  }
+
+  // guided mode: once the visitor has taken over (they tapped, or the case page says autoplay is over), the
+  // circle suggests the tap that moves the flow on from the screen they are on, pressing it every 1.6 s without
+  // clicking. It waits for things to settle and goes the moment they touch anything.
+  var guided = false, playing = false, hinting = false, gWait = 0, gLoop = 0;
+  function settle(ms) { clearTimeout(gWait); if (guided) gWait = setTimeout(suggest, ms); }
+  function unhint() {
+    clearTimeout(gWait); clearTimeout(gLoop);
+    if (hinting) { hinting = false; tap.classList.remove("on", "guide", "press"); }
+  }
+  function suggest() {
+    if (!guided || playing) return;
+    var mk = mark();
+    if (mk) { tap.style.left = mk[0] + "%"; tap.style.top = mk[1] + "%"; }
+    else if (done.offsetParent) { var p = spot(done); tap.style.left = p[0] + "px"; tap.style.top = p[1] + "px"; }   // the end: only the start-over button, where it shows
+    else { tap.classList.remove("on"); return; }
+    // the circle fades in where the visitor last tapped and glides over, then presses once it has arrived
+    hinting = true; tap.classList.remove("press"); tap.classList.add("on", "guide");
+    if (!calm()) gLoop = setTimeout(function loop() { finger(); gLoop = setTimeout(loop, 1600); }, 800);
+  }
+  // stop whatever the tour is playing, scripted scrolling included, at once
+  function stop() {
+    clearTimeout(timer); playing = false;
+    var lb = screen.querySelector(".shot.on .l-body"); if (lb) lb.scrollTo({ top: lb.scrollTop });
+  }
+  function takeover() {
+    stop(); unhint(); tap.classList.remove("on");
+    guided = true; settle(1000);
+    if (tour.onuser) tour.onuser();
+  }
+  // a fresh start of flow k from the visitor or the case page
+  function begin(k) { stop(); unhint(); start(k); settle(600); }
 
   var pressing = 0;
-  hot.addEventListener("click", function (e) { e.stopPropagation(); if (pressing) return; clearTimeout(timer); if (tour.onuser) tour.onuser(); finger(); pressing = setTimeout(function () { pressing = 0; advance(); }, 200); });
-  done.addEventListener("click", function (e) { e.stopPropagation(); start(f); });
+  hot.addEventListener("click", function (e) { e.stopPropagation(); if (pressing) return; takeover(); finger(); pressing = setTimeout(function () { pressing = 0; advance(); }, 200); });
+  done.addEventListener("click", function (e) { e.stopPropagation(); begin(f); });
+  // on a case page the start-over button is hidden: a tap on a flow's last screen takes the visitor back to its first
+  screen.addEventListener("click", function () { if (!mark() && !done.offsetParent) begin(f); });
   screen.addEventListener("click", function () { hot.classList.remove("show"); void hot.offsetWidth; hot.classList.add("show"); });
-  flowsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) start(+b.value); });
+  flowsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) begin(+b.value); });
   stepsEl.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    clearTimeout(timer); if (tour.onuser) tour.onuser();
+    takeover();
     s = +b.value; show(); var n = stepsEl.querySelectorAll("button")[s]; if (n) n.focus();
   });
-  $("restart").addEventListener("click", function () { start(f); });
+  $("restart").addEventListener("click", function () { begin(f); });
+  // any key hides the hint; it comes back once the visitor pauses
+  addEventListener("keydown", function (e) { if (e.isTrusted && guided) { unhint(); settle(1000); } }, true);
   addEventListener("keydown", function (e) {
     if (e.target.closest && e.target.closest("button")) return;
-    if (e.key === "ArrowRight") advance();
-    if (e.key === "ArrowLeft" && s > 0) { s--; show(); }
+    if (e.key === "ArrowRight") { takeover(); advance(); }
+    if (e.key === "ArrowLeft" && s > 0) { takeover(); s--; show(); }
   });
 
   // the case page: option chips pick a flow, and the tour plays each flow by itself until the visitor taps
@@ -285,41 +346,48 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
     },
     onuser: null,
     onstep: function (fn) { listeners.push(fn); },
-    jump: function (k) { start(k); listeners.forEach(function (fn) { fn(k); }); },
+    jump: function (k) { begin(k); listeners.forEach(function (fn) { fn(k); }); },
     step: function (k) {
-      tour.jump(k);
+      stop(); unhint(); playing = true; start(k);
+      listeners.forEach(function (fn) { fn(k); });
       var play = function () {
-        var t = FLOWS[f].steps[s][2]; if (!t) return;
+        var t = FLOWS[f].steps[s][2];
+        if (!t) { playing = false; settle(600); return; }
         // a long screen scrolls to the end of its list first, then the finger taps
         var lb = imgs[FLOWS[f].steps[s][0]].querySelector(".l-body");
         if (lb && lb.scrollTop < lb.scrollHeight - lb.clientHeight - 2) {
-          lb.scrollTo({ top: lb.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          lb.scrollTo({ top: lb.scrollHeight, behavior: calm() ? "auto" : "smooth" });
           timer = setTimeout(play, PACE * 1300); return;
         }
         finger(t);
         timer = setTimeout(function () { advance(); timer = setTimeout(play, PACE * 1100); }, PACE * 420);
       };
       timer = setTimeout(play, PACE * 900);
+    },
+    // the case page calls guide(true) once its autoplay has stopped for good, guide(false) if it plays again
+    guide: function (on) {
+      guided = !!on; unhint();
+      if (guided) settle(600); else if (!playing) rest();
     }
   };
   window.__tour = tour;
-  $("phone").addEventListener("pointerdown", function () { clearTimeout(timer); if (tour.onuser) tour.onuser(); });
+  // a real touch anywhere on the phone ends the tour on the spot and hands the phone to the visitor
+  $("phone").addEventListener("pointerdown", function (e) { if (e.isTrusted) takeover(); });
   addEventListener("message", function (e) {
     if (e.source !== parent || !e.data || !e.data.opt) return;
     var k = FLOWS.findIndex(function (x) { return x.id === e.data.opt; });
-    if (k >= 0 && k !== f) start(k);
+    if (k >= 0 && k !== f) begin(k);
   });
 
   // small windows: scale the phone down to fit the width
   var phone = $("phone");
   function fit() {
-    var emb = document.documentElement.classList.contains("embed");
-    var sc = Math.min(1, (innerWidth - (emb ? 8 : 32)) / 403);
+    var sc = Math.min(1, (innerWidth - 32) / 402);
     phone.style.transform = sc < 1 ? "scale(" + sc + ")" : "";
     phone.style.transformOrigin = "top center";
-    phone.style.marginBottom = sc < 1 ? Math.round(-840 * (1 - sc)) + "px" : "";
+    phone.style.marginBottom = sc < 1 ? Math.round(-874 * (1 - sc)) + "px" : "";
   }
-  fit(); addEventListener("resize", fit);
+  if (!document.documentElement.classList.contains("embed")) { fit(); addEventListener("resize", fit); }
   show();
 })();
 </script>
@@ -329,7 +397,7 @@ addEventListener("message",function(e){if(e.source!==parent)return;var d=e.data|
 if(d.pv==="hello"){var p=document.querySelector("#phone, #device, .dev");
 if(p&&p.offsetHeight)say({pv:"phone",w:p.offsetWidth,h:p.offsetHeight,y:Math.max(0,p.getBoundingClientRect().top+scrollY)});
 if(T){T.onstep(function(k){say({pv:"step",k:k})});T.onuser=function(){say({pv:"user"})};say({pv:"tour",steps:[].slice.call(T.steps)})}}
-else if(d.pv==="go"&&T&&(d.fn==="step"||d.fn==="jump"))T[d.fn](d.k)})})();</script>
+else if(d.pv==="go"&&T&&(d.fn==="step"||d.fn==="jump"||d.fn==="guide"&&T.guide))T[d.fn](d.k)})})();</script>
 <!-- bridge:end -->
 <script src="js/autoplay.js"></script>
 </body>

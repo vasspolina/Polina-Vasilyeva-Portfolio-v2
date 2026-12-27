@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking out with AppleCare in the Apple Store app — Polina Vasilyeva</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Clickable iPhone prototype of buying AppleCare in the Apple Store app: the coverage step, the bag where services are billed separately, guest checkout, the order confirmation and cancelling coverage from an order.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<script>(function(){var h=document.documentElement;if(location.search.indexOf("embed")!==-1)h.classList.add("embed")})()</script>
+<style>
+@font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+:root{--ground:#fff;--ink:#121212;--ink-2:#5c5b57;--line:rgba(18,18,18,.3);--mark:#f59cf6;--link:#054eed;--bezel:#121212;--frame:#dcdde0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font-family:"PP Telegraf","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.01em;line-height:1.2;padding:40px 56px 64px}
+.mono{font-family:"PP Telegraf","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:14px;letter-spacing:.3px;text-transform:uppercase}
+.backlink{display:inline-block;color:var(--ink);text-decoration:none;margin-bottom:28px}
+.backlink:hover{color:var(--link)}
+.stage{display:grid;grid-template-columns:minmax(260px,380px) auto;gap:64px;align-items:start;max-width:1000px;margin:0 auto}
+.rail h1{font-size:40px;font-weight:400;letter-spacing:-.3px;margin:0 0 8px;text-wrap:balance}
+.rail .eyebrow{margin:0 0 16px}
+.rail .lede{font-size:18px;margin:0 0 32px;max-width:36ch}
+.rail h2{font-weight:400;margin:0 0 10px}
+.flows{display:grid;gap:8px;margin:0 0 28px}
+.flows button{font:inherit;font-size:15px;text-align:left;color:var(--ink);background:none;padding:11px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.flows button:hover{border-color:var(--ink)}
+.flows button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flows button:focus-visible,.steps button:focus-visible,.btn:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.steps{list-style:none;margin:0 0 24px;padding:0}
+.steps button{font:inherit;font-size:15px;text-align:left;color:var(--ink-2);background:none;border:0;padding:6px 0;cursor:pointer}
+.steps button:hover,.steps li.on button{color:var(--ink)}
+.btn{font:inherit;font-size:15px;padding:10px 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--ground)}
+
+#phone{position:relative;width:403px;height:840px;border-radius:58px;border:4px solid var(--frame);background:var(--bezel);flex:none;overflow:hidden}
+#phone::after{content:"";position:absolute;inset:0;border:10px solid var(--bezel);border-radius:54px;pointer-events:none;z-index:9}
+.screen{position:absolute;inset:10px;border-radius:44px;overflow:hidden;background:#000;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1d1f;letter-spacing:-.022em;line-height:1.3}
+:where(.screen) button{font:inherit;letter-spacing:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000;z-index:8}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 46px;
+  font-weight:600;font-size:16px;letter-spacing:-.02em;z-index:7;color:#000;transition:color .35s}
+.sb svg{display:block}
+.sb .r{display:flex;gap:6px;align-items:center}
+.screen.up .sb{color:#fff}
+
+/* the app */
+.view{position:absolute;inset:0;background:#fff}
+.view.in{animation:vin .42s cubic-bezier(.32,.72,0,1)}
+.view.out{animation:vout .42s cubic-bezier(.32,.72,0,1)}
+@keyframes vin{from{transform:translateX(28%);opacity:.4}}
+@keyframes vout{from{transform:translateX(-22%);opacity:.4}}
+.nav{position:absolute;top:50px;left:0;right:0;height:44px;display:grid;grid-template-columns:90px 1fr 90px;align-items:center;padding:0 12px;
+  border-bottom:.5px solid rgba(0,0,0,.14);background:rgba(255,255,255,.94);z-index:2}
+.nav b{font-size:17px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .back{display:flex;align-items:center;gap:4px;color:#0071e3;font-size:17px;background:none;border:0;padding:6px 0;cursor:pointer}
+.scroll{position:absolute;top:94px;left:0;right:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll.big{top:50px}
+.scroll.foot{bottom:0}
+.scroll.foot .pad{padding-bottom:120px}
+.scroll.foot.tabs{bottom:68px}
+.scroll.foot.tabs .pad{padding-bottom:96px}
+.pad{padding:22px 20px 28px}
+.h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:10px 0 6px}
+.h2{font-size:28px;line-height:1.14;font-weight:700;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance}
+.h2 span{color:#86868b}
+.sub{font-size:15px;color:#6e6e73;margin:0 0 20px}
+.muted{color:#6e6e73}
+.link{color:#0066cc;background:none;border:0;padding:0;font-size:15px;cursor:pointer;text-align:left}
+hr{border:0;border-top:.5px solid #d2d2d7;margin:18px 0}
+
+/* coverage step */
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d2d2d7;border-radius:14px;padding:15px 16px;margin:0 0 12px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.opt i{display:block;font-style:normal;font-size:12px;font-weight:600;color:#bf4800;margin:0 0 2px}
+.opt b{display:block;font-size:17px;font-weight:600;margin:0 0 3px}
+.opt span{display:block;font-size:14px;color:#6e6e73;line-height:1.3}
+.opt[aria-checked="true"]{border-color:#0071e3;box-shadow:inset 0 0 0 1px #0071e3}
+.pay{background:#f5f5f7;border-radius:18px;padding:18px 16px 8px;margin:6px 0 0}
+.pay h4{font-size:17px;font-weight:600;margin:0 0 12px;text-wrap:balance}
+.pay .opt{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pay .opt b{margin:0;font-size:16px;line-height:1.25}
+.pay .opt span{color:#1d1d1f;white-space:nowrap}
+.pay p{font-size:13px;color:#6e6e73;margin:4px 2px 12px;line-height:1.35}
+
+/* bottom bar with the main button, and the tab bar */
+.foot:not(.scroll){position:absolute;left:0;right:0;bottom:0;padding:12px 20px 34px;z-index:2}
+.foot.tabs:not(.scroll){bottom:68px;padding-bottom:12px}
+.cta{display:block;width:100%;height:50px;border:0;border-radius:12px;background:#0071e3;color:#fff;font-size:17px;font-weight:500;cursor:pointer;transition:opacity .2s}
+.cta[disabled]{opacity:.35;cursor:default}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:68px;display:flex;justify-content:space-around;padding:6px 8px 0;background:rgba(250,250,250,.96);border-top:.5px solid rgba(0,0,0,.14);z-index:2}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:500;color:#8e8e93;width:70px}
+.tabbar span.on{color:#0071e3}
+.tabbar svg{display:block;height:24px}
+
+/* bag, review, order */
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start}
+.item svg{display:block}
+.item b{display:block;font-size:17px;font-weight:600;line-height:1.25}
+.item .price{font-size:17px;font-weight:600}
+.child{display:grid;grid-template-columns:18px 1fr auto;gap:8px;margin:16px 0 0 78px;padding:14px 0 0;border-top:.5px solid #d2d2d7;font-size:15px;line-height:1.35}
+.child b{font-weight:600;display:block}
+.child .apple{margin-top:2px}
+.note{display:flex;gap:10px;align-items:flex-start;background:#f5f5f7;border-radius:14px;padding:13px 14px;font-size:14px;line-height:1.35;margin:0 0 22px}
+.note svg{flex:none;margin-top:1px}
+.billed{margin:22px -20px 0;padding:20px 20px;border-top:.5px solid #d2d2d7;border-bottom:.5px solid #d2d2d7}
+.billed h4{font-size:20px;font-weight:700;margin:0 0 14px}
+.svc{display:grid;grid-template-columns:44px 1fr;gap:12px;margin:0 0 14px}
+.svc:last-child{margin:0}
+.svc b{display:block;font-size:15px;font-weight:600}
+.svc .amt{display:block;font-size:15px;margin:1px 0 4px}
+.svc p{font-size:13px;line-height:1.35;color:#6e6e73;margin:0}
+.ac{width:44px;height:44px;border-radius:10px;background:#e30000;display:grid;place-items:center}
+.ac.sm{width:36px;height:36px;border-radius:8px}
+.sum{margin:20px 0 0;font-size:15px}
+.sum div{display:flex;justify-content:space-between;padding:4px 0}
+.sum .tot{font-size:20px;font-weight:700;padding:14px 0 0;margin:10px 0 0;border-top:.5px solid #d2d2d7}
+.sec{padding:16px 0;border-bottom:.5px solid #d2d2d7;font-size:15px;line-height:1.35}
+.sec h5{font-size:13px;font-weight:600;color:#6e6e73;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
+.sec .link{float:right}
+.placed{background:#f5f5f7;margin:-22px -20px 22px;padding:34px 20px 26px;text-align:center}
+.placed .h2{margin:0 0 8px}
+.placed p{font-size:15px;margin:0;color:#424245}
+.next{margin:22px -20px 0;padding:24px 20px 4px;border-top:.5px solid #d2d2d7}
+.next h4{font-size:21px;line-height:1.2;font-weight:700;margin:14px 0 10px;text-wrap:balance}
+.next p{font-size:15px;line-height:1.4;margin:0 0 12px}
+.track{display:flex;gap:4px;margin:12px 0 6px}
+.track i{flex:1;height:4px;border-radius:2px;background:#d2d2d7}
+.track i.on{background:#2e8b3e}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:#6e6e73}
+.covered{margin:16px 0 0;padding:14px;border:1px solid #d2d2d7;border-radius:14px;font-size:14px;line-height:1.35}
+.covered .row{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:0 0 6px}
+.covered .link{display:block;margin:0 0 8px;font-size:15px}
+.covered p{margin:0;color:#6e6e73}
+.covered.gone{background:#f5f5f7}
+
+/* the sign-in sheet */
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .4s;z-index:5}
+.screen.sheeted .shade{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:14px 14px 0 0;transform:translateY(102%);
+  transition:transform .48s cubic-bezier(.32,.72,0,1);z-index:6;padding:12px 20px 38px}
+.screen.sheeted .sheet{transform:none}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 22px}
+.sheet h3{font-size:24px;line-height:1.15;font-weight:700;margin:0 0 8px;text-align:center;text-wrap:balance}
+.sheet p{font-size:15px;color:#6e6e73;text-align:center;margin:0 0 24px;line-height:1.35}
+.sheet .cta{margin:0 0 10px}
+.ghost{display:block;width:100%;height:50px;border:0;border-radius:12px;background:#f5f5f7;color:#0071e3;font-size:17px;font-weight:500;cursor:pointer}
+
+/* iOS alert and action sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s;z-index:7}
+.screen.alerted .dim{opacity:1;pointer-events:auto}
+.alert{position:absolute;left:50%;top:50%;width:270px;margin-left:-135px;transform:translateY(-50%) scale(1.12);opacity:0;pointer-events:none;
+  background:rgba(242,242,247,.97);border-radius:14px;text-align:center;transition:opacity .22s,transform .22s;z-index:8;overflow:hidden}
+.screen.alerted .alert.on{opacity:1;transform:translateY(-50%);pointer-events:auto}
+.alert h3{font-size:17px;font-weight:600;margin:20px 16px 4px;line-height:1.25}
+.alert p{font-size:13px;line-height:1.35;margin:0 16px 18px}
+.alert .btns{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid rgba(60,60,67,.29)}
+.alert .btns button{background:none;border:0;height:44px;font-size:17px;color:#007aff;cursor:pointer}
+.alert .btns button+button{border-left:.5px solid rgba(60,60,67,.29);font-weight:600}
+.acts{position:absolute;left:8px;right:8px;bottom:34px;transform:translateY(120%);transition:transform .38s cubic-bezier(.32,.72,0,1);z-index:8}
+.screen.alerted .acts.on{transform:none}
+.acts .grp{background:rgba(242,242,247,.97);border-radius:14px;overflow:hidden;text-align:center;margin:0 0 8px}
+.acts .grp p{font-size:13px;color:#8e8e93;margin:0;padding:14px 16px;line-height:1.35}
+.acts .grp p b{display:block;font-size:13px;font-weight:600;margin:0 0 2px}
+.acts button{display:block;width:100%;height:56px;background:none;border:0;border-top:.5px solid rgba(60,60,67,.29);font-size:20px;color:#007aff;cursor:pointer}
+.acts .red{color:#ff3b30}
+.acts .grp.solo{background:#fff}
+.acts .grp.solo button{border:0;font-weight:600}
+
+.tap{position:absolute;z-index:8;left:50%;top:60%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(120,120,128,.32);border:2px solid rgba(255,255,255,.8);pointer-events:none;opacity:0;transform:scale(.6);transition:left .7s cubic-bezier(.65,0,.35,1),top .7s cubic-bezier(.65,0,.35,1),opacity .2s,transform .2s}
+.tap.on{opacity:1;transform:scale(1)}
+.tap.on.press{animation:press .32s ease-out}
+/* the circle is outlined in blue, and the outline pulses so the tap is easy to find */
+.tap{border-color:#054eed}.tap::after{content:"";position:absolute;inset:-2px;border:3px solid #054eed;border-radius:50%;animation:tap-ring 1.4s ease-out infinite}
+@keyframes tap-ring{0%{transform:scale(1);opacity:1}70%,100%{transform:scale(1.75);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tap::after{animation:none}}
+@keyframes press{50%{transform:scale(.78);background:rgba(120,120,128,.5)}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+html.embed body{background:transparent;padding:0}
+html.embed .rail,html.embed .backlink{display:none}
+html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
+@media (max-width:860px){
+  body{padding:24px 16px 48px}
+  .stage{grid-template-columns:minmax(0,1fr);gap:32px;justify-items:center}
+  .rail{width:100%;max-width:403px}
+}
+@media (prefers-reduced-motion:reduce){.sheet,.shade,.dim,.alert,.acts,.tap{transition:none}.view.in,.view.out,.tap.on.press{animation:none}}
+</style>
+</head>
+<body>
+<a class="backlink mono" href="../../projects/applecare-one.html">← AppleCare One</a>
+<div class="stage">
+  <div class="rail">
+    <p class="eyebrow mono">Apple Store app</p>
+    <h1>Checking out with AppleCare</h1>
+    <p class="lede">From the coverage step to the order. AppleCare is a&nbsp;subscription, so the bag shows it apart from what is paid today. Pick a&nbsp;case and tap through it.</p>
+    <h2 class="mono" id="flows-t">Cases</h2>
+    <div class="flows" id="flows" role="group" aria-labelledby="flows-t"></div>
+    <ol class="steps" id="steps"></ol>
+    <button class="btn" id="restart" type="button">Start over</button>
+  </div>
+  <div id="phone">
+    <div class="screen" id="screen">
+      <div class="island"></div>
+      <div class="sb" aria-hidden="true"><span>9:41</span><span class="r">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.3-1.3A10.3 10.3 0 0 0 8 .8C5.2.8 2.6 1.9.7 3.7L2 5a8.5 8.5 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.3-1.3A6.7 6.7 0 0 0 8 4.4a6.7 6.7 0 0 0-4.7 1.8l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.6c.4 0 .8.1 1.1.4L8 11.3 6.9 10.2c.3-.3.7-.4 1.1-.4Z"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity=".4"/></svg>
+      </span></div>
+      <div id="views"></div>
+      <div class="shade" id="shade"></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="si-h" aria-hidden="true">
+        <div class="grab"></div>
+        <h3 id="si-h">Sign in for faster checkout.</h3>
+        <p>Use your Apple Account to check out with saved details. AppleCare One stays with your account.</p>
+        <button class="cta" type="button" data-act="signin">Continue with Apple Account</button>
+        <button class="ghost" type="button" data-act="guest">Continue as Guest</button>
+      </div>
+      <div class="dim" id="dim"></div>
+      <div class="alert" id="alert-guest" role="alertdialog" aria-modal="true" aria-labelledby="ag-h" aria-describedby="ag-p" aria-hidden="true">
+        <h3 id="ag-h">Continue as a guest?</h3>
+        <p id="ag-p">AppleCare One needs an Apple Account, so it will be removed from this purchase. You can add it any time after your iPhone arrives.</p>
+        <div class="btns"><button type="button" data-act="guest-no">Cancel</button><button type="button" data-act="guest-go">Continue</button></div>
+      </div>
+      <div class="acts" id="alert-cancel" role="alertdialog" aria-modal="true" aria-labelledby="ac-h" aria-hidden="true">
+        <div class="grp"><p><b id="ac-h">Cancel AppleCare One for this iPhone?</b>Your other devices stay covered. The iPhone keeps its limited warranty.</p>
+          <button class="red" type="button" data-act="cov-yes">Cancel Coverage</button></div>
+        <div class="grp solo"><button type="button" data-act="cov-no">Keep Coverage</button></div>
+      </div>
+      <span class="tap" id="tap"></span>
+    </div>
+    <p class="vh" id="live" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var APPLE = '<svg class="apple" width="14" height="17" viewBox="0 0 14 17" aria-hidden="true"><path fill="#e30000" d="M11.6 9c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7C3 4.3 1.7 5.1 1 6.4c-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.6 1.1 0 1.8-1 2.5-2.1.8-1.2 1.1-2.3 1.1-2.4 0 0-2.1-.8-2.1-3.4ZM9.5 2.8c.6-.7 1-1.7.9-2.7-.8 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2Z"/></svg>';
+  var ACI = function (sm) { return '<span class="ac' + (sm ? " sm" : "") + '" aria-hidden="true"><svg width="' + (sm ? 16 : 20) + '" height="' + (sm ? 19 : 24) + '" viewBox="0 0 14 17"><path fill="#fff" d="M11.6 9c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7C3 4.3 1.7 5.1 1 6.4c-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.6 1.1 0 1.8-1 2.5-2.1.8-1.2 1.1-2.3 1.1-2.4 0 0-2.1-.8-2.1-3.4ZM9.5 2.8c.6-.7 1-1.7.9-2.7-.8 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2Z"/></svg></span>'; };
+  // the iPhone, seen from the back
+  var PHONE = '<svg width="64" height="80" viewBox="0 0 64 80" aria-hidden="true"><rect x="12" y="2" width="40" height="76" rx="8" fill="#3b4a66"/><rect x="12.6" y="2.6" width="38.8" height="74.8" rx="7.6" fill="none" stroke="#5d6e8f" stroke-width="1.2"/><rect x="14" y="5" width="36" height="20" rx="6" fill="#33405a"/><circle cx="21" cy="11" r="4.4" fill="#1b2232" stroke="#6b7a98"/><circle cx="21" cy="20" r="4.4" fill="#1b2232" stroke="#6b7a98"/><circle cx="30" cy="15.5" r="4.4" fill="#1b2232" stroke="#6b7a98"/><circle cx="43" cy="11" r="1.6" fill="#1b2232"/><path d="M32 44.6c0-1.3 1.1-2 1.1-2-.6-.9-1.6-1-1.9-1-.8-.1-1.6.5-2 .5s-1.1-.5-1.8-.5c-.9 0-1.8.6-2.3 1.4-1 1.7-.3 4.1.7 5.4.5.7 1 1.4 1.6 1.4.7 0 .9-.4 1.7-.4s1 .4 1.7.4c.7 0 1.1-.7 1.6-1.4.5-.8.7-1.5.7-1.5s-1.3-.5-1.3-2.2Zm-1.3-3.9c.4-.5.6-1.1.6-1.7-.5 0-1.2.4-1.6.8-.3.4-.6 1-.6 1.6.6.1 1.2-.3 1.6-.7Z" fill="#5d6e8f"/></svg>';
+  var BACK = '<svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2 2 9l7 7"/></svg>';
+  var INFO = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#1d1d1f" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5" stroke-linecap="round"/><circle cx="10" cy="6" r=".6" fill="#1d1d1f"/></svg>';
+  var TABS = '<nav class="tabbar" aria-label="Tabs">' +
+    '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg>For You</span>' +
+    '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 7h6"/></svg>Products</span>' +
+    '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>Search</span>' +
+    '<span class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Bag</span></nav>';
+
+  var DUE = [["Subtotal", "$1,099.00"], ["Shipping", "FREE"], ["Estimated tax for 94110", "$97.54"]], TOTAL = "$1,196.54";
+  var PLANS = {
+    one: { name: "AppleCare One", line: "Registers with your iPhone automatically. Cancel anytime.", price: "$XX.XX/mo." },
+    plus: { name: "AppleCare+ with Theft and Loss", line: "For this iPhone only. Cancel anytime." }
+  };
+  // the cases: where each starts, then the taps that move it on, with a caption for each step
+  var FLOWS = [
+    { id: "new", name: "AppleCare One, new subscriber", init: { view: "pdp" },
+      steps: [["Coverage step: three ways to go"], ["AppleCare One picked", "pick:one"], ["Bag: AppleCare One is billed separately", "add"],
+              ["Check Out asks to sign in", "checkout"], ["Review: nothing for coverage due today", "signin"], ["Placed: what happens next", "place"]] },
+    { id: "plus", name: "AppleCare+, paid yearly", init: { view: "pdp" },
+      steps: [["Coverage step: three ways to go"], ["AppleCare+ asks how to pay", "pick:plus"], ["Annual coverage picked", "pay:yr"],
+              ["Bag: the yearly price is billed separately", "add"], ["Check Out asks to sign in", "checkout"], ["Review, then the order", "signin"]] },
+    { id: "sub", name: "Already has AppleCare One", init: { view: "pdp", signed: 1, sub: 1 },
+      steps: [["Coverage step, signed in"], ["AppleCare One picked", "pick:one"], ["Bag: existing coverage, no new price", "add"],
+              ["Review", "checkout"], ["Placed: the iPhone joins the plan", "place"]] },
+    { id: "guest", name: "Checking out as a guest", init: { view: "bag", plan: "one" },
+      steps: [["Bag with AppleCare One"], ["Check Out asks to sign in", "checkout"], ["A guest can’t keep AppleCare One", "guest"],
+              ["Review, without coverage", "guest-go"]] },
+    { id: "order", name: "Cancelling coverage from an order", init: { view: "order", plan: "one", signed: 1 },
+      steps: [["Order details: coverage under the iPhone"], ["Cancel your coverage for this device", "cov"], ["Coverage cancelled, the iPhone stays", "cov-yes"]] }
+  ];
+  var ORDER = ["pdp", "bag", "review", "done", "order"];
+
+  var screen = $("screen"), views = $("views"), tap = $("tap"), live = $("live"), flowsEl = $("flows"), stepsEl = $("steps");
+  var f = 0, s = 0, st = {}, timer = 0, shown = "";
+  function fresh() {
+    var i = FLOWS[f].init;
+    return { view: i.view, plan: i.plan || "", pay: "", signed: !!i.signed, sub: !!i.sub, sheet: 0, alert: "", gone: 0 };
+  }
+
+  // what a tap does
+  function act(a) {
+    var k = a.split(":");
+    if (k[0] === "pick") { st.plan = k[1]; st.pay = ""; }
+    else if (k[0] === "pay") st.pay = k[1];
+    else if (a === "add") st.view = "bag";
+    else if (a === "back") st.view = st.view === "review" ? "bag" : "pdp";
+    else if (a === "remove") st.plan = "none";
+    else if (a === "checkout") { if (st.signed) st.view = "review"; else st.sheet = 1; }
+    else if (a === "signin") { st.sheet = 0; st.signed = true; st.view = "review"; }
+    else if (a === "guest") st.alert = "guest";
+    else if (a === "guest-no") st.alert = "";
+    else if (a === "guest-go") { st.alert = ""; st.sheet = 0; st.plan = "none"; st.view = "review"; }
+    else if (a === "place") st.view = "done";
+    else if (a === "cov") st.alert = "cancel";
+    else if (a === "cov-no") st.alert = "";
+    else if (a === "cov-yes") { st.alert = ""; st.gone = 1; }
+  }
+  var ready = function () { return st.plan && st.plan !== "" && (st.plan !== "plus" || st.pay); };
+  var covered = function () { return st.plan === "one" || st.plan === "plus"; };
+
+  function opt(a, label, sub, tag, on) {
+    return '<button class="opt" type="button" role="radio" data-act="' + a + '" aria-checked="' + !!on + '">' + (tag ? "<i>" + tag + "</i>" : "") + "<b>" + label + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</button>";
+  }
+  function billed() {
+    if (!covered()) return "";
+    var p = st.plan === "one"
+      ? { n: "AppleCare One", a: st.sub ? "Existing coverage" : "$XX.XX/mo.",
+          t: st.sub ? "This iPhone is added to the AppleCare One plan you already have." : "You’ll be billed when your iPhone ships or is picked up in a store. Applicable fees and taxes are added at the time of charge." }
+      : { n: "AppleCare+ with Theft and Loss for iPhone 17 Pro", a: st.pay === "yr" ? "$XXX.XX/yr." : "$XX.XX/mo.",
+          t: "Coverage and recurring " + (st.pay === "yr" ? "yearly" : "monthly") + " payments begin when your iPhone ships or is picked up in a store." };
+    return '<section class="billed" id="billed"><h4>Services billed separately</h4><div class="svc">' + ACI() + "<div><b>" + p.n + '</b><span class="amt">' + p.a + "</span><p>" + p.t + "</p></div></div></section>";
+  }
+  function sum() {
+    return '<div class="sum">' + DUE.map(function (r) { return "<div><span>" + r[0] + "</span><span>" + r[1] + "</span></div>"; }).join("") +
+      '<div class="tot"><span>Amount Due Today</span><span>' + TOTAL + "</span></div></div>";
+  }
+  function child() {
+    if (!covered()) return "";
+    var p = PLANS[st.plan], line = st.plan === "plus" ? (st.pay === "yr" ? "Annual" : "Monthly") + " coverage until cancelled." : p.line;
+    return '<div class="child">' + APPLE + "<div><b>" + p.name + '</b><span class="muted">' + line + '</span></div><button class="link" type="button" data-act="remove">Remove</button></div>';
+  }
+
+  var V = {
+    pdp: function () {
+      var plus = st.plan === "plus";
+      return '<div class="nav"><span></span><b>Buy iPhone 17 Pro</b><span></span></div>' +
+        '<div class="scroll foot"><div class="pad"><h3 class="h2">AppleCare coverage. <span>Protect your new iPhone.</span></h3>' +
+        '<div role="radiogroup" aria-label="Coverage">' +
+        opt("pick:one", "AppleCare One", "Cover this iPhone and up to two more devices in one plan. $XX.XX/mo. until cancelled.", "New", st.plan === "one") +
+        opt("pick:plus", "AppleCare+ with Theft and Loss", "Cover this iPhone only. $XX.XX/mo. or $XXX.XX/yr.", "", plus) +
+        opt("pick:none", "No AppleCare coverage", "", "", st.plan === "none") + "</div>" +
+        (plus ? '<div class="pay" id="pay" role="radiogroup" aria-labelledby="pay-h"><h4 id="pay-h">Which AppleCare+ payment option would you like?</h4>' +
+          opt("pay:mo", "Monthly coverage until cancelled", "$XX.XX/mo.", "", st.pay === "mo") +
+          opt("pay:yr", "Annual coverage until cancelled", "$XXX.XX/yr.", "", st.pay === "yr") +
+          "<p>AppleCare+ coverage and recurring payments begin when your iPhone ships or is picked up.</p></div>" : "") +
+        "</div></div>" +
+        '<div class="foot"><button class="cta" type="button" data-act="add"' + (ready() ? "" : " disabled") + ">Add to Bag</button></div>";
+    },
+    bag: function () {
+      return '<div class="scroll big foot tabs"><div class="pad"><h2 class="h1">Bag</h2><p class="sub">Free delivery and free returns.</p>' +
+        (st.plan === "one" && !st.signed ? '<div class="note">' + APPLE + "<span>You added AppleCare One, so you’ll sign in with your Apple Account at checkout.</span></div>" : "") +
+        '<div class="item">' + PHONE + '<div><b>iPhone 17 Pro 256GB Deep Blue</b><span class="muted" style="font-size:14px">Delivers tomorrow — Free</span></div><span class="price">$1,099.00</span></div>' +
+        child() + billed() + sum() + "</div></div>" +
+        '<div class="foot tabs"><button class="cta" type="button" data-act="checkout">Check Out</button></div>' + TABS;
+    },
+    review: function () {
+      return '<div class="nav"><button class="back" type="button" data-act="back">' + BACK + 'Bag</button><b>Checkout</b><span></span></div>' +
+        '<div class="scroll foot"><div class="pad"><h3 class="h2" style="margin-bottom:6px">Ready to place your order?</h3><p class="sub">Let’s make sure everything’s right.</p>' +
+        '<div class="item">' + PHONE + '<div><b>iPhone 17 Pro 256GB Deep Blue</b>' + (covered() ? '<span class="muted" style="font-size:14px">With ' + PLANS[st.plan].name + "</span>" : "") + '</div><span class="price">$1,099.00</span></div>' +
+        '<div class="sec"><h5>Delivery</h5><button class="link" type="button">Edit</button>Delivers Tue, Dec 29 — Free<br><span class="muted">' + (st.signed ? "Johnny Appleseed, 1 Apple Park Way" : "Guest, 1 Apple Park Way") + "</span></div>" +
+        '<div class="sec"><h5>Payment</h5><button class="link" type="button">Edit</button>Apple Pay</div>' +
+        billed() + sum() + "</div></div>" +
+        '<div class="foot"><button class="cta" type="button" data-act="place">Place Order</button></div>';
+    },
+    done: function () {
+      var nx = "";
+      if (st.plan === "one") nx = '<section class="next" id="next">' + ACI() + (st.sub
+        ? "<h4>You have AppleCare One coverage. Here’s what’s next.</h4><p>This iPhone joins your plan when it ships or is picked up. You’ll get an email explaining how to manage coverage across all your devices.</p><button class=\"link\" type=\"button\">Manage your coverage ↗</button>"
+        : "<h4>You’re new to AppleCare One. Here’s what’s next.</h4><p>Monthly coverage starts when your iPhone ships or is picked up and includes up to three devices. You can add more for an additional cost, and cancel anytime. You’ll get an email explaining how to manage coverage across all your devices.</p>") + "</section>";
+      return '<div class="scroll big"><div class="pad"><div class="placed"><h3 class="h2">You’re all set.</h3><p>We’ll send a confirmation and updates to j•••••@icloud.com.</p></div>' +
+        '<div class="item">' + PHONE + '<div><b>Delivers Tue, Dec 29</b><span class="muted" style="font-size:14px">iPhone 17 Pro 256GB Deep Blue</span></div><span></span></div>' + nx + "</div></div>";
+    },
+    order: function () {
+      var cov = st.gone
+        ? '<div class="covered gone" id="cov"><div class="row">' + APPLE + "AppleCare One</div><p>Coverage for this iPhone is cancelled. You won’t be billed for it, and your other devices stay covered.</p></div>"
+        : '<div class="covered" id="cov"><div class="row">' + APPLE + 'AppleCare One</div><button class="link" type="button" data-act="cov">Cancel your coverage for this device</button><p>You’ll be billed when your device ships or is picked up in store. Plan automatically renews until cancelled. Cancel any time.</p></div>';
+      return '<div class="nav"><button class="back" type="button">' + BACK + 'Orders</button><b>Order details</b><span></span></div>' +
+        '<div class="scroll"><div class="pad"><p class="sub" style="margin:0 0 4px">Order W1234567890</p><h3 class="h2" style="margin:0 0 4px">Arrives Tue, Dec 29</h3>' +
+        '<div class="track"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="legend"><span>Placed</span><span>Processing</span><span>Shipped</span><span>Delivered</span></div><hr>' +
+        '<div class="item">' + PHONE + '<div><b>iPhone 17 Pro 256GB Deep Blue</b><span class="muted" style="font-size:14px">Standard delivery</span></div><span class="price">$1,099.00</span></div>' +
+        cov + '<hr><div style="font-size:15px;line-height:1.4"><b style="display:block;font-weight:600">Shipping to</b>Johnny Appleseed<br>1 Apple Park Way, Cupertino, CA</div><hr><button class="link" type="button">Cancel this item ›</button></div></div>';
+    }
+  };
+
+  // draw the state; a new screen slides in from the side it comes from when moved
+  function draw(moved) {
+    var y = views.querySelector(".scroll"), keep = shown === st.view && y ? y.scrollTop : 0;
+    var dir = moved && shown && shown !== st.view ? (ORDER.indexOf(st.view) > ORDER.indexOf(shown) ? "in" : "out") : "";
+    views.innerHTML = '<div class="view ' + dir + '">' + V[st.view]() + "</div>";
+    var y2 = views.querySelector(".scroll"); if (y2 && keep) y2.scrollTop = keep;
+    shown = st.view;
+    screen.classList.toggle("sheeted", !!st.sheet);
+    screen.classList.toggle("alerted", !!st.alert);
+    $("sheet").setAttribute("aria-hidden", !st.sheet); $("sheet").inert = !st.sheet || !!st.alert;
+    ["guest", "cancel"].forEach(function (n) { var a = $("alert-" + n), on = st.alert === n; a.classList.toggle("on", on); a.setAttribute("aria-hidden", !on); a.inert = !on; });
+    views.inert = !!(st.sheet || st.alert);
+  }
+  // step k's state, rebuilt from the start of the case
+  function rebuild(k) {
+    st = fresh(); shown = "";
+    for (var i = 1; i <= k; i++) act(FLOWS[f].steps[i][1]);
+  }
+  function apply(k) { s = k; rebuild(k); draw(false); caption(); }
+  function caption() {
+    var S = FLOWS[f].steps;
+    stepsEl.innerHTML = "";
+    S.forEach(function (x, k) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.value = k; b.textContent = x[0]; li.appendChild(b);
+      if (k === s) { li.className = "on"; b.setAttribute("aria-current", "step"); }
+      stepsEl.appendChild(li);
+    });
+    flowsEl.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", +b.value === f); });
+    live.textContent = FLOWS[f].name + ", step " + (s + 1) + " of " + S.length + ": " + S[s][0];
+  }
+
+  // the finger
+  var target = function (a) { return a ? screen.querySelector('[data-act="' + a + '"]') : null; };
+  function spot(el) {
+    var r = el.getBoundingClientRect(), o = screen.getBoundingClientRect(), z = o.width / screen.offsetWidth;
+    return [(r.left - o.left + r.width / 2) / z, (r.top - o.top + r.height / 2) / z];
+  }
+  function finger(el) {
+    if (!el) { tap.classList.remove("on"); return; }
+    var p = spot(el); tap.style.left = p[0] + "px"; tap.style.top = p[1] + "px"; tap.classList.add("on");
+  }
+  function press() { tap.classList.remove("press"); void tap.offsetWidth; tap.classList.add("press"); }
+  var calm = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  // scroll the view so the next tap and what it shows are in sight
+  function bring(el, smooth) {
+    var y = el && el.closest(".scroll"); if (!y) return 0;
+    var r = el.getBoundingClientRect(), b = y.getBoundingClientRect(), z = screen.getBoundingClientRect().width / screen.offsetWidth;
+    if (r.top >= b.top + 20 && r.bottom <= b.bottom - 20) return 0;
+    y.scrollTo({ top: y.scrollTop + (r.top - b.top) / z - 120, behavior: smooth && !calm() ? "smooth" : "auto" });
+    return smooth ? 650 : 0;
+  }
+  // after a move, show what changed: the services module, the payment choice, the next steps
+  var rv = 0;
+  function reveal() {
+    var el = $("pay") || (st.view === "bag" || st.view === "review" ? $("billed") : null) || $("next");
+    clearTimeout(rv); if (el) rv = setTimeout(function () { bring(el, true); }, 450);
+  }
+
+  // guided mode: once the visitor has taken over (they tapped, or the case page says autoplay is over), the
+  // finger suggests the case's next tap from where they are, pressing it every 1.6 s without clicking. Unlike
+  // the tour it never scrolls for it: a control out of sight gets no hint. It waits for things to settle and
+  // goes the moment they touch anything.
+  var guided = false, playing = false, hinting = false, gWait = 0, gLoop = 0;
+  function settle(ms) { clearTimeout(gWait); if (guided) gWait = setTimeout(suggest, ms); }
+  function unhint() {
+    clearTimeout(gWait); clearTimeout(gLoop);
+    if (hinting) { hinting = false; tap.classList.remove("on", "press"); }
+  }
+  // in sight and on top: not under a sheet or the bottom bar, not scrolled away, not disabled
+  function seen(el) {
+    if (!el || el.disabled || el.closest("[inert]")) return false;
+    var r = el.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!h && el.contains(h);
+  }
+  function suggest() {
+    if (!guided || playing) return;
+    var n = FLOWS[f].steps[s + 1], el = n && target(n[1]);
+    if (!seen(el)) { finger(null); return; }
+    hinting = true; tap.classList.remove("press"); finger(el);
+    if (!calm()) gLoop = setTimeout(function loop() { press(); gLoop = setTimeout(loop, 1600); }, 800);
+  }
+  // stop whatever the tour is playing, scripted scrolling included, at once
+  function stop() {
+    clearTimeout(timer); clearTimeout(rv); playing = false;
+    var y = views.querySelector(".scroll"); if (y) y.scrollTo({ top: y.scrollTop });
+  }
+
+  var PACE = 1.3;
+  function play(k) {
+    clearTimeout(timer);
+    if (k === 0) { apply(0); playing = false; hint(); return; }
+    apply(k - 1);
+    var el = target(FLOWS[f].steps[k][1]);
+    var wait = bring(el, true);
+    timer = setTimeout(function () {
+      finger(el);
+      timer = setTimeout(function () { press(); timer = setTimeout(function () {
+        s = k; act(FLOWS[f].steps[k][1]); draw(true); caption(); finger(null); reveal(); playing = false; hintLater();
+      }, 220); }, PACE * 700);
+    }, wait);
+  }
+  // while the tour plays, rest the finger on the next tap of the case (bringing it into view after a step);
+  // in guided mode the looping hint takes over
+  function hint() {
+    if (guided) { finger(null); settle(600); return; }
+    var n = FLOWS[f].steps[s + 1]; finger(n ? target(n[1]) : null);
+  }
+  function hintLater() {
+    if (guided) { settle(1000); return; }
+    timer = setTimeout(function () { var n = FLOWS[f].steps[s + 1]; if (n) { var el = target(n[1]); if (el) { bring(el, true); timer = setTimeout(function () { finger(el); }, 500); } } }, PACE * 1200);
+  }
+
+  function start(k) { stop(); unhint(); f = k; apply(0); hint(); listeners.forEach(function (fn) { fn(0); }); }
+
+  // the visitor's own taps: anything with an action does it; the step follows if it was the case's next tap.
+  // Any of them ends the tour on the spot, and the hint waits for the visitor to pause.
+  function user() { stop(); unhint(); finger(null); guided = true; settle(1000); if (tour.onuser) tour.onuser(); }
+  screen.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) { if (e.target === $("shade") && st.sheet && !st.alert) { user(); st.sheet = 0; draw(false); } return; }
+    if (b.disabled) return;
+    user();
+    var a = b.getAttribute("data-act"), S = FLOWS[f].steps;
+    act(a); draw(true);
+    if (S[s + 1] && S[s + 1][1] === a) { s++; caption(); reveal(); }
+    else { var at = -1; S.forEach(function (x, k) { var t = st; rebuild(k); if (JSON.stringify(st) === JSON.stringify(t)) at = k; st = t; }); if (at >= 0) { s = at; caption(); } }
+    shown = st.view;
+  });
+  screen.addEventListener("pointerdown", function (e) { if (e.isTrusted) user(); });
+  // a key or a scroll hides the hint; it comes back once things are still
+  addEventListener("keydown", function (e) { if (e.isTrusted && guided) { unhint(); settle(1000); } }, true);
+  addEventListener("scroll", function () { if (guided && !playing) { unhint(); settle(800); } }, true);
+  FLOWS.forEach(function (x, k) { var b = document.createElement("button"); b.type = "button"; b.value = k; b.textContent = x.name; flowsEl.appendChild(b); });
+  flowsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) start(+b.value); });
+  stepsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return; user(); apply(+b.value); hint();
+    var n = stepsEl.querySelectorAll("button")[s]; if (n) n.focus();
+  });
+  $("restart").addEventListener("click", function () { start(f); });
+  addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("button")) return;
+    var n = FLOWS[f].steps.length;
+    if (e.key === "ArrowRight" && s < n - 1) { user(); apply(s + 1); }
+    if (e.key === "ArrowLeft" && s > 0) { user(); apply(s - 1); }
+    if (e.key === "Escape" && (st.alert || st.sheet)) { user(); if (st.alert) st.alert = ""; else st.sheet = 0; draw(false); }
+  });
+
+  // the case page and js/autoplay.js play the steps of the current case one after another
+  var listeners = [];
+  var tour = {
+    get steps() { return FLOWS[f].steps.map(function (x) { return x[0]; }); },
+    dur: function (k) { var n = FLOWS[f].steps.length; return PACE * (k === n - 1 ? 4600 : k === 0 ? 1800 : 3000); },
+    onuser: null,
+    onstep: function (fn) { listeners.push(fn); },
+    jump: function (k) { stop(); unhint(); apply(k); finger(null); listeners.forEach(function (fn) { fn(k); }); settle(600); },
+    step: function (k) { stop(); unhint(); playing = true; play(k); listeners.forEach(function (fn) { fn(k); }); },
+    // the case page calls guide(true) once its autoplay has stopped for good, guide(false) if it plays again
+    guide: function (on) { guided = !!on; unhint(); if (guided) settle(600); }
+  };
+  window.__tour = tour;
+  addEventListener("message", function (e) {
+    if (e.source !== parent || !e.data || !e.data.opt) return;
+    var k = FLOWS.findIndex(function (x) { return x.id === e.data.opt; });
+    if (k >= 0 && k !== f) start(k);
+  });
+  var q = /[?&]case=(\w+)/.exec(location.search), q0 = q ? FLOWS.findIndex(function (x) { return x.id === q[1]; }) : 0;
+
+  // small windows: scale the phone down to fit the width
+  var phone = $("phone");
+  function fit() {
+    var z = Math.min(1, (innerWidth - 32) / 403);
+    phone.style.transform = z < 1 ? "scale(" + z + ")" : "";
+    phone.style.transformOrigin = "top center";
+    phone.style.marginBottom = z < 1 ? Math.round(-840 * (1 - z)) + "px" : "";
+  }
+  if (!document.documentElement.classList.contains("embed")) { fit(); addEventListener("resize", fit); }
+  f = Math.max(0, q0); apply(0); hint();
+})();
+</script>
+<!-- bridge:start (lets the case page play this prototype when frames cannot reach each other, as on file://) -->
+<script>(function(){if(parent===window)return;function say(m){try{parent.postMessage(m,"*")}catch(e){}}
+addEventListener("message",function(e){if(e.source!==parent)return;var d=e.data||{},T=window.__tour;
+if(d.pv==="hello"){var p=document.querySelector("#phone, #device, .dev");
+if(p&&p.offsetHeight)say({pv:"phone",w:p.offsetWidth,h:p.offsetHeight,y:Math.max(0,p.getBoundingClientRect().top+scrollY)});
+if(T){T.onstep(function(k){say({pv:"step",k:k})});T.onuser=function(){say({pv:"user"})};say({pv:"tour",steps:[].slice.call(T.steps)})}}
+else if(d.pv==="go"&&T&&(d.fn==="step"||d.fn==="jump"||d.fn==="guide"&&T.guide))T[d.fn](d.k)})})();</script>
+<!-- bridge:end -->
+<script src="js/autoplay.js"></script>
+</body>
+</html>
