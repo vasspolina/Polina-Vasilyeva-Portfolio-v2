@@ -82,7 +82,7 @@ def html(r, ver):
     way = chapter("Wayfinding") + band(head("<em>These are the 3 types of wayfinding in the store.</em>") + '<div class="vs-tiers">'
         + tier(1, "Single word treatment for macro categories of Home and Business.", '<span>Home</span><span>Business</span>', "is-1")
         + tier(2, "Brand differentiating phrases for priority product categories.", '<b>Gaming. On the network<br>built for gamers.</b><b>Get the best internet<br>for your business.</b>', "is-2")
-        + tier(3, "Product-focused images with a hint of humanity for intuitive categories.", img("phone", "Hands holding a phone", "30vw") + img("tablet-hand", "Hand carrying a tablet in a black case", "30vw"), "is-3") + '</div>')
+        + tier(3, "Product-focused images with a hint of humanity for intuitive categories.", img("phone", "Hands holding a phone", "30vw"), "is-3") + '</div>')
 
     # ---- entertainment bay: three attract loops as frames, the tablet live, the bay itself
     def f(t="", c="is-k", pic="", big=""):
@@ -133,11 +133,9 @@ def html(r, ver):
     aisle = chapter("Aisle Fixtures") + band(shot("aisle", "Two aisle fixtures with framed headers", "=Introduction of frame on header and paper white “stage” behind products.")) + band(heads, "is-gray")
 
     future = chapter("Future<br>State", "1.2", "is-k") + band(
-        duo(shot("floor-gray", "Store floor with screens and a gray back wall", "Current gray back wall.")
-        , shot("floor", "Store floor with screens and a white back wall", "Digital integration: Back Wall, Live Try, Collab, Bundles.", "Continue to optimize omnichannel backend system.", "Integrate Tier 3 wayfinding throughout (cases, audio, bundles, smart home, gaming)."))
-        + shot("homewall", "The Home wall with a screen and product imagery", "Leverage screen for VHI", "Structural update to add product imagery")
+        shot("homewall", "The Home wall with a screen and product imagery", "Leverage screen for VHI", "Structural update to add product imagery")
         + shot("livetry-digital", "The Live Try wall with screens in place of print", "Digital replaces print on Live Try.", "Plans on 40 inch. (2)", "Offers on 15 inch. (2)")
-        + duo(shot("approach", "Live Try wall and aisle fixtures from the entry"), shot("wide", "The floor towards the Business wall")) + shot("collab", "The collaboration table with a welcome screen")
+        + duo(shot("approach", "Live Try wall and aisle fixtures from the entry", "Digital integration: Back Wall, Live Try, Collab, Bundles.", "Continue to optimize omnichannel backend system."), shot("wide", "The floor towards the Business wall", "=Integrate Tier 3 wayfinding throughout (cases, audio, bundles, smart home, gaming).")) + shot("collab", "The collaboration table with a welcome screen")
         + shot("lockers", "Express Pickup Lockers in the Business wall", "Three types of wayfinding living together.", "Flush forward and set back signage creates a rhythmic experience."))
 
     T = [("A", "Vertical screen", "Apple", ["iPad Pro W/ Magic Keyboard & Pen", "iPad Air", "iPad Mini"]), ("B", "Vertical screen", "One Unlimited", ["13 Pro Max", "13 Pro", "13 Plus", "", "Watch Series 7 45mm", "Watch Series 7 41mm"]),

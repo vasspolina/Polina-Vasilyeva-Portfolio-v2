@@ -1,9 +1,9 @@
-"""Verizon Ultra campaign guidelines: a live section on the Verizon page, before the store photographs.
+"""Verizon Ultra campaign guidelines: the first section on the Verizon page. Loads css/verizon-guide.css for every section after it.
 
 No guideline document exists for the campaign, so everything here is measured off the final artwork
 (assets/verizon/i017, i006, i018, drop04) and every word comes from it or from the project text.
 The word is Verizon NHG Bold as set; the four marks are vector with their own gradients.
-Uses the bands, grids and type of css/verizon-guide.css, loaded by the Design guidelines section.
+Uses the bands, grids and type of css/verizon-guide.css, which it loads.
 
     import verizon_ultra; verizon_ultra.html("../", VER)
 """
@@ -99,12 +99,21 @@ def html(r, ver, shots=""):
         + "".join(f'<path d="M{x} 711H{x+861-46}" stroke="#fff" stroke-width="4"/>' + text(x, 787, 66, a) + text(x, 851, 66, b) for x, a, b in cols))
     strip1 = art(3600, 285, "Unlimited is going Ultra!!!!", text(27, 98, 99.4, "Unlimited is going Ultra") + ultra(1055, 98, 98))
     strip2 = art(3600, 285, "5G Ultra Wideband, Now in more and more places.", f"<defs>{grad(1, 63, 1083)}</defs>" + text(60, 174, 117.5, "5G Ultra Wideband,", "url(#vu-w1)") + text(1110, 174, 98.6, "Now in more and more places."))
-    apps = band("", head("Applications") + f'<div class="vu-apps">{benefits}{strip1}{strip2}</div>')
+    # the 5G Ultra Wideband wall: drop05 carries the headline and the legal line for the six reasons on i009, so they stand together again
+    ICONS = ['<path d="M178 141H310V360H178ZM178 177H310M178 324H310M209 248L231 271 278 226"/><path class="f" d="M229 324h29v22h-29z"/>', '<circle cx="243" cy="205" r="39"/><path d="M155 340V305Q195 273 239 273T326 305V340ZM317 165Q352 205 317 246M352 132Q412 205 352 280"/>', '<path d="M232 218V279H190A50 50 0 1 1 217 187A50 50 0 1 1 313 207H322A35.500 35.500 0 0 1 322 278H279V362M196 252L232 216 268 252M243 328L279 364 315 328"/>', '<path d="M182 368L247 230 311 368M230 280L303 347M264 280L191 347M190 167Q247 120 303 167M211 188Q247 158 283 188M230 207Q247 194 263 207"/>', '<path d="M232 188Q216 172 198 172C152 172 130 235 130 275C130 310 145 329 163 329C187 329 195 283 215 283H285C305 283 313 329 337 329C355 329 368 310 368 275C368 235 346 172 298 172Q283 172 268 188Q262 191 250 191T232 188ZM193 214V262M170 238H217"/><g class="f"><circle cx="304" cy="222" r="8"/><circle cx="288" cy="238" r="8"/><circle cx="320" cy="238" r="8"/><circle cx="304" cy="254" r="8"/></g>', '<path d="M152 362V225L248 142 345 225V362ZM180 260Q248 207 316 260M200 281Q248 242 296 281M220 303Q248 281 276 303"/><path class="f" d="M237 320Q248 311 259 320L248 329Z"/>']
+    why = [("Safer than|public Wi-Fi", "Say goodbye to slow speeds and unsecured networks."), ("Video and|audio in HD", "Stream or chat without Wi-Fi, and with fewer frozen faces."), ("Up to 10x|faster", "Get a movie in minutes or a song in seconds."),
+           ("Built for|crowds", "Stream or post without the slowdown when connected."), ("Console|quality gaming", "Console quality gaming on the go with ultra-low lag."), ("Not just for|phones", "Ultra-fast, ultra-simple internet for your home and office.")]
+    six = "".join(f'<li><h4>{a.replace("|", "<br>")}</h4><i><svg viewBox="0 0 494 494" aria-hidden="true">{ICONS[i]}</svg></i><p>{b}</p></li>' for i, (a, b) in enumerate(why))
+    wide = (f'<div class="vu-uw"><div class="vu-say"><p><span class="vu-grad">5G Ultra</span><br><span class="vu-grad">Wideband.</span></p><p>So you can<br>do more.</p></div><ul>{six}</ul>'
+            '<p class="vu-fine">Public Wi-Fi speeds from March 2021, based on Opensignal independent analysis of measurements recorded during the period December 19, 2020 – March 19, 2021. © Opensignal Limited. HD availability may depend on the specific Verizon data plan in which a customer is enrolled. '
+            'Comparison is to median Verizon 4G LTE speeds. Lag dependent upon 5G spectrum. © 2022 Verizon.</p></div>')
+    apps = band("", head("Applications") + f'<div class="vu-apps">{benefits}{strip1}{strip2}{wide}</div>')
 
     note = "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible and follows the brand guidelines."
     art_ = band("is-next", head("Art direction").replace("</div>", f'<div class="vg-intro"><p>{note}</p></div></div>') + f'<div class="vu-shots">{shots}</div>')
 
     return f"""<section class="sec vg vu" aria-label="Verizon Ultra campaign guidelines">
+<link rel="stylesheet" href="{r}css/verizon-guide.css?v={ver}">
 <link rel="stylesheet" href="{r}css/verizon-ultra.css?v={ver}">
 <h2 class="sec-h">Verizon Ultra campaign guidelines</h2>
 {sprite}<div class="vg-site">

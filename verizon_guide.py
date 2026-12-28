@@ -53,7 +53,7 @@ def html(r, ver):
         c = (f'<figcaption>{f"<b>{esc(cap)}</b>" if sub else esc(cap)}{f"<span>{esc(sub)}</span>" if sub else ""}</figcaption>') if cap else ""
         return f'<figure class="vg-card {cls}"><div class="vg-ph">{img(k, alt)}</div>{c}</figure>'
     def art(svg): return f'<figure class="vg-card"><div class="vg-ph">{svg}</div></figure>'
-    packs_family, packs_group, packs_phone = verizon_packs.make(g, SZ)
+    packs_family, _, packs_phone = verizon_packs.make(g, SZ)
     def figs(n, *f): return f'<div class="vg-grid is-{n}">' + "".join(f) + '</div>'
     def ul(items): return '<ul class="vg-ul">' + "".join(f"<li>{esc(x)}</li>" for x in items) + "</ul>"
 
@@ -134,8 +134,7 @@ def html(r, ver):
 </div>""")
 
     apps = band("", head("Applications", "Quiet confidence")
-        + figs(3, fig("hardware", "Checkmark debossed on a router", "On hardware"), fig("card", "Black Verizon Visa cards with a small red checkmark", "Verizon Visa Card"),
-               f'<figure class="vg-card"><div class="vg-ph">{packs_group()}</div><figcaption>Accessories packaging</figcaption></figure>'))
+        + figs(2, fig("hardware", "Checkmark debossed on a router", "On hardware"), fig("card", "Black Verizon Visa cards with a small red checkmark", "Verizon Visa Card")))
 
     impact = band("is-gray", head("Using the checkmark at large sizes", "Iconic impact")
         + f"""<div class="vg-split"><div class="vg-defs">
@@ -285,7 +284,6 @@ def html(r, ver):
         + figs(3, *[fig(f"app{i}", a) for i, a in enumerate(["Ultra Wideband speed", "Ultra-low latency", "5G edge keynote", "Augmented Reality", "Immersive, on a phone", "Doubletake"], 1)]))
 
     return f"""<section class="sec vg" aria-label="Verizon design guidelines">
-<link rel="stylesheet" href="{r}css/verizon-guide.css?v={ver}">
 <h2 class="sec-h">Design guidelines</h2>
 <div class="vg-site">
 {hero}

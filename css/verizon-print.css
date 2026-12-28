@@ -1,0 +1,61 @@
+/* Verizon retail prints and digital, live. Builds on css/verizon-guide.css. White sheets lie on gray. */
+.vp .vp-ground{background:#e4e5e6}
+.vp-sheet,.vp-chat,.vp-foot,.vp-dash,.vp-logo{display:block;width:100%;height:auto}
+.vp-sheet{background:#fff;color:#000;fill:currentColor}
+.vp-sheet.is-black{background:#000;color:#fff}
+.vp svg text{font-family:"VZ NHG","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400}
+.vp svg .b{font-weight:700}
+.vp-fig figcaption{margin-top:12px;font-size:16px;line-height:1.25}
+.vp-fig img{display:block;width:100%;height:auto}
+
+.vp-red{display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(480px,88vh,900px);padding:clamp(20px,2.6vw,40px) var(--vp) clamp(24px,3vw,44px);background:#e00;color:#fff}
+.vp .vp-red p{font-weight:700;font-size:clamp(76px,min(16vw,19vh),220px);line-height:.79;letter-spacing:-.035em;margin:.06em 0 .4em -.05em}
+.vp-red .vp-logo{width:clamp(130px,17vw,240px)}
+
+.vp-two{display:grid;grid-template-columns:minmax(0,.7727fr) minmax(0,.7857fr);gap:clamp(20px,3vw,48px);align-items:start}
+.vp-slide{overflow-x:auto;scrollbar-width:none;outline-offset:3px}
+.vp-slide::-webkit-scrollbar{display:none}
+.vp-strips{display:grid;gap:clamp(32px,4vw,56px);margin-right:calc(var(--vp)*-1)}
+.vp-strips .vp-sheet{width:max(240%,2500px)}
+.vp-strips .vp-sheet+.vp-sheet{margin-top:8px}
+.vp-lockers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vp-lockers img{aspect-ratio:3/4;object-fit:cover}
+
+.vp-talk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.vp-talk figure{display:flex;flex-direction:column;align-items:center;padding:clamp(40px,5vw,80px) var(--vp) 24px}
+.vp-talk figcaption{align-self:flex-start;margin-top:auto;padding-top:32px;font-size:16px}
+.vp-talk .is-k{background:#000;color:#fff}
+.vp-talk .is-g{background:#e4e5e6;padding-top:0}
+.vp-chat{max-width:330px}
+.vp-foot{max-width:420px}
+.vp-voice{overflow:visible;fill:none;stroke:currentColor;stroke-width:12.5}
+.vp-states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,48px) 16px;width:100%;max-width:620px;margin-top:clamp(36px,4vw,64px)!important;text-align:center;font-size:18px}
+.vp-states svg{display:block;width:62%;max-width:120px;margin:0 auto 10px}
+@media(prefers-reduced-motion:no-preference){
+  .vp-states .is-waiting{animation:vp-breathe 2.4s ease-in-out infinite alternate}
+  .vp-states .is-listening path{stroke-dasharray:1 2;animation:vp-hear .7s ease-in-out calc(var(--i)*-.19s) infinite alternate}
+  .vp-states .is-thinking path{stroke-dasharray:1 2;animation:vp-think 2.4s linear calc(var(--i)*.2s) infinite}
+}
+@keyframes vp-breathe{to{transform:scale(1.08)}}
+@keyframes vp-hear{to{stroke-dashoffset:.24}}
+@keyframes vp-think{0%,100%{stroke-dashoffset:0}12%{stroke-dashoffset:.85}26%{stroke-dashoffset:0}}
+
+.vp-gray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vp-gray>div{display:flex;flex-direction:column}
+.vp-gray>div>p{box-sizing:border-box;min-height:clamp(96px,10vw,150px);padding:18px 20px;margin-bottom:10px;font-size:18px;line-height:1.2}
+.vp-gray>div>p b{display:block}
+.is-cool>p,.is-cool>div{background:#f6f6f6}
+.is-char>p{background:#1b1d1f;color:#fff}
+.is-cool>div{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.4vw,20px);padding:clamp(16px,3vw,44px) clamp(12px,1.6vw,24px)}
+.is-cool>div>div{display:flex;flex-direction:column;align-items:flex-start;background:#fff;border-radius:4px;padding:clamp(16px,1.8vw,28px)}
+.vp .is-cool h5{margin:0;font-weight:700;font-size:16px}
+.vp .is-cool div div p{margin:clamp(16px,1.8vw,28px) 0 24px;color:#6f7171;font-size:clamp(16px,1.35vw,20px);line-height:1.25}
+.is-cool span{margin-top:auto;border:1px solid #000;border-radius:99px;padding:6px 16px;font-weight:700;font-size:12px}
+
+@media(max-width:760px){
+  .vp-two,.vp-talk,.vp-gray,.vp-lockers{grid-template-columns:minmax(0,1fr)}
+  .vp-lockers{gap:28px}
+  .vp-red{min-height:480px}
+  .vp-strips .vp-sheet{width:2300px}
+  .is-cool>div{grid-template-columns:minmax(0,1fr)}
+}

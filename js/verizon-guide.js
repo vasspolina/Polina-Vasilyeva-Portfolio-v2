@@ -1,6 +1,6 @@
 /* Verizon design guidelines: one-time reveals, the dot-matrix checkmark, the network graphic, placement. */
 (() => {
-  const site = document.querySelector(".vg-site");
+  const site = document.querySelector(".vg-dots")?.closest(".vg-site"); // the design guidelines, not the other Verizon sections
   if (!site) return;
   const $$ = (s, r = site) => [...r.querySelectorAll(s)];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

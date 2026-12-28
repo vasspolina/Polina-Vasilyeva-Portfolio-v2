@@ -1,8 +1,7 @@
 """Verizon Retail Design System, digitised: the six-theme overview board (drop40) as a live section.
 
 Words are the board's own. The tiles are vector, drawn in the board's proportions (540 x 231 each);
-the three photographs come from larger renders of the same pictures: the store wall (drop43), the
-product strip (drop63, straightened) and the hand with a tablet (p13). Gray micro-copy that cannot
+the two photographs come from larger renders of the same pictures: the product strip (drop63, straightened) and the hand with a tablet (p13). Gray micro-copy that cannot
 be read on the board is left out. Uses the bands and type of css/verizon-guide.css.
 
     import verizon_retail; verizon_retail.html("../", VER)
@@ -77,7 +76,8 @@ def html(r, ver):
     color = theme("Color",
         item("Primary:|Black, White, Red", tile("Black, white and red", dot(97, "#000") + dot(270, "#fff") + dot(443, "#f00"))),
         item("Secondary:|Light gray", tile("Light gray", '<circle cx="270" cy="115" r="63" fill="none" stroke="#fff" stroke-width="8"/>')),
-        item("Use white as|a consistent base.", pic("wall", 1800, 814, "The Home wall in the store, white panels with red product posters")),
+        item("Use white as|a consistent base.", tile("White wall panels with a red poster", rect(0, 0, 540, 231, "#efefef") + "".join(rect(x, 28, 88, 132) for x in (42, 134, 226, 318, 410)) + rect(42, 164, 456, 38) + "".join(f'<path d="M{x} 164V202" stroke="#e4e4e4" stroke-width="1.500"/>' for x in (156, 270, 384)) + rect(0, 206, 540, 25, "#d3d3d3")
+            + '<text transform="translate(97 150) rotate(-90)" font-size="33">Home</text>' + rect(146, 60, 64, 88, "#e00") + "".join(rect(326, y, 72, 3, "#c9c9c9") for y in (68, 98, 128)) + rect(420, 62, 68, 40, "#000"))),
         item("Use red to add emphasis,|selectively.", tile("Counter sign: Build your bundle. Choose 3 or more of your favorites and get up to 30% off.",
             '<g transform="translate(-29 -32) scale(1.12)">' + rect(212, 47, 105, 134, "#000", 'rx="3"') + rect(216.5, 51.5, 96, 127) + rect(203, 178, 123, 8, "#000")
             + text(220, 72, 22.5, "Build|your|bundle.", "#e2231a") + text(220, 138, 8.6, "Choose 3 or more|of your favorites|and get up to 30% off.", "#222", .98, 'style="font-weight:400"') + '</g>')),

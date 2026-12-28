@@ -23,6 +23,7 @@ import clinique_guide  # the clinique iD brand guidelines on the Clinique page
 import chobani_library  # the design library, straight on the Chobani page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
+import verizon_print  # the retail prints and digital pieces, live, on the same page
 import verizon_retail  # the retail design system board on the same page
 import verizon_store  # the retail presentations, live, on the same page
 import verizon_ultra  # the Ultra campaign guidelines on the same page
@@ -341,13 +342,13 @@ def R(a, b): return list(range(a, b + 1))
 # Verizon's retail presentations (figs 40 to 55 and 69 to 94) are rebuilt live in verizon_store.py.
 VZ_RETAIL_DECK = R(40, 55) + R(69, 94)
 SECTIONS = {
-    "verizon": [("Digital", [2, 7, 34]), ("Retail banners and pricing", R(3, 6) + [95] + R(8, 12) + [60, 65, 67, 13, 14]),
-                ("The checkmark", [0]),
-                # the guideline slides (figs 15 to 38) are rebuilt live in verizon_guide.py
+    "verizon": [("Verizon Ultra campaign guidelines", "uguide"),  # figs 56 to 59, the campaign in store, are its art direction; the Ultra walls (11, 10, 9, 5) are live in it
+                # the prints and digital slides (figs 2 to 14, 60, 65, 67, 95) are rebuilt live in verizon_print.py
+                ("Retail banners and pricing", "vprint"), ("Digital", "vdigital"),
+                # the guideline slides (figs 15 to 38, and the logo, fig 0) are rebuilt live in verizon_guide.py
                 ("Design guidelines", "vguide"),
                 # the six-theme board (fig 39) is rebuilt live in verizon_retail.py
-                ("Retail Design System", "rguide"), ("Retail SEM, strategy and future state", "vstore"),
-                ("Verizon Ultra campaign guidelines", "uguide")],  # figs 56 to 59, the campaign in store, are its art direction
+                ("Retail Design System", "rguide"), ("Retail SEM, strategy and future state", "vstore")],
     # the slides (figs 0 to 20) are redrawn live in haworth_pieces.py and the website prototype sits inside the guidelines
     "haworth": [("Brand guidelines", "brief")],
     "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", "wshop"),
@@ -397,7 +398,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), 1.081), 6: ((6, 7), .88), 8:
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"verizon": set(VZ_RETAIL_DECK) | {1, 39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
+DROP = {"verizon": set(VZ_RETAIL_DECK) | set(R(0, 14)) | {34, 60, 65, 67, 95} | {39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
         "alexander-wang": {5, 6} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
@@ -826,7 +827,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "fguide", "iguide", "mguide", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -845,6 +846,10 @@ for i, p in enumerate(P):
             out.append(haworth_brief.html(r, VER, site_html(p["slug"], p["name"], r).replace('class="sec site site-tall"', 'class="site site-tall site-bare"'))); continue
         if idx == "vguide":
             out.append(verizon_guide.html(r, VER)); continue
+        if idx == "vprint":
+            out.append(verizon_print.html(r, VER)); continue
+        if idx == "vdigital":
+            out.append(verizon_print.digital(r, VER)); continue
         if idx == "rguide":
             out.append(verizon_retail.html(r, VER)); continue
         if idx == "vstore":
