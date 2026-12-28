@@ -29,6 +29,7 @@ import verizon_store  # the retail presentations, live, on the same page
 import verizon_ultra  # the Ultra campaign guidelines on the same page
 import applecare_phones  # the three prototypes on the AppleCare One page, each on its own phone
 import haworth_brief  # the short native guidelines section on the Haworth page
+import spiritual_page  # the Spiritual Labour page, whole
 import dada_page  # the Dada specimen, posters, wallpapers and neon
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
@@ -767,73 +768,10 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
   </div>
 </section>"""
 
-# ---------- typefaces: specimen, tester, waterfall, glyphs ----------
+# ---------- typefaces ----------
 # Dada is built by dada_font.py (its neutral letters are Archivo, under the SIL Open Font License) and has a page of its own,
-# dada_page.py. Spiritual Labour is Polina's own drawing and downloads as OTF + WOFF2.
-import zipfile
-TYPEFACES = {
-    "dada": {},
-    "spiritual-labour": {"family": "Spiritual Labour", "file": "SpiritualLabour-Regular", "download": True,
-             "hero": "SPIRITUAL LABOUR", "lines": ["SPIRITUAL LABOUR", "BOWLS SWELL AND CLOSE", "TERMINALS TURN BACK", "CAPITALS AND FIGURES 0123456789"],
-             "glyphs": None, "note": ""},
-}
-WATERFALL = [200, 140, 96, 64, 40, 24]
-
-def type_assets(slug, t):
-    fdir = os.path.join(OUT, "fonts")
-    w2 = os.path.join(fdir, t["file"] + ".woff2")
-    if not os.path.exists(w2): shutil.copy2(os.path.join(SRC, "fonts", t["file"] + ".woff2"), w2)
-    src = next(os.path.join(SRC, "fonts", t["file"] + e) for e in (".otf", ".ttf") if os.path.exists(os.path.join(SRC, "fonts", t["file"] + e)))
-    tt = TTFont(src); cmap = tt.getBestCmap()
-    glyphs = t["glyphs"] or "".join(chr(c) for c in sorted(cmap) if 32 < c < 0x2100 and not chr(c).islower())
-    z = None
-    if t["download"]:
-        os.makedirs(os.path.join(fdir, "download"), exist_ok=True)
-        z = f"fonts/download/{t['file']}.zip"
-        with zipfile.ZipFile(os.path.join(OUT, z), "w", zipfile.ZIP_DEFLATED) as zf:
-            zf.write(src, os.path.basename(src)); zf.write(w2, os.path.basename(w2))
-            zf.writestr("README.txt", f"{t['family']}, a display typeface by {D.NAME}.\nCapitals and figures, one weight.\n"
-                        f"Free for personal and commercial use. Credit is appreciated.\n")
-    return len(cmap), glyphs, z
-
-def type_html(p, r):
-    if p["slug"] == "dada": return dada_page.html(r, VER, p)
-    t = TYPEFACES[p["slug"]]
-    n, glyphs, z = type_assets(p["slug"], t)
-    fam = f"'{t['family']}'"
-    dl = (f'<a class="pill-btn type-dl" href="{r}{z}" download>Download {esc(t["family"])}, OTF and WOFF2</a>' if z
-          else f'<p class="type-note">{esc(t["note"])}</p>')
-    rows = "".join(f'<div class="wf-row"><span class="wf-size">{s}px</span>'
-                   f'<p class="wf-line" style="font-size:{s}px" contenteditable spellcheck="false">{esc(t["lines"][k % len(t["lines"])])}</p></div>'
-                   for k, s in enumerate(WATERFALL))
-    cells = "".join(f'<button type="button" class="glyph">{esc(g)}</button>' for g in glyphs)
-    return f"""<style>@font-face {{ font-family: {fam}; src: url("{r}fonts/{t['file']}.woff2") format("woff2"); font-display: block; }}</style>
-<section class="sec type" style="--face: {fam}">
-  <h2 class="sec-h">The typeface</h2>
-  <div class="type-hero" contenteditable spellcheck="false">{esc(t['hero'])}</div>
-  <div class="type-meta">
-    <dl class="type-facts">
-      <div><dt>Family</dt><dd>{esc(t['family'])}</dd></div>
-      <div><dt>Styles</dt><dd>Regular</dd></div>
-      <div><dt>Glyphs</dt><dd>{n}</dd></div>
-      <div><dt>Formats</dt><dd>OTF, WOFF2</dd></div>
-      <div><dt>Year</dt><dd>{esc(p['year'])}</dd></div>
-      <div><dt>Design</dt><dd>{esc(D.NAME)}</dd></div>
-    </dl>
-    <div class="type-act">{dl}</div>
-  </div>
-  <div class="tester">
-    <div class="tester-bar">
-      <span class="muted">Type to try it</span>
-    </div>
-    <p class="tester-text" contenteditable spellcheck="false">{esc(t['lines'][0])}</p>
-  </div>
-  <div class="waterfall">{rows}</div>
-  <div class="glyphs-wrap">
-    <div class="glyph-big" aria-live="polite">{esc(glyphs[0])}</div>
-    <div class="glyphs">{cells}</div>
-  </div>
-</section>"""
+# dada_page.py. Spiritual Labour is Polina's own drawing: spiritual_font.py builds the files, spiritual_page.py the page.
+TYPEFACES = ("dada", "spiritual-labour")
 
 for i, p in enumerate(P):
     r = "../"
@@ -929,6 +867,8 @@ for i, p in enumerate(P):
         hero = logo_hero_html(p["slug"], r).replace("</section>", f'<h1 class="vh">{esc(p["name"])}, {esc(meta_parts[-1])}</h1></section>')
     else:
         hero = f'<section class="case-hero">\n  {h1}\n</section>'
+    if p["slug"] == "spiritual-labour":
+        write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + spiritual_page.html(r, VER, p, prv, nxt) + footer(r)); continue
     write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + f"""<main id="main" class="page project">
 {hero}
 <dl class="case-meta">
@@ -938,7 +878,7 @@ for i, p in enumerate(P):
   <div class="case-services"><dt>Services</dt><dd><ul>{services}</ul></dd></div>
 </dl>
 
-{type_html(p, r) if p["slug"] in TYPEFACES else ""}
+{dada_page.html(r, VER, p) if p["slug"] == "dada" else ""}
 {chr(10).join(o for o in body if o)}
 
 <nav class="case-pn" aria-label="More projects">
