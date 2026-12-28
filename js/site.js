@@ -224,7 +224,7 @@
     const base = h.dataset.poster, load = f => new Promise((ok, no) => { const s = document.createElement("script"); s.src = base + f; s.onload = ok; s.onerror = no; document.head.append(s); });
     const pio = new IntersectionObserver(es => {
       if (!es.some(e => e.isIntersecting)) return; pio.disconnect();
-      load("poster-data.js").then(() => load("poster.js?v=3")).then(() => { window.LPPoster.mount(h, base, true); h.classList.add("is-live"); }).catch(() => {});
+      load("poster-data.js").then(() => load("poster.js?v=4")).then(() => { window.LPPoster.mount(h, base, true); h.classList.add("is-live"); }).catch(() => {});
     }, { rootMargin: "300px" });
     pio.observe(h);
   });

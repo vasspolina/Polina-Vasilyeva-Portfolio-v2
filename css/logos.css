@@ -12,7 +12,9 @@
 .is-van { font: 200 13cqw/.95 "LG Editorial", serif; letter-spacing: -.02em; display: grid; } .is-van i { font: 300 6.4cqw/1 "LG Telegraf", sans-serif; justify-self: end; }
 .is-dada { font: 400 34cqw/1 "LG Dada", sans-serif; } .is-spirit { font: 400 17cqw/.95 "LG Spirit", sans-serif; text-align: center; } .is-spirit span { display: block; }
 .lg-loom { display: block; width: 100%; height: 94%; border: 0; pointer-events: none; }
-.lg-poster { position: relative; display: block; width: 100%; height: 100%; } .lg-poster svg { position: absolute; inset: 0; margin: auto; height: 100%; width: auto; max-width: 100%; aspect-ratio: 1839 / 2600; background: #fff; } .lg-poster.is-live img { visibility: hidden; }
+.lg-poster { position: relative; display: block; width: 100%; height: 100%; } .lg-poster svg { position: absolute; inset: 0; margin: auto; height: 100%; width: auto; max-width: 100%; aspect-ratio: 1839 / 2600; background: #fff; overflow: visible; }
+/* a poster cover stands on gray, with room around the sheet; a moving one uses the whole tile */
+.card-media:has(.is-poster) { background: #e2e2e2; padding: 4%; } .lg-poster.is-live img { visibility: hidden; }
 .lg-clinique path, .lg-clinique use { fill: currentColor; }
 .lg-form { fill: #fff; stroke: #000; stroke-width: 4; transition: fill .6s; } .lg-line { fill: #ff0; stroke: #000; stroke-width: 4; } .lg-edge { fill: none; stroke: #000; stroke-width: 4; }
 @media (prefers-reduced-motion: no-preference) {
