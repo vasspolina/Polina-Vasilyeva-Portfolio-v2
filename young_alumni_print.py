@@ -2,16 +2,19 @@
 
     python3 young_alumni_print.py              # writes assets/pratt/ya-*.svg
     python3 young_alumni_print.py --type FONT  # first reads the letters it needs from Apercu Regular Pro into young_alumni_type.json
+    python3 young_alumni_print.py --set        # places the turned letters again, into young_alumni_set.json
 
 The name in turned letters is always the T-shirt's own arrangement, mix(). One margin M on every piece, the same as around the logo; capitals hang
-from it at the top and the last baselines stand on it at the bottom. One small size, SM.
+from it at the top and the last baselines stand on it at the bottom. One small size, SM. Turned figures cross by a whole stroke or stand clear; place().
 Dates and places are from Pratt's event pages and the 2017 Young Alumni email. Pin sizes are the usual 3 and 1 1/4 inch; thickness is estimated.
 """
 import json, math, os, random, re, sys
 from young_alumni_axo import COL, OUT, ABC, A, letter, shirt_l, L_, hull
 from axo import path as line_path, INK, HAIR, FINE
-HERE = os.path.dirname(os.path.abspath(__file__)); TYPE = os.path.join(HERE, "young_alumni_type.json")
+HERE = os.path.dirname(os.path.abspath(__file__)); TYPE, SET = (os.path.join(HERE, f"young_alumni_{n}.json") for n in ("type", "set"))
 T = json.load(open(TYPE)) if os.path.exists(TYPE) else {"g": {}, "k": {}}
+P = json.load(open(SET)) if os.path.exists(SET) else {}
+ABC = {**ABC, **T.get("n", {})}   # figures from the font itself
 USED = set(); M = 28; SM = 15; LEAD = 20   # the margin, the small size and its line, in hundredths of an inch
 LOGO = json.load(open(os.path.join(HERE, "identity_shapes.json")))["pratt"]["logo"]
 f_ = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")
@@ -87,6 +90,54 @@ def rings(d, n=8):
                 p = [cur[-1]]+list(zip(v[i:i+6:2], v[i+1:i+6:2])); cur += [tuple((1-t)**3*p[0][j]+3*(1-t)**2*t*p[1][j]+3*(1-t)*t*t*p[2][j]+t**3*p[3][j] for j in (0, 1)) for t in (m/n for m in range(1, n+1))]
         if cur: x, y = cur[-1]
     return o
+def mat(l):
+    c, k, x, y, r, s = l; q, z = math.cos(r)*s, math.sin(r)*s; w = ABC[c][0]; return q, z, x-q*w/2+z*350, y-z*w/2-q*350
+def glyph(l):
+    q, z, e, f = mat(l); w, d, b = ABC[l[0]][:3]; return f'<path transform="matrix({q:.5f} {z:.5f} {-z:.5f} {q:.5f} {f_(e)} {f_(f)})" fill="{COL[l[1]]}" stroke="{COL[l[1]]}" stroke-width="{b}" fill-rule="evenodd" d="{d}"/>'
+def mask(l, box, up):
+    import cv2, numpy as np
+    q, z, e, f = mat(l); x0, y0, w, h = box; m = np.zeros((int(h*up), int(w*up)), np.uint8)
+    R = [np.round(np.array([((q*a-z*b+e-x0)*up*16, (z*a+q*b+f-y0)*up*16) for a, b in r])).astype(np.int32) for r in rings(ABC[l[0]][1])]
+    cv2.fillPoly(m, R, 1, shift=4); b = ABC[l[0]][2]*l[5]*up
+    if b >= 1: cv2.polylines(m, R, True, 1, max(1, round(b)), shift=4)
+    return m
+STROKE = 114                      # a stem of the Medium, in units
+def pairs(L, box):
+    """For each two letters: how thick their crossing is and how far apart they stand, both in stems."""
+    import cv2, numpy as np
+    up = 14/(STROKE*L[0][5]); M = [mask(l, box, up) for l in L]; D = [cv2.distanceTransform(1-m, cv2.DIST_L2, 3) for m in M]; o = []
+    for i in range(len(L)):
+        for j in range(i):
+            both = M[i] & M[j]; a = 2*float(cv2.distanceTransform(np.pad(both, 1), cv2.DIST_L2, 3).max())/14 if both.any() else 0; o.append((i, j, a, 0 if a else float(D[i][M[j] > 0].min())/14))
+    return o, M
+CROSS, CLEAR = .8, .3             # how thick the crossing is at its thickest, and the least gap; in stems
+def bad(o): return [(i, j, round(a, 2), round(g, 2)) for i, j, a, g in o if (a and a < CROSS) or (not a and g < CLEAR)]
+def cost(L, home, box, inside, want):
+    import numpy as np
+    o, M = pairs(L, box); s = L[0][5]*700
+    c = sum(6+4*(CROSS-a) if a and a < CROSS else 6+8*(CLEAR-g) if not a and g < CLEAR else .5*max(0, a-1.6)**2 for _, _, a, g in o)
+    c += 1.6*abs(sum(1 for t in o if t[2])-want)
+    c += sum(((l[2]-h[2])**2+(l[3]-h[3])**2)/s**2*5+(l[4]-h[4])**2*3 for l, h in zip(L, home))
+    for m in M: c += 60*float((m*(1-inside)).sum())/max(1, m.sum())
+    return c
+def place(name, home, box, want, r=None, seed=5, steps=2600):
+    """Moves and turns the letters a little from where they were put until the rule holds. r: keep inside a circle of this radius round 0."""
+    import numpy as np
+    rnd = random.Random(seed); up = 14/(STROKE*home[0][5]); H, W = int(box[3]*up), int(box[2]*up); inside = np.zeros((H, W), np.uint8); e = int(16*up); inside[e:H-e, e:W-e] = 1
+    if r: y, x = np.mgrid[:H, :W]; inside = (((x/up+box[0])**2+(y/up+box[1])**2) < r*r).astype(np.uint8)
+    L = [list(l) for l in home]; c = cost(L, home, box, inside, want); best = (c, [l[:] for l in L]); s = home[0][5]*700
+    for t in range(steps):
+        h = 1-t/steps; i = rnd.randrange(len(L)); old = L[i][:]
+        L[i][2] += rnd.gauss(0, .1*s*h+.01*s); L[i][3] += rnd.gauss(0, .1*s*h+.01*s); L[i][4] += rnd.gauss(0, .1*h+.01)
+        n = cost(L, home, box, inside, want)
+        if n < c or rnd.random() < math.exp((c-n)/(.6*h+1e-3)): c = n
+        else: L[i] = old
+        if c < best[0]: best = (c, [l[:] for l in L])
+    P[name] = [[l[0], l[1]]+[round(v, 4) for v in l[2:]] for l in best[1]]; o, _ = pairs(P[name], box); print(name, "cost", round(best[0], 2), "crossings", sum(1 for t in o if t[2]), "left to fix", bad(o))
+def turned(name): return "".join(glyph(l) for l in P.get(name, []))
+
+def homes():
+    for a, b, d in (("n24", "4", "blu"), ("n28", "8", "org")): yield a, [["2", "org" if d == "blu" else "yel", 160, 424, -.1, .44], [b, d, 306, 428, .14, .44]], (0, 0, 500, 700), 1, None
 def ink(l):
     """The points of one letter of the T-shirt, where it lies."""
     if l[0] == "L": return rings(L_)[0]
@@ -116,45 +167,24 @@ def save(name, box, s):
 N = {}
 PLACE = ["Pratt Institute", "200 Willoughby Avenue", "Brooklyn, NY 11205"]
 def cover(): sheet("invite", 500, 700, (0, 0, 500, 700, "yel", mix(M, M, w=500-2*M, swap=YEL)+foot(M, 700-M, ["The next big thing is here."])+corner(500, 700)))
-def meetup():
-    """Wide capitals round the edge, the middle left almost empty (reference 1010)."""
-    w = 500-2*M; z = 41; t = "YOUNG ALUMNI"; bare = width(t, z, 0)-(side(t[0])+side(t[-1], True))*z/1000; s = head(M, M, [t], z, (w-bare)*1000/z/(len(t)-1))
-    L = "OCTOBER24"; y0 = M+z*CAP+44; step = (700-M-y0-z*CAP)/(len(L)-1); cx = M+(width("O", z, 0)-(side("O")+side("O", True))*z/1000)/2
-    for i, c in enumerate(L): s += text(cx, y0+z*CAP+i*step, c, z, "blu" if c.isdigit() else "blk", 0, .5)
-    s += head(143, y0+3*step, ["MEETUP", "SERIES"], 72, 150, col="org")
-    sheet("nyc", 500, 700, (0, 0, 500, 700, "wht", s+foot(143, 700-M, ["One World Observatory", "New York City"])+corner(500, 700)))
-def mixer():
-    """The title on a slant, solid blocks under it (reference 1005)."""
-    a = math.radians(-40); L = ["PRATT ALUMNI", "BOSTON NETWORK", "MIXER"]; z = 50; wide = width(L[1], z, 60); high = z*CAP+2*z*.98; q, p = math.cos(a), math.sin(a)
-    X = [q*u-p*v for u in (0, wide) for v in (0, high)]; Y = [p*u+q*v for u in (0, wide) for v in (0, high)]; cut_ = 462
-    s = f'<g transform="translate({f_(M-min(X)+(500-2*M-max(X)+min(X))/2)} {f_(M-min(Y))}) rotate(-40)">{head(0, 0, L, z, 60, col="wht")}</g>'
-    k = 194/((width("28", 100, 0)-(side("2")+side("8", True))*.1)/100); s += f'<path fill="{COL["yel"]}" d="M0 {cut_}H250V700H0Z"/>'+text(M, 700-M, "28", k, "blk", 0)
-    s += top(278, cut_+M, ["Thursday", "February 28, 2019", "6:30–9:30 PM", "", "The Ginger Man", "148 State Street", "Boston, MA 02109"], col="wht")
-    sheet("mixer", 500, 700, (0, 0, 500, 700, "blk", s+corner(500, 700, "wht")))
-def party():
-    """The title all the way round a ring (reference 2253), the day in the middle."""
-    R, r = (500-2*M)/2, 124; cx, cy = 250, M+R; t = "PRATT ALUMNI  BAY AREA NETWORK  HOLIDAY PARTY  "; G, K = T["g"], T["k"]; base = (R+r)/2-15; z = 42
-    adv = lambda i, tr: G[t[i]][0]+after(G, K, t+"P", i, z, tr); n = len(t); USED.update(t); tr = (2*math.pi*base*1000/z-sum(adv(i, 0) for i in range(n)))/n; x = 0; o = ""
-    for i, c in enumerate(t):
-        w = G[c][0]*z/1000; g = (x+w/2)/base-2.2; x += adv(i, tr)*z/1000
-        if G[c][1]: o += f'<path transform="translate({f_(cx+base*math.sin(g))} {f_(cy-base*math.cos(g))}) rotate({f_(math.degrees(g))}) scale({z/1000} {-z/1000}) translate({f_(-G[c][0]/2)} 0)" d="{G[c][1]}"/>'
-    print("ring opened by", round(tr)); s = f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="{COL["yel"]}"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="{COL["blu"]}"/><g fill="{COL["blk"]}">{o}</g>'
-    s += text(cx, cy+190*CAP/2, "6", 190, "wht", 0, .5)+foot(M, 700-M, ["Thursday", "December 6, 2018", "6:00–9:00 PM"])+foot(262, 700-M, ["Parallel 37", "The Ritz-Carlton", "San Francisco, CA"])
-    sheet("bay", 500, 700, (0, 0, 500, 700, "blu", s+corner(500, 700)))
+def event(name, ground, ink, title, month, num, left, right):
+    s = head(M, M, title, 41, col=ink)+num+head(M, M+41*.98*3+22, [month], 41, col=ink)+foot(M, 700-M, left, col=ink)+foot(262, 700-M, right, col=ink)+corner(500, 700, ink)
+    sheet(name, 500, 700, (0, 0, 500, 700, ground, s))
+def big(c, col, x, y, k, r=0): return glyph([c, col, x, y, r, k])
 def calendar():
     """The month as a programme sheet: weekdays written once, a hairline between weeks and no frames, everything hung from the line above it and
-    flush with its day; the title stands in the days before the 1st, the programme of the 29th in the days after the 30th."""
-    W, H, size, rows, top_, bot = 1240, 820, 70, 6, M+26, 612; col = (W-2*M)/7; X = lambda c: M+c*col; pad = 15; step = (bot-top_)/(rows-1); Y = lambda r: top_+r*step
-    s = "".join(top(X(i), M, [d]) for i, d in enumerate("Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split()))
+    flush with its day; the title and the logo hang from the top margin, the programme of the 29th in the days after the 30th."""
+    W, H, size, rows, top_, bot = 1240, 820, 66, 6, 136, 664; col = (W-2*M)/7; X = lambda c: M+c*col; pad = 13; step = (bot-top_)/(rows-1); Y = lambda r: top_+r*step
+    s = "".join(top(X(i), top_-26, [d]) for i, d in enumerate("Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split()))
     s += "".join(f'<path stroke="{INK}" stroke-width=".9" d="M{M} {Y(r):.1f}H{W-M}"/>' for r in range(rows))
-    s += head(X(0), Y(0)+pad, ["SEPTEMBER 2018"], size, 150)
+    s += head(X(0), M, ["SEPTEMBER 2018"], size, 150)
     for d in range(1, 31):
         r, c = divmod(d+5, 7); s += text(X(c), Y(r)+pad+size*CAP, str(d), size, "blu" if d == 20 else "blk", 20, 0, ["org", "blu"] if d == 29 else None)
-    note = lambda d, L, col: top(X((d+5) % 7), Y((d+5)//7)+pad+size*CAP+11, L, lead=17, col=col)
+    note = lambda d, L, col: top(X((d+5) % 7), Y((d+5)//7)+pad+size*CAP+10, L, lead=17, col=col)
     s += note(20, ["Online registration", "closes September 20"], "blu")+note(29, ["Alumni Day"], "org")
     y = Y(5)+pad; s += top(X(1), y, ["September 29, 2018", "10:30 AM–10:30 PM"], col="org")+top(X(1), y+60, ["Brooklyn campus"]+PLACE[1:])
     for c, L in ((3, ["Creative workshops", "and discussions", "", "Plein-air sketching", "and live horse drawing", "in the Rose Garden"]), (4, ["Campus Gallery Hop", "and Wine social mixer"]), (5, ["“Best in Class” dinner", "2018 Alumni", "Achievement Award", "50th Reunion Class"]), (6, ["“After Dark” party"])): s += top(X(c), y, L)
-    sheet("calendar", W, H, (0, 0, W, H, "wht", s+logo(M, H-M-LH, LH)))
+    sheet("calendar", W, H, (0, 0, W, H, "wht", s+corner(W, M+LH+M)))
 def cards():
     f = mix(M, M, h=200-2*M)+top(350-M-width("Mentorship", SM), M, ["Mentorship", "Program"], col="wht")+corner(350, 200, "wht")
     b = top(M, M, ["Office of Alumni Engagement", "alumni@pratt.edu"])+foot(M, 200-M, PLACE)+corner(350, 200)
@@ -239,13 +269,16 @@ def read_type(font):
 
 def make():
     cover()
-    meetup(); mixer(); party(); calendar(); cards(); field("pins", high(K_))
+    event("nyc", "wht", "blk", ["YOUNG ALUMNI", "MEETUP SERIES"], "OCTOBER", turned("n24"), ["October 24"], ["One World", "Observatory", "New York City"])
+    event("mixer", "blk", "wht", ["PRATT ALUMNI", "BOSTON NETWORK", "MIXER"], "FEBRUARY", turned("n28"), ["Thursday", "February 28, 2019", "6:30–9:30 PM"], ["The Ginger Man", "148 State Street", "Boston, MA 02109"])
+    event("bay", "blu", "blk", ["PRATT ALUMNI", "BAY AREA NETWORK", "HOLIDAY PARTY"], "DECEMBER", big("6", "yel", 170, 430, .44, .12), ["Thursday", "December 6, 2018", "6:00–9:00 PM"], ["Parallel 37", "The Ritz-Carlton", "San Francisco, CA"])
+    calendar(); cards(); field("pins", high(K_))
 def html(r, ver):
     """The printed pieces and the pins, for the Young Alumni section."""
     N = json.load(open(os.path.join(HERE, OUT, "ya.json")))
     fig = lambda n, alt: f'<figure class="ya-fig"><img src="{r}{OUT}ya-{n}.svg?v={ver}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{alt}" loading="lazy" decoding="async"></figure>'
     return ('<div class="ya-cards">'+fig("invite", "Young Alumni poster, yellow: the name in the turned letters of the T-shirt, across the full width")
-        +fig("nyc", "Invitation to the first Young Alumni Meetup Series event, the name and the date in wide capitals along the edges: October 24, One World Observatory, New York City")
+        +fig("nyc", "Invitation to the first Young Alumni Meetup Series event, October 24, One World Observatory, New York City")
         +fig("mixer", "Invitation to the Pratt Alumni Boston Network Mixer, Thursday, February 28, 2019, 6:30 to 9:30 PM, The Ginger Man, 148 State Street, Boston")
         +fig("bay", "Invitation to the Pratt Alumni Bay Area Network Holiday Party, Thursday, December 6, 2018, 6 to 9 PM, Parallel 37, San Francisco")
         +'</div><div class="ya-wide">'+fig("calendar", "Alumni Day calendar, September 2018: the month in large figures, a hairline between the weeks, the 29th, Alumni Day, in orange and blue with its programme below it, and the 20th, when registration closes, in blue")
@@ -254,5 +287,13 @@ def html(r, ver):
 
 if __name__ == "__main__":
     os.chdir(HERE); a = sys.argv
+    if "--one" in a: h = next(h for h in homes() if h[0] == a[-1]); place(*h); print(json.dumps({h[0]: P[h[0]]})); sys.exit()
     if "--type" in a: make(); read_type(a[a.index("--type")+1])
+    if "--set" in a:
+        import subprocess
+        X = [subprocess.Popen([sys.executable, __file__, "--one", h[0]], stdout=subprocess.PIPE, text=True) for h in homes()]
+        for x in X: note, got = x.communicate()[0].strip().rsplit("\n", 1); print(note); P.update(json.loads(got))
+        for n in set(P)-{h[0] for h in homes()}: del P[n]
+        json.dump(P, open(SET, "w"), separators=(",", ":"))
     make(); J = json.load(open(OUT+"ya.json")); J.update(N); json.dump(J, open(OUT+"ya.json", "w"), indent=1)
+    B = {h[0]: h[2] for h in homes()}; print({n: bad(pairs(L, B[n])[0]) for n, L in P.items() if bad(pairs(L, B[n])[0])} or "every pair crosses fully or stands clear")
