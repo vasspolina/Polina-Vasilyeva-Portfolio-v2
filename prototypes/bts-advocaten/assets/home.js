@@ -11,8 +11,9 @@
   document.fonts.ready.then(() => {
     try {
       const m = BTSMark(word, front, "open");
-      if (still) return m.seek(99);   // already open, initials blue
-      const see = new IntersectionObserver(([e]) => { if (e.isIntersecting) { see.disconnect(); m.play(); setTimeout(() => { m.pause(); m.seek(99); }, 6000); } }, { threshold: .5 });
+      const b = BTSBurst(front, word);   // the red lines behind the name
+      if (still) { b.start(true); return m.seek(99); }   // already open, initials blue
+      const see = new IntersectionObserver(([e]) => { if (e.isIntersecting) { see.disconnect(); m.play(); setTimeout(() => b.start(), 2700); setTimeout(() => { m.pause(); m.seek(99); }, 6000); } }, { threshold: .5 });
       see.observe(front);
     } finally { word.style.visibility = ""; }
   });
