@@ -1,5 +1,5 @@
 """The Dada page: a type specimen, then the neon, the posters and the wallpapers made for Everything Is Dada."""
-import json, os
+import base64, json, os
 from html import escape as esc
 from fontTools.ttLib import TTFont
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -15,7 +15,14 @@ BALL = [("ball-6", "bite", "To go to... Where was I going?, with a mask"), ("bal
 WALLS = [("wall-arp-1500", "arp", 1500, 550, "Wallpaper: a wooden sculpture coming into focus in four steps on blue"), ("wall-collage-1500", "collage", 1500, 600, "Wallpaper: collage of works from the collection, cut and stretched"),
          ("can-cut", "can", 1500, 600, "Wallpaper: a soda can wrapped in a black and white photogram, repeated")]
 
+def sheets():
+    """js/dada-sheets.js: the moving pictures written into a script, read only when the page is opened from the disk (js/dada.js)."""
+    names = [f"{f}-1200.webp" for f, *_ in POSTERS + BALL] + [f"{f}.webp" for f, *_ in WALLS]
+    data = {n: "data:image/webp;base64," + base64.b64encode(open(os.path.join(HERE, "assets/dada", n), "rb").read()).decode() for n in names}
+    open(os.path.join(HERE, "js/dada-sheets.js"), "w").write("window.DADA_SHEETS = " + json.dumps(data) + ";\n")
+
 def html(r, ver, p):
+    sheets()
     tt = TTFont(os.path.join(HERE, "fonts/Dada-Regular.woff2")); n = len(tt.getGlyphOrder()); cm = tt.getBestCmap()
     N = json.load(open(os.path.join(HERE, "dada_neon.json"))); w, h = N["w"], N["h"]
     word = lambda t: "".join(f'<i{" class=x" if c in INFECTED else ""}>{c}</i>' for c in t)

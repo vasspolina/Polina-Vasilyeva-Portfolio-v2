@@ -1,6 +1,7 @@
 /* The Dada page. The cover catches the drawn letters one by one; posters and wallpapers are redrawn by one WebGL context,
    copied to a canvas over each still picture, and only while it is on screen. Each poster comes back to rest in between. */
 (() => {
+  const here = document.currentScript.src;
   const $$ = (q, r = document) => [...r.querySelectorAll(q)], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // switch, glyphs
   $$(".dd-sw").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); b.closest(".dd-tile").querySelector("[data-ss]").classList.toggle("is-n", on); });
@@ -104,14 +105,21 @@
     if (o.m === 13) { F = gl.RGBA; const k = Math.min(1, h / im.naturalHeight), c = document.createElement("canvas"); c.height = Math.round(im.naturalHeight * k); c.width = Math.round(im.naturalWidth * k); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); im = c; }
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, F, F, gl.UNSIGNED_BYTE, im);
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  // opened from the disk, a browser will not give the pictures to WebGL: the same pictures then come written inside a script
+  let sheets = null;
+  const inside = o => {
+    if (o.own) { o.dead = true; return; } o.own = o.wait = true; const name = o.im.src.split("?")[0].split("/").pop();
+    sheets = sheets || new Promise((ok, no) => { const s = document.createElement("script"); s.src = here.replace("dada.js", "dada-sheets.js"); s.onload = () => ok(window.DADA_SHEETS); s.onerror = no; document.head.append(s); });
+    sheets.then(S => { const im = new Image(); im.onload = () => { o.im = im; o.wait = false; }; im.src = S[name]; }, () => { o.dead = true; });
+  };
   let raf = 0;
   const frame = now => {
     raf = 0; let any = false;
     for (const o of list) {
-      if (!o.on) continue; any = true; if (!o.im.complete || !o.im.naturalWidth) continue;
+      if (!o.on || o.dead) continue; any = true; if (o.wait || !o.im.complete || !o.im.naturalWidth) continue;
       const k = Math.min(devicePixelRatio || 1, 2), w = Math.min(o.m === 13 ? 2600 : 1500, Math.round(o.c.clientWidth * k)), h = Math.round(w * o.c.clientHeight / o.c.clientWidth); if (!w || !h) continue;
       if (o.c.width !== w || o.c.height !== h) { o.c.width = w; o.c.height = h; if (o.m === 13 && o.t) { gl.deleteTexture(o.t); o.t = null; } }
-      if (!o.t) o.t = tex(o, h);
+      if (!o.t) try { o.t = tex(o, h); } catch (e) { inside(o); continue; }
       if (gl.canvas.width < w || gl.canvas.height < h) { gl.canvas.width = Math.max(gl.canvas.width, w); gl.canvas.height = Math.max(gl.canvas.height, h); }
       o.q = o.q.map((v, i) => v + (o.w[i] - v) * .08);
       gl.viewport(0, gl.canvas.height - h, w, h); gl.bindTexture(gl.TEXTURE_2D, o.t); gl.uniform1f(ut, now / 1000 + o.t0); gl.uniform1i(um, o.m); gl.uniform2f(uq, ...o.q); gl.uniform2f(us, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
