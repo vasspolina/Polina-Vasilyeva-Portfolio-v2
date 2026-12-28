@@ -1,4 +1,4 @@
-/* BTS Advocaten brand book: the wordmark folds to B T S and opens (mark.js), it changes ground, a selection steps through the serif words, colours copy, each typeface can be retyped and read glyph by glyph. */
+/* BTS Advocaten brand book: the wordmark folds to B T S and opens (mark.js), it changes ground, colours copy, type tiles can be retyped or change typeface, and every glyph shows in both faces. */
 (() => {
   const book = document.querySelector(".bg-book");
   if (!book) return;
@@ -16,33 +16,6 @@
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .3 }).observe(stage);
   });
 
-  // each paragraph once, when it comes into view; pointing at a serif word selects it again
-  if (!still) $$(".bg-read > div").forEach(box => {
-    const words = $$(".bg-e", box), sel = document.createElement("span"); let timer, cur;
-    sel.className = "bg-sel"; sel.setAttribute("aria-hidden", "true"); box.append(sel);
-    const pick = w => {
-      cur = w;
-      const a = w.getBoundingClientRect(), b = box.getBoundingClientRect(), hidden = sel.style.opacity !== "1";
-      if (hidden) sel.style.transition = "opacity .3s";
-      sel.style.width = a.width + 12 + "px"; sel.style.height = a.height + "px"; sel.style.transform = `translate(${a.left - b.left - 6}px,${a.top - b.top}px)`;
-      if (hidden) { sel.offsetWidth; sel.style.transition = ""; }
-      sel.style.opacity = "1";
-    };
-    const step = i => { if (i < words.length) { pick(words[i]); timer = setTimeout(step, 1500, i + 1); } else sel.style.opacity = "0"; };
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); timer = setTimeout(step, 300, 0); } }, { threshold: .6 });
-    io.observe(box);
-    new ResizeObserver(() => {   // the lines break differently: stay on the word, or fold away
-      if (!cur) return;
-      const shown = sel.style.opacity === "1"; sel.style.transition = "none";
-      if (shown) pick(cur); else { sel.style.width = "0"; sel.style.transform = ""; }
-      sel.offsetWidth; sel.style.transition = "";
-    }).observe(box);
-    words.forEach(w => {
-      w.addEventListener("pointerenter", () => { clearTimeout(timer); pick(w); });
-      w.addEventListener("pointerleave", () => { timer = setTimeout(() => { sel.style.opacity = "0"; }, 500); });
-    });
-  });
-
   const say = book.querySelector(".bg-say"), first = say.textContent; let t;
   $$(".bg-c").forEach(b => b.addEventListener("click", async () => {
     let ok = true; try { await navigator.clipboard.writeText(b.dataset.hex); } catch (e) { ok = false; }
@@ -50,10 +23,21 @@
     clearTimeout(t); t = setTimeout(() => { say.textContent = first; }, 2200);
   }));
 
-  $$(".bg-face").forEach(f => {
-    const line = f.querySelector(".bg-try"), big = f.querySelector(".bg-big");
+  // type tiles: the line always fills its tile; the name swaps the typeface
+  const NAMES = { sans: "PP Mori Regular", serif: "PP Eiko Regular" };
+  $$(".bg-tile").forEach(t => {
+    const line = t.querySelector(".bg-try"), name = t.querySelector(".bg-name");
+    const fit = () => { const px = parseFloat(getComputedStyle(line).fontSize); t.style.setProperty("--w", Math.max(1.6, line.offsetWidth / px)); };
     if (line.contentEditable !== "plaintext-only") line.contentEditable = "true";   // older Firefox
     line.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
-    $$(".bg-gl button", f).forEach(b => ["pointerenter", "focus", "click"].forEach(ev => b.addEventListener(ev, () => { big.textContent = b.textContent; })));
+    line.addEventListener("input", fit);
+    name.addEventListener("click", () => {
+      const to = t.classList.contains("is-sans") ? "serif" : "sans";
+      t.classList.toggle("is-sans", to === "sans"); t.classList.toggle("is-serif", to === "serif"); name.textContent = NAMES[to]; fit();
+    });
   });
+
+  const bigs = $$(".bg-big"), keys = $$(".bg-gl button");
+  const show = b => { bigs.forEach(x => { x.textContent = b.textContent; }); keys.forEach(k => k.setAttribute("aria-pressed", k === b)); };
+  keys.forEach(b => ["pointerenter", "focus", "click"].forEach(ev => b.addEventListener(ev, () => show(b))));
 })();

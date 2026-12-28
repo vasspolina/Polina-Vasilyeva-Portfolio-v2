@@ -32,17 +32,32 @@
 .bg-front p { font-size: 11.5cqw; text-align: center; } .bg-lock b { font-weight: 400; color: #0808ff; }
 .bg-head p { font-size: 4.6cqw; letter-spacing: .06em; }
 
-/* text: the website's paragraphs; the selection steps through the words set in serif */
-.bg-read { display: grid; gap: 10px; }
-.bg-read > div { position: relative; overflow: hidden; padding: clamp(28px, 5vw, 76px) clamp(18px, 4vw, 60px); border-radius: 0; box-shadow: inset 0 0 0 1px rgba(90, 0, 15, .14); }
-.bg-read > .is-sky { background: #d8f1fa; color: var(--red); box-shadow: none; }
-.bg-read p { font-size: clamp(22px, 3vw, 46px); line-height: 1.3; text-indent: 1em; max-width: 30em; text-wrap: pretty; }
-.bg-read .bg-e { white-space: nowrap; }
-.bg-sel { position: absolute; left: 0; top: 0; pointer-events: none; color: var(--red); opacity: 0; border: 1px solid; transition: transform .7s cubic-bezier(.76, 0, .24, 1), width .7s cubic-bezier(.76, 0, .24, 1), height .7s, opacity .3s; }
+/* stationery: letterhead and invoice, A4, one size and one weight. A narrow label column, then the content on shared left lines;
+   hairlines only between groups, starting after the labels */
+.is-wide { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.bg-sheets { --paper: #f5f6f0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 38px); }
+.bg-sheet { container-type: inline-size; position: relative; aspect-ratio: 210 / 297; background: var(--paper); width: min(100%, calc((100vh - 90px) / 1.414)); justify-self: end; }
+.bg-sheet + .bg-sheet { justify-self: start; }
+.bg-sheet > * { position: relative; margin: 0 6cqw; font-size: 1.95cqw; line-height: 1.32; font-variant-numeric: lining-nums tabular-nums; }
+.bg-sheet > .bg-mark { padding-top: 6cqw; margin-bottom: 11cqw; font-size: 2.9cqw; line-height: 1; }
+.bg-mark > span { display: block; } .bg-mark .bg-e { font-size: calc(700em / 735); line-height: 0; color: var(--red); }
+.bg-row { display: grid; grid-template-columns: 14cqw minmax(0, 1fr); column-gap: 2cqw; padding-bottom: 5cqw; }
+.bg-letter > div { max-width: 60cqw; } .bg-letter > div p + p { text-indent: 1em; }
+.bg-meta, .bg-foot { grid-template-columns: 14cqw 25cqw 1fr auto; }
+.bg-sheet > .bg-foot { position: absolute; left: 0; right: 0; bottom: 6cqw; padding: 0; }
+.bg-work > div p { display: grid; grid-template-columns: 5.2em 2.2em 1fr 4em 5em; }
+.bg-work > div p > :nth-last-child(-n + 2) { text-align: right; }
+.bg-month { border-top: 1px solid var(--red); padding: .5em 0 .65em; } .bg-heads { padding-bottom: .5em; }
+.bg-total { color: var(--red); }
 
-/* art direction: the portraits */
-.bg-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.bg-shots img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 0; }
+/* art direction: two portraits with the eyes on one line, then the notes as label and value */
+.bg-lead { font-size: clamp(26px, 3.4vw, 50px); line-height: 1.12; letter-spacing: -.01em; padding-bottom: 26px; }
+.bg-lead .bg-e { color: var(--red); }
+.bg-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bg-shots img { display: block; width: 100%; height: auto; border-radius: 0; }
+.bg-rules { margin: 26px 0 0; display: grid; gap: .5em; line-height: 1.3; }
+.bg-rules > div { display: grid; grid-template-columns: 1fr 3fr; gap: 10px; } .bg-rules dd { margin: 0; max-width: 34em; text-wrap: pretty; }
+.bg-rules dt { font-family: var(--serif); color: var(--red); }
 
 /* colour */
 .bg-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -50,22 +65,28 @@
 .bg-c:nth-child(3) { color: var(--wine); }
 .bg-say { padding-top: 14px; }
 
-/* type: a line to retype, then every glyph */
-.bg-face + .bg-face { margin-top: clamp(48px, 6vw, 90px); }
-.is-serif { font-family: var(--serif); } .bg-face .bg-name { font-family: var(--sans); }
-.bg-try { font-size: clamp(27px, 5.4vw, 86px); line-height: 1.04; padding: .14em 0 .18em; overflow-wrap: anywhere; outline: 0; cursor: text; }
-.is-serif .bg-try { color: var(--red); font-size: clamp(44px, 9.2vw, 146px); }
-.bg-try:focus-visible { outline: 0; box-shadow: 0 1.5px 0 #0808ff; }
-.bg-spec { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: center; margin-top: 26px; }
-.bg-big { font-size: clamp(120px, 19vw, 300px); line-height: 1; text-align: center; }
-.bg-gl { display: grid; grid-template-columns: repeat(13, 1fr); font-size: clamp(20px, 2.3vw, 34px); }
-.bg-gl button { padding: .26em 0; text-align: center; transition: opacity .2s; }
-.bg-gl:hover button:not(:hover) { opacity: .3; }
+/* type: one line fills each tile (--w is its width in em, from the font). The name swaps the typeface, the words can be retyped */
+.bg-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.bg-tile { --pad: clamp(12px, 1.4vw, 20px); container-type: inline-size; grid-column: span var(--n); display: flex; flex-direction: column; background: var(--bg); color: var(--ink); overflow: hidden; }
+.bg-tile[data-g="sky"] { --bg: #d8f1fa; --ink: var(--red); } .bg-tile[data-g="sky"].is-sans { --ink: var(--wine); }
+.bg-tile[data-g="wine"] { --bg: var(--wine); --ink: #d8f1fa; } .bg-tile[data-g="red"] { --bg: var(--red); --ink: #fff; }
+.bg-tile[data-g="blue"] { --bg: #0808ff; --ink: #d8f1fa; } .bg-tile[data-g="white"] { --bg: #fff; --ink: var(--red); box-shadow: inset 0 0 0 1px rgba(90, 0, 15, .14); }
+.bg-tile .bg-name { align-self: start; padding: 12px var(--pad); font-size: 16px; font-family: var(--sans); }
+.bg-tile .bg-name:hover { text-decoration: underline 1px; text-underline-offset: .3em; }
+.bg-tile p { margin: auto 0; padding: 0 var(--pad) .16em; white-space: nowrap; line-height: 1.12; font-size: calc((100cqw - 2 * var(--pad)) / var(--w) * .985); }
+.bg-try { display: inline-block; min-width: .2em; outline: 0; cursor: text; } .bg-tile .bg-try:focus-visible { outline: 0; }
+.is-serif { font-family: var(--serif); } .is-sans { font-family: var(--sans); } .bg-name { font-family: var(--sans); }
+/* every letter in both faces */
+.bg-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.bg-pair > div { background: #d8f1fa; } .bg-pair .is-serif { color: var(--red); } .bg-pair .bg-name { padding: 12px clamp(12px, 1.4vw, 20px); font-size: 16px; }
+.bg-big { font-size: clamp(180px, 31vw, 460px); line-height: 1.1; text-align: center; padding-bottom: .2em; }
+.bg-gl { display: grid; grid-template-columns: repeat(24, 1fr); font-size: clamp(18px, 1.9vw, 28px); margin-top: 20px; }
+.bg-gl button { padding: .3em 0; text-align: center; transition: color .2s; } .bg-gl button:is(:hover, [aria-pressed="true"]) { color: var(--red); }
 
-/* business card, front and back: 15% over the portfolio's card size (--bcard, css/site.css), 100px apart, on the light blue, flat.
+/* business card, front and back: 15% over the portfolio's card size (--bcard, css/site.css), 100px apart, off-white paper on the white page, flat.
    Each block hangs from the baseline of its first line (--y, in pixels of the 1004 wide artwork). */
 .bg-desk { display: flex; flex-wrap: wrap; justify-content: center; gap: 100px; padding: 0; }
-.bg-card { container-type: inline-size; position: relative; flex: 0 0 calc(var(--bcard, 340px) * 1.15); max-width: 100%; aspect-ratio: 1004 / 650; background: #d8f1fa; border-radius: 0; color: #dc1a2b; }
+.bg-card { container-type: inline-size; position: relative; flex: 0 0 calc(var(--bcard, 340px) * 1.15); max-width: 100%; aspect-ratio: 1004 / 650; background: #f5f6f0; border-radius: 0; color: #dc1a2b; }
 .bg-card p { position: absolute; left: 13.95cqw; top: calc((var(--y) - 45 + var(--d, 0)) / 1004 * 100cqw); font-size: 5.46cqw; line-height: 5.38cqw; }
 .bg-card .bg-e { font-size: 5.5cqw; } .bg-card p.bg-e { --d: -2; }
 .bg-card p > span { display: block; white-space: nowrap; }
@@ -78,9 +99,14 @@
   .bg-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bg-c { aspect-ratio: 4 / 3; }
   .bg-desk { gap: 40px; }
-  .bg-spec { grid-template-columns: minmax(0, 1fr); }
-  .bg-big { font-size: 50vw; }
-  .bg-gl { grid-template-columns: repeat(8, 1fr); font-size: 24px; }
+  .bg-sheets { grid-template-columns: minmax(0, 1fr); } .bg-sheet, .bg-sheet + .bg-sheet { width: 100%; justify-self: center; }
+  .bg-gl { grid-template-columns: repeat(12, 1fr); font-size: 22px; }
   .bg-gl button { min-height: 42px; }
+}
+@media (max-width: 600px) {
+  .bg-tile { --n: 6 !important; }
+  .bg-sheet > * { margin: 0 5cqw; font-size: 2.35cqw; } .bg-sheet > .bg-mark { font-size: 3.4cqw; margin-bottom: 8cqw; }
+  .bg-gl { grid-template-columns: repeat(8, 1fr); font-size: 24px; }
+  .bg-rules > div { grid-template-columns: minmax(0, 1fr); gap: 0; } .bg-rules { gap: .8em; }
 }
 @media (prefers-reduced-motion: reduce) { .bg-book * { transition: none !important; } }
