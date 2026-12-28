@@ -57,6 +57,6 @@ def leaf(im,crop,folds):
     return np.clip(o*f[None,:,None],0,1)
 C=leaf(rd("drop08-1473"),(2,701,3,1470),(492,983))
 D=leaf(rd("drop14-1459"),(2,695,3,1456),(485,971))
-# The poster's back: the same print seen through the sheet, mirrored and soft.
-p=rd("drop07-1500")[:,::-1]; g=p[1400,-100].copy(); E=g+(cv2.GaussianBlur(p,(0,0),1.3)-g)*.34
+# The poster's back: the same print, mirrored.
+E=rd("drop07-1500")[:,::-1]
 for n,i in(("C",C),("D",D),("E",E)): cv2.imwrite(f"{S}/{n}.png",(i*255+.5).astype(np.uint8)); print(n,i.shape)

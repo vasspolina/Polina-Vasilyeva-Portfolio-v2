@@ -27,6 +27,7 @@ import verizon_print  # the retail prints and digital pieces, live, on the same 
 import verizon_retail  # the retail design system board on the same page
 import verizon_store  # the retail presentations, live, on the same page
 import verizon_ultra  # the Ultra campaign guidelines on the same page
+import applecare_guide  # the AppleCare brand guidelines, live, under the prototypes
 import applecare_phones  # the three prototypes on the AppleCare One page, each on its own phone
 import haworth_brief  # the short native guidelines section on the Haworth page
 import spiritual_page  # the Spiritual Labour page, whole
@@ -739,7 +740,7 @@ def cards_html(slug, title, r):
             f'<figcaption>{esc(title)}</figcaption></figure></div></section>')
 
 def site_html(slug, name, r, page="index.html", heading="Website, live prototype", what="website prototype"):
-    if slug == "applecare-one": return applecare_phones.section(r, VER)
+    if slug == "applecare-one": return applecare_phones.section(r, VER) + "\n" + applecare_guide.html(r, VER)
     pdir = os.path.join(OUT, "prototypes", slug)
     if not os.path.exists(os.path.join(pdir, page)): return ""
     extra = ""
