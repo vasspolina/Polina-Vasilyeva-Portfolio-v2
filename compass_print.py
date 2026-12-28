@@ -231,18 +231,30 @@ NOW[1] = ("37",) + NOW[1][1:]
 SOLD = [("26", "338 Berry Skyhouse North", "Highest PPSQ FT in South Williamsburg", "3BR | 3.5 | $3.25M"), ("39", "110 N 9th Street", "Single Family Townhouse in Williamsburg", "3BR | 2BA | $2,050,000"), ("16", "58 Powers Street", "Fully-Equipped Modern Townhome", "3BR | 2.5BA | $1,900,000"),
         ("31", "101 N 5th Street Unit 2F 5B", "PH with Private Outdoor Space in Williamsburg", "2BD | 2BA | $1,650,000"), ("41", "186 India St. Unit 8", "Exquisite PH Duplex in Greenpoint", "2BD | 3BA | $1,420,000"), ("18", "55 Berry Unit 5B", "Took over from another broker", "2BR | 2BA | $1,165,000"),
         ("33", "338 Berry Unit 2F", "Represented Buyer and Seller", "Studio | 1BR | $650,000"), ("43", "135 Concelyea Unit 3A", "Contract Sign within 15 days of listing", "2BR | 2BA | $1,350,000"), ("20", "70 Washington Unit 10H", "Negotiated for seller", "2BR | 2BA | $1,705,000")]
-# nine to a spread: six and two small pictures on the grid, and one large plate under a rule, its number in outline
-def catalogue(name, head, items, first, flip):
-    no = lambda i: f"{first + i:03d}"; facts = lambda i: [items[i][2], items[i][3]]
-    def small(i, x, y): return shot(items[i][0], x + 46, y, 164, 110.6) + cap(x, y + 115, no(i), items[i][1], facts(i))
-    def grid(k, xs): return "".join(small(k + j, xs[j % 2], 36 + j // 2 * 234) for j in range(6))
-    def plate(k, xs):
-        return (small(k, xs[0], 36) + small(k + 1, xs[1], 36) + rule(xs[0], 262) + cap(xs[0], 276, no(k + 2), items[k + 2][1], facts(k + 2), w=488, big=True)
-                + shot(items[k + 2][0], xs[0] + 46, 352, 442, 442 / 1.483))
-    n = 8 if flip else 6
-    return spread(name, page(n, head, plate(0, LX) if flip else grid(0, LX)), page(n + 1, head, grid(3, RX) if flip else plate(6, RX)))
-def listings(): return catalogue("report-listings", "Current listings", NOW, 1, 0)
-def sold(): return catalogue("report-sold", "Recently sold", SOLD, 10, 1)
+# Nine homes to a spread, told by their house numbers: the number is the large type, the street follows it small, the facts stand in the sans.
+# Pictures come in many sizes, one on each page running off the sheet; one number is turned to read up the side of its picture.
+# The two spreads are each other's mirror. A place is: which home, picture x y w h, text x y, size of the number (0: turned).
+def house(it, px, py, pw, ph, tx, ty, size, side=0):
+    no, street = it[1].split(" ", 1); o = shot(it[0], px, py, pw, ph)
+    if size: o += f'<div class="abs hn" style="left:{tx - ink("L", no[0], size):.2f}px;top:{ty}px;font-size:{size}px;line-height:{size * .8:.1f}px">{no}</div>'
+    else:
+        d, l = word(no, "L", 88, -.02); y = py + ph  # turned: it stands on the picture's lower edge
+        o += f'<svg class="abs" style="left:0;top:0" width="1224" height="792" viewBox="0 0 1224 792"><path transform="translate({side} {y}) rotate(-90) translate({l / 2:.2f} 0)" d="{d}" fill="currentColor"/></svg>'
+    y = ty + (size * .8 + (8 if size > 100 else 3) if size else 0)
+    return o + f'<div class="abs hs" style="left:{tx}px;top:{y:.1f}px"><b>{street}</b><p>{it[2]}</p><p>{it[3]}</p></div>'
+def homes(name, head, items, n, spots, folios):
+    fo = "".join(f'<div class="abs hf" style="{at}"><span>{n + i}</span><span>{head}</span></div>' for i, at in enumerate(folios))
+    return (name, 1224, 792, False, "".join(house(items[k], *p) for k, *p in spots) + fo)
+def listings():
+    return homes("report-listings", "Current listings", NOW, 6, [
+        (1, 0, 0, 420, 286, 436, 170, 150), (0, 36, 336, 216, 146, 266, 336, 64), (3, 436, 404, 140, 95, 436, 508, 64), (2, 112, 510, 240, 162, 112, 678, 0, 78),
+        (4, 648, 36, 140, 190, 802, 36, 64), (5, 972, 36, 216, 146, 972, 191, 64), (6, 648, 272, 180, 122, 648, 403, 64), (7, 648, 530, 138, 94, 648, 633, 64),
+        (8, 800, 506, 424, 286, 918, 316, 150)], ("left:36px", "left:648px"))
+def sold():
+    return homes("report-sold", "Recently sold", SOLD, 8, [
+        (0, 36, 36, 216, 146, 36, 191, 64), (1, 452, 36, 124, 190, 270, 36, 64), (4, 438, 296, 138, 94, 438, 399, 64), (5, 438, 530, 138, 94, 438, 633, 64),
+        (3, 0, 506, 424, 286, 36, 316, 150), (2, 804, 0, 420, 286, 648, 170, 150), (6, 972, 336, 216, 146, 818, 336, 64), (7, 648, 404, 140, 95, 648, 508, 64),
+        (8, 872, 510, 240, 162, 872, 678, 0, 1164)], ("left:438px", "right:36px"))
 
 # ---------- the mailer ----------
 # Three letter panels side by side, every panel on the same three columns. Outer panel black, its pictures running off the edges as in a
@@ -269,7 +281,8 @@ def mailer():
     x0, y0, x1, y1 = LOGO["o"]; k = 108 / (x1 - x0); X = 612
     back = f'<svg class="abs" style="left:0;top:0" width="1836" height="792" viewBox="0 0 1836 792"><g transform="translate({X + 36} 250) rotate(-90) scale({k:.5f}) translate({-x0} {-y0})"><path d="{LOGO["d"]}" fill-rule="evenodd" fill="currentColor"/></g>'
     back += "".join(turned(X + 70 + dx, 250, 9.6, t) for dx, t in ((0, "90 Fifth Avenue, 3rd Floor"), (12, "New York, NY 10011"), (30, "212 913 9058"), (42, "compass.com"))) + housing(X + 36, 756, 28) + "</svg>"
-    star = '<svg class="ast" width="170" height="14" viewBox="2.5 0 170 14"><circle cx="87.5" cy="4.2" r="1.15" fill="currentColor"/><circle cx="84" cy="10" r="1.15" fill="currentColor"/><circle cx="91" cy="10" r="1.15" fill="currentColor"/></svg>'
+    # one needle between paragraphs, in the proportion of the For Sale card
+    mark = '<svg class="ast" width="170" height="14" viewBox="2.5 0 170 14"><path d="M84.32 10.18L90.68 3.82" stroke="currentColor" stroke-width="1.13"/></svg>'
     L = "Licensed Associate Real Estate Broker"
     who = lambda y, n, m, t: f'<div class="abs mp" style="left:{X + 36}px;top:{y}px;width:{MW}px"><div class="mn">{n}</div><p>{L}</p><p>{m}</p><p>{t}</p></div>'
     ps = ["We know you receive countless pieces of promotional mail from brokers in the area, but we hope this report will be an informative and refreshing change to the typical flyer. As local property owners ourselves, we know how valuable real, comprehensive sales data is to evaluating the true potential of your property.",
@@ -277,8 +290,8 @@ def mailer():
           "We are handling over 60 sales a year in Williamsburg | Greenpoint alone, and have been living and selling real estate in the neighborhood for more than 10 years. Our team has been ranked the #1 sales team in Williamsburg for 10 years in a row&nbsp;– helping our clients stay ahead of the curve and profit in any market.",
           "Give us a call anytime to find out your property’s true potential in today’s exciting market."]
     back += (shot("441", X + 36, 396, MW, 170) + who(577, "Lior Barak", "lbarak@compass.com", "917.549.3530") + who(652, "Christine Blackburn", "cblackburn@compass.com", "917.392.4200")
-             + f'<div class="abs tx ml" style="left:{X + MC[1]}px;top:392px;width:{MW}px"><p class="l">Dear Property Owner,</p>{star}{P(ps[0])}{star}{P(ps[1])}</div>'
-             + f'<div class="abs tx ml" style="left:{X + MC[2]}px;top:392px;width:{MW}px">{P(ps[2])}{star}{P(ps[3])}{star}<p class="l">Sincerely,<br>Christine Blackburn<br>and Lior Barak</p></div>'
+             + f'<div class="abs tx ml" style="left:{X + MC[1]}px;top:392px;width:{MW}px"><p class="l">Dear Property Owner,</p>{mark}{P(ps[0])}{mark}{P(ps[1])}</div>'
+             + f'<div class="abs tx ml" style="left:{X + MC[2]}px;top:392px;width:{MW}px">{P(ps[2])}{mark}{P(ps[3])}{mark}<p class="l">Sincerely,<br>Christine Blackburn<br>and Lior Barak</p></div>'
              + f'<div class="abs tx mf" style="left:{X + MC[1]}px;top:702px;width:{MW * 2 + 14}px">{P(LEGAL)}</div>')
     X = 1224
     cover = (f'<div class="abs" style="left:{X + 36}px;top:36px">{logo(108)}</div>'
@@ -286,38 +299,47 @@ def mailer():
              + f'<div class="abs mt" style="left:{X + 36 - ink("L", "B", 86):.2f}px;top:92px">Brooklyn<br>Market Report</div>' + shot("431", X, 300, 612, 492).replace("object-fit:cover", "object-fit:cover;object-position:50% 100%"))
     return ("mailer", 1836, 792, False, left + back + cover)
 
-# The reverse: the same grid, black now in the middle. Nine homes a side in four rows, one of them two columns wide and running off the
-# sheet, high on the left and low on the right; between them each article stands over its own chart.
-ROW, PH, SOFT = (102, 268.6, 435.2, 601.8), 103, "#8a8a8a"
+# The reverse: the same grid, black now in the middle. Each side is a page of plates over a programme: the pictures carry only a number, loosely
+# placed on half columns with one of them large and running off the sheet, and all the facts stand in one list at the foot, one size, a rule
+# above, prices flush right. The large plate is high on the left and low on the right. Between them each article stands over its own chart.
+SOFT, HU, HH = "#8a8a8a", 92.333, (110, 242)  # a half column with its gutter; the two heights of a plate
+def programme(x, title, items, first, spots):
+    """items numbered from first; spots gives each its place: half column, y, half columns wide, height, and whether it runs off at the left (-1) or right (1)"""
+    o = f'<div class="abs mh" style="left:{x + 36}px;top:28px;margin:0 0 0 {-ink("L", title[0], 42):.2f}px">{title}</div>'
+    for i, (it, (c, y, n, h, bl)) in enumerate(zip(items, spots), first):
+        l, w = x + 36 + c * HU, n * HU - 14
+        o += shot(it[0], round(l - 36 * (bl < 0), 2), y, round(w + 36 * bool(bl), 2), h) + f'<div class="abs mp" style="left:{l:.2f}px;top:{y + h + 3}px">{i}</div>'
+    o += f'<i class="abs" style="left:{x + 36}px;top:634px;width:540px;height:.6px;background:{INK}"></i>'
+    for i, it in enumerate(items):
+        *facts, price = it[3].split(" | "); y = 641 + i * 13
+        for lx, w, t, c in ((36, 20, i + first, ""), (56, 160, it[1], "nm"), (MC[1], 206, it[2], ""), (430, 80, " | ".join(facts), ""), (MC[2], MW, price, "pr")):
+            if t: o += f'<div class="abs mp pg1 {c}" style="left:{x + lx}px;top:{y}px;width:{w}px">{t}</div>'
+    return o
 def reverse():
     head = lambda x, t: f'<div class="abs mh" style="left:{x}px;top:28px;margin:0 0 0 {-ink("L", t[0], 42):.2f}px">{t}</div>'
-    def home(it, x, y, w=MW, h=PH, bleed=0):  # bleed: -1 runs off at the left, 1 at the right
-        return (shot(it[0], x - 36 * (bleed < 0), y, w + 36 * bool(bleed), h)
-                + f'<div class="abs mp mo" style="left:{x}px;top:{y + h + 3}px;width:{w}px"><div class="mn">{it[1]}</div><p>{it[2]}</p><p>{it[3]}</p></div>')
-    W2, H2 = MW * 2 + 14, ROW[1] - ROW[0] + PH
-    big = next(i for i in NOW if i[0] == "37"); L = [i for i in NOW if i != big]
-    a = head(36, "Current Listings") + home(big, 36, ROW[0], W2, H2, -1) + home(L[0], MC[2], ROW[0]) + home(L[1], MC[2], ROW[1])
-    a += "".join(home(it, MC[j % 3], ROW[2 + j // 3]) for j, it in enumerate(L[2:]))
-    X = 1224; big = next(i for i in SOLD if i[0] == "31"); L = [i for i in SOLD if i != big]
-    c = head(X + 36, "Recently Sold") + "".join(home(it, X + MC[j % 3], ROW[j // 3]) for j, it in enumerate(L[:6]))
-    c += home(L[6], X + 36, ROW[2]) + home(L[7], X + 36, ROW[3]) + home(big, X + MC[1], ROW[2], W2, H2, 1)
+    S, B = HH
+    a = programme(0, "Current Listings", NOW, 1, [(4, 101, 2, S, 0), (0, 101, 4, B, -1), (4, 101 + B - S, 2, S, 0),
+        (0, 365, 2, S, 0), (3, 365, 1, S, 0), (4, 365, 2, S, 0), (1, 497, 2, S, 0), (3, 497, 2, S, 0), (5, 497, 1, S, 0)])
+    c = programme(1224, "Recently Sold", SOLD, 10, [(0, 101, 2, S, 0), (3, 101, 1, S, 0), (4, 101, 2, S, 0), (2, 365, 4, B, 1),
+        (1, 233, 2, S, 0), (3, 233, 2, S, 0), (5, 233, 1, S, 0), (0, 365, 2, S, 0), (0, 497, 2, S, 0)])
     X = 612; b = f'<i class="abs" style="left:{X}px;top:0;width:612px;height:792px;background:#000"></i><div class="abs" style="left:0;top:0;width:1836px;height:792px;color:#fff">' + head(X + 36, "Market Report")
     for x, (h, ps) in zip(MC, ARTICLES): b += f'<div class="abs mp ma" style="left:{X + x}px;top:101px;width:{MW}px"><b>{h}</b><div class="tx">{P(*ps)}</div></div>'
     lab = lambda x, y, t, c="", w=MW: f'<div class="abs mc2 {c}" style="left:{x:.2f}px;top:{y:.2f}px;width:{w}px">{t}</div>'
     bar = lambda x, y, w, h, c: f'<i class="abs" style="left:{x:.2f}px;top:{y:.2f}px;width:{w:.2f}px;height:{h:.2f}px;background:{c}"></i>'
     T, x0, N = 408, X + 36, 58; k = (MW - N) / 3000
+    b += "".join(bar(X + m, T - 9, MW, .6, "#fff") for m in MC)  # a rule opens each chart, as it opens the lists
     b += lab(x0, T, "Median closing price by Major Market", "me")
     for i, (name, v) in enumerate(zip(("Brooklyn", "North Brooklyn", "Northwest Brooklyn", "Central Brooklyn", "South Brooklyn", "East Brooklyn"), DATA["markets"])):
         y = T + 17 + i * 53; b += lab(x0, y, name)
         for j, (n, q) in enumerate(zip(("Overall", "Condo", "Co-op", "Single family"), v)):
-            b += lab(x0, y + 9.6 + j * 9.2, n, "sm") + bar(x0 + N, y + 12.4 + j * 9.2, q * k, 3.6, "#fff" if j == 0 else SOFT)
+            b += lab(x0, y + 9.6 + j * 9.2, n, "sm") + bar(x0 + N, y + 13.7 + j * 9.2, q * k, 1.2, "#fff" if j == 0 else SOFT)
     for t in range(4): b += lab(x0 + N + t * 1000 * k - 20, 747, f"${t}M" if t else "$0", "sm mid" if t < 3 else "sm rt3", 40 if t < 3 else 20)
     for x, d, top, n, p in ((MC[1], DATA["closings"], 2100, "# of closings", "Median closed price"), (MC[2], DATA["contracts"], 700, "# of contracts", "Median contract price")):
         x += X; H, st = 84, MW / 37
         b += lab(x, T, p, "me") + lab(x, T, n, "rt")
         for i, (key, name) in enumerate((("condo", "Condo"), ("coop", "Co-op"), ("sf", "Single family"))):
             y = T + 28 + i * 107; b += lab(x, y - 11, "$2.1M", "sm") + lab(x, y - 11, name, "mid") + lab(x, y - 11, f"{top:,}", "sm rt")
-            b += "".join(bar(x + st * (q + .5) - 1.1, y + H - v / top * H, 2.2, v / top * H, SOFT) for q, v in enumerate(d["n_" + key]))
+            b += "".join(bar(x + st * (q + .5) - .5, y + H - v / top * H, 1, v / top * H, SOFT) for q, v in enumerate(d["n_" + key]))
             ln = "".join(f'{"L" if q else "M"}{st * (q + .5):.2f} {H - v / 2100 * H:.2f}' for q, v in enumerate(d["p_" + key]))
             b += f'<svg class="abs" style="left:{x}px;top:{y}px" width="{MW}" height="{H}" viewBox="0 0 {MW} {H}"><path d="{ln}" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>'
         b += lab(x, 747, "2Q08", "sm") + lab(x, 747, "4Q12", "sm mid") + lab(x, 747, "2Q17", "sm rt")
@@ -375,7 +397,8 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .sr{{margin-bottom:27px}}.sr h5{{margin-bottom:5px}}.sr svg{{display:block;margin-left:27px}}.hd{{font-family:S;font-size:17px;line-height:22px;white-space:nowrap}}.nl,.nv,.nt,.nf{{font-family:R;white-space:nowrap}}.nl,.nv{{font-size:11.5px;line-height:18px}}.nl.me{{font-family:S}}.nv.me{{font-family:S;font-size:34px;line-height:36px}}
 .nt{{width:40px;text-align:center;font-size:8px;line-height:11px}}.nf{{font-size:8px;line-height:10.6px;white-space:normal}}
 .mp{{font-family:R;font-size:9.6px;line-height:13px}}.mp b{{display:block;font-family:S;font-weight:400;white-space:nowrap}}.mn+p{{white-space:nowrap}}.mp .tx,.mf{{font-family:R;font-size:9.6px;line-height:13px}}.mp .tx{{margin-top:6.5px}}.ma .tx{{margin-top:0}}.mh{{font-family:L;font-size:42px;line-height:44px;margin:-6px 0 8px;white-space:nowrap}}
-.mo{{white-space:nowrap}}.mc2{{font-family:S;font-size:7.4px;line-height:10px;white-space:nowrap}}.mc2.sm{{font-family:R;font-size:7.4px}}.mc2.mid{{text-align:center}}.mc2.rt,.mc2.rt3{{text-align:right}}
+.mo,.pg1{{white-space:nowrap}}.pg1.nm{{font-family:S}}.pg1.pr{{text-align:right}}.mc2{{font-family:S;font-size:7.4px;line-height:10px;white-space:nowrap}}.mc2.sm{{font-family:R;font-size:7.4px}}.mc2.mid{{text-align:center}}.mc2.rt,.mc2.rt3{{text-align:right}}
+.hn{{font-family:L;white-space:nowrap}}.hs,.hf{{font-family:R;font-size:9.5px;line-height:12px;white-space:nowrap}}.hs b{{display:block;font-family:L;font-weight:400;font-size:17px;line-height:20px;margin-bottom:2px}}.hf{{bottom:26px;display:flex;gap:14px}}
 .mn{{font-family:L;font-size:14.8px;line-height:19px}}.ml{{font-size:9.6px;line-height:13px}}.ml p.l{{margin:0}}.ml .ast{{display:block}}.mt{{font-size:86px;line-height:82px;white-space:nowrap}}.tx.mf{{font-size:7.4px;line-height:9.4px}}
 .rv{{font-family:R;font-size:17px;line-height:24px;text-wrap:pretty}}.rv.r{{text-align:right}}.rv.bio p+p{{text-indent:17px}}
 .sr text{{font-family:L;font-size:7px;fill:{INK}}}
@@ -485,11 +508,11 @@ ROWS = [("is-tall", ("sale-new-black", "The For Sale card"), ("sale-new-white", 
 def mailer_fig(r, ver):  # both sides, first in the Art Direction chapter of the guide, in place of the originals (drop09, drop10)
     return (f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer.svg?v={ver}" width="1836" height="792" alt="Brooklyn Market Report, the mailer: a black panel on eating, drinking and doing in Brooklyn, the letter from Lior Barak and Christine Blackburn, and the cover with the Brooklyn Bridge" loading="lazy" decoding="async"></div>'
             '<figcaption>Brooklyn Market Report, the mailer</figcaption></figure>'
-            f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer-reverse.svg?v={ver}" width="1836" height="792" alt="The reverse of the mailer: nine current listings, the market report for the second quarter of 2017 with its charts on black, and nine homes recently sold" loading="lazy" decoding="async"></div>'
-            '<figcaption>The reverse</figcaption></figure>')
+            f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer-reverse.svg?v={ver}" width="1836" height="792" alt="The back of the mailer: nine current listings, the market report for the second quarter of 2017 with its charts on black, and nine homes recently sold" loading="lazy" decoding="async"></div>'
+            '</figure>')
 def reverse_fig(k, r, ver):  # beside its front in the Art Direction chapter
-    w, h, alt = {"brochure-back": (850, 1100, "The reverse of the brochure: Our Vision, Realized, the mission of Compass and its cities"), "erez-back": (1100, 850, "The reverse of the agent introduction: About Erez, with his recent sales in Chelsea")}[k]
-    return f'<figure><img src="{r}assets/compass/print/{k}.svg?v={ver}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async"><figcaption>The reverse</figcaption></figure>'
+    w, h, alt = {"brochure-back": (850, 1100, "The back of the brochure: Our Vision, Realized, the mission of Compass and its cities"), "erez-back": (1100, 850, "The back of the agent introduction: About Erez, with his recent sales in Chelsea")}[k]
+    return f'<figure><img src="{r}assets/compass/print/{k}.svg?v={ver}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async"></figure>'
 def html(r, ver, figs, media):
     from PIL import Image
     size = {n: (w, h) for n, w, h, *_ in sheets()}

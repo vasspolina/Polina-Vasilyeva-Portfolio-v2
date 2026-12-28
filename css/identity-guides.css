@@ -181,6 +181,9 @@
 .ip-row figure { flex: none; margin: 0; scroll-snap-align: start; }
 .ip-row img { display: block; height: min(74svh, 760px); width: auto; max-width: none; }
 .idg-koerber .ip-row img { height: min(48svh, 460px); }
+/* six emails across the page, all one width, each as long as it is */
+.idg-wsj .ip-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
+.idg-wsj .ip-row img { width: 100%; height: auto; }
 .ip-row figcaption { width: 0; min-width: 100%; padding-top: 12px; font-size: 14px; line-height: 1.25; }
 .idg-wsj .ip-art .ws-mast { justify-self: center; }
 .idg-wsj .ip-h { display: flex; align-items: center; gap: 18px; font-size: clamp(18px, 2.6vh, 26px); font-weight: 500; letter-spacing: 0; }
@@ -195,6 +198,15 @@
 .li-table img { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .1)) drop-shadow(0 2px 5px rgb(0 0 0 / .07)); }
 .li-p0 { --x: 37.5; --y: 34.8; --w: 25; --r: 8deg; z-index: 5; } .li-p1 { --x: 1.5; --y: 3; --w: 47; --r: -8deg; z-index: 3; } .li-p2 { --x: 51.5; --y: 2.5; --w: 47; --r: 7deg; z-index: 1; }
 .li-p3 { --x: 1.5; --y: 65.8; --w: 47; --r: 7deg; z-index: 2; } .li-p4 { --x: 51.5; --y: 68; --w: 47; --r: -9deg; z-index: 4; }
+/* film poster, and the movie titles under it: the lettering is centred in each frame */
+.wi-stack figure { margin: 0 auto; width: fit-content; }
+.wi-stack > figure > img { display: block; height: min(74svh, 760px); width: auto; max-width: 100%; }
+.wi-stack figcaption { padding-top: 12px; font-size: 14px; line-height: 1.25; }
+.wi-stack .wi-titles { width: auto; margin-top: clamp(28px, 6vh, 72px); }
+.wi-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wi-cards div { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
+.wi-cards img { position: absolute; left: 50%; top: 50%; width: 330%; max-width: none; height: auto; transform: translate(-27.54%, -49.7%); }
+.wi-cards div + div img { transform: translate(-72.54%, -49.7%); }
 .ip-posters { display: flex; flex-wrap: wrap; gap: 16px; padding-top: clamp(28px, 6vh, 72px); }
 .ip-posters figure { margin: 0; }
 .ip-posters img { display: block; height: min(88svh, 900px); width: auto; max-width: 100%; }
@@ -207,6 +219,8 @@
   .ip-row { gap: 10px; }
   .ip-row img { height: auto; width: auto; max-height: 68svh; max-width: 84vw; }
   :is(.idg-koerber, .idg-pratt, .idg-lenka-ilic, .idg-sarah-crowner) .ip-row img { height: 56vw; max-height: none; max-width: none; } /* one height, so wide and tall pictures leave no hole */
+  .idg-wsj .ip-row { grid-template-columns: repeat(6, 72vw); overflow-x: auto; } .idg-wsj .ip-row img { width: 100%; max-width: none; max-height: none; }
+  .wi-stack figure { width: auto; } .wi-stack > figure > img { height: auto; width: 100%; } .wi-cards { grid-template-columns: minmax(0, 1fr); } .wi-cards img { width: 380%; }
   .li-table { --u: 1vw; height: calc(318 * var(--u)); }
   .li-p0 { --x: 27; --y: 127.2; --w: 46; --r: 6deg; } .li-p1 { --x: 3; --y: 6; --w: 91; --r: -5deg; } .li-p2 { --x: 5; --y: 66; --w: 91; --r: 4deg; } .li-p3 { --x: 5; --y: 189.8; --w: 91; --r: 4deg; } .li-p4 { --x: 4; --y: 254; --w: 91; --r: -5deg; }
   .ip-posters img { height: auto; width: 100%; } .ip-posters .li-poster { height: auto; width: 100%; }

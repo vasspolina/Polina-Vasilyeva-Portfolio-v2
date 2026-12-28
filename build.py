@@ -129,8 +129,8 @@ CAT_COVER = {"all": "verizon", "web": "haworth", "mobile": "chobani", "ecommerce
              "brand": "compass", "product": "florida-blue", "editorial": "pratt",
              "strategy": "furniture", "social": "wsj"}
 
-# pages on a coloured ground: white posters need it to show their edges
-PAGE_BG = {"isaac-howell": ("#dcdcdc", "#666")}
+# pages on a coloured ground: white posters and white print need it to show their edges
+PAGE_BG = {"isaac-howell": ("#dcdcdc", "#666"), "compass": ("#d8d8d8", "#555")}
 
 def page_bg(slug):
     if slug not in PAGE_BG: return ""
@@ -411,7 +411,7 @@ DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 
         "furniture": set(R(0, 36)),
         "compass": set(R(0, 17)),
         # the opening title repeats the first minute of the CoLab motion piece
-        "clinique": set(R(0, 7)),  # figs 0 to 2 are in the guidelines (1 and 2 as its campaign carousel), the store screens are the live prototype
+        "clinique": set(R(0, 7)),  # figs 0 to 2 are in the guidelines (1 and 2 put together again from their parts), the store screens are the live prototype
         "haworth": set(R(0, 114))}
 # Optional sections whose figs come from a manifest written next to the build (new work).
 for p in P:
@@ -431,7 +431,7 @@ for p in P:
                 else: secs[hit] = (g, list(secs[hit][1]) + ix) + tuple(secs[hit][2:])
 
 # Pictures that belong to a guideline's own Art direction chapter, by figure index.
-ART = {"alexander-wang": [27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 1, 10, 13, 14],
+ART = {"alexander-wang": [27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 12, 1, 10, 13, 14],
        "pratt": [13, 9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(6, 12) + [17, 18] + R(20, 25),
        "sarah-crowner": R(0, 3), "literature-paper": [5] + R(0, 3)}  # the cover, then the spreads
 POSTERS = {"literature-paper": [4],  # shown on their own under the chapter
@@ -870,7 +870,7 @@ for i, p in enumerate(P):
         if idx == "sguide":
             out.append(flagship_guide.html(r, VER)); continue
         if idx == "ident":
-            out.append(identity_guides.html(p["slug"], r, VER, art_figs(p["slug"], figs, r, "(max-width: 800px) 86vw, 60vw") if p["slug"] in ART else "",
+            out.append(identity_guides.html(p["slug"], r, VER, art_figs(p["slug"], figs, r, "(max-width: 800px) 86vw, " + ("17vw" if p["slug"] == "wsj" else "60vw")) if p["slug"] in ART else "",
                        art_figs(p["slug"], figs, r, "(max-width: 800px) 94vw, 50vw", idx=POSTERS[p["slug"]]) if p["slug"] in POSTERS else "")); continue
         if idx == "yalumni":
             out.append(young_alumni_axo.html(r, VER)); continue
@@ -883,7 +883,7 @@ for i, p in enumerate(P):
         if idx == "mguide":
             out.append(van_guide.html(r, VER)); continue
         if idx == "qguide":
-            out.append(clinique_guide.html(r, VER, show_html([(figs[k], k) for k in (1, 2)], r, "clinique"))); continue
+            out.append(clinique_guide.html(r, VER)); continue
         if idx == "iguide":
             out.append(indoor_guide.html(r, VER)); continue
         if idx == "fguide":

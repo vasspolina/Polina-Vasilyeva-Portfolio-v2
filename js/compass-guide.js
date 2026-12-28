@@ -7,7 +7,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   site.classList.add("is-live");
 
-  /* tabs: the ad formats and the numbered layouts */
+  /* tabs: the ad formats */
   const pick = tab => {
     $$("[role=tab]", tab.closest("[role=tablist]")).forEach(t => {
       const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
@@ -26,8 +26,10 @@
   });
   /* galleries: the arrows go back and forth, a click on the layout itself goes on; both run round */
   $$(".cg-gal").forEach(g => {
-    const tabs = $$("[role=tab]", g), go = d => pick(tabs[(tabs.findIndex(t => t.getAttribute("aria-selected") === "true") + d + tabs.length) % tabs.length]);
-    $$(".cg-go", g).forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+    const band = g.closest(".cg-band"), views = $$(".cg-view", g), count = $$(".cg-count span", band); let at = 0;
+    const go = d => { at = (at + d + views.length) % views.length; [views, count].forEach(l => l.forEach((e, i) => e.classList.toggle("on", i === at))); };
+    go(0);
+    $$(".cg-go", band).forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
     if (g.classList.contains("is-click")) g.querySelector(".cg-views").addEventListener("click", e => { if (!e.target.closest("button,.cg-seg")) go(1); });
   });
   $$(".cg-toc a").forEach(a => a.addEventListener("click", e => {

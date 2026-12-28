@@ -38,7 +38,7 @@
     if (cs.length) { res.append(el("h2", "", "Categories")); cs.forEach(([n, i, c]) => { const a = el("a"); a.href = cat(n); a.innerHTML = `<span class="disc">${D.icons[i]}</span>`; a.append(n); res.append(a); }); }
     if (ps.length) { res.append(el("h2", "", "Products")); ps.forEach(([k, p]) => { const a = el("a"); a.href = "sofa.html?p=" + k; a.innerHTML = `<img src="img/${p.img}.webp" alt="">`; a.append(p.n); res.append(a); }); }
     if (rs.length) { res.append(el("h2", "", "Rooms")); rs.forEach(n => { const a = el("a", "", n); a.href = cat(n); res.append(a); }); }
-    if (!res.children.length) res.append(el("p", "", "Nothing found. Try sofa, storage or lighting."));
+    if (!res.children.length) res.append(el("p", "", "0 Results"));
   }
   $(".s-form input").addEventListener("input", e => fill(e.target.value));
   $(".s-form").addEventListener("submit", e => { e.preventDefault(); const a = $("a", res); if (a) location.href = a.href; });
@@ -78,7 +78,7 @@
       const on = cs.length || max < 9999 || by;
       let l = all;
       if (on) { l = uniq.filter(n => (!cs.length || cs.includes(n.dataset.k)) && +n.dataset.price < max); if (by) l.sort((a, b) => by === "name" ? a.dataset.name.localeCompare(b.dataset.name) : (a.dataset.price - b.dataset.price) * (by === "up" ? 1 : -1)); }
-      grid.classList.toggle("is-plain", !!on); grid.replaceChildren(...(l.length ? l : [el("p", "", "No sofas match. Clear a filter to see more.")]));
+      grid.classList.toggle("is-plain", !!on); grid.replaceChildren(...(l.length ? l : [el("p", "", "0 Results")]));
       $("[data-count]").textContent = on ? l.length : 429; lay();
     };
     form.addEventListener("change", e => { if (e.target.name === "ms") sort.value = e.target.value; run(); });
@@ -112,7 +112,6 @@
       if (gal.scrollWidth > gal.clientWidth + 4) gal.scrollTo({ left: 0, behavior: smooth });
     }));
     $$(".sizes button").forEach(b => b.addEventListener("click", () => { $$(".sizes button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("[data-sizename]").textContent = b.textContent; }));
-    $("[data-go]").addEventListener("click", () => { $(".note").textContent = "You would finish this order at Rooms To Go. The prototype stops here."; });
   }
   $$('a[href="#"]').forEach(a => a.addEventListener("click", e => e.preventDefault()));
 })();

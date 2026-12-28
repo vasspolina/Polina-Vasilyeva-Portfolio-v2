@@ -93,13 +93,15 @@ def faces(a, b, name):
     return (f'<div class="cg-face" data-face="a"><div class="cg-a">{a}</div><div class="cg-b">{b}</div>'
             f'<div class="cg-seg" role="group" aria-label="Numerals"><button type="button" data-face="a" aria-pressed="true">{name}</button><button type="button" data-face="b" aria-pressed="false">GT Pressura Mono</button></div></div>')
 def picker(key, views):
-    bt = "".join(f'<button type="button" role="tab" id="cg-{key}-t{i}" aria-controls="cg-{key}-{i}" aria-selected="{"true" if i == 1 else "false"}" aria-label="{esc(say(key))}, layout {i}">{i}</button>' for i in range(1, len(views) + 1))
-    pn = "".join(f'<div class="cg-view" role="tabpanel" id="cg-{key}-{i}" aria-labelledby="cg-{key}-t{i}">{v}</div>' for i, v in enumerate(views, 1))
-    ar = "".join(f'<button type="button" class="cg-go" data-go="{d}" aria-label="{esc(say(key))}, {w} layout"><svg viewBox="0 0 72 44" aria-hidden="true" focusable="false"><path d="{path}"/></svg></button>'
+    N = len(views); name = esc(say(key))
+    pn = "".join(f'<div class="cg-view" role="group" id="cg-{key}-{i}" aria-label="{name}, layout {i} of {N}">{v}</div>' for i, v in enumerate(views, 1))
+    # the count stands next to the title, the arrows at the end of the same line
+    ct = "".join(f'<span role="img" aria-label="{i} of {N}">{T(set_line(f"{i} of {N}"))}</span>' for i in range(1, N + 1))
+    ar = "".join(f'<button type="button" class="cg-go" data-go="{d}" aria-label="{name}, {w} layout"><svg viewBox="0 0 72 44" aria-hidden="true" focusable="false"><path d="{path}"/></svg></button>'
                  for d, w, path in ((-1, "previous", "M70 22H3M23 2L3 22L23 42"), (1, "next", "M2 22H69M49 2L69 22L49 42")))
     # a click anywhere on a layout goes on to the next; in the tables a click sorts, so there only the arrows turn the page
-    return (f'<div class="cg-gal{"" if key == "tables" else " is-click"}"><div class="cg-bar"><div class="cg-nums" role="tablist" aria-label="{esc(say(key))}, layouts">{bt}</div><div class="cg-arrows">{ar}</div></div>'
-            f'<div class="cg-views">{pn}</div></div>')
+    return (f'<div class="cg-gal{"" if key == "tables" else " is-click"}"><div class="cg-views">{pn}</div></div>',
+            f'<div class="cg-count" aria-live="polite">{ct}</div>', f'<div class="cg-arrows">{ar}</div>')
 def rows(ts, ss, cuts):
     """split a column of lines at the given heights"""
     out = []
@@ -157,7 +159,8 @@ def maps():
     return f'<div class="cg-map">{svg(box([], p["shapes"]), base + c, 2, "is-map", " role=img aria-label=" + chr(34) + "Map of the United States drawn in small shapes, with thirteen cities marked" + chr(34))}<div class="cg-chips" role="group" aria-label="Cities">{chips}</div></div>'
 
 def band(key, inner, kick="dv"):
-    return f'<div class="cg-band" id="cg-{key}"><p class="cg-kick" aria-hidden="true">{T(kick)}</p><h3 class="cg-h" aria-label="{esc(say(key))}">{T(key)}</h3><i class="cg-rule"></i>{inner}</div>'
+    inner, count, arrows = inner if isinstance(inner, tuple) else (inner, "", "")
+    return f'<div class="cg-band" id="cg-{key}"><p class="cg-kick" aria-hidden="true">{T(kick)}</p><div class="cg-head"><div class="cg-name"><h3 class="cg-h" aria-label="{esc(say(key))}">{T(key)}</h3>{count}</div>{arrows}</div><i class="cg-rule"></i>{inner}</div>'
 def chapter(*keys): return f'<div class="cg-chap"><h3 aria-label="{esc(say(*keys))}">{"".join(T(k) for k in keys)}</h3></div>'
 
 def set_line(t):
@@ -165,9 +168,12 @@ def set_line(t):
     adv = {}
     for l in HD.values():
         for (a, x), (_, y) in zip(l["g"], l["g"][1:]): adv[a] = min(adv.get(a, 9999), y - x)  # the smallest one has no word space in it
+    adv["m66"] = 330  # the f is only ever measured before a word space
     x, g = 0, []
     for c in t:
-        k = f"m{ord(c):x}"; g.append([k, x]); x += adv.get(k, 560)
+        k = f"m{ord(c):x}"
+        if c == " ": x += 260; continue
+        g.append([k, x]); x += adv.get(k, 560)
     return {"t": t, "x": 0, "y": 0, "r": x, "s": 1000, "w": False, "v": 0, "g": g}
 
 def art(shots):

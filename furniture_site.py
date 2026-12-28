@@ -82,8 +82,8 @@ def header(home=False):
 <dialog id="search" class="panel" aria-label="Search">
   <form class="s-form" role="search">{FIND}<input type="search" name="q" placeholder="Find it…" aria-label="Find furniture" autocomplete="off"><button type="button" class="x" data-close aria-label="Close search">{CLOSE}</button></form>
   <div class="s-res" aria-live="polite"></div></dialog>
-<dialog id="where" class="card" aria-label="Choose your location"><div class="card-top"><h2>Where are you looking?</h2><button type="button" class="x" data-close aria-label="Close">{CLOSE}</button></div>
-  <p>We show what is in stock and viewable in person near you.</p><div class="cities"></div></dialog>
+<dialog id="where" class="card" aria-label="Choose your location"><div class="card-top"><h2>My location</h2><button type="button" class="x" data-close aria-label="Close">{CLOSE}</button></div>
+  <div class="cities"></div></dialog>
 <dialog id="quick" class="card quick" aria-label="Quick look"><button type="button" class="x" data-close aria-label="Close">{CLOSE}</button><div class="q-body"></div></dialog>
 """
 SOC = ('<a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-1.600 19.900v-7H7.900V12h2.500V9.800c0-2.500 1.500-3.900 3.800-3.900 1.100 0 2.200.2 2.200.2v2.500h-1.300c-1.200 0-1.600.8-1.600 1.500V12h2.800l-.4 2.900h-2.400v7A10 10 0 0 0 12 2Z"/></svg></a>'
@@ -142,7 +142,7 @@ seating = page("Seating, Furniture.com", f"""<nav class="crumbs" aria-label="Bre
 <div class="grid">{grid}</div></section>""")
 
 FIN = [("Olive", "#57583e", "olive"), ("Stone", "#cdc3bb", "stone"), ("Slate", "#44546a", "slate"), ("Honey", "#a5722f", "honey"), ("Sunflower", "#a58143", ""), ("Pine", "#254b46", "pine")]
-fin = "".join(f'<button type="button" class="fin" data-fin="{k}" data-n="{n}" aria-label="{n}" aria-pressed="{"true" if not k else "false"}" style="--f:{c}"></button>' for n, c, k in FIN)
+fin = "".join(f'<button type="button" class="fin" data-fin="{k}" data-n="{n if not k else ""}" aria-label="{n if not k else f"Finish {i}"}" aria-pressed="{"true" if not k else "false"}" style="--f:{c}"></button>' for i, (n, c, k) in enumerate(FIN, 1))
 def acc(t, sub, inner, op=True, cls=""): return f'<details class="acc {cls}"{" open" if op else ""}><summary><span><b>{t}</b>{f"<small>{sub}</small>" if sub else ""}</span>{CH}</summary><div>{inner}</div></details>'
 gal = "".join(f'<figure class="g{i}"><img src="img/{s}.webp" data-base="{s}" alt="{a}"{"" if i == 1 else " loading=lazy"}></figure>' for i, (s, a) in enumerate(
     (("sun-1", "Highland Sunflower Sofa, front"), ("sun-room", "The sofa in a living room"), ("sun-side", "The arm, from the side"), ("sun-angle", "The sofa, at an angle"), ("sun-chair", "The matching armchair")), 1))
@@ -152,9 +152,8 @@ sofa = page("Highland Sunflower Sofa, Furniture.com", f"""<nav class="crumbs" ar
 {acc("Finish", '<span data-finname>Sunflower</span>', f'<div class="fins">{fin}</div>', cls="a-fin")}
 {acc("Size", '<span data-sizename>Twin</span>', '<div class="sizes">' + "".join(f'<button type="button" aria-pressed="{"true" if s == "Twin" else "false"}">{s}</button>' for s in ("Twin", "Full", "Queen")) + '</div>')}
 <ul class="ship"><li>{TRUCK}In stock, ready to ship<i></i></li><li>{PIN}Viewable in person near <button type="button" data-open="where" data-city>Atlanta</button><i></i></li></ul>
-<div class="box"><p>Sold and shipped by <b>Rooms To Go</b></p><button type="button" class="go" data-go>Shop Now {OUT}</button><button type="button" class="store" data-open="where">{MAP}Find nearest store</button><p class="note" role="status"></p></div>
-<div class="desc"><h2>Description</h2><p>Beauty, versatility and comfort all rolled into one. Its modern style boasts clean lines and luxuriously soft chenille upholstery. You’ll find that the best part is its flexibility when it comes to decorating.</p><p class="sku">SKU <b>093.056.24</b></p></div>
-{acc("Dimension", "", "<p>Dimensions follow the size you choose and are listed by Rooms To Go.</p>", False)}</div></section>"""
+<div class="box"><p>Sold and shipped by <b>Rooms To Go</b></p><button type="button" class="go" data-go>Shop Now {OUT}</button><button type="button" class="store" data-open="where">{MAP}Find nearest store</button></div>
+<div class="desc"><h2>Description</h2><p>Beauty, versatility and comfort all rolled into one, the Graceland 6-piece sectional truly shines. Its modern style boasts clean lines and luxuriously soft chenille upholstery. Although it is pretty to look at, Graceland also comes packed with function. You’ll get features like cupholders, power-reclining seats and headrests and USB charging ports. No matter what, you’ll find that the best part about Graceland is its flexibility when it comes to decorating.</p><p class="sku">SKU <b>093.056.24</b></p></div></div></section>"""
     + rail("Related", "You may<br>also like", "".join(product(k, False) for k in ("blue", "red", "green")), "r-prod"))
 
 if __name__ == "__main__":

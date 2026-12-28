@@ -234,7 +234,7 @@ ART = {"wsj": ("#701900", "#FFFFFF"), "koerber": ("#FBFAF9", "#00050D"), "pratt"
 def art(slug, r, shots, posters=""):
     """shots: figures made by build.art_figs; Körber's come from its website."""
     tone, ink = ART[slug]
-    name = "Publication design" if slug == "literature-paper" else "Art direction"
+    name = {"literature-paper": "Publication design", "willow-and-wu": "Film poster"}.get(slug, "Art direction")
     if slug == "koerber":
         shots = "".join(f'<figure><img src="{r}prototypes/koerber/img/{n}.webp" alt="{esc(a)}" loading="lazy" decoding="async"></figure>' for n, a in KO_PICS)
     word = "".join(map(pratt_glyph, "ART DIRECTION")) if slug == "pratt" else name
@@ -248,6 +248,9 @@ def art(slug, r, shots, posters=""):
         shots = re.sub(r"<figcaption>.*?</figcaption>", "", shots)
         shots = re.sub(r'<figure[^>]*>(?=<img[^>]*?alt="([^"]*)")', lambda m: f'<figure class="li-p{next(n)}" tabindex="0" role="group" aria-label="{m[1]}, drag to move it">', shots)
         return panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="li-table" data-table>{shots}</div>{below}')
+    if slug == "willow-and-wu":  # the poster, and under it the movie titles: the two cards of one picture, each framed on its own lettering
+        shots = re.sub(r'(<figure>)(<img[^>]*?alt=")(Movie titles)("[^>]*>)', r'<figure class="wi-titles"><div class="wi-cards"><div>\2\3\4</div><div>\2\4</div></div>', shots)
+        return panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="wi-stack">{shots}</div>')
     return panel("ip-art", tone, ink, f'{mast}<h3 class="ip-h"{lab}>{word}</h3><div class="ip-row" tabindex="0" role="group" aria-label="{name}, pictures">{shots}</div>{below}')
 
 def html(slug, r, ver, shots="", posters=""):

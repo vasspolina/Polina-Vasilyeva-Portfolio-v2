@@ -18,14 +18,14 @@
   $('.cg-opts').forEach(function(o){var set=o.dataset.set,D=set=='base'?BASE:CARE;
     Object.keys(D).forEach(function(k){var b=el('button','',D[k].t);b.type='button';b.dataset.k=k;b.addEventListener('click',function(){S[set]=k;draw(set)});o.appendChild(b)})});
 
-  $('.cg-bottle').forEach(function(b){['cg-cart','cg-glass','cg-fill'].forEach(function(c){var i=el('img',c);i.alt='';b.appendChild(i)});b.setAttribute('role','img')});
+  $('.cg-bottle').forEach(function(b){var m=el('div','cg-mirror');[b,m].forEach(function(p){['cg-cart','cg-glass','cg-fill'].forEach(function(c){var i=el('img',c);i.alt='';p.appendChild(i)})});b.appendChild(m);b.setAttribute('role','img')});
 
   var ad=book.querySelector('.cg-ad');
   function draw(what){
     var c=CARE[S.care];
     $('.cg-opts').forEach(function(o){$('button',o).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k==S[o.dataset.set])})});
     $('.cg-bottle').forEach(function(b){
-      b.children[0].src=GL+'cart-'+S.care+'.webp';b.children[1].src=b.children[2].src=GL+'open-'+S.base+'.webp';
+      $('img',b).forEach(function(i){i.src=GL+(i.className=='cg-cart'?'cart-'+S.care:'open-'+S.base)+'.webp'});
       b.classList.toggle('cg-clear',S.base=='jelly');b.setAttribute('aria-label','clinique iD '+BASE[S.base].t+' with the '+c.t+' cartridge');
       if(what&&b.dataset.live!=null){b.classList.remove('cg-drop');void b.offsetWidth;b.classList.add('cg-drop')}});
     ad.className='cg-ad is-'+S.care;

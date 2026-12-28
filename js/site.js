@@ -192,7 +192,7 @@
   /* The page takes the ground and ink of whichever guideline panel is crossing the middle of the screen.
      Panels say so with data-tone / data-ink; the older guides' bands are read from their own colours. */
   const BANDS = ".vg-hero, .vg-band, .fg-hero, .fg-band, .hb-band, .hb-hero, .cg-band, .cg-cover, .fl-ch, .fl-book";
-  const toned = [...$$("[data-tone]"), ...$$(BANDS).filter(b => !b.dataset.tone).map(b => {
+  const toned = [...$$("[data-tone][data-ink]"), ...$$(BANDS).filter(b => !b.dataset.tone).map(b => {
     const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g).map(Number);
     if (m[3] === 0) return null;
     b.dataset.tone = `rgb(${m.slice(0, 3)})`; b.dataset.ink = m[0] * .299 + m[1] * .587 + m[2] * .114 > 140 ? "#000" : "#fff"; return b;
