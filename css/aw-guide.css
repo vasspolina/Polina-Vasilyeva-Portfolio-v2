@@ -60,6 +60,7 @@
 .aw-shots figcaption { width: 0; min-width: 100%; }
 .aw-book figcaption { display: grid; padding-top: 12px; } .aw-book figcaption span { font-weight: 400; }
 
+.aw-forms + .aw-make { padding-top: clamp(48px, 7vw, 110px); }
 .aw-make { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: clamp(16px, 2.4vw, 40px); align-items: center; }
 .aw-list { display: grid; justify-items: start; }
 .aw-list button { padding: 7px 0; font-weight: 700; transition: opacity .25s; }
@@ -85,8 +86,12 @@
 .aw-units img { width: 100%; height: auto; } .aw-units .is-case { grid-column: 1 / -1; width: min(100%, 860px); margin-inline: auto; }
 .aw-two { display: grid; grid-template-columns: 1.875fr 1fr; gap: 10px; padding-top: 10px; }
 .aw-two > img { height: 100%; object-fit: cover; }
-.aw-wear { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
-.aw-wear img { aspect-ratio: 1; border-radius: 0; }
+/* the illustrations: the waistband close up with its two stripes numbered, then every garment at one width */
+.aw-band { padding-bottom: clamp(48px, 7vw, 120px); } .aw-band > div { position: relative; padding: 0 1.6em; } .aw-band img { width: 100%; height: auto; border-radius: 0; }
+.aw-band > div b { position: absolute; font-size: 15px; line-height: 1; translate: 0 -50%; } .aw-band > div b:nth-child(1) { left: 0; top: 30%; color: var(--red); } .aw-band > div b:nth-child(2) { right: 0; top: 38.5%; }
+.aw-band ol { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 0; padding: 18px 1.6em 0; list-style: none; } .aw-band li { display: flex; align-items: center; gap: 10px; } .aw-band li i { width: 44px; height: 6px; }
+.aw-flats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(32px, 5vw, 88px) clamp(20px, 4vw, 72px); }
+.aw-flats img { width: 100%; height: auto; border-radius: 0; } .aw-flats figcaption { padding-top: 14px; text-align: center; } .aw-flats figcaption span { display: block; font-weight: 400; text-transform: capitalize; }
 .aw-two.is-even { grid-template-columns: 1fr 1fr; }
 .aw-two.is-even > img { height: auto; aspect-ratio: 4 / 3; }
 .aw-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; padding-bottom: clamp(36px, 4vw, 64px) !important; }
@@ -103,7 +108,7 @@
   .aw-list { display: flex; flex-wrap: wrap; gap: 0 20px; } .aw-list button { padding: 10px 0; }
   .aw-units { grid-template-columns: minmax(0, 1fr); } .aw-units .is-tray { width: 76%; margin-inline: auto; }
   .aw-two, .aw-two.is-even { grid-template-columns: minmax(0, 1fr); }
-  .aw-wear { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-wear img:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 5px); margin: 0 auto; }
+  .aw-flats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aw-net { overflow-x: auto; } .aw-net img { width: 780px; max-width: none; }
   .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }
 }
@@ -116,10 +121,10 @@
 .stack-pair.is-wide .stack-frame { aspect-ratio: 3 / 2; }
 .stack-full:not(.is-tall, .is-group) .stack-item:not(.show) .stack-frame { aspect-ratio: auto; max-height: none; }
 .stack-full:not(.is-tall, .is-group) .stack-item:not(.show) .stack-frame img { width: 100%; max-height: none; }
-/* tall pairs sit side by side in the middle, captions under their own picture */
+/* tall pairs: each picture in the middle of its own column, tops on one line, captions under their own picture */
 @media (min-width: 901px) {
-  .stack-pair:not(.is-wide) { width: auto; grid-template-columns: auto auto; justify-content: center; }
-  .stack-pair:not(.is-wide) .stack-frame img { height: calc(100vh - 110px); max-height: 60vw; max-width: 46vw; }
-  .stack-pair.is-small .stack-frame img { max-height: 48vw; }
+  .stack-pair:not(.is-wide) { width: auto; gap: clamp(32px, 5vw, 100px); }
+  .stack-pair:not(.is-wide) > .stack-item { align-self: start; }
+  .stack-pair:not(.is-wide) .stack-frame img { max-height: calc(100svh - 110px); }
 }
 .stack-pair:not(.is-wide) .stack-frame { display: block; aspect-ratio: auto; max-height: none; } .stack-pair:not(.is-wide) .stack-frame img { display: block; }

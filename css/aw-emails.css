@@ -1,16 +1,19 @@
-/* Alexander Wang emails, live. Each email is as wide as its photograph's shape asks for, so the photographs share one height. */
+/* Alexander Wang emails, live. Every email is one width, four to a row; each is as long as it needs to be. White on black, so each keeps its edge. */
 @font-face { font-family: "AWE"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "AWE"; src: url("../prototypes/alexander-wang/fonts/AWChinatownGrotesque-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 .stack-row:has(.em-row) { padding-top: clamp(28px, 4vw, 72px); }
-.em-row { display: flex; gap: clamp(28px, 4.2vw, 80px); align-items: flex-start; }
-.em { flex: var(--f) 1 0; min-width: 0; background: #fff; color: #000; font: 400 clamp(12.5px, .82vw, 17px)/1.36 "AWE", "Helvetica Neue", Arial, sans-serif; letter-spacing: .03em; }
-.em .em-mark { display: block; width: 14.5em; height: auto; margin: 0 0 .7em; }
-.em img { display: block; width: 100%; height: auto; max-height: none; aspect-ratio: var(--f); border-radius: 0; }
-.em-txt { padding: 1.7em 0; }
+.stack-full.is-group > .stack-item:has(.em-row) { width: 100%; }
+.em-row { --p: clamp(10px, 1vw, 20px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 52px); align-items: start; background: #000; padding: clamp(28px, 4vw, 80px) clamp(20px, 4vw, 80px); }
+.em { container-type: inline-size; min-width: 0; padding: var(--p) var(--p) 0; background: #fff; color: #000; font: 400 clamp(11px, .82vw, 17px)/1.36 "AWE", "Helvetica Neue", Arial, sans-serif; letter-spacing: .03em; }
+.em .em-mark { display: block; width: 14.5em; max-width: 100%; height: auto; margin: 0 0 .7em; }
+.em img { display: block; width: 100%; height: auto; max-height: none; border-radius: 0; }
+.em-door { display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 4 / 5; margin: 0; background: #000; color: #fff; line-height: .98; letter-spacing: -.005em; }
+.em-door b { font-weight: 700; font-size: 10.4cqw; } .em-door b + b { font-size: 8.25cqw; margin-top: .06em; }
+.em-txt { padding: 1.7em 0 2em; }
 .em-txt p { margin: 0; font: inherit; letter-spacing: inherit; color: inherit; text-wrap: pretty; }
-.em-txt .em-go { display: table; margin-top: 1.4em; line-height: 1.2; border-bottom: 1px solid; }
+.em-txt .em-go { display: table; line-height: 1.2; border-bottom: 1px solid; } .em-txt p + .em-go { margin-top: 1.4em; }
 @media (max-width: 700px) {
   .stack-row:has(.em-row) { grid-template-columns: minmax(0, 1fr); } .stack-item:has(.em-row) { min-width: 0; }
-  .em-row { overflow-x: auto; scroll-snap-type: x mandatory; gap: 28px; scrollbar-width: none; }
-  .em-row::-webkit-scrollbar { display: none; }
-  .em { flex: 0 0 calc(var(--f) * 96vw); scroll-snap-align: start; }
+  .em-row { grid-template-columns: repeat(4, 66vw); --p: 14px; font-size: 13px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 20px; scrollbar-width: none; }
+  .em { font-size: 13px; scroll-snap-align: start; } .em-row::-webkit-scrollbar { display: none; }
 }

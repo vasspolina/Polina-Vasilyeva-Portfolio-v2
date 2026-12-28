@@ -147,14 +147,35 @@ def _cv(*p, n=64):
             for i in range(1, n + 1):
                 t = i / n; u = 1 - t; o.append(tuple(u**3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t**3 * d[k] for k in (0, 1)))
     return o
-def garment(name, cx, cy, width=None, height=None, sw=1.5, stroke=BLUE):
-    """The garment laid flat (aw_garments.py), its middle on cx, cy."""
+def _bend(d, c, x0):
+    """An outline with its ends lifted along a band that curves: y + c(x - x0)^2."""
+    o, x, y = [], 0, 0
+    for m, a in re.findall(r"([MLHVQCZ])([^MLHVQCZ]*)", d):
+        n = [float(v) for v in re.findall(r"-?[\d.]+", a)]
+        if m == "Z": o.append("Z"); continue
+        if m == "H": n = [w for v in n for w in (v, y)]; m = "L"
+        elif m == "V": n = [w for v in n for w in (x, v)]; m = "L"
+        x, y = n[-2:]; o.append(m + " ".join(f"{u:.2f} {v + c * (u - x0) ** 2:.2f}" for u, v in zip(n[::2], n[1::2])))
+    return "".join(o)
+def garment(name, cx, cy, width=None, height=None, sw=1.5, stroke=BLUE, black=False, word=True):
+    """The garment laid flat (aw_garments.py), its middle on cx, cy: lines in one ink, the two stripes in red and blue. black: the piece in black, its seams white."""
     if not _worn: import json; _worn.update(json.load(open(os.path.join(HERE, "aw_garments.json"))))
-    A, B = _worn[name]; X, Y = [p[0] for l in A for p in l], [p[1] for l in A for p in l]; x, y = (min(X) + max(X)) / 2, (min(Y) + max(Y)) / 2
+    A, B, C = _worn[name]; X, Y = [p[0] for l in A for p in l], [p[1] for l in A for p in l]; x, y = (min(X) + max(X)) / 2, (min(Y) + max(Y)) / 2
     k = min(width / (max(X) - min(X)) if width else 9e9, height / (max(Y) - min(Y)) if height else 9e9)
-    d = lambda L: "".join("M" + "L".join(f"{cx + (u - x) * k:.2f} {cy + (v - y) * k:.2f}" for u, v in l) for l in L)
-    return (f'<g fill="none" stroke="{stroke}" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="{sw:.2f}" d="{d(A)}"/>'
-            + (f'<path stroke-width="{sw * .7:.2f}" d="{d(B)}"/>' if B else "") + "</g>")
+    d = lambda L, z="": "".join("M" + "L".join(f"{cx + (u - x) * k:.2f} {cy + (v - y) * k:.2f}" for u, v in l) + z for l in L)
+    p = lambda L, w, c, x="": f'<path stroke="{c}" stroke-width="{w:.2f}"{x} d="{d(L)}"/>' if L else ""
+    ink = "#fff" if black else stroke; dash = f' stroke-dasharray="{sw * 2:.2f} {sw * 1.9:.2f}"'
+    o = f'<path fill="{stroke}" stroke="{stroke}" stroke-width="{sw:.2f}" d="{d(C["body"], "z")}"/>' if black else ""
+    o += p(A, sw * (.8 if black else 1), ink) + p(B, sw * .7, ink) + p(C.get("stitch"), sw * .7, ink, dash)
+    if black: o += f'<path fill="none" stroke="{stroke}" stroke-width="{sw:.2f}" d="{d(C["body"], "z")}"/>'
+    if "band" in C: o += f'<path fill="#fff" stroke="{stroke}" stroke-width="{sw:.2f}" d="{d(C["band"], "z")}"/>'
+    if "band" in C and not black: o += p(C["stitch"][:1], sw * .7, ink, dash)
+    for c, n in ((RED, "red"), (BLUE, "blue")): o += p(C.get(n), 2.1 * k, c, ' stroke-linecap="butt"')
+    if word and "word" in C:
+        wx, wy, w, c = C["word"]; X0, Y0 = cx + (wx - x) * k, cy + (wy - y) * k; size = 186 * w * k / 1920; _, lo, hi = _run("alexanderwang", "Bold", 186.0, 0)
+        g, lo, hi = _run("alexanderwang", "Bold", size, (1920 - (hi - lo)) / 12 / 186.0); q = (lo + hi) / 2
+        o += f'<path fill="{stroke}" stroke="none" transform="translate({X0 - q:.2f} {Y0:.2f})" d="{_bend(g, c / k, q)}"/>'
+    return f'<g fill="none" stroke-linejoin="round" stroke-linecap="round">{o}</g>'
 _worn = {}
 
 # ---------- shared pieces ----------
@@ -257,7 +278,7 @@ def classic(w, h):   # the first round: name, drawing, claim
     k = w / 375; c = w / 2
     s = 300 * k * .92
     return (lockup(c, h * .10, 175 * k) + text("CLASSIC", c, h * .285, 60, "Medium", BLUE, "m", None, 1, 0, s) + text("BRIEFS", c, h * .385, 60, "Medium", BLUE, "m", None, 1, 0, s * .78)
-            + garment("briefs", c * .5, h * .565, 122 * k, None, 1.2 * k) + text("100% ORGANIC COTTON", c * 1.42, h * .515, 10.5 * k) + text("AMERICA’S FAVORITE UNDERWEAR", c * 1.42, h * .54, 10.5 * k, "Medium", BLUE, "m", None, 1, 0, 172 * k)
+            + garment("briefs", c * .5, h * .565, 122 * k, None, 1.2 * k, word=False) + text("100% ORGANIC COTTON", c * 1.42, h * .515, 10.5 * k) + text("AMERICA’S FAVORITE UNDERWEAR", c * 1.42, h * .54, 10.5 * k, "Medium", BLUE, "m", None, 1, 0, 172 * k)
             + lines(["these quality briefs made of", "preshrunk 100% cotton fabric;", "designed for better fit,", "comfort and durability"], c * 1.42, h * .578, 9.2 * k)
             + "".join(f'<rect x="{x * k}" y="{h * .745 + j * 4.6 * k}" width="{100 * k}" height="{1.8 * k}" fill="{q}"/>' for x in (24, 251) for j, q in enumerate((RED, BLUE)))
             + text("100% COTTON", c, h * .745 + 6.6 * k, 10.5 * k, "Bold", BLUE, "m") + lines(["snug elastic leg opening for all day comfort, wear after wear.", "comfortable 50% recycled, 50% organic cotton"], c, h * .84, 7.6 * k))
@@ -302,7 +323,7 @@ def count():   # how many, color, size: a red label printed in white
             + text("3", -66, 4.8, 13, "Medium", W) + text("WHITE", -10.65, 4.8, 13, "Medium", W) + text("size", 44.7, 3.4, 10, "Medium", W) + text("M", 77.7, 4.8, 13, "Medium", W) + "</g>")
 def product():   # on the back of the single pack
     t = lambda q, x, y, e="s": text(q, x, y, 8.6, "Medium", BLUE, e)
-    return ('<rect x="-92" y="-47" width="184" height="94" rx="5" fill="#dfe5e2"/>' + garment("briefs", -47, -6, 62, None, 1.1)
+    return ('<rect x="-92" y="-47" width="184" height="94" rx="5" fill="#dfe5e2"/>' + garment("briefs", -47, -6, 62, None, 1.1, word=False)
             + t("micro ribbed", 2, -18) + t("classic brief", 2, -7) + t("x-small", 2, 31) + t("black", 52, 31))
 def bands(W, h, tilt, y1, y2, t):   # two red bands at a tilt, running round the pack
     f = lambda y: f'<path fill="{RED}" d="M0 {y}L{W} {y - W * tilt}v{t}L0 {y + t}z"/>'
@@ -478,6 +499,12 @@ def assets(d):
     for n, f in (("tag-front", tag_front), ("tag-a", tag_a), ("tag-back", tag_back)):
         put(n, "0 0 200 360", re.sub(r'(<circle cx="[\d.]+" cy="24" r="7") fill="[^"]+"/>', r'\1 fill="#fff" stroke="#000" stroke-opacity=".16" stroke-width=".7"/>', re.sub(r"^<svg[^>]*>|</svg>$", "", f())))
     put("net", "", net())
+    # the illustrations: every garment on one square at one width, white with black lines or black with white ones; and the waistband close up
+    for g in SPLIT:
+        for b in (False, True):
+            if b and "body" not in _worn[g][2]: continue
+            put("flat-" + g.replace(" ", "-") + ("-black" if b else ""), "0 0 400 400", garment(g, 200, 200, 330, 340, 1.5, "#111", b))
+    put("flat-waistband", "0 0 1440 300", garment("briefs", 720, 13 + (_worn["briefs"][0][0][0][1] - min(q[1] for l in _worn["briefs"][0] for q in l)) * 7 + (max(q[1] for l in _worn["briefs"][0] for q in l) - _worn["briefs"][0][0][0][1]) * 3.5 - 0, 1400, None, 2.4, "#111"))
     for i, t in enumerate(SLOGANS):
         _, lo, hi = _run(t, "Slogan", 100, None, 1, .2); put(f"slogan-{i + 1}", f"0 0 {hi - lo:.0f} 104", text(t, 0, 78, 100, "Slogan", RED, "s", None, 1, .2))
 

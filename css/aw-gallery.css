@@ -1,5 +1,5 @@
-/* Alexander Wang bodywear stores: three columns, whole photographs, flush at the foot. */
-.aws-g { display: flex; gap: 10px; max-width: 1320px; margin-inline: auto; }
+/* Alexander Wang bodywear stores: three columns from margin to margin, whole photographs, flush at the foot. */
+.aws-g { display: flex; gap: 10px; }
 .aws-g > div { flex: var(--w) 1 var(--b); min-width: 0; display: grid; gap: 10px; align-content: start; }   /* --w, --b: widths that make every column the same height, gaps counted */
 .aws-g img { display: block; width: 100%; height: auto; border-radius: 0; }
 @media (max-width: 700px) {   /* two columns: the third one's pair goes side by side underneath */

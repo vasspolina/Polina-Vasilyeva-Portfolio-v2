@@ -16,6 +16,8 @@
 .fl-ch > h3:has(+ .fl-sub) { padding-bottom: .16em; }
 .fl-sub { padding-bottom: clamp(20px, 2.6vw, 40px) !important; }
 
+.fl-idea > div { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 100px); align-items: start; font-size: clamp(19px, 1.9vw, 32px); line-height: 1.3; }
+.fl-idea :is(p, blockquote) { margin: 0; padding: 0; font-size: inherit; text-wrap: pretty; } .fl-idea footer { padding-top: 16px; font-size: 17px; font-weight: 400; } .fl-idea a { color: inherit; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .fl-ph { position: relative; width: 100%; overflow: hidden; border-radius: 0; }
 .fl-open .fl-ph { border-radius: 0; }
 .fl-ph img { max-height: calc(100svh - 40px); object-fit: cover; }
@@ -58,7 +60,7 @@
 .fl-say { padding-top: 24px !important; }
 
 @media (max-width: 900px) {
-  .fl-book { font-size: 16px; }
+  .fl-book { font-size: 16px; } .fl-idea > div { grid-template-columns: minmax(0, 1fr); }
   .fl-grads { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .fl-row.n4 { display: grid; grid-template-columns: 1fr 1fr; } .fl-row.n4 > .fl-ph { width: 100%; }
   .fl-w { gap: 0 16px; font-size: 14px; } .fl-w button { padding: 12px 0; }

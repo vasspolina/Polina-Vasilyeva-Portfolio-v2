@@ -53,6 +53,14 @@ def drawing():
     return (f'<svg class="si-draw" viewBox="{left - 160:.0f} {top - 110:.0f} {right - left + 320:.0f} {foot - top + 220:.0f}" role="img" aria-label="SISTERS, the lettering as a drawing">'
             f'<path class="g" d="{L}"/><path class="o" d="{"".join(A["title"])}"/><path class="d" d="{dots}"/></svg>')
 
+def mark(x, y, w):
+    """The wordmark as vector, its ink starting at x, y and w wide."""
+    d = re.search(r' d="([^"]+)"', open(os.path.join(HERE, "assets/alexander-wang/guide/wordmark-black.svg")).read()).group(1); k = w / 1000
+    return f'<path transform="translate({x} {y}) scale({k:.4f}) translate(-5.81 74)" d="{d}"/>'
+def box(r, ver, n, alt):
+    """A mall light box: the clean photograph, the wordmark set over it live so it stays sharp at any size."""
+    return f'<div class="si-lb">{pic(r, ver, f"ifc-{n}-clean", alt)}<svg viewBox="0 0 2400 1101" aria-hidden="true">{mark(45, 45, 2310)}</svg></div>'
+
 def campaign(r, ver):
     p = lambda n, alt: pic(r, ver, n, alt)
     faces = "Warrior, Princess and Mentor in three strips over the word SISTERS"
@@ -61,7 +69,7 @@ def campaign(r, ver):
     film = (f'<a class="si-film" href="https://vimeo.com/560908404" data-film="560908404" aria-label="Play SISTERS, the film">{p("still-1", "")}'
             '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 5L54 30L12 55Z"/></svg></a>')
     return (title(r, ver)
-        + row("one", film, "SISTERS, the film, directed by Pavel Brenner")
+        + row("film", film + "".join(p(f"credit-{n}", a) for n, a in enumerate(("Credit: written and directed by Pavel Brenner", "Credits: Ashley Wang, Piya Chitsmaran, Yoa Mizuno", "Credits: executive producers, director of photography, production designer, composer", "Credits: the princess, mentor and warrior squads", "Credits: producers, casting, styling, camera"), 1)), "SISTERS, the film, directed by Pavel Brenner")
         + row("two", p("card-warrior", "Title card: WARRIOR") + p("still-5", "Four riders standing on moving motorcycles, arms out")
               + p("still-2", "Princess and her friends in a classroom") + p("card-princess", "Title card: PRINCESS")
               + p("card-mentor", "Title card: MENTOR") + p("still-mop", "Mentor swinging a mop like a staff"), "Title cards and film stills")
@@ -72,9 +80,9 @@ def campaign(r, ver):
         + row("two", p("shelter-1", "Bus shelter with the Warrior poster") + p("shelter-2", "Bus shelter with the Princess poster"), "Bus shelter posters")
         + row("four", p("post-40", "Post introducing Ashley Wang as Princess") + p("post-51", "Princess post, the name on top") + p("post-72", "Princess post, the name over the photograph") + p("post-53", "Princess post with a large date"), "Announcement posts")
         + row("four", p("story-90", "Story: ashley wang as PRINCESS") + p("story-91", "Story: She rules the school and leads by example") + p("story-92", "Story: SISTERS, 06. 07. 2021") + p("story-93", "Story: written and directed by Pavel Brenner"), "Story sequence")
-        + row("one", p("ifc-bikes", "Light box: four riders in a garage under the alexanderwang wordmark"))
-        + row("two", p("ifc-table", "Light box: Mentor at the head of a boardroom table") + p("ifc-squad", "Light box: Princess and her friends in a paneled hall"))
-        + row("one", p("ifc-logo", "Light box: the wordmark in red on black"), "Screens and light boxes, IFC mall, Shanghai")
+        + row("one", box(r, ver, "bikes", "Light box: four riders in a garage under the alexanderwang wordmark"))
+        + row("two", box(r, ver, "table", "Light box: Mentor at the head of a boardroom table") + box(r, ver, "squad", "Light box: Princess and her friends in a paneled hall"))
+        + row("one", f'<svg class="si-lb is-red" viewBox="0 0 2400 689" role="img" aria-label="Light box: the wordmark in red on black">{mark(133, 246, 2134)}</svg>', "Screens and light boxes, IFC mall, Shanghai")
         + row("fit", f'<img src="{r}assets/alexander-wang/sisters-teaser-1170.webp?v={ver}" width="1170" height="2532" alt="Teaser on a phone" loading="lazy" decoding="async">' + p("email", "Launch email: sisters, now playing")
               + f'<div class="si-col">{p("still-couch", "The three sisters on a leather sofa")}{p("still-4", "Princess and Mentor on a staircase")}</div>', "Teaser, launch email, film stills"))
 

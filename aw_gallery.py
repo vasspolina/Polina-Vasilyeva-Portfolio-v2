@@ -24,7 +24,7 @@ def html(r, ver):
     for c in COLS:
         s = {n: size(n) for n in c}; tall = sum(h / w for w, h in s.values())
         out += f'<div style="--w:{1 / tall:.4f};--b:{(4 - len(c)) * 10 / tall:.2f}px">' + "".join(
-            f'<img src="{r}{D}shop-{n}-700.webp?v={ver}" srcset="{r}{D}shop-{n}-700.webp?v={ver} 700w, {r}{D}shop-{n}-1200.webp?v={ver} 1200w" sizes="(max-width: 700px) 46vw, 30vw" width="{s[n][0]}" height="{s[n][1]}" alt="{SHOP[n][2]}" loading="lazy" decoding="async">' for n in c) + "</div>"
+            f'<img src="{r}{D}shop-{n}-700.webp?v={ver}" srcset="{r}{D}shop-{n}-700.webp?v={ver} 700w, {r}{D}shop-{n}-1200.webp?v={ver} 1200w" sizes="(max-width: 700px) 46vw, 33vw" width="{s[n][0]}" height="{s[n][1]}" alt="{SHOP[n][2]}" loading="lazy" decoding="async">' for n in c) + "</div>"
     return f'<section class="sec aws" aria-label="Retail displays"><link rel="stylesheet" href="{r}css/aw-gallery.css?v={ver}">\n<h2 class="sec-h">Retail displays</h2>\n<div class="aws-g">{out}</div></section>'
 
 if __name__ == "__main__":

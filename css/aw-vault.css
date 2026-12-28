@@ -36,9 +36,7 @@
 .va-tabs button { padding: 12px 0; opacity: .4; transition: opacity .25s; }
 .va-tabs button:is([aria-pressed="true"], :hover) { opacity: 1; }
 
-.va-type, .va-price { padding: var(--in); }
-.va-fig { font-size: 11.1cqw; line-height: 1.02; letter-spacing: -.01em; white-space: nowrap; padding: .5em 0 .42em !important; }
-
+.va-price { padding: var(--in); }
 .va-off { font-size: 19cqw; line-height: .95; letter-spacing: -.02em; white-space: nowrap; margin-left: -.04em !important; padding: .16em 0 .2em !important; }
 .va-price li { display: grid; grid-template-columns: 1fr 6em 4em; align-items: baseline; padding: 13px 0 11px; border-top: 1px solid #000; font-size: clamp(16px, 1.9cqw, 28px); }
 .va-price li s, .va-price li b { text-align: right; }
@@ -64,7 +62,7 @@
   .va-logo > div { height: 46cqw; }
   .va-event { height: 118cqw; min-height: 0; }
   .va-s[data-s="open"] .va-ln:nth-child(1) { font-size: 10.2cqw; } .va-s[data-s="open"] .va-ln:nth-child(2) { font-size: 8.1cqw; } .va-s[data-s="open"] .va-ln:nth-child(3) { font-size: 5.8cqw; }
-  .va-ln { white-space: nowrap; } .va-logo .va-mark { font-size: 6.1cqw; } .va-fig { font-size: 10.5cqw; } .va-off { font-size: 18cqw; }
+  .va-ln { white-space: nowrap; } .va-logo .va-mark { font-size: 6.1cqw; } .va-off { font-size: 18cqw; }
   .va-s:not([data-s="open"]) .va-ln:nth-child(1) { font-size: 6.8cqw; }
   .va-tabs { flex-direction: column; gap: 0; align-items: flex-start; } .va-tabs button { padding: 10px 0; }
   .va-fmt { grid-template-columns: minmax(0, 1fr); }

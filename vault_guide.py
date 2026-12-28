@@ -26,7 +26,6 @@ def html(r, ver):
     <p class="va-s" data-s="last">{lines("the vault closes in", clock("71:59:59"))}</p>
   </div>
   <div class="va-tabs" role="group" aria-label="Sale event">{tabs}</div></div>
-<div class="va-type is-k"><h3>Type</h3><p class="va-fig" aria-label="Figures and signs">0123456789<br>$ % : ( ) +</p><p class="va-face">AW Chinatown Grotesque, Bold</p></div>
 <div class="va-price is-w"><h3>Price</h3><p class="va-off">75% off</p><ul>{prices}</ul>
   <p class="va-tags"><span class="is-line">last one</span><span class="is-line">3 left</span><span>sold out</span></p></div>
 <div class="va-fmt"><h3 class="vh">Digital</h3>

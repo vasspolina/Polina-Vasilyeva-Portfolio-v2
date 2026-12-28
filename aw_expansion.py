@@ -2,15 +2,12 @@
 
 Every line comes from aw_art.py; nothing is written here. The objects are 3D renders (_mockup/aw/expand.js).
 
-    python3 aw_expansion.py          # writes assets/alexander-wang/guide/x-*.svg (needs the desktop fonts)
-    python3 aw_expansion.py --tex    # writes the relief textures for the renders to _mockup/aw/tex/x-*.svg
+    python3 aw_expansion.py    # writes the relief textures for the renders to _mockup/aw/tex/x-*.svg
     import aw_expansion; aw_expansion.html("../", VER)
 """
-import os, re, sys
-import aw_axo
+import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/guide/"
-CARDS = (("red", "#E0271D"), ("blue", "#0150B4"), ("black", "#000000"))   # card grounds, the logo always in white
 SHOTS = {"xred": (2400, 1350, "Cereal box, folded box, zip bag and milk carton on a tray, all in red with the artwork pressed in red"),
          "xshelf": (2400, 1350, "Five red folded boxes in a row, alexanderwang running across all of them in white"),
          "xscale": (4144, 1120, "To scale on one surface: large blue bag, small red bag, milk carton, tray with a cereal box, folded box, zip bag and carton, and a blue crate of eight cartons"),
@@ -47,26 +44,14 @@ def textures(d):
     for k, v in o.items(): open(os.path.join(d, k + ".svg"), "w").write(v)
     print("textures", len(o))
 
-def assets(d):
-    import aw_art as A
-    r = lambda s: re.sub(r"\d+\.\d\d+", lambda m: f"{float(m.group()):.{1 if float(m.group()) > 20 else 2}f}", s)
-    for n, c in CARDS:
-        for k, b in (("lockup", A.lockup(500, 251, 600, "#fff", "#fff")), ("amark", A.amark(500, 110, 312, "#fff", "#fff"))):   # business cards, 3 1/2 x 2 in
-            open(os.path.join(d, f"x-card-{k}-{n}.svg"), "w").write(r(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 571"><path fill="{c}" d="M0 0h1000v571H0z"/>{b}</svg>'))
-
 # ---------- page ----------
 def html(r, ver):
     def shot(n, sizes):
         w, h, a = SHOTS[n]; b = f"{r}{D}{n}"
         return (f'<img src="{b}-1200.webp?v={ver}" srcset="{b}-700.webp?v={ver} 700w, {b}-1200.webp?v={ver} 1200w, {b}-{w}.webp?v={ver} {w}w" sizes="{sizes}" '
                 f'width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">')
-    say = {"lockup": "alexanderwang bodywear logo", "amark": "The letter a over bodywear"}
-    cards = "".join(f'<img src="{r}{D}x-card-{k}-{n}.svg?v={ver}" alt="Card: {say[k]}, white on {n}" width="1000" height="571" loading="lazy" decoding="async">' for k in say for n, _ in CARDS)
     return f"""<div class="aw-ch awx"><link rel="stylesheet" href="{r}css/aw-expansion.css?v={ver}"><h3>Milk run</h3>
-  {aw_axo.packs(r, ver)}
-  <div class="awx-scale" tabindex="0" role="group" aria-label="Sizes side by side, scroll sideways"><div>{shot("xscale", "(max-width: 900px) 1000px, 94vw")}</div></div>
-  <div class="awx-cards">{cards}</div></div>"""
+  <div class="awx-scale" tabindex="0" role="group" aria-label="Sizes side by side, scroll sideways"><div>{shot("xscale", "(max-width: 900px) 1000px, 94vw")}</div></div></div>"""
 
 if __name__ == "__main__":
-    if "--tex" in sys.argv: textures(os.path.join(HERE, "_mockup/aw/tex"))
-    else: assets(os.path.join(HERE, D))
+    textures(os.path.join(HERE, "_mockup/aw/tex"))

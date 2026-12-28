@@ -1,5 +1,6 @@
 /* Alexander Wang flagship guidelines: retype and reweight the type line, copy a color, and run the light in the store photos.
-   The light is one slow loop, 32 seconds: the color climbs from the floor, settles, and falls back to the photo's own. */
+   The light is one slow loop, 48 seconds: the color climbs from the floor, settles, and falls back to the photo's own.
+   With data-flow the whole gradient, blue to violet to pink and back, climbs the screens, once in 24 seconds. */
 (() => {
   const book = document.querySelector(".fl-book");
   if (!book) return;
@@ -20,8 +21,8 @@
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   /* The photo stays the photo: only light of the screens' own hue turns, at its own brightness and depth; tubes breathe a little. */
-  const LOOP = 32, FRAME = 1000 / 30, FRAG = `precision highp float;
-    uniform sampler2D photo, map; uniform float t; uniform vec3 light; varying vec2 p;
+  const LOOP = 48, FRAME = 1000 / 30, FRAG = `precision highp float;
+    uniform sampler2D photo, map; uniform float t; uniform vec3 light; uniform vec2 flow; varying vec2 p;
     vec3 hsv(vec3 c) {
       float hi = max(c.r, max(c.g, c.b)), d = hi - min(c.r, min(c.g, c.b)) + 1e-5;
       float h = hi == c.r ? mod((c.g - c.b) / d, 6.) : hi == c.g ? (c.b - c.r) / d + 2. : (c.r - c.g) / d + 4.;
@@ -33,7 +34,8 @@
       float off = abs(mod(h.x - light.x + 540., 360.) - 180.);
       float is = m.r * (1. - smoothstep(light.y, light.y + 14., off)) * smoothstep(.05, .2, h.y) * smoothstep(.015, .07, h.y * h.z);
       float go = .5 - .5 * cos(6.28318 * (t - .15 * (1. - p.y)));   // the floor leads, the ceiling follows
-      vec3 turned = rgb(vec3(h.x + light.z * go, h.y, h.z)), eye = vec3(.3, .59, .11);
+      if (flow.x > 0.) go = .5 - .5 * cos(6.28318 * (2. * t + (p.y - flow.y) * flow.x));
+      vec3 turned = flow.x > 0. ? rgb(vec3(222. + 108. * go, mix(h.y, 1., .22), h.z)) : rgb(vec3(h.x + light.z * go, h.y, h.z)), eye = vec3(.3, .59, .11);
       float a = dot(c, eye), b = dot(turned, eye);
       turned = mix(turned, vec3(h.z), .75 * max(0., a - b) / max(.02, h.z - b));   // as bright to the eye as before: blue goes to lilac, not to ink
       turned *= mix(1., min(1., a / max(b, .01)), .4);
@@ -59,7 +61,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    ["photo", "map", "t", "light"].forEach(n => { u[n] = gl.getUniformLocation(prog, n); });
+    ["photo", "map", "t", "light", "flow"].forEach(n => { u[n] = gl.getUniformLocation(prog, n); });
     gl.uniform1i(u.photo, 0); gl.uniform1i(u.map, 1);
     cv.addEventListener("webglcontextlost", () => { gl = null; on.forEach(x => x.el.classList.remove("is-run")); on.clear(); });
     return true;
@@ -77,7 +79,7 @@
     gl.uniform1f(u.t, now / 1000 % LOOP / LOOP);
     on.forEach(x => {
       if (cv.width !== x.w || cv.height !== x.h) { cv.width = x.w; cv.height = x.h; }
-      gl.viewport(0, 0, x.w, x.h); gl.uniform3f(u.light, ...x.light);
+      gl.viewport(0, 0, x.w, x.h); gl.uniform3f(u.light, ...x.light); gl.uniform2f(u.flow, ...x.flow);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.photo); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.map);
       gl.drawArrays(gl.TRIANGLES, 0, 3); x.cx.drawImage(cv, 0, 0);
       x.el.classList.add("is-run");
@@ -95,7 +97,7 @@
       // drawn at the photo's own shape; CSS crops it the way it crops the photo
       c.width = w; c.height = Math.round(w * img.naturalHeight / img.naturalWidth);
       gl.activeTexture(gl.TEXTURE0);
-      on.add(el.on = { el, w: c.width, h: c.height, cx: c.getContext("2d", { alpha: false }), light: el.dataset.light.split(",").map(Number), photo: texture(img), map: texture(map) });
+      on.add(el.on = { el, w: c.width, h: c.height, cx: c.getContext("2d", { alpha: false }), light: el.dataset.light.split(",").map(Number), flow: (el.dataset.flow || "0,0").split(",").map(Number), photo: texture(img), map: texture(map) });
       if (!raf) raf = requestAnimationFrame(draw);
     } catch (e) { el.off = true; } finally { el.busy = false; }   // without it the photo simply stands still
   }

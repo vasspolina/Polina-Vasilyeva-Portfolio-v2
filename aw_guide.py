@@ -26,11 +26,10 @@ RULES = [("Don’t stay home", "Going outside only in bodywear: museum, supermar
          ("Workout in bodywear", "Funny workout postures, high heels, bright background, a little mean faces"),
          ("Colored hair", "Fluffy hair, very long hair, a lot of hair on the photo")]
 
-# Garments cut to the bodywear as sold, modelled in _mockup/aw/garments.js, exported by wear_export.py.
-WEAR = [("bralette-white", "White ribbed V-neck bralette, alexanderwang raised in white on the band over a blue and a red line"),
-        ("brief-white", "White ribbed briefs, alexanderwang raised in white on the waistband under a red and a blue line"),
-        ("brief-black", "Black ribbed briefs with a white logo waistband under a red and a blue line"),
-        ("bralette-black", "Black ribbed V-neck bralette with a white alexanderwang band over a blue and a red line")]
+# The illustrations (aw_art.py, flat-*.svg): file, name, in which color.
+FLATS = [("v-neck-bralettes", "V-neck bralettes", "white"), ("briefs", "Classic briefs", "white"), ("briefs-black", "Classic briefs", "black"), ("v-neck-bralettes-black", "V-neck bralettes", "black"),
+         ("triangle-bralettes", "Triangle bralettes", "white"), ("thongs", "Classic thongs", "white"), ("boxer-briefs", "Classic boxer briefs", "white"), ("boxer-briefs-black", "Classic boxer briefs", "black"),
+         ("short-sleeve-crewnecks", "Short sleeve crewnecks", "white"), ("long-sleeve-crewnecks", "Long sleeve crewnecks", "white"), ("classic-racer-tanks", "Classic racer tanks", "white"), ("classic-tanks", "Classic tanks", "white")]
 
 # The Whenever. Wherever. posters, shown here instead of in the campaigns below.
 POSTERS = [("cookie", 2048, 2560, "Bodywear poster: a woman in a towel turban and white bodywear carries a tray with a cookie shaped like the letter a", "“Whenever. Wherever.”, SM and OOH campaign"),
@@ -79,7 +78,7 @@ def html(r, ver, campaign=""):
         ("fresh", "round", "Round blue sticker: packed with 100% Fresh! good taste"), ("fresh-gray", "round", "Round gray sticker: packed with 100% Fresh! good taste"), ("m", "round", "Round size sticker: M inside a red and a blue ring"), ("boxed", "round", "Square sticker: the letter a over bodywear in a red box"),
         ("valu", "wide", "Blue arrow sticker: Val-u packed"), ("valu-red", "wide", "Red arrow sticker: Val-u packed"), ("product", "wide", "Product sticker: micro ribbed classic brief, x-small, black"), ("count", "wide", "Red label sticker: 3, white, size M")))
     tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
-    wear = "".join(shot(r, f"wear-{n}", 2000, 2000, a, "(max-width: 900px) 46vw, 30vw", ver) for n, a in WEAR)
+    flats = "".join(f'<figure>{svg(r, "flat-" + n, f"Line drawing: {t.lower()} in {c}, a red and a blue stripe")}<figcaption>{t}<span>{c}</span></figcaption></figure>' for n, t, c in FLATS)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
     posters = "".join(f'<figure><img src="{r}{D}guide/poster-{n}-{min(w, 1200)}.webp?v={VER}" srcset="' + ", ".join(f"{r}{D}guide/poster-{n}-{x}.webp?v={VER} {x}w" for x in sorted({700, min(w, 1200), w})) + f'" sizes="(max-width: 900px) 76vw, 29vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">{c and f"<figcaption>{c}</figcaption>"}</figure>' for n, w, h, a, c in POSTERS)
     units = lambda *names: "".join(f'<img class="is-{n}" src="{r}{D}guide/unit-{n}-1200.webp?v={ver}" srcset="' + ", ".join(f"{r}{D}guide/unit-{n}-{k}.webp?v={ver} {k}w" for k in (700, 1200, 2400)) + f'" sizes="(max-width: 900px) 94vw, {z}vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">' for n, w, h, z, a in UNITS if n in names and os.path.exists(os.path.join(HERE, D, f"guide/unit-{n}-2400.webp")))
@@ -96,20 +95,24 @@ def html(r, ver, campaign=""):
   <div class="aw-small">{small}</div>
   <div class="aw-slog">{slog}</div>
   <p><b>Helvetica Neue Condensed Black, slanted</b></p></div></div>
+<div class="aw-ch"><h3>Packaging</h3>{aw_axo.packs(r, ver)}
+  <div class="aw-net">{svg(r, "net", "Milk carton dieline: four sides 3 3/4 inches wide and 7 3/4 inches tall, gable roof, half inch sealed edge")}</div>
+  <div class="aw-wide">{shot(r, "cartons", 3000, 2000, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
 {aw_expansion.html(r, ver)}
+<div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
+  <div class="aw-labels">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", "(max-width: 900px) 94vw, 60vw", ver)}{shot(r, "care", 1680, 2100, "Care label sewn into a side seam: size, fiber content, wash symbols and care instructions", "(max-width: 900px) 94vw, 33vw", ver)}</div></div>
 <div class="aw-ch"><h3>Display units</h3>{aw_axo.cases(r, ver)}<div class="aw-units">{units("case")}</div>{aw_axo.stands(r, ver)}<div class="aw-units">{units("tiers", "tray")}</div></div>
-<div class="aw-ch"><h3>Packaging</h3><div class="aw-row aw-forms" tabindex="0" role="group" aria-label="Packaging formats, scroll sideways">{forms}</div></div>
-<div class="aw-ch"><h3>Products</h3><div class="aw-make"><div class="aw-list" role="group" aria-label="Product">{picks}</div>
+<div class="aw-ch"><h3>Products</h3><div class="aw-row aw-forms" tabindex="0" role="group" aria-label="Packaging formats, scroll sideways">{forms}</div>
+  <div class="aw-make"><div class="aw-list" role="group" aria-label="Product">{picks}</div>
   <div class="aw-stage" data-f="carton"><div class="aw-pack">{svg(r, "pack-briefs", "Classic briefs, milk carton", "aw-front", False)}{svg(r, "st-x-small", "", "aw-s1")}{svg(r, "st-white", "", "aw-s2")}</div></div>
   <div class="aw-opts"><p>Size</p><div role="group" aria-label="Size">{stick("s", ("x-small", "small"))}</div><p>Color</p><div role="group" aria-label="Color">{stick("k", ("white", "black"))}</div>
   </div></div></div>
 <div class="aw-ch"><h3>Stickers</h3><div class="aw-stickers">{stickers}</div></div>
-<div class="aw-ch"><h3>Milk carton</h3><div class="aw-net">{svg(r, "net", "Milk carton dieline: four sides 3 3/4 inches wide and 7 3/4 inches tall, gable roof, half inch sealed edge")}</div>
-  <div class="aw-wide">{shot(r, "cartons", 3000, 2000, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
-<div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
-  <div class="aw-labels">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", "(max-width: 900px) 94vw, 60vw", ver)}{shot(r, "care", 1680, 2100, "Care label sewn into a side seam: size, fiber content, wash symbols and care instructions", "(max-width: 900px) 94vw, 33vw", ver)}</div></div>
-<div class="aw-ch"><h3>Underwear</h3><div class="aw-two is-even">{shot(r, "underbrief", 2000, 1500, "White ribbed briefs, alexanderwang woven white on white into the waistband under a red and a blue line", half, ver)}{shot(r, "underboxer", 2000, 1500, "Black ribbed boxer briefs with a white alexanderwang waistband under a red and a blue line", half, ver)}</div>
-  <div class="aw-wear">{wear}</div></div>
+<div class="aw-ch"><h3>Underwear</h3><div class="aw-two is-even">{shot(r, "underbrief", 2000, 1500, "White ribbed briefs, alexanderwang woven white on white into the waistband under a red and a blue line", half, ver)}{shot(r, "underboxer", 2000, 1500, "Black ribbed boxer briefs with a white alexanderwang waistband under a red and a blue line", half, ver)}</div></div>
+<div class="aw-ch"><h3>Illustration</h3>
+  <div class="aw-band"><div>{svg(r, "flat-waistband", "Line drawing of the waistband close up: a red stripe over a blue one, alexanderwang woven under them")}<span aria-hidden="true"><b>1</b><b>2</b></span></div>
+    <ol><li><b>1</b><i style="background:{COLORS[0][1]}"></i>{COLORS[0][0]}</li><li><b>2</b><i style="background:{COLORS[1][1]}"></i>{COLORS[1][0]}</li></ol></div>
+  <div class="aw-flats">{flats}</div></div>
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol>
   <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div>
   <div class="aw-row aw-shots" tabindex="0" role="group" aria-label="Campaign pictures">{campaign}</div></div>

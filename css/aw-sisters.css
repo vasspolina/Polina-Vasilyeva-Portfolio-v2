@@ -40,9 +40,14 @@
 .si-g { --red: #ee2c2f; display: grid; gap: var(--gap); }
 .si-g img { display: block; width: 100%; height: auto; border-radius: 0; }
 .si-g.is-two { grid-template-columns: 1fr 1fr; }
+/* the film over two thirds, its credit cards on the same grid beside and under it */
+.si-g.is-film { grid-template-columns: repeat(3, minmax(0, 1fr)); } .si-g.is-film .si-film { grid-area: 1 / 1 / 3 / 3; aspect-ratio: auto; } .si-g.is-film .si-film img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 .si-g.is-two img[src*="still-"], .si-g.is-two img[src*="card-"] { aspect-ratio: 16 / 9; object-fit: cover; }
-.si-g.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.si-g.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2.6vw, 52px); }
+.si-g.is-two:has(img[src*="shelter-"]) { gap: clamp(12px, 5vw, 100px); } .si-g.is-two img[src*="shelter-"] { width: auto; max-width: 100%; max-height: calc(100svh - 110px); margin-inline: auto; }   /* tall ones: each in the middle of its column */
 .si-g.is-four img[src*="poster-"] { aspect-ratio: 940 / 1673; object-fit: cover; }
+.si-lb { position: relative; } .si-lb svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
+svg.si-lb { display: block; width: 100%; height: auto; background: #000; fill: var(--red); }
 .si-wall { background: var(--red); border-radius: 0; padding: 4%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2vw; }
 .si-wall img { border-radius: 0; }
 .si-draw { display: block; width: 100%; height: auto; background: #231f20; border-radius: 0; }
@@ -62,6 +67,7 @@
 .si-col img { min-height: 0; }
 
 /* the story cards: each drop's card with its lookbook beside it */
+@media (min-width: 701px) { .stack[aria-label="Story cards"] .stack-frame.is-group { gap: clamp(24px, 2.6vw, 52px); } }
 @media (max-width: 700px) {
   .stack-item:has(> .si-row), .stack[aria-label="Story cards"] .stack-item { min-width: 0; }
   .si-row, .stack[aria-label="Story cards"] .stack-frame.is-group { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
@@ -71,6 +77,7 @@
 }
 @media (max-width: 700px) {
   .si-g.is-two { grid-template-columns: 1fr; }
+  .si-g.is-film { grid-template-columns: 1fr 1fr; } .si-g.is-film .si-film { grid-area: auto / 1 / auto / 3; aspect-ratio: 16 / 9; } .si-g.is-film > img:nth-child(2) { grid-column: 1 / 3; }
   .si-g.is-four { grid-template-columns: 1fr 1fr; }
   .si-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vw; }
   .si-g.is-fit { grid-template-columns: 462fr 392fr; }

@@ -22,12 +22,17 @@ STORES = [("Gradient installation", "", [[("b038", 1999, 1071, "Ribbed wall and 
                        ("store-sanya", 1404, 1646, "The store from outside at night")]]),
           ("New York flagship", "3D avatar", [[("ny-avatar", 3822, 2142, "The avatar across the store walls"), ("b047", 1999, 1131, "The avatar above the display units")]])]
 
+# the screens carry the whole gradient: turns of it in the height of the photo, and where it starts
+FLOW = {"drop06": "3.6,.71", "drop03": "2.4,.66"}; TURNS = "1.1,0"
+# said of the new Beijing store: the words, who and when, the article
+PRESS = ("appearing to turn the walls into mood lights", "Dave Haynes on the new Beijing store, Sixteen:Nine, September 2021", "https://invidis.com/sixteen-nine/2021/09/02/fashion-designer-wang-sets-shopper-mood-in-nyc-with-84-foot-led-feature-wall/")
 def html(r, ver):
     def photo(n, w, h, alt, sizes):
         v = sorted((int(m.group(1)), os.path.basename(f)) for f in glob.glob(f"{HERE}/{D}{n}-*.webp") if (m := re.search(rf"/{re.escape(n)}-(\d+)\.webp$", f)))
         src = next((f for k, f in v if k >= 1200), v[-1][1])
         light = ",".join(str(x) for x in LIGHT[n][0])
-        return (f'<div class="fl-ph" data-light="{light}" data-map="{r}{D}guide/light-{n}.webp?v={ver}" style="--ar:{w / h:.4f}">'
+        flow = f' data-flow="{FLOW.get(n, TURNS)}"'
+        return (f'<div class="fl-ph" data-light="{light}"{flow} data-map="{r}{D}guide/light-{n}.webp?v={ver}" style="--ar:{w / h:.4f}">'
                 f'<img src="{r}{D}{src}" srcset="{", ".join(f"{r}{D}{f} {k}w" for k, f in v)}" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async"></div>')
     art = lambda n, alt="": f'<img src="{r}{D}guide/{n}.svg?v={ver}" alt="{alt}" loading="lazy" decoding="async">'
     # the gradient slides up on a strip twice its height, its bottom color fills the panel, then it slides back: one seamless loop
@@ -45,6 +50,9 @@ def html(r, ver):
 <h2 class="sec-h">Flagship installations and animation</h2>
 <div class="fl-book">
 <div class="fl-open">{photo("drop06", 3600, 2393, "Beijing flagship, the full façade head on at night", full)}</div>
+<div class="fl-ch fl-idea"><h3>Ambient light</h3>
+  <div><p>A very slow ambient animation changes the light in the store and activates the space. Blue drifts to violet, violet to pink, over the walls, the windows and the floor in front of them.</p>
+  <blockquote cite="{PRESS[2]}"><p>“{PRESS[0]}”</p><footer><a href="{PRESS[2]}">{PRESS[1]}</a></footer></blockquote></div></div>
 <div class="fl-ch"><h3>Beijing flagship</h3><p class="fl-sub">Façade animation</p>
   <div class="fl-elev">{art("facade", "Line drawing of the Beijing façade: lit tubes, the logo, and a row of windows below, light running through all of it")}</div>
   <div class="fl-row is-one">{live}<div class="fl-tubes">{art("wordmark-white", "alexanderwang logo on the tubes")}</div></div></div>
