@@ -69,11 +69,11 @@ a { color: inherit; }
 /* ---------- Header (sticky, desktop) ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 10;
-  background: #fff; border-bottom: 1px solid var(--red);   /* solid, closed by the red line 6px under the logo */
+  background: #fff; border-bottom: 1px solid var(--red);   /* solid, closed by the red line 26px under the logo */
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: start;
-  padding: clamp(16px, 2.73vw, 52.5px) var(--pad) calc(6px - var(--small) * .15) calc(var(--pad) - 1px);   /* .15: the space the letters leave under their baseline */
+  padding: clamp(16px, 2.73vw, 52.5px) var(--pad) calc(26px - var(--small) * .15) calc(var(--pad) - 1px);   /* .15: the space the letters leave under their baseline */
 }
 /* The wordmark, everywhere: PP Eiko capitals are 735 units tall and PP Mori's 700, so the serif is set at 700/735 of the
    sans. All three lines keep the sans line box, so the cap heights match and so do the two gaps. */
