@@ -3276,7 +3276,7 @@
   "desc": [
    "A Dada intervention on a grotesque, drawn as capitals and figures only. I cut ten of the twenty six letters, A C I M O P Q R X Y, and redrew them as biomorphic forms after Arp and Taeuber Arp: blobs with eyes, tentacles, stray dots. I left the other sixteen exactly as they were.",
    "Set a word and the typeface behaves. Set a name and it comes apart. QUARTZ keeps its U, its T and its Z, and loses the rest to the shapes. The joke works because the neutral letters stay neutral. The collision does the work, rather than the drawing.",
-   "I built it from Helvetica Neue LT Com, whose outlines belong to Linotype. It was a private experiment and I never released it."
+   "I first drew it over Helvetica. In the release the neutral letters are set from Archivo, an open typeface, so Dada can be downloaded and used by anyone under the SIL Open Font License."
   ],
   "meta": "Dada, Typeface, Passion Project",
   "figs": []

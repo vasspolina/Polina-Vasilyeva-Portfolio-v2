@@ -28,6 +28,7 @@ import verizon_store  # the retail presentations, live, on the same page
 import verizon_ultra  # the Ultra campaign guidelines on the same page
 import applecare_phones  # the three prototypes on the AppleCare One page, each on its own phone
 import haworth_brief  # the short native guidelines section on the Haworth page
+import dada_page  # the Dada specimen, posters, wallpapers and neon
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
 import logos  # logo tiles for the front page, the hero and the Work page
@@ -749,14 +750,11 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
 </section>"""
 
 # ---------- typefaces: specimen, tester, waterfall, glyphs ----------
-# Dada is drawn over Helvetica Neue LT Com outlines owned by Linotype, so it is shown but not offered
-# for download. Spiritual Labour is Polina's own drawing and downloads as OTF + WOFF2.
+# Dada is built by dada_font.py (its neutral letters are Archivo, under the SIL Open Font License) and has a page of its own,
+# dada_page.py. Spiritual Labour is Polina's own drawing and downloads as OTF + WOFF2.
 import zipfile
 TYPEFACES = {
-    "dada": {"family": "Dada", "file": "Dada-Regular", "download": False,
-             "hero": "DADA", "lines": ["QUARTZ", "ARP AND TAEUBER ARP", "A CRY AGAINST REASON", "CAPITALS AND FIGURES 0123456789"],
-             "glyphs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&!?@#$%*+=()[]{}/:;,.",
-             "note": "Built on Helvetica Neue LT Com, whose outlines belong to Linotype, so it is shown here and not released."},
+    "dada": {},
     "spiritual-labour": {"family": "Spiritual Labour", "file": "SpiritualLabour-Regular", "download": True,
              "hero": "SPIRITUAL LABOUR", "lines": ["SPIRITUAL LABOUR", "BOWLS SWELL AND CLOSE", "TERMINALS TURN BACK", "CAPITALS AND FIGURES 0123456789"],
              "glyphs": None, "note": ""},
@@ -781,6 +779,7 @@ def type_assets(slug, t):
     return len(cmap), glyphs, z
 
 def type_html(p, r):
+    if p["slug"] == "dada": return dada_page.html(r, VER, p)
     t = TYPEFACES[p["slug"]]
     n, glyphs, z = type_assets(p["slug"], t)
     fam = f"'{t['family']}'"
