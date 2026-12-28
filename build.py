@@ -373,7 +373,7 @@ SECTIONS = {
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 15, 16, 12, 14, 17]),
+    "pratt": [("Website", "site"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 15, 16, 12, 18, 14, 17]),
               ("Young Alumni", "yalumni")],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],

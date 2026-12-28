@@ -2972,10 +2972,10 @@
     "cap": "Cast forms"
    },
    {
-    "src": "pratt/scps-2019-5400.webp",
-    "w": 5400,
-    "h": 2025,
-    "cap": "SCPS Fall 2019 brochure, Artists and Leaders"
+    "src": "pratt/artists-leaders-outside.svg",
+    "w": 1000,
+    "h": 750,
+    "cap": "Artists & Leaders, School of Continuing and Professional Studies brochure, Fall 2019, cover and back, redesigned"
    },
    {
     "src": "pratt/banner-campus-1500.webp",
@@ -3008,6 +3008,12 @@
     "w": 1034,
     "h": 516,
     "cap": "Pratt Shows 2018, billboard"
+   },
+   {
+    "src": "pratt/artists-leaders-inside.svg",
+    "w": 1000,
+    "h": 750,
+    "cap": "Artists & Leaders, inside: general information, important dates and how to register"
    }
   ]
  },
