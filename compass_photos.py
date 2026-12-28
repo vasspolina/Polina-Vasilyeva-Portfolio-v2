@@ -3,9 +3,9 @@
 One quiet look over pictures from many photographers: neutral whites, highlights held, shadows opened, verticals upright, loud
 colour calmed. Tone and geometry only: nothing is added, removed or repainted, and people are not retouched.
 
-    python3 compass_photos.py
+    python3 compass_photos.py [names that start with this]
 """
-import glob, os
+import glob, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, "_incoming/compass-print")
@@ -15,6 +15,9 @@ SET = {"5": dict(wb=0, ev=.85, sh=.4, up=0), "12": dict(wb=0, sat=.8, sh=.35), "
        "14": dict(sat=.76), "9": dict(sat=.76), "41": dict(sat=.8), "22": dict(sat=.82), "31": dict(hi=.5), "18": dict(ev=.05), "26": dict(ev=.05),
        "431": dict(wb=0, ev=.2, sh=.3, sat=.8, up=0), "435": dict(wb=0, ev=.1, sat=0, con=.22, up=0), "437": dict(wb=0, sat=.72, sh=.2, hi=.5, up=0, cool=.18), "439": dict(wb=0, ev=.3, sh=.4, sat=.8, up=0),
        "441": dict(wb=0, hi=.45, sh=.15, con=.2, sat=.9, up=0), "brochure": dict(wb=.6, ev=-.12, hi=.6, sh=.1, con=.26, sat=.88, up=0), "erez": dict(wb=0, ev=.1, hi=.4, sh=.3, sat=.88, up=0)}
+OUT = dict(wb=0, ev=.04, sh=.25, hi=.25, sat=.84, up=0)  # the listing ads: houses and people outdoors
+SET |= {f"la-{k}": OUT for k in ("josh", "ives", "hollywood", "norris", "lumber", "corwith", "east1", "east2", "east5", "east6", "dc1", "barn", "glen")}
+SET |= {"la-anja": {**OUT, "hi": .4}, "la-dc4": {**OUT, "sat": .68}, "la-barn": {**OUT, "sat": .76}, "la-east7": dict(up=0), "la-dc3": dict(sat=.78)}
 
 def upright(im):
     """Turns near-vertical edges truly vertical with one keystone correction, then crops to the filled frame."""
@@ -64,4 +67,4 @@ def one(p):
     cv2.imwrite(f"{SRC}/graded/{n}.jpg", grade(im, **o), [cv2.IMWRITE_JPEG_QUALITY, 96]); return f"{n} {im.shape[1]}x{im.shape[0]} trim {cut}%"
 if __name__ == "__main__":
     os.makedirs(f"{SRC}/graded", exist_ok=True); cv2.setNumThreads(1)
-    with ThreadPoolExecutor(4) as ex: print("\n".join(ex.map(one, sorted(glob.glob(f"{SRC}/pic/*.jpg")))))
+    with ThreadPoolExecutor(4) as ex: print("\n".join(ex.map(one, sorted(glob.glob(f"{SRC}/pic/{sys.argv[1] if len(sys.argv) > 1 else str()}*.jpg")))))

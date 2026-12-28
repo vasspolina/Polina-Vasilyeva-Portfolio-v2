@@ -65,8 +65,8 @@ def trace():
             a0, c0 = max(a - 4, 0), max(c - 4, 0); o += "".join(p for p, _ in outline(mask[c0:c + h + 4, a0:a + w + 4].copy(), x + a0, y + c0, .16, 8))
         return o
     tone = f"#{int(round(panel)):02x}" + f"{int(round(panel)):02x}" * 2
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" fill="{INK}" fill-rule="evenodd"><defs><path id="m" d="{d}"/></defs><rect width="{W}" height="{H}" fill="#fff"/>'
-           f'<rect x="{X0}" y="{Y0}" width="{X1 - X0}" height="{Y1 - Y0}" fill="{tone}"/>{svg}{use}<path d="{words(dark, 0, 0)}"/><g fill="#fff">{wuse}<path d="{words(white, X0 + 6, Y0 + 6)}"/></g></svg>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="3240" height="2040" viewBox="180 160 3240 2040" fill="{INK}" fill-rule="evenodd"><defs><path id="m" d="{d}"/></defs>'
+           f'<rect x="{X0}" y="{Y0}" width="{X1 - X0}" height="{Y1 - Y0}" fill="{INK}"/>{svg}{use}<path d="{words(dark, 0, 0)}"/><g fill="#fff">{wuse}<path d="{words(white, X0 + 6, Y0 + 6)}"/></g></svg>')
     p = os.path.join(HERE, "assets/compass/print/gernandt.svg"); open(p, "w").write(svg); print("gernandt.svg", len(svg) // 1024, "KB")
 
 def html(r, ver):
@@ -76,7 +76,7 @@ def html(r, ver):
         o += (f'<figure class="cm-item"><svg class="cm" viewBox="{n2(x - A)} {n2(y - A)} {2 * A} {2 * A}" role="img" aria-label="{_h.escape(m["name"])}, the coordinate mark" style="--o:{x}px {y}px;--n:{m["n"][0]}px {m["n"][1]}px">'
               f'<path class="cm-dial" fill-rule="evenodd" d="{m["dial"]}"/><path class="cm-needle" d="{m["needle"]}"/></svg><figcaption>{_h.escape(m["name"])}, the coordinate mark</figcaption></figure>')
     return (f'<section class="sec cms" aria-label="Logo concepts"><link rel="stylesheet" href="{r}css/compass-marks.css?v={ver}"><h2 class="sec-h">Logo concepts</h2>'
-            f'<figure class="cm-sheet"><img src="{r}assets/compass/print/gernandt.svg?v={ver}" width="3600" height="2347" alt="Benjamin Gernandt logo concepts: the monogram, the primary lock-up and the white logo" loading="lazy" decoding="async">'
+            f'<figure class="cm-sheet"><img src="{r}assets/compass/print/gernandt.svg?v={ver}" width="3240" height="2040" alt="Benjamin Gernandt logo concepts: the monogram, the primary lock-up and the white logo" loading="lazy" decoding="async">'
             f'<figcaption>Benjamin Gernandt logo concepts</figcaption></figure><div class="cm-row">{o}</div></section>')
 
 if __name__ == "__main__": trace()

@@ -49,11 +49,11 @@ def ad(k, label):
     return (f'<svg class="cg-ad is-{k}" viewBox="0 0 {a["w"]} {a["h"]}" style="--r:{a["w"] / a["h"]:.4f}" role="img" aria-label="{esc(label)}">'
             f'<path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/>{art}</svg>')
 LINE = "Compass. America’s most innovative real estate company has arrived."
-FORMATS = [("billboards", ["billboards"], "Dash pattern billboard on a building", 2000), ("newspapers", ["print"], "Full page ad in the Chicago Tribune", 2000),
+FORMATS = [("billboards", ["billboards"], "", 0), ("newspapers", ["print"], "Full page ad in the Chicago Tribune", 2000),
            ("banners", ["b300", "b600", "b728", "b970"], "Banner on a news site, on a tablet", 2000), ("single", ["print"], "", 0),
            ("double", ["double"], "Open magazine with the double page ad", 2000), ("bus", ["bus"], "Bus with the ad along its side", 1080)]
 
-def drawing(r):  # the billboard photograph as a line drawing (compass_axo.py)
+def drawing(r):  # the billboard as a line drawing, in place of its photograph (compass_axo.py)
     d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))["billboard"]
     return f'<div class="cg-axo"><img src="{r}assets/compass/guide/axo-billboard.svg" width="{d["w"]}" height="{d["h"]}" alt="Line drawing of the billboard seen from below: two square boards with the dash pattern on a mesh screen, a building behind" loading="lazy" decoding="async"></div>'
 
@@ -102,7 +102,7 @@ def picker(key, views):
     # the count stands next to the title, the arrows at the end of the same line
     ct = "".join(f'<span role="img" aria-label="{i} of {N}">{T(set_line(f"{i} of {N}"))}</span>' for i in range(1, N + 1))
     ar = "".join(f'<button type="button" class="cg-go" data-go="{d}" aria-label="{name}, {w} layout"><svg viewBox="0 0 72 44" aria-hidden="true" focusable="false"><path d="{path}"/></svg></button>'
-                 for d, w, path in ((-1, "previous", "M70 22H3M23 2L3 22L23 42"), (1, "next", "M2 22H69M49 2L69 22L49 42")))
+                 for d, w, path in ((-1, "previous", "M68 22H1.4M21.4 2L1.4 22L21.4 42"), (1, "next", "M4 22H70.6M50.6 2L70.6 22L50.6 42")))
     # a click anywhere on a layout goes on to the next; in the tables a click sorts, so there only the arrows turn the page
     return (f'<div class="cg-gal{"" if key == "tables" else " is-click"}"><div class="cg-views">{pn}</div></div>',
             f'<div class="cg-count" aria-live="polite">{ct}</div>', f'<div class="cg-arrows">{ar}</div>')
@@ -113,8 +113,8 @@ def rows(ts, ss, cuts):
         out.append(grp(f"r{i}", [t for t in ts if a <= t["y"] < b], []))
     return "".join(map(draw, ss)) + "".join(out)
 def multi():
-    p = PG["30"]; a = svg(box(p["text"], p["shapes"]), rows(p["text"], [s for s in p["shapes"] if not s["sw"]], [0, 345, 395, 434, 473, 512, 551, 700]), 1.7)
-    def col(pg, cuts): p = PG[pg]; return svg(box(p["text"], p["shapes"]), rows(p["text"], p["shapes"], cuts), 1.7)
+    p = PG["30"]; a = svg(box(p["text"], p["shapes"], .5), rows(p["text"], [s for s in p["shapes"] if not s["sw"]], [0, 345, 395, 434, 473, 512, 551, 700]), 1.7)
+    def col(pg, cuts): p = PG[pg]; return svg(box(p["text"], p["shapes"], .5), rows(p["text"], p["shapes"], cuts), 1.7)
     return picker("multi", [a, faces(col("32", [0, 300, 379, 448, 517, 587, 700]), col("33", [0, 310, 387, 457, 526, 595, 700]), "Compass Sans")])
 
 def num(t):
@@ -199,7 +199,8 @@ def html(r, ver, shots=""):
 {formats(r)}
 {chapter("d1", "d2")}
 <div class="cg-flat" tabindex="0" role="group" aria-label="Compass DC, By the Numbers"><img src="{r}assets/compass/print/by-the-numbers.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers. Washington, DC market share by volume: Compass 12.2%, L&amp;F 12%, TTR 11.7%, WFP 11%, Keller Williams 6.5%, Coldwell Banker 5.5%. January to September 2017 against 2016: Compass 41.8%, WFP 17.8%, Redfin 15.3%, TTR 13%, Keller Williams −3.7%, Coldwell Banker −5%, L&amp;F −5.1%. Days on market for homes priced $1.5 million and above: Compass 22, L&amp;F 47, Coldwell Banker 50, WFP 56, TTR 57." loading="lazy" decoding="async"></div>
-{band("stats", stats())}{band("multi", multi())}{band("tables", tables())}{band("maps", maps())}
+<figure class="cg-sheet"><div class="cg-fold"><img src="{r}assets/compass/print/numbers-plan.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers, drawn as a building: market share as a floor plan with Compass the solid black room, days on market as an elevation, growth as a section through the ground" loading="lazy" decoding="async"></div></figure>
+{band("stats", stats())}{band("multi", multi())}<figure class="cg-sheet"><div class="cg-fold"><img src="{r}assets/compass/print/stats-list.svg?v={ver}" width="1224" height="792" alt="Local Expertise with National Reach: 3 Compass offices in Back Bay, Cambridge, and Chestnut Hill; 30 locations nationwide; 90 top-producing local agents; 1,400+ agents coast to coast; $900M+ yearly sales volume in Greater Boston; $4.5B value of Compass exclusives. $7B, Our Growth. 58K, Our Homes" loading="lazy" decoding="async"></div></figure>{band("tables", tables())}{band("maps", maps())}
 {art(shots)}
 </div>
 <script src="{r}js/compass-guide.js?v={ver}" defer></script>

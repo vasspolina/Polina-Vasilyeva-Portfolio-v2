@@ -4,8 +4,8 @@ Every word, number and photograph comes from the originals; nothing is added. Th
 its PDF, and its three charts are redrawn from heights measured on the plots (compass_print.json: quarters 2Q08 to 2Q17).
 The year on year percentages printed inside the 2017 bars cannot be read at the size they were supplied, so they are left out.
 Type: the faces the 2017 and 2018 Compass files were set in, each in its old role. Harmonia Sans for names, titles and details, Tiempos
-Headline for the report and the ads. In the report the numbers and heads are Times Extra Bold and every picture is captioned like a
-catalogue entry: heavy number, semibold name, plain facts. The wordmark comes from the style guide outlines.
+Headline for headlines, as the brand guide asks. No other face. In the report every picture is captioned like a
+catalogue entry: semibold number, semibold name, plain facts. The wordmark comes from the style guide outlines.
 (Compass Sans and Compass Serif survive only as partial subsets inside the style guide PDF, so they cannot set this copy.)
 
     python3 compass_print.py layout     writes _mockup/cprint; open it on the mockup server (needs the fonts and _incoming/compass-print/graded, see compass_photos.py)
@@ -50,8 +50,8 @@ def word(text, font, size, track):
     from fontTools.pens.svgPathPen import SVGPathPen
     from fontTools.pens.transformPen import TransformPen
     from fontTools.ttLib import TTFont
-    ft = word.f.setdefault(font, TTFont(F + FONTS[font])); gs, cm, U = ft.getGlyphSet(), ft.getBestCmap(), ft["head"].unitsPerEm; g = [cm[ord(c)] for c in text]
-    G = ft["GPOS"].table; look = [G.LookupList.Lookup[n] for n in sorted({n for r in G.FeatureList.FeatureRecord if r.FeatureTag == "kern" for n in r.Feature.LookupListIndex})]
+    ft = word.f.setdefault(font, TTFont(face(font))); gs, cm, U = ft.getGlyphSet(), ft.getBestCmap(), ft["head"].unitsPerEm; g = [cm[ord(c)] for c in text]
+    G = ft["GPOS"].table if "GPOS" in ft else None; look = [] if G is None else [G.LookupList.Lookup[n] for n in sorted({n for r in G.FeatureList.FeatureRecord if r.FeatureTag == "kern" for n in r.Feature.LookupListIndex})]
     def kern(a, b):
         for L in look:
             for t in L.SubTable:
@@ -103,10 +103,11 @@ def at(x, base, size, text, f="s"):
 def dots(x, y):  # the four corners of one cell of the needle field
     return '<svg class="abs" style="left:0;top:0" width="931" height="559" viewBox="0 0 931 559">' + "".join(f'<circle cx="{x + 5.5 + a}" cy="{y + 5.5 + b}" r="5.5" fill="currentColor"/>' for a in (0, 80) for b in (0, 80)) + "</svg>"
 # Polina's 2018 cards redrawn sharp. The setting is theirs; every margin is now the same 45, and the spacing follows TRACK
-def card_name():
-    x0, y0, x1, y1 = LOGO["o"]; k = 228 / (x1 - x0); h = (y1 - y0) * k
-    up = f'''<svg class="abs" style="left:0;top:0" width="931" height="559" viewBox="0 0 931 559"><g transform="translate({931 - 45 - h:.2f} {279.5 + 114}) rotate(-90) scale({k:.5f}) translate({-x0} {-y0})"><path d="{LOGO["d"]}" fill-rule="evenodd" fill="currentColor"/></g></svg>'''
-    return ("card-name", 931, 559, False, dots(45, 45) + at(43.5, 368, 43, "Arline Tarte") + at(43.5, 465, 43, "arline.tarte@compass.com", "r") + at(43.5, 514, 43, "917.754.1161", "r") + up)
+def card_name():  # the name as large as the card allows, its two lines interlocked; everything else reads upwards in the space left at the right
+    S, x0 = 296, 40; n = lambda t, y: f'<div class="abs" style="left:{x0 - ink("S", t[0], S):.2f}px;top:{y}px;font-size:{S}px;line-height:1;white-space:nowrap" data-s>{t}</div>'
+    a, b, c, d = LOGO["o"]; k = 150 / (c - a); h = (d - b) * k; R = 931 - 40; up = lambda x, t: (lambda w: f'<path transform="translate({x} {519 - w[1] / 2:.2f}) rotate(-90)" d="{w[0]}" fill="currentColor"/>')(word(t, "R", 25, .012))
+    side = f'''<svg class="abs" style="left:0;top:0" width="931" height="559" viewBox="0 0 931 559"><g transform="translate({R - h:.2f} 190) rotate(-90) scale({k:.5f}) translate({-a} {-b})"><path d="{LOGO["d"]}" fill-rule="evenodd" fill="currentColor"/></g>{up(R - 31, "arline.tarte@compass.com")}{up(R, "917.754.1161")}</svg>'''
+    return ("card-name", 931, 559, False, n("Arline", -12) + n("Tarte", 265) + side)
 def card_news():
     return ("card-news", 931, 559, False, at(42.5, 104, 86, "Arline Tarte has joined") + at(42.5, 200, 86, "the Compass Family") + dots(45, 559 - 45 - 91))
 def ad():
@@ -118,40 +119,41 @@ def billboard():
 <div class="abs" style="right:60px;top:64px">{logo(170)}</div>
 <div class="abs" style="right:60px;top:207px;font-size:22px;line-height:28px" data-r>compass.com</div>
 {field("billboard", "arrived.", "L", 90, .004, 60, 940, 400, 9, 6, 1000, 1000)}""")
-# The brochure and the agent introduction, front and back, as two pairs. A front holds one phrase in the serif, split across the sheet with the
-# picture between its halves and running off the edge. A back is set like a programme: the serif once, then hairlines, names in the
-# first column, text on the lines the front already uses. Two sizes a sheet, everything upright, nothing centred.
+# The brochure and the agent introduction, set like the pages of an architecture book: small justified columns with narrow gutters, columns that
+# start at different heights, the fold drawn as a hairline, one quiet title. Each sheet takes a different idea, so that no two are laid out alike.
 def line(x, y, t, w=233, c=""): return f'<div class="abs rv {c}" style="left:{x}px;top:{y}px;width:{w}px">{t}</div>'
 def hair(x, y, w, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:.75px;background:{c}"></i>'
+def vhair(x, y, h, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;width:.75px;height:{h}px;background:{c}"></i>'
+def bk(x, y, w, *t): return f'<div class="abs tx bk" style="left:{x}px;top:{y}px;width:{w}px">{P(*t)}</div>'  # a justified book column
 def big(x, y, size, t, lh=.96): return f'<div class="abs" style="left:{x - ink("L", t[0], size):.2f}px;top:{y}px;font-size:{size}px;line-height:{lh};white-space:nowrap">{t}</div>'
-def brochure():
-    A, B = 52, 308.67
-    return ("brochure", 850, 1100, False, f"""{big(A, 44, 152, "Compass")}
-<img class="abs" src="{pic('brochure')}" style="left:{B}px;top:238px;width:{850 - B:.2f}px;height:606px;object-fit:cover">
-{big(B, 868, 152, "and you")}
-{line(A, 233, "compass.com")}
-<div class="abs" style="left:{A}px;top:827px">{logo(134)}</div>""")
-def erez():
-    A, C = 52, 550
-    return ("erez", 1100, 850, False, f"""{big(A, 34, 190, "Hey,")}
-{big(A, 456, 190, "it’s<br>Erez")}
-<img class="abs" src="{pic('erez')}" style="left:{C}px;top:0;width:550px;height:751px;object-fit:cover">
-{line(C, 773, "Your Chelsea Real Estate Expert", 330)}
-<div class="abs" style="right:52px;top:778px">{logo(134)}</div>""")
-
+def brochure():  # front and back share one horizon and one middle line: the picture stands on the lower right squares of the plan overleaf
+    return ("brochure", 850, 1100, False, f"""{big(36, 22, 104, "Compass<br>and you", .92)}
+{line(36, 463, "compass.com")}<img class="abs" src="{pic('brochure')}" style="left:212.5px;top:463px;width:637.5px;height:637px;object-fit:cover">
+<div class="abs" style="left:36px;top:1048px">{logo(134)}</div>""")
+def erez():  # a chapter opening: the line in the middle of a white page, the portrait on the facing one
+    return ("erez", 1100, 850, False, f"""<img class="abs" src="{pic('erez')}" style="left:550px;top:0;width:550px;height:850px;object-fit:cover">
+<div class="abs rv mid" style="left:0;top:32px;width:550px">Your Chelsea Real Estate Expert</div><div class="abs mid" style="left:0;top:380px;width:550px;font-size:74px;line-height:80px;white-space:nowrap">Hey, it’s Erez</div>
+<div class="abs" style="left:208px;top:798px">{logo(134)}</div>""")
 # The brochure's back is the last page of the 2018 bifold it belongs to; its sample telephone, address and handle are left out. The agent
 # introduction had none on file: its words and sales are from the agent's own Compass page, June 2018, the Chelsea sales only.
+# The twelve cities as a plan of squares. Each needle lies on the true bearing of its city from New York, which is the dot
+CITIES = [("New York City", 40.71, -74.01), ("Washington, DC", 38.91, -77.04), ("Miami", 25.76, -80.19), ("Boston &amp; Cambridge", 42.36, -71.06), ("The Hamptons", 40.93, -72.3), ("Los Angeles &amp;<br>Orange County", 34.05, -118.24),
+          ("Santa Barbara &amp;<br>Montecito", 34.42, -119.7), ("Aspen", 39.19, -106.82), ("San Francisco<br>Bay Area", 37.77, -122.42), ("Chicago", 41.88, -87.63), ("Dallas", 32.78, -96.8), ("San Diego", 32.72, -117.16)]
+def bearing(la, lo):
+    a, b, d = math.radians(40.71), math.radians(la), math.radians(lo + 74.01)
+    return math.atan2(math.sin(d) * math.cos(b), math.cos(a) * math.sin(b) - math.sin(a) * math.cos(b) * math.cos(d))
 def brochure_back():
-    A, B, C = 52, 308.67, 565.33
-    return ("brochure-back", 850, 1100, True, f"""{big(A, 40, 112, "Our Vision,")}{big(B, 150, 112, "Realized")}
-{hair(B, 318, 489.33, PAPER)}
-{line(B, 330, "Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation, our agents, business strategists, marketers, and software developers are motivated by a single&nbsp;mission:", 489)}
-{big(B, 562, 66, "To help everyone<br>find their place<br>in the world.", 1.06)}
-{hair(A, 856, 746, PAPER)}
-{line(A, 868, '<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson')}
-{line(B, 868, "New York City<br>Washington, DC<br>Miami<br>Boston &amp; Cambridge<br>The Hamptons<br>Los Angeles &amp; Orange County", 250)}
-{line(C, 868, "Santa Barbara &amp; Montecito<br>Aspen<br>San Francisco Bay Area<br>Chicago<br>Dallas<br>San Diego", 250)}
-<div class="abs" style="left:52px;top:990px">{logo(134)}</div>""")
+    Q, Y = 212.5, 462.5; o = names = ""
+    for i, (n, la, lo) in enumerate(CITIES):
+        x, y = i % 4 * Q, Y + i // 4 * Q; cx, cy = x + Q / 2, y + Q / 2 + 12; names += line(round(x + 12, 2), y + 8, n, 190, "sm")
+        t = bearing(la, lo); L = 52; o += f'<circle cx="{cx}" cy="{cy}" r="5.5" fill="currentColor"/>' if not i else f'<path d="M{cx - L * math.sin(t):.2f} {cy + L * math.cos(t):.2f}L{cx + L * math.sin(t):.2f} {cy - L * math.cos(t):.2f}" stroke="currentColor" stroke-width="5.5"/>'
+    g = "".join(hair(0, Y + j * Q, 850, PAPER) for j in range(3)) + "".join(vhair(j * Q, Y, 637.5, PAPER) for j in (1, 2, 3))
+    return ("brochure-back", 850, 1100, True, f"""{big(36, 28, 30, "Our Vision,<br>Realized", 1.1)}<div class="abs" style="left:36px;top:408px">{logo(134)}</div>
+{bk(224.5, 30, 188, "Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation,")}
+{bk(431, 30, 188, "our agents, business strategists, marketers, and software developers are motivated by a single mission:")}
+{line(649.5, 26, '<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson', 188, "sm")}
+{big(224.5, 268, 56, "To help everyone<br>find their place<br>in the world.", 1.03)}
+{g}{names}<svg class="abs" style="left:0;top:0" width="850" height="1100" viewBox="0 0 850 1100">{o}</svg>""")
 INSIDE = [("The Country’s Leading<br>Agent Community", ["Compass has not only attracted the top 10% of agents in the country, but retained us, with an industry-leading 98% of signed agents still with the company."],
            ["The average non-Compass agent spends just 11% of their time with clients, but thanks to our stellar technology and full-time, in-house support staff, I’m 4x more efficient and can focus that attention back on you."]),
           ("The Most Sophisticated<br>Technology", ["Developed in partnership with Compass agents, our proprietary tools help me complete every facet of my job better: search for homes, price and market properties, communicate with clients, and track the local real estate market."],
@@ -173,31 +175,25 @@ ASKED = [("Why should I choose<br>Compass over another<br>brokerage?", ["Compass
           ["Our most collaborative tool, Collections, is a digital space where we can compare comparable listings and track status changes in real time.",
            "Created by our product and design teams, our Marketing Center tool helps me efficiently create dynamic, modern, and elegant marketing pieces to best showcase any property.",
            "Our personalized analytics dashboard, Insights, empowers me to make data-driven decisions based on how your listing is performing online."])]
-def brochure_inside():  # pages 2 and 3 of the same bifold, its own words: a head on each page, then rows of a name or a question and two columns of answer
-    def rows(x, items, ys): return "".join(hair(x, y, 746) + line(x, y + 12, f"<span data-s>{h}</span>", 240, "sm") + line(x + 256.67, y + 12, "".join(f"<p>{t}</p>" for t in a), 233, "sm") + line(x + 513.33, y + 12, "".join(f"<p>{t}</p>" for t in b), 233, "sm") for (h, a, b), y in zip(items, ys))
-    L, R = 52, 902
-    return ("brochure-inside", 1700, 1100, False, f"""{big(L, 34, 80, "The Compass")}{big(L + 256.67, 112, 80, "Advantage,")}{big(L + 256.67, 190, 80, "Defined")}
-{big(R, 34, 80, "Your Questions,")}{big(R + 256.67, 112, 80, "Answered")}
-{rows(L, INSIDE, (280, 469, 658, 847))}
-{rows(R, ASKED, (280, 469, 658))}
-{hair(R, 958, 746)}
-{line(R + 256.67, 970, "<span data-s>Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</span>", 489)}""")
+def brochure_inside():  # one page climbs from the foot, the facing one hangs from the top, and the two titles stand in the corners left open
+    W, G = 239, 14.5; topic = lambda h, *t: f'<h6>{h}</h6>{P(*t)}'
+    L = [36 + i * (W + G) for i in range(3)]; R = [850 + 68 + i * (W + G) for i in range(3)]
+    foot = lambda x, inner: f'<div class="abs tx bk b14" style="left:{x}px;bottom:46px;width:{W}px">{inner}</div>'
+    top = lambda x, inner: f'<div class="abs tx bk b14" style="left:{x}px;top:46px;width:{W}px">{inner}</div>'
+    t = [topic(h, *a, *b) for h, a, b in INSIDE]; q = [topic(h, *a, *b) for h, a, b in ASKED]
+    return ("brochure-inside", 1700, 1100, False, f"""{big(L[0], 30, 72, "The Compass<br>Advantage,<br>Defined", .98)}{foot(L[0], t[0])}{foot(L[1], t[1])}{foot(L[2], t[2] + "<p class=l>&nbsp;</p>" + t[3])}
+{vhair(850, 0, 1100)}{top(R[0], q[0])}{top(R[1], q[1])}{top(R[2], q[2])}{big(R[0], 906, 72, "Your Questions,<br>Answered", .98)}
+<div class="abs tx bk b14 sb" style="left:{R[2]}px;bottom:46px;width:{W}px">{P("Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.")}</div>""")
 SALES = [("West 22nd Street", "", "$2,660,000"), ("520 W 23rd St, Unit 3B", "2 BD 2 BA", "$1,195,000"), ("West 22nd Street", "1 BD 1 BA", "$1,100,000"), ("West 20th Street", "1 BD 1 BA", "$1,095,000"),
          ("444 W 19th St, Unit 302", "1 BD 1 BA", "$1,080,000"), ("520 W 23rd St, Unit 6F", "1 BD 1 BA", "$800,000"), ("West 22nd Street", "1 BD 1 BA", "$775,000")]
-def erez_back():
-    bio = ["A native New Yorker with a passion for real estate, Erez Rose has been helping clients exceed their real estate dreams throughout the city, whether they’re first-time buyers and sellers or savvy, veteran investors. With a winning approach that includes both endless patience and tenacious negotiation skills, Erez is known for putting his clients at ease, educating them on the complex New York City market and helping people with the most significant purchase of their&nbsp;lives.",
-           "Erez studied theatre prior to entering real estate, and he credits the craft with honing his world-class listening skills. “In acting, as in real estate, it’s about understanding the other person’s needs and responding to those needs,” he says. “Each deal and every client is different, and you have to be prepared for&nbsp;anything.”",
-           "Erez earned a BFA from Emerson College and today resides in Chelsea. When he’s not dashing from showing to showing, he can be found volunteering for amfAR Generation Cure, the LGBT Center, and the Bowery Mission. You may find him jogging on the West Side Highway, spending time with his beloved dog Leo or heading to the Theatre to catch the latest&nbsp;opening."]
-    A, B, C, T = 52, 301, 687, 578
-    rows = "".join(line(B, T + 24 * i, a, 300) + line(C, T + 24 * i, b, 120) + line(928, T + 24 * i, c, 120, "r") for i, (a, b, c) in enumerate(SALES))
-    return ("erez-back", 1100, 850, False, f"""{big(A, 34, 130, "About Erez")}
-{hair(A, 198, 996)}
-{line(A, 210, '<span data-s>Erez Rose</span><br>Licensed Real Estate<br>Salesperson<br>90 Fifth Avenue, 3rd Floor<br>New York NY 10011<br>212.913.9058', 230)}
-<div class="abs rv bio" style="left:{B}px;top:210px;width:747px;columns:2;column-gap:25px">{P(*bio)}</div>
-{hair(A, 566, 996)}
-{line(A, T, '<span data-s>Recent Sales</span><br>Chelsea', 230)}{rows}
-<div class="abs" style="left:{A}px;top:778px">{logo(134)}</div>""")
-
+def erez_back():  # the sales as a table of contents, the life in two columns, the second one starting higher
+    bio = ["A native New Yorker with a passion for real estate, Erez Rose has been helping clients exceed their real estate dreams throughout the city, whether they’re first-time buyers and sellers or savvy, veteran investors. With a winning approach that includes both endless patience and tenacious negotiation skills, Erez is known for putting his clients at ease, educating them on the complex New York City market and helping people with the most significant purchase of their lives.",
+           "Erez studied theatre prior to entering real estate, and he credits the craft with honing his world-class listening skills. “In acting, as in real estate, it’s about understanding the other person’s needs and responding to those needs,” he says. “Each deal and every client is different, and you have to be prepared for anything.”",
+           "Erez earned a BFA from Emerson College and today resides in Chelsea. When he’s not dashing from showing to showing, he can be found volunteering for amfAR Generation Cure, the LGBT Center, and the Bowery Mission. You may find him jogging on the West Side Highway, spending time with his beloved dog Leo or heading to the Theatre to catch the latest opening."]
+    rows = "".join(at(36, 92 + 31 * i, 14, c, "r") + at(122, 92 + 31 * i, 26, a, "r") + (at(446, 92 + 31 * i, 14, b, "r") if b else "") for i, (a, b, c) in enumerate(SALES))
+    return ("erez-back", 1100, 850, False, f"""{line(122, 28, "<span data-s>Recent Sales</span>, Chelsea", 300, "sm")}{rows}
+{line(122, 680, '<span data-s>Erez Rose</span><br>Licensed Real Estate<br>Salesperson<br>90 Fifth Avenue, 3rd Floor<br>New York NY 10011<br>212.913.9058', 230, "sm")}<div class="abs" style="left:380px;top:798px">{logo(134)}</div>
+{vhair(550, 0, 850)}{big(586, 470, 46, "About Erez")}{bk(586, 534, 231, bio[0])}{bk(833, 33, 231, bio[1], bio[2])}""")
 # ---------- the Market Report ----------
 def report_cover():
     return ("report-cover", 612, 792, False, f"""<div class="abs" style="left:{40 - ink("L", "B", 130):.2f}px;top:30px;font-size:130px;line-height:.92">Brooklyn<br>Market<br>Report</div>
@@ -383,6 +379,126 @@ def reverse():
         b += lab(x, 747, "2Q08", "sm") + lab(x, 747, "4Q12", "sm mid") + lab(x, 747, "2Q17", "sm rt")
     return ("mailer-reverse", 1836, 792, False, a + b + "</div>" + c)
 
+# ---------- 245 10th Avenue, the neighborhood map ----------
+# Redrawn from the 2018 sheet. The streets are lines between points measured on it (map units, 1354 by 2196): the numbered streets stand evenly along
+# 10th Avenue. The gallery district, gray there, is the one white field; the waves of the river are the needle field. The sheet also carries
+# seven dots, 23 to 29, that its list does not name, and a small portrait too coarse to print; both are left out.
+AVES = {"12": [(710, 0), (560, 270), (420, 520), (370, 650), (330, 780), (297, 920), (302, 990), (332, 1070), (340, 1156), (330, 1276), (300, 1466), (285, 1656), (260, 1796), (215, 1956), (180, 2026), (172, 2196)],
+        "11": [(1003, 0), (640, 645), (555, 800), (425, 1035), (342, 1180)], "10": [(1277, 0), (1000, 505), (859, 762), (612, 1212), (435, 1534), (310, 1776), (262, 1800)],
+        "9": [(1354, 395), (1210, 640), (1075, 870), (945, 1126), (840, 1326), (600, 1736), (553, 1832), (440, 2036), (440, 2196)], "hudson": [(553, 1832), (538, 1890), (500, 2196)],
+        "8": [(1354, 915), (1240, 1096), (1050, 1446), (880, 1746), (740, 2011), (722, 2056), (595, 2196)], "greenwich": [(722, 2056), (790, 2196)], "7": [(1354, 1426), (1250, 1606), (1120, 1826), (960, 2131), (925, 2196)], "6": [(1354, 1946), (1210, 2196)]}
+LANES = [[(395, 1831), (325, 1946), (312, 2196)], [(205, 2046), (640, 2036)], [(195, 2106), (745, 2106)], [(188, 2171), (770, 2171)], [(640, 2036), (640, 2196)], [(945, 1126), (1000, 1010), (1100, 1022), (1150, 1050), (1200, 1130)], [(905, 1200), (940, 1310), (1000, 1366), (1090, 1376)]]
+GALLERIES = [(370, 740), (550, 835), (580, 775), (782, 882), (612, 1212), (437, 1500), (320, 1445), (342, 1180), (425, 1035), (505, 893), (350, 805)]
+SPOTS = {"21": (718, 425), "11": (696, 464), "8": (579, 485), "7": (569, 566), "19": (543, 603), "22": (551, 641), "14": (596, 641), "H": (529, 672), "15": (445, 677), "9": (295, 610), "3": (512, 714), "18": (357, 719), "1": (509, 763), "4": (630, 745),
+         "16": (295, 819), "2": (465, 838), "20": (502, 817), "17": (425, 924), "5": (403, 955), "13": (450, 987), "10": (503, 1020), "6": (342, 1125)}
+PLACES = [("Restaurants/Cafes", [("Empire Diner", "210 10th Avenue"), ("The Cookshop", "156 10th Avenue"), ("The Red Cat", "227 10th Avenue"), ("El Quinto Pino", "401 W 24th Street"), ("Morimoto", "88 10th Avenue")]),
+          ("Art/Culture", [("The Whitney Museum", "99 Gansevoort Street"), ("The Highline Nine Galleria", "520 West 28th Street"), ("The Shed", "545 W 30th Street"), ("Chelsea Art Gallery District", "18th Street – 28th Street"), ("Atlantic Theater Company", "76 9th Avenue")]),
+          ("Shopping", [("Whole Foods", "5 Manhattan West"), ("Gristedes", "307 West 26th Street"), ("Chelsea Market", "75 9th Avenue")]), ("Parks", [("Chelsea Park", "450 West 27th Street"), ("Chelsea Waterside Park", "557 West 23rd Street"), ("The Highline", "14th Street – 30th Street")]),
+          ("Gym", [("Equinox Highline", "100 10th Avenue"), ("Chelsea Piers", "62 Chelsea Piers")]), ("Hotel", [("Hotel Americano", "518 West 27th Street"), ("The High Line Hotel", "180 10th Avenue")]), ("Residential", [("Hudson Yards", "")]), ("School", [("Avenues: The World School", "259 10th Avenue")])]
+def across(line_, n):
+    """Where a numbered street meets an avenue; the streets fall .53 to the right and stand 35.3, 64.3 apart along 10th Avenue."""
+    x0, y0 = 1000 - 35.3 * (34 - n), 505 + 64.3 * (34 - n); f = lambda p: p[1] - y0 - .53 * (p[0] - x0)
+    for p, q in zip(line_, line_[1:]):
+        if f(p) <= 0 <= f(q) or f(q) <= 0 <= f(p): t = f(p) / (f(p) - f(q)); return p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])
+    return (1354, y0 + .53 * (1354 - x0))
+def chelsea(w):
+    k = w / 1354; path = lambda P: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in P); A, (wide, mid, thin) = AVES, ("", "", "")
+    def st(n, a, b): return path([across(A[a], n) if a in A else a, across(A[b], n) if b != "e" else across([(0, -9), (1, -9)], n)])
+    for n in range(35, 42): thin += st(n, "11", "e")
+    thin += st(33, "11", "e") + st(31, "10", "e")
+    for n in list(range(24, 31)) + list(range(15, 23)): thin += st(n, "12", "9") + (st(n, "8", "e") if 24 <= n < 29 else st(n, "9", "e"))
+    thin += st(13, "12", "8") + path([across(A["8"], 13), (880, 2196)]) + "".join(map(path, LANES)); mid = st(34, "11", "e") + st(23, "12", "e") + st(14, "12", "e"); wide = "".join(map(path, A.values()))
+    net = f'<path d="{wide}" stroke-width="11" stroke-linejoin="round"/><path d="{mid}" stroke-width="7"/><path d="{thin}" stroke-width="2.4"/>'
+    nudge = {"1": (34, 6), "2": (36, 8), "7": (-6, 16)}  # clear of the edge of the white field
+    spot = {t: ((x - 213) * 2 + nudge.get(t, (0, 0))[0], (y - 132) * 2 + nudge.get(t, (0, 0))[1]) for t, (x, y) in SPOTS.items()}; shore = A["12"]; river = ""
+    for j in range(40):
+        y = 28 + j * 56; x1 = next(p[0] + (y - p[1]) / (q[1] - p[1]) * (q[0] - p[0]) for p, q in zip(shore, shore[1:]) if p[1] <= y <= q[1]) - 48 if y < 2196 else 0
+        for i in range(14):
+            x = 28 + i * 56
+            if x + 17 < x1 and all(math.hypot(x - a, y - b) > 46 for a, b in spot.values()): river += seg(x, y, 34, needle(min(1, i / 13), j / 40))
+    lead = "".join(f"M{spot[t][0] + 34 + i * 46} {spot[t][1]}h26" for t, m in (("9", 7), ("16", 6)) for i in range(m))
+    zone = "M" + "L".join(f"{x} {y}" for x, y in GALLERIES) + "Z"
+    inside = {"7", "19", "22", "H", "15", "3"}
+    def mark(t, x, y, font, size, ground, ink_, track=0, pad=9):
+        d, l = word(t, font, size, track); r = size * .37 + pad * .6
+        return f'<rect x="{x - l / 2 - pad:.1f}" y="{y - r:.1f}" width="{l + 2 * pad:.1f}" height="{2 * r:.1f}" fill="{ground}"/><path transform="translate({x:.1f} {y + (size * .09 if font == "X" else 0):.1f})" d="{d}" fill="{ink_}"/>'
+    names = [("12th Ave", 352, 700), ("11th Ave", 800, 362), ("10th Ave", 1180, 178), ("9th Ave", 1142, 755), ("8th Ave", 905, 1702), ("7th Ave", 1125, 1818), ("West St", 238, 1880), ("Hudson St", 520, 2042),
+             ("W 41st St", 1288, 77), ("W 36th St", 1040, 360), ("W 34th St", 1180, 600), ("W 30th St", 1210, 948), ("W 23rd St", 1210, 1529), ("W 16th St", 970, 2002), ("Horatio St", 390, 2106)]
+    o = f'<path d="{river}" stroke="{PAPER}" stroke-width="2.4"/><g stroke="{PAPER}">{net}</g><path d="{zone}" fill="{PAPER}"/><clipPath id="galleries"><path d="{zone}"/></clipPath><g stroke="{INK}" clip-path="url(#galleries)">{net}</g>'
+    o += "".join(mark(t, x, y, "S", 23, INK, PAPER, .015, 6) for t, x, y in names) + mark("Chelsea", 818, 1312, "L", 74, INK, PAPER, -.005, 10)
+    o += f'<path d="{lead}" stroke="{PAPER}" stroke-width="2.4"/><path d="{lead}" stroke="{INK}" stroke-width="2.4" clip-path="url(#galleries)"/>' + "".join(mark(t, *p, "X", 45, *((PAPER, INK) if t in inside else (INK, PAPER))) for t, p in spot.items())
+    return f'<svg class="abs" style="left:0;top:{1100 - 2196 * k:.2f}px" width="{w}" height="{2196 * k:.2f}" viewBox="0 0 1354 2196"><clipPath id="sheet"><path d="M0 0H1354V2196H0z"/></clipPath><g clip-path="url(#sheet)">{o}</g></svg>'
+def neighborhood():
+    A, X, W, n, rows = 52, 600, 560, 0, ""
+    for head, items in PLACES:
+        rows += f'<div class="ph">{head}</div>'
+        for a, b in items: n += 1; rows += f'<div class="pl"><b>{n}</b><div><span data-s>{a}</span>{"<br>" + b if b else ""}</div></div>'
+    top = 1100 - 2196 * W / 1354
+    return ("neighborhood", 850, 1100, False, f"""{big(A, 34, 112, "245 10th Avenue")}
+<div class="abs" style="left:{A}px;top:150px;font-size:17px;line-height:22px" data-r>Neighborhood Points of Interest</div>
+<i class="abs" style="left:0;top:{top:.2f}px;width:{W}px;height:{1100 - top:.2f}px;background:{INK}"></i>{chelsea(W)}
+<div class="abs pp" style="left:{X}px;top:{top - 3:.0f}px;width:210px">{rows}</div>
+<div class="abs pp" style="left:{X}px;top:998px;width:210px"><span data-s>Andrew Chung</span><br>Licensed Real Estate Salesperson<br>andrew.chung@compass.com<br>917.548.4255</div>""")
+
+# ---------- Listing Advertising, the 2017 catalog of ad styles ----------
+# Its opening and eight of its twenty-eight styles, 10 by 12 inches, one idea each. Words, names, prices and photographs are the catalog's;
+# where a page there held stand-in captions only the place names are kept. Pictures: compass_photos.py la-
+AGENTS = "Real estate agents affiliated with Compass are independent contractor sales associates and are not employees of Compass. Equal Housing Opportunity. Compass is a licensed real estate broker located at 90 Fifth Avenue, 3rd Fl. NY, NY 10011. All information furnished regarding property for sale or rent or regarding financing is from sources deemed reliable, but Compass makes no warranty or representation as to the accuracy thereof. All property information is presented subject to errors, omissions, price changes, changed property conditions, and withdrawal of the property from the market, without notice. To reach the Compass main office call 212.913.9058"
+def legal(x, bottom, w, t=AGENTS): return f'<div class="abs lg" style="left:{x}px;bottom:{bottom}px;width:{w}px">{t}</div>'
+def note(x, y, w, *t): return f'<div class="abs rv sm" style="left:{x}px;top:{y}px;width:{w}px"><span data-s>{t[0]}</span>{"".join("<br>" + v for v in t[1:])}</div>'
+def mark(x, y, w=134): return f'<div class="abs" style="left:{x}px;top:{y}px">{logo(w)}</div>'
+def catalog():
+    say = ["Present both agents and their properties in their best light", "The systems strive to present options that allow any kind of agent and/or property to be highlighted.",
+           "In general, we strive to allow quality photography to be highlighted by giving it room to breathe", "Dynamic design approach allows all of us to stand out in the market place; our ads look quite different than other brokerages.",
+           "Ads are provided in a 10x12 inches format and will need to be resized to unique publication specs for your region."]
+    d = lambda x, y, *t: f'<div class="abs rv sm in2" style="left:{x}px;top:{y}px;width:172px">{P(*t)}</div>'
+    return ("ads-catalog", 1224, 792, True, f"""<div class="abs mid" style="left:0;top:330px;width:612px;font-size:62px;line-height:66px">Listing<br>Advertising</div>{vhair(612, 0, 792, PAPER)}
+{vhair(816, 36, 720, SOFT)}{vhair(1008, 36, 720, SOFT)}{big(636, 30, 24, "The Compass<br>Approach", 1.12)}{d(828, 32, *say[:3])}{d(1020, 32, *say[3:])}
+{line(1020, 740, "New national ad styles", 180, "sm")}<div class="abs" style="left:636px;top:738px">{logo(134)}</div>""")
+def la_josh():
+    home = lambda x, f, n, *t: shot(f, x, 978, 200, 131) + note(x, 1119, 230, n, *t)
+    return ("ads-josh", 1000, 1200, False, f"""{big(52, 34, 138, "Josh Goldstein")}{shot("la-josh", 0, 196, 1000, 598)}{big(52, 808, 118, "knows Hollywood")}
+{note(52, 974, 300, "Josh Goldstein", "josh.goldstein@compass.com", "424.226.8069")}{mark(52, 1134)}
+{home(532, "la-ives", "8871 St Ives Drive", "$7,295,000", "3 Bed | 5 Bath | 4,830 sf")}{home(748, "la-hollywood", "8381 Hollywood Boulevard", "$1,235,000", "3 Bed | 2 Bath | 1,552 sf")}""")
+def la_anja():
+    home = lambda y, f, n: shot(f, 540, y, 200, 126) + note(756, y - 4, 200, n, "$7,295,000", "3 Bed | 5 Bath", "4,830 sf")
+    return ("ads-anja", 1000, 1200, False, f"""{shot("la-anja", 0, 0, 500, 1004)}{big(540, 30, 108, "Anja<br>Breden<br>knows<br>Sag<br>Harbor", .93)}
+{home(578, "la-norris", "94 Norris Lane")}{home(728, "la-lumber", "311 Lumber Lane")}{home(878, "la-corwith", "63 Corwith Avenue")}
+{note(52, 1028, 300, "Anja Breden", "631.237.8040", "anja@castyliving.com", "castyliving.com")}{mark(540, 1034)}{legal(540, 48, 408)}""")
+def la_commonwealth():
+    return ("ads-commonwealth", 1000, 1200, True, f"""{shot("la-commonwealth", 300, 0, 700, 826)}{mark(52, 56)}
+{note(52, 622, 220, "25 Commonwealth Avenue", "$18,950,000", "5 Bedrooms", "4 Bathrooms", "2 Half Bath", "7,554 square feet")}{note(52, 760, 220, "Jeannemarie Conley", "617.312.3991", "jmc@compass.com")}
+{big(52, 842, 122, "Scale and luxury<br>in city living.", .94)}{legal(52, 48, 896)}""")
+def la_barn():
+    law = "Compass is a licensed real estate brokerage that abides by Equal Housing Opportunity laws. Information is compiled from sources deemed reliable but is not guaranteed. All measurements and square footages are approximate. This is not intended to solicit property already listed. Compass is licensed as Compass Real Estate in DC and as Compass in Virginia and Maryland. 5471 Wisconsin Avenue, Suite 300, Chevy Chase, MD 20815 - 301.298.1001 | 1232 31st Street NW, Washington, DC 20007 - 202.448.9002 | 1313 14th Street NW, Washington, DC 20005 - 202.386.6330"
+    return ("ads-barn", 1000, 1200, False, f"""{shot("la-barn", 0, 0, 1000, 930)}{big(52, 944, 100, "10700 Red Barn Lane")}
+{note(52, 1066, 200, "Potomac, MD 20854", "6 Bed | 6 Full &amp; 6 Half Bath", "$5,000,000")}{note(292, 1066, 200, "Jill Schwartz", "@jschwartzgroup", "301.758.7224", "jill@compass.com")}{legal(532, 48, 416, law)}{mark(52, 1136)}""")
+def la_east():  # the pictures touch, edge to edge, and the white strips under them carry the names
+    H, S = 300, 40; home = lambda i, f, n: shot(f, i % 2 * 500, i // 2 * (H + S), 500, H) + line(i % 2 * 500 + 28, i // 2 * (H + S) + H + 7, n, 300, "sm")
+    return ("ads-east-end", 1000, 1200, False, f"""{home(0, "la-east2", "Bridgehampton")}{home(1, "la-east5", "Water Mill")}{home(2, "la-east6", "Sagaponack")}{home(3, "la-east7", "Bridgehampton")}
+{shot("la-east1", 0, 680, 500, 480)}{line(28, 1167, "Water Mill", 300, "sm")}{big(528, 706, 54, "Immerse yourself<br>in the natural<br>beauty of the<br>East End.", 1)}
+{note(528, 940, 230, "New York City", "Washington, DC", "Miami", "Boston &amp; Cambridge", "The Hamptons").replace("<span data-s>", "<span data-r>")}{note(764, 940, 230, "Los Angeles", "Santa Barbara &amp; Montecito", "Aspen", "San Francisco Bay Area").replace("<span data-s>", "<span data-r>")}
+{mark(528, 1054)}{legal(528, 40, 444)}""")
+def la_dc():
+    it = [("la-dc1", "Massachusetts Avenue Heights", "3120 Woodland<br>Drive NW", ("$6,999,000", "6 Bedroom", "6.5 Bath"), ("Daniel Hynes", "202.841.1694", "daniel@compass.com")),
+          ("la-dc2", "Columbia Heights", "1239 Kenyon<br>Street NW", ("$1,579,000", "6 Bedroom", "5 Bath"), ("The Mandy &amp; David Team", "202.425.6417", "mandyanddavid@compass.com")),
+          ("la-dc3", "Georgetown", "3329 Prospect<br>Street NW #4", ("$3,290,000", "2 Bedroom", "2 Bath"), ("Patrick Chauvin", "202.256.9595", "chauvinhouse@compass.com")),
+          ("la-dc4", "Georgetown", "4054 52nd<br>Terrace NW", ("$3,290,000", "2 Bedroom", "2 Bath"), ("Morrell-Roth Team", "202.728.9500", "mrteam@compass.com"))]
+    o = ""
+    for i, (f, hood, a, b, c) in enumerate(it):
+        y = 272 + 204 * i
+        o += shot(f, 0, y, 316, 204) + hair(340, y, 660) + line(340, y + 10, hood, 260, "sm") + f'<div class="abs" style="left:{340 - ink("L", a[0], 38):.1f}px;top:{y + 30}px;font-size:38px;line-height:41px;white-space:nowrap">{a}</div>' + note(644, y + 10, 110, *b) + note(770, y + 10, 220, *c)
+    return ("ads-dc", 1000, 1200, False, f"""{big(52, 26, 118, "A Collection of<br>DC’s Finest Homes", .94)}{o}{mark(52, 1134)}{line(340, 1104, "Logan Circle | Capitol Hill | Chevy Chase | Georgetown", 460, "sm")}{legal(340, 26, 608)}""")
+def la_reservoir():
+    return ("ads-reservoir", 1000, 1200, False, f"""{big(52, -6, 500, "57", .9)}{shot("la-res1", 640, 0, 360, 382)}{big(52, 432, 62, "Reservoir Street<br>West Cambridge", 1.02)}{shot("la-res2", 392, 580, 608, 620)}
+{line(52, 578, "This upper level duplex with its private entry is flooded with light from abundant windows and skylights, and the semi-open floor plan makes this home perfect for&nbsp;entertaining.", 290)}
+{note(52, 790, 280, "$1,595,000", "3 Bedrooms", "2 Bathrooms", "1,661 square feet")}{note(52, 882, 280, "Bonny Lamb", "617.312.3991", "bonny.lamb@compass.com")}{mark(52, 966)}{legal(52, 48, 300)}""")
+def la_glen():
+    text = "Located on a quiet cul-de-sac street and only a mile to a world class ocean beach this south-of-the-highway modernist gem is a terrific value. All modern systems and world class architecture complete this timeless modern dream house that is in pristine move-in condition and ready for summer! Survey &amp; floor plans available upon&nbsp;request."
+    return ("ads-glen-oak", 1000, 1200, True, f"""{shot("la-glen", 0, 0, 1000, 647)}{big(52, 660, 126, "7 Glen Oak Court")}{line(52, 822, text, 440)}
+{note(532, 822, 180, "Wainscott", "$2,995,000", "5 Bedrooms", "6.5 Bathrooms", "3,800 square feet")}{note(748, 822, 200, "Bryan Midlam", "917.312.3991", "bmidlam@compass.com")}{note(748, 890, 200, "Vanessa Mothes", "631.365.9970", "vmothes@compass.com")}{mark(532, 974)}
+{legal(52, 122, 896)}<div class="abs" style="left:52px;bottom:52px">{row(896, 26, 25, 2.5)}</div>""")
+
 # ---------- Compass DC, By the Numbers ----------
 # The magazine page redrawn flat from its photograph (assets/compass/guide/numbers-2000.webp). A bar is a row of needles that can be counted: one
 # needle is one unit, a part of a unit is a shorter needle, and a fall leans the other way. The third chart's title is outside
@@ -416,13 +532,56 @@ def numbers():
 <div class="abs nf" style="left:36px;top:736px;width:540px">*For the duration of Q3 2017 **1/1/17–9/30/17 vs. 1/1/16–9/30/16 ***Between 1/1 and 9/30 2017</div>
 <div class="abs nf" style="left:648px;top:736px;width:540px">Compass is a licensed real estate brokerage that abides by Equal Housing Opportunity laws. All material presented herein is intended for informational purposes only. All measurements and square footages are approximate. This is not intended to solicit property already listed.</div>""")
 
+# Two more settings of the numbers. In the first the same figures are drawn as a building: the market as a plan, a room's area being the share it holds,
+# measured to the middle of its walls (what the source leaves unnamed stays an open court, a dot to every hundredth); the days as an
+# elevation of one floor a day; the growth as a section through the ground, one floor a per cent. Compass is solid black.
+def plan(x, y, S):
+    v = dict(SHARE); a = (v["Compass"] + v["L&F"] + v["TTR"]) / 100; w = (v["WFP"] + v["Keller Williams"] + v["Coldwell Banker"]) / (100 - a * 100); R = []; X = 0
+    for n in ("Compass", "L&F", "TTR"): R.append((n, X, 0, v[n] / 100 / a, a)); X += v[n] / 100 / a
+    h = v["WFP"] / 100 / w; R.append(("WFP", 1 - w, a, w, h)); q = 1 - a - h; k = v["Keller Williams"] / 100 / q
+    R += [("Keller Williams", 1 - w, a + h, k, q), ("Coldwell Banker", 1 - w + k, a + h, w - k, q)]; T = 5; o = t = ""
+    rect = lambda a, b, c, d, e: f"M{a * S + e:.2f} {b * S + e:.2f}h{c * S - 2 * e:.2f}v{d * S - 2 * e:.2f}h{-c * S + 2 * e:.2f}Z"
+    o += f'<path d="{rect(0, 0, 1, 1, -T / 2)}" stroke="currentColor" stroke-width=".9"/>' + f'<path d="{"".join(rect(*r[1:], T / 2) for r in R[1:])}{rect(0, a, 1 - w, 1 - a, T / 2)}" stroke="currentColor" stroke-width=".9"/>'
+    o += "".join(f'<circle cx="{(i + .5) * S / 10:.1f}" cy="{(j + .5) * S / 10:.1f}" r="1.1" fill="currentColor"/>' for i in range(10) for j in range(10) if (i + .5) / 10 < 1 - w - .02 and (j + .5) / 10 > a + .02)
+    for n, l, u, *_ in R:
+        me = n == "Compass"; t += f'<div class="abs pr{" inv" if me else ""}" style="left:{x + l * S + 11:.1f}px;top:{y + u * S + 7:.1f}px">{esc(n).replace(" ", "<br>")}<br><span>{v[n]:g}%</span></div>'
+    room = f'<i class="abs" style="left:{x + T / 2:.2f}px;top:{y + T / 2:.2f}px;width:{R[0][3] * S - T:.2f}px;height:{a * S - T:.2f}px;background:#000"></i>'
+    return room + f'<svg class="abs" style="left:{x}px;top:{y}px" width="{S}" height="{S}" viewBox="0 0 {S} {S}" overflow="visible">{o}</svg>' + t
+def towers(x, ground, w, rows, u, suf, gap):
+    """Every storey is one unit, a part of a unit a lower storey; below nought the storeys go into the ground."""
+    n = len(rows); B = (w - gap * (n - 1)) / n; o = f'<path d="M0 0H{w}" stroke="currentColor" stroke-width=".9"/>'; t = ""
+    for i, (name, v) in enumerate(rows):
+        l, h, me = i * (B + gap), v * u, name == "Compass"
+        o += f'<path d="M{l:.2f} 0V{-h:.2f}h{B:.2f}V0"' + (' fill="currentColor"/>' if me else ' stroke="currentColor" stroke-width=".9"/>')
+        if not me: o += '<path d="' + "".join(f"M{l:.2f} {-(j if v > 0 else -j) * u:.2f}h{B:.2f}" for j in range(1, math.ceil(abs(v)))) + '" stroke="currentColor" stroke-width=".45"/>'
+        t += f'<div class="abs pr" style="left:{x + l:.1f}px;top:{ground - max(h, 0) - 17:.1f}px">{f"{v:g}".replace("-", "−")}{suf}</div><div class="abs pr" style="left:{x + l:.1f}px;top:{ground - min(h, 0) + 4:.1f}px">{esc(name).replace(" ", "<br>")}</div>'
+    return f'<svg class="abs" style="left:{x}px;top:{ground}px" width="{w}" height="2" viewBox="0 0 {w} 2" overflow="visible">{o}</svg>' + t
+def numbers_plan():
+    hd = lambda x, y, t: f'<div class="abs pr sb" style="left:{x}px;top:{y}px">{t}</div>'
+    return ("numbers-plan", 1224, 792, False, f"""{big(36, 28, 38, "Compass DC<br>By the Numbers", 1.04)}{vhair(612, 0, 792)}
+<div class="abs tx bk b12" style="left:330px;top:32px;width:246px">{P("Compass agents expertly navigate the city’s luxury landscape, selling more real estate in less time than any other local brokerage.")}</div>
+{hd(36, 158, "Washington, DC Market Share By Volume*")}{plan(38.5, 184, 535)}
+{hd(648, 32, "Days on Market for Homes Priced<br>$1.5 Million and Above***")}{towers(648, 330, 540, DAYS, 4, "", 18)}
+{hd(648, 404, "1/1/17–9/30/17 vs. 1/1/16–9/30/16**")}{towers(648, 640, 540, GROWTH, 4, "%", 12)}
+<div class="abs nf" style="left:36px;top:744px;width:540px">*For the duration of Q3 2017 **1/1/17–9/30/17 vs. 1/1/16–9/30/16 ***Between 1/1 and 9/30 2017</div>
+<div class="abs nf" style="left:648px;top:733px;width:540px">Compass is a licensed real estate brokerage that abides by Equal Housing Opportunity laws. All material presented herein is intended for informational purposes only. All measurements and square footages are approximate. This is not intended to solicit property already listed.</div>""")
+# The call-out stats of the style guide, its own figures and words: six of them as a table of contents, two as columns of different height
+REACH = [("3", "Compass offices in Back Bay,<br>Cambridge, and Chestnut Hill"), ("30", "Compass locations nationwide"), ("90", "Top-producing local agents"), ("1,400+", "Compass agents coast to coast"), ("$900M+", "Total yearly sales volume<br>in Greater Boston"), ("$4.5B", "Value of Compass exclusives<br>nationwide as of Q4 2016")]
+def stats_list():
+    o, y = "", 98
+    for n, t in REACH: o += at(36, y, 25, n) + "".join(at(166, y + 31 * i, 25, l, "r") for i, l in enumerate(t.split("<br>"))); y += 31 * (1 + t.count("<br>"))
+    st = lambda x, y, n, h, t: vhair(x - 12, y, 756 - y, PAPER) + big(x, y - 12, 104, n, 1) + f'<div class="abs tx bk" style="left:{x}px;top:{y + 112}px;width:228px"><p class="l" data-s>{h}</p>{P(t)}</div>'
+    return ("stats-list", 1224, 792, True, f"""{line(166, 32, "<span data-s>Local Expertise with National Reach</span>", 400, "sm")}{o}<div class="abs" style="left:36px;top:738px">{logo(134)}</div>{vhair(612, 0, 792, PAPER)}
+{st(684, 420, "$7B", "Our Growth", "Our national sales volume in 2016, representing a 251% spike — Southern California accounted for $1.3B of that increase.")}
+{st(960, 36, "58K", "Our Homes", "Compass transactions that took place nationwide in 2016 — our SoCal team experienced a 155% rise year-over-year in total transactions.")}""")
+
 F = "/Library/Fonts/"
-FONTS = {"L": "TiemposHeadline-Regular.otf", "S": "HarmoniaSansPro-SemiBd.ttf", "R": "HarmoniaSansPro-Regular.ttf", "B": "TiemposHeadline-Semibold.otf", "X": "TimesLTStd-ExtraBold.otf", "O": "TimesLTStd-ExtraBold.otf"}
+FONTS = {"L": "TiemposHeadline-Regular.otf", "S": "HarmoniaSansPro-SemiBd.ttf", "R": "HarmoniaSansPro-Regular.ttf", "B": "TiemposHeadline-Semibold.otf", "X": "HarmoniaSansPro-SemiBd.ttf", "O": "HarmoniaSansPro-SemiBd.ttf"}
 def face(k): return next(d + FONTS[k] for d in (F, os.path.expanduser("~/Library/Fonts/")) if os.path.exists(d + FONTS[k]))
 CSS = "".join(f'@font-face{{font-family:{k};src:url("file://{face(k)}")}}' for k in FONTS) + f"""[data-s]{{font-family:S}}[data-r]{{font-family:R}}
 *{{box-sizing:border-box;margin:0;padding:0}}html,body{{background:#fff}}body{{position:relative;overflow:hidden;font-family:L;color:{INK};font-kerning:normal;font-variant-ligatures:none}}
 body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
-.abs{{position:absolute}}.c{{left:0;right:0;text-align:center}}.c .logo{{display:inline-block;vertical-align:top}}.b{{display:block}}.tw,h5,.say{{font-family:B;font-weight:400}}h4{{font-family:X;font-weight:400}}.logo{{display:block}}
+.abs{{position:absolute}}.c{{left:0;right:0;text-align:center}}.c .logo{{display:inline-block;vertical-align:top}}.b{{display:block}}.tw,.say{{font-family:B;font-weight:400}}h5{{font-family:S;font-weight:400}}h4{{font-family:X;font-weight:400}}.logo{{display:block}}
 .sp{{position:absolute;left:0;top:0;width:1224px;height:792px;background:{PAPER};display:flex}}.pg{{position:relative;width:612px;height:792px}}
 .fo{{position:absolute;bottom:26px;display:flex;gap:14px;font-size:9.5px;line-height:11.4px}}.lt .fo{{left:36px}}.fo span+span{{font-family:B}}.rt .fo{{right:36px;flex-direction:row-reverse}}
 .col{{position:absolute;top:32px;bottom:52px;display:flex;flex-direction:column}}h4{{font-size:17px;line-height:19px;margin-bottom:3px;white-space:nowrap}}
@@ -439,9 +598,13 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .hn{{font-family:L;white-space:nowrap}}.hs,.hf{{font-family:R;font-size:9.5px;line-height:12px;white-space:nowrap}}.hs b{{display:block;font-family:L;font-weight:400;font-size:17px;line-height:20px;margin-bottom:2px}}.hf{{bottom:26px;display:flex;gap:14px}}
 .mn{{font-family:L;font-size:14.8px;line-height:19px}}.ml{{font-size:9.6px;line-height:13px}}.ml p.l{{margin:0}}.ml .ast{{display:block}}.mt{{font-size:86px;line-height:82px;white-space:nowrap}}.tx.mf{{font-size:7.4px;line-height:9.4px}}
 .rv{{font-family:R;font-size:17px;line-height:24px;text-wrap:pretty}}.rv.r{{text-align:right}}.rv.bio p+p{{text-indent:17px}}.rv.sm{{font-size:13px;line-height:17px}}.rv.sm p+p{{text-indent:13px}}
-.sr text{{font-family:L;font-size:7px;fill:{INK}}}
+.lg{{font-family:R;font-size:8.2px;line-height:10.4px;text-wrap:pretty}}
+.pp{{font-family:R;font-size:10.6px;line-height:12.6px}}.ph{{font-family:B;margin-top:12.6px}}.ph:first-child{{margin-top:0}}.pl{{display:flex;align-items:baseline}}.pl b{{font-family:X;font-weight:400;width:26px;flex:none}}
+.tx,.cap,.fo,.ft,.key,.mk,.mc,.ml{{font-family:R}}.fo span+span,.cap b,.ph{{font-family:S}}
+.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
+.sr text{{font-family:R;font-size:7px;fill:{INK}}}
 """
-def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers()]
+def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), stats_list(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]
 
 # ---------- layout to outlines ----------
 # The sheets are laid out by a browser and saved as vector: every letter becomes an outline from the font file, as in the style
@@ -451,7 +614,7 @@ MOCK = os.path.join(HERE, "_mockup")
 # Letter and word spacing: the smaller the type the more air between letters, the larger the
 # tighter; capitals always opened; word gaps kept small; narrow columns ragged, since justifying them tears holes. The amounts are ours,
 # set by eye from the printed size in points (PT is points per layout pixel on each sheet).
-PT = {"card-name": .271, "card-news": .271, "billboard": 2.88, "sale-black": .52, "sale-white": .52, "sale-new-black": .68, "sale-new-white": .68, "ad": .72, "brochure": .72, "erez": .72, "brochure-back": .72, "brochure-inside": .72, "erez-back": .72}
+PT = {"card-name": .271, "card-news": .271, "billboard": 2.88, "sale-black": .52, "sale-white": .52, "sale-new-black": .68, "sale-new-white": .68, "ad": .72, "numbers-plan": .72, "stats-list": .72, "brochure": .72, "erez": .72, "brochure-back": .72, "brochure-inside": .72, "erez-back": .72, "neighborhood": .72} | {k: .72 for k in ("ads-catalog", "ads-josh", "ads-anja", "ads-commonwealth", "ads-barn", "ads-east-end", "ads-dc", "ads-reservoir", "ads-glen-oak")}
 TRACK = """for(const b of document.querySelectorAll('.sheet')){const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),E=new Set();let n;while(n=w.nextNode())if(n.data.trim())E.add(n.parentElement);
 for(const e of E){const c=getComputedStyle(e),f=c.fontFamily[0],p=parseFloat(c.fontSize)*b.dataset.pt,t=e.textContent;let k,w;
 {k=p<14?.026*Math.min(1,Math.log2(14/p)):-.011*Math.log2(p/14);k=Math.max(k,-.028);if('LB'.includes(f)&&p<14)k+=.008;w=p<14?-.02:-.01;}
@@ -554,9 +717,9 @@ def originals():
 # plain black at the left. No years: the project is dated once at the top. The Market Report is shown flat, page by page (compass_capture.py makes it as a printed thing).
 ROWS = [("is-tall", ("sale-new-black", "The For Sale card"), ("sale-new-white", "The For Sale card")),
         ("cp-small", ("card-name", "Business card"), ("card-news", "Announcement card")), ("", (10, "Broker cover"), (11, "Broker cover")),
-        ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("", ("brochure", "Brochure, Compass and you"), ("brochure-back", "Brochure, the back")), ("cp-spread", ("brochure-inside", "Brochure, inside")),
-        ("cp-book", ("report-cover", "Brooklyn Market Report", "Cover")), ("cp-spread", ("report-letter", "Brooklyn Market Report", "2–3")), ("cp-spread", ("report-market", "Brooklyn Market Report", "4–5")),
-        ("cp-spread", ("report-listings", "Brooklyn Market Report", "6–7")), ("cp-spread", ("report-sold", "Brooklyn Market Report", "8–9"))]
+        ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("", ("brochure", "Brochure, Compass and you"), ("brochure-back", "Brochure, the back")), ("cp-spread", ("brochure-inside", "Brochure, inside")), ("cp-book", ("neighborhood", "245 10th Avenue", "Neighborhood Points of Interest")),
+        ("cp-spread", ("ads-catalog", "Listing Advertising")), ("", ("ads-josh", "Listing ad", "Josh Goldstein"), ("ads-anja", "Listing ad", "Anja Breden")), ("", ("ads-commonwealth", "Listing ad", "25 Commonwealth Avenue"), ("ads-barn", "Listing ad", "10700 Red Barn Lane")),
+        ("", ("ads-east-end", "Listing ad", "The East End"), ("ads-dc", "Listing ad", "DC’s Finest Homes")), ("", ("ads-reservoir", "Listing ad", "57 Reservoir Street"), ("ads-glen-oak", "Listing ad", "7 Glen Oak Court"))]  # the booklet of the Market Report (report-*) is off the page: the mailer is the one shown
 def mailer_fig(r, ver):  # both sides, first in the Art Direction chapter of the guide, in place of the originals (drop09, drop10)
     return (f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer.svg?v={ver}" width="1836" height="792" alt="Brooklyn Market Report, the mailer: a black panel on eating, drinking and doing in Brooklyn, the letter from Lior Barak and Christine Blackburn, and the cover with the Brooklyn Bridge" loading="lazy" decoding="async"></div>'
             '<figcaption>Brooklyn Market Report, the mailer</figcaption></figure>'
