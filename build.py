@@ -456,13 +456,14 @@ for p in P:
         if not any(x[1] in ("site", "brief") for x in secs): secs.insert(0, ("Website", "site"))
 
 def media_tag(f, r, n, sizes):
+    if f["src"].endswith(".svg"): return f'<img src="{r}assets/{f["src"]}?v={VER}" width="{f["w"]}" height="{f["h"]}" alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">'
     s = img(f["src"], 2400)
     if f.get("video"):
         v = os.path.join(OUT, "assets", f["video"])
         if not os.path.exists(v): shutil.copy2(os.path.join(SRC, "assets", f["video"]), v)
         return (f'<video src="{r}assets/{f["video"]}" poster="{r}{s}" muted playsinline loop preload="none" '
                 f'aria-label="{esc(f["cap"])}"></video>')
-    mx = variants(re.sub(r"-\d+\.webp$", "", f["src"]))[-1]
+    mx = f.get("max") or variants(re.sub(r"-\d+\.webp$", "", f["src"]))[-1]
     return (f'<img src="{r}{s}" srcset="{srcset(f["src"], r)}" sizes="{sizes.replace("MX", str(mx))}" '
             f'alt="{esc(f["cap"])}" {"loading=lazy " if n > 1 else ""}decoding="async">')
 

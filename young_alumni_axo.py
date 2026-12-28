@@ -1,4 +1,4 @@
-"""Pratt Young Alumni: the pattern as vector, the backdrop as an axonometric line drawing, the T-shirt and tote bag as black flats.
+"""Pratt Young Alumni: the pattern as vector, the backdrop in perspective, the T-shirt and tote bag as black flats.
 
     python3 young_alumni_axo.py        # writes assets/pratt/ya-*.svg
 
@@ -25,6 +25,9 @@ def bar(k, x0, y0, x1, y1, w, edge=0):
     return shape(f'd="{path([(x0+a, y0+b), (x1+a, y1+b), (x1-a, y1-b), (x0-a, y0-b)])}"', COL[k], 0, edge if k == "wht" else 0)
 def flat(name, box, s):
     open(OUT+name, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(f"{v:g}" for v in box)}" stroke-linejoin="miter">{s}</svg>'); return OUT+name
+
+L_ = "M268.4 331.7H283V415.3H321.7V429.7H268.4Z"     # the L of the shirt is drawn longer than the typeface's
+def shirt_l(col): return shape(f'd="{L_}"', COL[col])
 
 def pattern():
     x, y, w, h = A["pattern"]; s = f'<path fill="{COL["yel"]}" d="M{x} {y}h{w}v{h}h{-w}Z"/>'
@@ -81,11 +84,9 @@ def shirt():
     foot = lambda d: bez((0, 693-d), ((80, 693-d), (150, 692-d), (hem[0]-d*.03, hem[1]-d))); half = top+[inn]+under+side+foot(0)[::-1]
     seam = bez((197, 53), ((178, 130), (182, 250), pit)); n = (inn[0]-tip[0], inn[1]-tip[1]); m = math.hypot(*n)
     cuff = lambda d: since(until([(tip[0]+n[0]*t+n[1]/m*-d, tip[1]+n[1]*t+n[0]/m*d) for t in (-.2, .5, 1.3)], bez(inn, ((226, 343), (216, 339), pit))), top)
-    # the L of the shirt is drawn longer than the typeface's
-    L = shape('d="M268.4 331.7h14.6v83.6h38.7v14.4h-53.3z"', COL["org"])
     front = neck[::-1]+half; body = lambda P: P+mir(P)[::-1]
     return black("shirt", (-358, -1, 716, 696), (359, 21), [body(back[::-1]+half), body(front)], [whole(neck)],
-                 [whole(rib), whole(until(tape, neck)), whole(foot(17)), whole(foot(21))]+both(seam, cuff(15), cuff(19)), "".join(L if l[0] == "L" else letter(*l) for l in A["shirt"]))
+                 [whole(rib), whole(until(tape, neck)), whole(foot(17)), whole(foot(21))]+both(seam, cuff(15), cuff(19)), "".join(shirt_l(l[1]) if l[0] == "L" else letter(*l) for l in A["shirt"]))
 
 def tote():
     mid = bez((105, 306), (105, 278), ((98, 150), (88, 100), (66, 58)), ((46, 28), (24, 16), (0, 16))); out, inner = beside(mid, -16.5), beside(mid, 16.5)
@@ -97,27 +98,47 @@ def tote():
     art = B("nav")+B("wht")+"".join({"L": L, "I": I}.get(l[0]) or letter(*l) for l in A["tote"])+B("yel")+B("org")+B("blu")
     return black("tote", (-201, -2, 402, 708), (207, 20), [strap, bag], both([(88, 278), (122, 278)]), [[(-196.2, 304), (196.2, 304)], [(-196.2, 308), (196.2, 308)]], art)
 
-# ---------- backdrop: a 10 x 8 ft sheet on a telescopic stand ----------
-def backdrop(k=3.86):
-    yel = style("yel", COL["yel"]); W, H, y0 = 120, 120/1.35, 7; top, low = 3.7, 3.2; items = []
-    sheet = extrude([(0, y0), (W, y0), (W, y0+low+H+top), (0, y0+low+H+top)], -.4, .4, cls=yel, name="sheet")
-    sheet.line([(0, y0+low, .4), (W, y0+low, .4)], [(0, y0+low+H, .4), (W, y0+low+H, .4)], n=(0, 0, 1), w=HAIR)
-    s = "".join(bar(k_, a*1350, b*1000, c*1350, d*1000, 4.7) for k_, a, b, c, d in A["backdrop_bars"])
-    sheet.logo(flat("ya-backdrop-art.svg", (0, 0, 1350, 1000), s), (0, y0+low+H, .4), (W, 0, 0), (0, -1, 0), (0, 0, 1)); items.append(sheet)
-    T = y0+low+H+top; up = lambda x, a, b, r, name: rod((x, a, 0), (x, b, 0), r, name=name)
-    for x, m in ((-3.6, -1), (W+3.6, 1)):
-        a, b = 47, 88
-        items += [extrude([(-13, 0), (13, 0), (13, 1), (3.4, 4.6), (-3.4, 4.6), (-13, 1)], x-2, x+2, "zy", name="foot"), up(x, 4.6, a, 1.3, "lower tube"), up(x, a, a+4, 1.75, "collar"), up(x, a+4, b, 1.1, "tube"), up(x, b, b+4, 1.55, "collar"), up(x, b+4, T+1.5, .9, "top tube")]
-        for y, r in ((y0+low/2, 1.3), (T-top/2, .9)):
-            c = x-m*r; e = 0 if m < 0 else W
-            items += [rod((min(c, e), y, 0), (max(c, e), y, 0), .75, name="crossbar"), rod((min(x+m*r, x+m*(r+1.6)), y, 0), (max(x+m*r, x+m*(r+1.6)), y, 0), 1.3, name="knob")]
-    return iso(k), items
+# ---------- backdrop: a 10 x 8 ft sheet on a telescopic stand, in true perspective from the front left, as in the picture ----------
+def eye(turn=27, away=330, high=58, k=640):
+    """A camera at eye height, turned round the middle of the sheet; verticals stay upright."""
+    c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    def V(x, y, z=0): x -= 60; f = k/(away+x*q-z*c); return (x*c+z*q)*f, (high-y)*f
+    return V
+def hull(Q):
+    Q = sorted(set(Q)); h = []
+    for S in (Q, Q[::-1]):
+        a = []
+        for p in S:
+            while len(a) > 1 and (a[-1][0]-a[-2][0])*(p[1]-a[-2][1])-(a[-1][1]-a[-2][1])*(p[0]-a[-2][0]) <= 0: a.pop()
+            a.append(p)
+        h += a[:-1]
+    return h
+def backdrop():
+    V = eye(); W, H, y0, low, top = 120, 120/1.35, 9, 3.2, 3.7; T = y0+low+H+top; blk = COL["blk"]; P = []
+    q = lambda pts, col, w=0: f'<path fill="{col}" d="{path([V(*p) for p in pts])}"'+(f' stroke="{INK}" stroke-width="{w}" stroke-linejoin="round"' if w else "")+"/>"
+    line = lambda pts, w=HAIR, col=INK: f'<path fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" d="{path([V(*p) for p in pts], False)}"/>'
+    near = lambda x: V(x, 50)[0]-V(x-1, 50)[0]
+    tube = lambda x, a, b, r: q([(x-r, a), (x+r, a), (x+r, b), (x-r, b)], blk)
+    def stand(x, m):
+        """Post with two collars; a flat plank for a foot, running front to back, and the block that holds the post on it."""
+        solid = lambda P: f'<path fill="{blk}" d="{path(hull([V(*p) for p in P]))}"/>'
+        s = solid([(x+a, h, z) for a in (-2.3, 2.3) for h, l in ((0, 16), (1, 16)) for z in (-l, l)])+solid([(x+a, h, z) for a in (-1.5, 1.5) for h, l in ((1, 6.5), (6.5, 1.4)) for z in (-l, l)])
+        s += tube(x, 1, 48, 1.25)+tube(x, 48, 88, 1)+tube(x, 88, T+1.5, .8)
+        for a, r in ((48, 1.75), (88, 1.5)): s += tube(x, a-2, a+2.2, r)+line([(x-r, a-2), (x+r, a-2)], FINE, "#fff")+line([(x-r, a+2.2), (x+r, a+2.2)], FINE, "#fff")
+        for y in (y0+low/2, T-top/2): s += q([(min(x+m*3.6, x-m*1.6), y-.7), (max(x+m*3.6, x-m*1.6), y-.7), (max(x+m*3.6, x-m*1.6), y+.7), (min(x+m*3.6, x-m*1.6), y+.7)], blk)+q([(x-m*1.5, y-1.5), (x-m*3.1, y-1.5), (x-m*3.1, y+1.5), (x-m*1.5, y+1.5)], blk)
+        return s
+    s = stand(W+3.6, -1)+stand(-3.6, 1)+q([(0, y0), (W, y0), (W, T), (0, T)], COL["yel"])
+    for c, a, b, d, e in A["backdrop_bars"]:
+        a, b, d, e = a*W, y0+low+H*(1-b), d*W, y0+low+H*(1-e); m = math.hypot(d-a, e-b); u, v = -(e-b)/m*.21, (d-a)/m*.21; s += q([(a+u, b+v), (d+u, e+v), (d-u, e-v), (a-u, b-v)], COL[c])
+    s += line([(0, y0+low), (W, y0+low)])+line([(0, T-top), (W, T-top)])       # the sleeves the poles run through
+    Q = [V(x, y, z) for x in (-6.7, W+6.7) for y in (0, T+1.5) for z in (15, -15, 0)]+[V(-5.7, 0, 15), V(W+5.7, 0, 15)]; X, Y = [p[0] for p in Q], [p[1] for p in Q]
+    box = (min(X)-2, V(-3.6, T+1.5)[1]-3, max(X)-min(X)+4, max(Y)-V(-3.6, T+1.5)[1]+6); flat("ya-backdrop.svg", box, s); N = json.load(open(OUT+"ya.json")); N["backdrop"] = {"w": round(box[2]), "h": round(box[3])}; json.dump(N, open(OUT+"ya.json", "w"), indent=1)
 
 def html(r, ver):
     """The Young Alumni section of the Pratt page."""
     import young_alumni_print      # it draws with the letters of this file
     N = json.load(open(OUT+"ya.json")); src = lambda n: f"{r}{OUT}ya-{n}.svg?v={ver}"; _, _, w, h = A["pattern"]
-    alt = {"backdrop": "Line drawing of the Young Alumni backdrop, a yellow sheet scattered with black, white and orange bars, hung on a telescopic stand and seen from the front left",
+    alt = {"backdrop": "Line drawing of the Young Alumni backdrop, a yellow sheet scattered with black, white and orange bars, hung on a black telescopic stand and seen from the front left",
            "shirt": "The black T-shirt, laid flat, Young Alumni across the chest in overlapping, turned coloured letters",
            "tote": "The black tote bag, laid flat, Young Alumni among scattered coloured bars"}
     figs = "".join(f'<figure class="piece"><img src="{src(n)}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{t}" loading="lazy" decoding="async"></figure>' for n, t in alt.items())
@@ -126,5 +147,4 @@ def html(r, ver):
             f'<figcaption>Pratt Young Alumni, identity and pattern for a global network of young professionals who graduated from Pratt</figcaption></figure></div>{young_alumni_print.html(r, ver)}<div class="flow-items ya-things">{figs}</div></section>')
 
 if __name__ == "__main__":
-    print(pattern()); S = Sheet(OUT, "ya")
-    S.save("backdrop", *backdrop()); os.remove(OUT+"ya-backdrop-art.svg"); print(shirt(), tote())
+    print(pattern()); backdrop(); print(shirt(), tote())

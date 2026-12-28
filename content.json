@@ -2889,14 +2889,15 @@
    "editorial"
   ],
   "work": "Web, Brand, Editorial",
-  "year": "2017 to 2020",
+  "year": "2017 to 2019",
   "group": "Books and print",
   "cover": "pratt/b087-1377.webp",
   "desc": [
-   "I developed a brand strategy course for Pratt Institute titled Brand Strategy Design, which is focused on engaging students in critical conversations around innovative strategies in a corporate environment. The brand strategy course I developed at Pratt sought to go beyond traditional branding courses you usually find in design schools that too often focus on a surface understanding of design thinking and logo design.",
-   "I initiated and taught Digital Product and Interactive Design course. I created and taught Graphic Design Advanced Senior Project course. I ran workshops and guided individual students, and created course material: syllabi, assignments, presentations, handouts."
+   "I developed an identity system for a series of curated year-end shows by Pratt Institute. The identity of the 2018 final year curated shows was a cut-out amorphous shape. By puncturing both printed and web page, I’m breaking the visual barrier and giving the viewer an insight into Pratt’s art program.",
+   "The website was created to inform the public about the events happening across different departments, and assist visitors as they navigate through various locations of the year-end shows across the campus.",
+   "I collaborated on the fall 2017 issue of Prattfolio, the official magazine of Pratt Institute, and designed the brochure for an exhibition at the Pratt Gallery, and the identity and pattern for Pratt Young Alumni, a global network of young professionals who graduated from Pratt."
   ],
-  "meta": "Pratt Institute, Adjunct Professor, 2017 to 2020, Website and Publication Design",
+  "meta": "Pratt Institute, Senior Graphic Designer, 2017 to 2019, Website and Publication Design",
   "figs": [
    {
     "src": "pratt/web-home-600.webp",
@@ -2983,21 +2984,23 @@
     "cap": "Pratt Shows Spring 2018, banner on the Brooklyn campus"
    },
    {
-    "src": "pratt/metropolis-2017-2400.webp",
-    "w": 2400,
-    "h": 3360,
-    "cap": "Pratt Shows: Design 2017, full-page ad for the Metropolis design guide"
+    "src": "pratt/shows-design-ad.svg",
+    "w": 1000,
+    "h": 1400,
+    "cap": "Pratt Shows: Design 2017, full-page ad for the Metropolis design guide, redesigned"
    },
    {
     "src": "pratt/museum-1-1460.webp",
     "w": 1460,
     "h": 545,
+    "max": 1460,
     "cap": "Toward a Pratt Museum of Design, exhibition brochure, outside"
    },
    {
     "src": "pratt/museum-2-1460.webp",
     "w": 1460,
     "h": 533,
+    "max": 1460,
     "cap": "Toward a Pratt Museum of Design, exhibition brochure, inside"
    },
    {
