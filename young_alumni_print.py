@@ -103,7 +103,7 @@ def homes():
     k = .222; R = lambda *a: [t for r in a for t in r]
     yield "cover", R(row("YOU", ["blk", "wht", "org"], 34, 104, k, 24, (0, 0, -.2)), row("NG", ["blu", "nav"], 60, 264, k, 14, (.12, -.1)),
                      row("ALU", ["wht", "org", "blk"], 60, 422, k, 28, (0, 0, .16)), row("MNI", ["nav", "blu", "wht"], 44, 584, k, 26, (-.12, .2, -.1))), (0, 0, 500, 700), 6, None
-    yield "n18", [["1", "org", 180, 432, -.12, .44], ["8", "blu", 286, 436, .1, .44]], (0, 0, 500, 700), 1, None
+    yield "n21", [["2", "org", 180, 432, -.12, .44], ["1", "blu", 300, 436, .1, .44]], (0, 0, 500, 700), 1, None
     yield "n28", [["2", "yel", 160, 432, -.1, .44], ["8", "org", 300, 436, .14, .44]], (0, 0, 500, 700), 1, None
     yield "n29", [["2", "org", 0, 0, -.12, .1], ["9", "blu", 48, 2, .12, .1]], (-60, -60, 170, 120), 1, None
     for n, c in (("w", ("nav", "org", "blu", "yel", "org", "blu", "yel", "nav", "org", "blu", "nav")), ("y", ("blk", "wht", "org", "wht", "nav", "wht", "org", "blu", "blk", "wht", "org")), ("k", ("blu", "wht", "org", "yel", "blu", "org", "yel", "wht", "blu", "yel", "org"))):
@@ -249,18 +249,18 @@ def read_type(font):
 
 def make():
     cover()
-    event("bbq", "wht", "blk", ["YOUNG ALUMNI", "SUMMER BBQ"], "JULY", turned("n18"), ["July 18, 2025", "5:30–7:30 PM", "Classes of 2014–2025"], ["East Hall Plaza", "Pratt Institute", "Brooklyn, NY 11205"])
+    event("nyc", "wht", "blk", ["NYC NETWORK", "ALUMNI MIXER"], "FEBRUARY", turned("n21"), ["February 21, 2018", "7:00–9:00 PM"], ["Redeye Grill", "New York"])
     event("mixer", "blk", "wht", ["PRATT ALUMNI", "BOSTON NETWORK", "MIXER"], "FEBRUARY", turned("n28"), ["Thursday, February 28, 2019", "6:30–9:30 PM"], ["The Ginger Man", "148 State Street", "Boston, MA 02109"])
-    event("game", "blu", "blk", ["PRATT ALUMNI-", "STUDENT GAME", "NIGHT"], "APRIL", big("2", "yel", 170, 434, .44, -.12), ["April 2, 2026", "6:30–8:00 PM"], ["Game Arts Center", "Myrtle Hall, 3rd Floor", "Brooklyn, NY 11205"])
+    event("bay", "blu", "blk", ["PRATT ALUMNI", "BAY AREA NETWORK", "HOLIDAY PARTY"], "DECEMBER", big("6", "yel", 170, 434, .44, .12), ["Thursday, December 6, 2018", "6:00–9:00 PM"], ["Parallel 37", "The Ritz-Carlton", "San Francisco, CA"])
     calendar(); cards(); field("pins", iso(64)); parts()
 def html(r, ver):
     """The printed pieces and the pins, for the Young Alumni section."""
     N = json.load(open(os.path.join(HERE, OUT, "ya.json")))
     fig = lambda n, alt: f'<figure class="ya-fig"><img src="{r}{OUT}ya-{n}.svg?v={ver}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{alt}" loading="lazy" decoding="async"></figure>'
     return ('<div class="ya-cards">'+fig("invite", "Young Alumni invitation, yellow: the name in large turned letters, black, white, orange and blue, crossing one another")
-        +fig("bbq", "Invitation to the Young Alumni Summer BBQ, July 18, 2025, 5:30 to 7:30 PM, East Hall Plaza, Pratt Institute, Brooklyn")
+        +fig("nyc", "Invitation to the NYC Network Alumni Mixer, February 21, 2018, 7 to 9 PM, Redeye Grill, New York")
         +fig("mixer", "Invitation to the Pratt Alumni Boston Network Mixer, Thursday, February 28, 2019, 6:30 to 9:30 PM, The Ginger Man, 148 State Street, Boston")
-        +fig("game", "Invitation to the Pratt Alumni-Student Game Night, April 2, 2026, 6:30 to 8:00 PM, Game Arts Center, Myrtle Hall, Brooklyn")
+        +fig("bay", "Invitation to the Pratt Alumni Bay Area Network Holiday Party, Thursday, December 6, 2018, 6 to 9 PM, Parallel 37, San Francisco")
         +'</div><div class="ya-wide">'+fig("calendar", "Alumni Day calendar, September 2018, in large figures: the 29th, Alumni Day, in orange and blue, and the 20th, when registration closes, in blue")
         +'</div><div class="ya-wide">'+fig("pins", "Line drawing of Young Alumni pins scattered on a table, in isometric view, with the name in turned coloured letters; two lie on their face and show the wire pin")
         +'</div><div class="ya-pair">'+fig("pin-parts", "One pin taken apart, in isometric view: clear film, printed paper, steel shell, and the back with its wire")+fig("cards", "Young Alumni Mentorship Program card, black front and white back")+'</div>')
