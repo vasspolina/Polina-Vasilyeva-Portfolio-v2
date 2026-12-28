@@ -7,10 +7,14 @@
   height: var(--ph); width: calc(var(--ph) * var(--w) / var(--h)); }
 .acp-phone iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: transparent; }
 .acp h3, .acp-opts { width: calc(var(--ph) * .46); }   /* the phone's own width */
-.acp h3 { margin: 40px 0 14px; font-size: 20px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
-.acp-opts { display: flex; flex-direction: column; align-items: flex-start; align-self: start; }
-.acp-opts button { padding: 4px 0; border: 0; background: none; text-align: left; font-size: 15px; line-height: 1.25; color: #6b6b67; }
-.acp-opts button:hover, .acp-opts button[aria-pressed="true"] { color: #000; }
+/* the title is set like every other heading here; the options are set like a list in iOS, the picked one ticked */
+.acp h3 { margin: 40px 0 16px; font-size: 24px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.acp-opts { display: flex; flex-direction: column; align-self: start; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.acp-opts button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 10px 0; border: 0; border-top: 1px solid #d2d2d7; border-radius: 0; background: none; text-align: left; font: inherit; font-size: 15px; line-height: 1.3; letter-spacing: -0.01em; color: #6e6e73; }
+.acp-opts button:first-child { border-top: 0; }
+.acp-opts button:hover, .acp-opts button[aria-pressed="true"] { color: #1d1d1f; }
+.acp-opts button[aria-pressed="true"] { font-weight: 600; }
+.acp-opts button[aria-pressed="true"]::after { content: ""; flex: none; width: 6px; height: 12px; margin: -4px 4px 0 0; border: solid #0071e3; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 @media (max-width: 900px) {
   .acp-row { --ph: min(740px, calc(100svh - 120px), calc((100vw - 2 * var(--pad)) * 2)); grid-template-columns: 1fr; gap: 80px 0; padding-top: 30px; }
   .acp-item { display: flex; flex-direction: column; align-items: center; }

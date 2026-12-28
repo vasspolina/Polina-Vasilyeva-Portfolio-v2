@@ -323,8 +323,8 @@ main { padding: 0 var(--pad); }
 .mg-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .mg-face.is-back { transform: rotateY(180deg); }
 .mg-face i { background: #000; opacity: 0; }
-/* the pieces in the air, over everything on the page */
-.mg-air { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .4s; }
+/* the pieces in the air, over the page and under the menu */
+.mg-air { position: fixed; left: 0; top: 0; z-index: 49; pointer-events: none; opacity: 0; transition: opacity .4s; }
 .mg-air.is-up { opacity: 1; }
 .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); align-items: start; }
 .duo-grid .piece img { width: auto; max-width: 100%; max-height: calc(100svh - 150px); }

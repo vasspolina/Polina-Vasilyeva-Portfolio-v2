@@ -643,7 +643,7 @@ def duo_html(figs, row, scale, r):
             f'<div class="duo-ground">{imgs}</div><figcaption>{esc(cap)}</figcaption></figure>')
 
 def malign(figs, row, scale, slug, k, r):
-    """The Malign Influence poster is one sheet: text and photos blow in over the page and it turns over (pieces cut by malign_motion.py)."""
+    """The Malign Influence poster is one sheet: text and photos come in once from the sides, then it turns every ten seconds (pieces cut by malign_motion.py)."""
     if (slug, k) != ("isaac-howell", 2): return duo_html(figs, row, scale, r)
     duo = duo_html(figs[:1], row[:1], scale, r)
     a = f"{r}assets/isaac-howell/"

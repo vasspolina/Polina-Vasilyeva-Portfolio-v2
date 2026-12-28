@@ -1,49 +1,59 @@
-/* Malign Influence, one sheet in motion. The title and the words blow in over the whole window and settle on the
-   front; the sheet turns slowly over; the photos come down from the top of the window like leaves and settle on
-   the back; it turns again, the wind picks the text up, and so on. What is in the air is drawn on a canvas over
-   the page, what has landed is drawn on the sheet. The pieces come from malign_motion.py. A click pauses and plays. */
+/* Malign Influence, one sheet in motion. Once: the lines slide in from the two sides of the window, the title runs in
+   from the left and round its oval, the sheet turns over, the photos drop in from the sides onto the back. From then on
+   the finished sheet only turns, every ten seconds. What is in the air is drawn on a canvas over the page, what has
+   landed is drawn on the sheet. The pieces come from malign_motion.py. A click pauses and plays. */
 (() => {
   const D = window.MALIGN, root = document.querySelector(".malign");
   if (!D || !root) return;
-  const TEXT = 11.5, READ = 2.6, TURN = 4.2, PHOTOS = 11.2, LOOK = 3, REST = 1;      // one round, in seconds
-  const T1 = TEXT + READ, P0 = T1 + TURN * .55, T2 = P0 + PHOTOS + LOOK, ROUND = T2 + TURN + REST;
+  const LINE = 1.5, TITLE0 = .5, RUN = 3.8, PHOTO = 1.5;                   // the arrivals, in seconds
+  const FRONT = TITLE0 + RUN, T1 = FRONT + 2.7, TURN = 4.2, EVERY = 10, P0 = T1 + TURN * .85;
   const clamp = v => Math.min(1, Math.max(0, v));
   const ease = v => (1 - Math.cos(Math.PI * v)) / 2;
-  const smooth = v => (v = clamp(v), v * v * (3 - 2 * v));
-  const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7 + 7) * 43758.5453; return v - Math.floor(v); };
+  const out = (v, k) => 1 - (1 - v) ** k;
 
-  const text = [...D.letters, ...D.words].map((l, i) => {
-    const word = i - D.letters.length;
-    return { l, i, x: l[4] + l[6] / 2, y: l[5] + l[7] / 2, axis: word < 0 ? 0 : .27, flip: word < 0 ? 2.7 : 1.2,
-      wait: word < 0 ? i * .075 : 1.3 + word * .085, last: 6 + rnd(i, 1) * 1.2 };
+  /* The title's way: its own curve from the M on, and before the M a bend that comes level from the left.
+     Distances are counted in type sizes, so the letters keep their spacing as they shrink. */
+  const n = D.x.length, em = [0];
+  for (let i = 1; i < n; i++) em.push(em[i - 1] + D.step * 2 / (D.size[i] + D.size[i - 1]));
+  const mix = (a, i, f) => a[i] + (a[Math.min(i + 1, n - 1)] - a[i]) * f;
+  const curve = e => {
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; em[m] <= e ? lo = m : hi = m; }
+    const f = (e - em[lo]) / (em[hi] - em[lo]);
+    return { x: mix(D.x, lo, f), y: mix(D.y, lo, f), r: mix(D.rot, lo, f), k: mix(D.size, lo, f) };
+  };
+  const spot = l => { const i = Math.min(n - 2, Math.floor(l[8] / D.step)); return mix(em, i, l[8] / D.step - i); };
+  const first = spot(D.letters[0]), last = spot(D.letters[D.letters.length - 1]), M = curve(first);
+  const STEP = 20, BEND = 1700, level = Math.round(M.r / (2 * Math.PI)) * 2 * Math.PI, lead = [M];
+  while (lead.length * STEP <= BEND) {
+    const q = lead[lead.length - 1], v = lead.length * STEP / BEND, r = M.r + (level - M.r) * ease(v);
+    lead.push({ x: q.x - STEP * Math.cos(r), y: q.y - STEP * Math.sin(r), r, k: M.k });
+  }
+  const place = e => {
+    if (e >= first) return curve(e);
+    const d = (first - e) * M.k / STEP, i = Math.floor(d), end = lead[lead.length - 1];
+    if (i >= lead.length - 1) return { ...end, x: end.x - (d - lead.length + 1) * STEP };
+    const a = lead[i], b = lead[i + 1], f = d - i, m = k => a[k] + (b[k] - a[k]) * f;
+    return { x: m("x"), y: m("y"), r: m("r"), k: M.k };
+  };
+  const letters = D.letters.map(l => { const e = spot(l); return { l, e, home: curve(e) }; });
+
+  /* the lines slide along their own slope, one from the left, the next from the right */
+  const ANG = 15.6 * Math.PI / 180, ax = Math.cos(ANG), ay = Math.sin(ANG);
+  let row = -1, reach = Infinity;
+  const words = D.words.map(l => {
+    const x = l[4] + l[6] / 2, y = l[5] + l[7] / 2, u = x * ax + y * ay;
+    if (u < reach) row++;
+    reach = u;
+    return { l, x, y, side: row % 2 ? 1 : -1, wait: row * .07 };
   });
-  const photos = D.photos.map((q, n) => {
-    const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+  const photos = D.photos.map((q, i) => {
+    const x = q.reduce((s, p) => s + p[0], 0) / 4, y = q.reduce((s, p) => s + p[1], 0) / 4;
     // two pixels in from the trim, so no white of the print comes along
-    const quad = q.map(p => { const d = Math.hypot(p[0] - cx, p[1] - cy), g = (d - 2) / d; return [(p[0] - cx) * g, (p[1] - cy) * g]; });
-    return { i: 100 + n, n, quad, x: cx, y: cy, axis: Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]), flip: 1.1, wait: n * 1.15, last: 6.4 + rnd(n, 9) * .9 };
+    const quad = q.map(p => { const d = Math.hypot(p[0] - x, p[1] - y), g = (d - 2) / d; return [(p[0] - x) * g, (p[1] - y) * g]; });
+    return { quad, x, y, side: x < D.w / 2 ? -1 : 1, wait: i * .4 };
   });
-
-  /* The way through the window, as fractions of it: in from above, or up off the sheet and once around the page. */
-  const way = (o, round, lift, home, vw, vh) => {
-    const r = k => rnd(o.i + round * 53, k), side = r(2) < .5 ? -1 : 1;
-    if (o.quad) return [[(.08 + .84 * r(3)) * vw, -.32 * vh], [(.5 + side * (.2 + .22 * r(4))) * vw, .2 * vh],
-      [(.5 - side * (.16 + .24 * r(5))) * vw, (.45 + .1 * r(6)) * vh], [home[0] + side * .1 * vw, home[1] - .13 * vh], home];
-    if (!lift) return [[r(3) * vw, -(.12 + .2 * r(4)) * vh], [(.5 + side * (.12 + .34 * r(5))) * vw, (.2 + .2 * r(6)) * vh],
-      [(.5 - side * (.2 + .27 * r(7))) * vw, (.55 + .35 * r(8)) * vh], home];
-    const a = Math.atan2(home[1] - vh / 2, home[0] - vw / 2), out = [home];
-    for (let k = 1; k < 5; k++) {
-      const b = a + k * 1.25 + (r(k + 3) - .5) * .5, g = .74 + .26 * r(k + 8);
-      out.push([(.5 + .46 * g * Math.cos(b)) * vw, (.5 + .45 * g * Math.sin(b)) * vh]);
-    }
-    return [...out, home];
-  };
-  const along = (P, e) => {
-    const n = P.length - 1, u = e * n, i = Math.min(n - 1, Math.floor(u)), f = u - i;
-    const p = k => P[Math.min(n, Math.max(0, k))];
-    return [0, 1].map(c => { const a = p(i - 1)[c], b = p(i)[c], d = p(i + 1)[c], g = p(i + 2)[c];
-      return b + .5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - g + f * (3 * (b - d) + g - a))); });
-  };
+  const DONE = P0 + photos[photos.length - 1].wait + PHOTO;
 
   const load = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
 
@@ -58,7 +68,7 @@
       const c = cv.getContext("2d"), s = cv.width / D.w;
       c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
       isBack ? mirror(c, s, 0, 0) : c.setTransform(s, 0, 0, s, 0, 0);
-      text.forEach((o, i) => { if (isBack || landed[i]) piece(c, o, o.l[4], o.l[5]); });
+      [...letters, ...words].forEach((o, i) => { if (isBack || landed[i]) piece(c, o, o.l[4], o.l[5]); });
       if (isBack) photos.forEach((o, i) => {
         if (!landed[i]) return;
         c.save(); c.setTransform(s, 0, 0, s, o.x * s, o.y * s); outline(c, o.quad); c.clip();
@@ -78,47 +88,54 @@
     air.className = "mg-air"; air.setAttribute("aria-hidden", "true"); document.body.append(air);
 
     let dpr = 1, clear = true;
-    const draw = now => {
-      const round = Math.floor(now / ROUND), t = now - round * ROUND, lift = round > 0;
-      const p1 = clamp((t - T1) / TURN), p2 = clamp((t - T2) / TURN), p = p2 || p1;
-      turn.style.transform = `rotateY(${-180 * (ease(p1) + ease(p2))}deg)`;
+    const draw = t => {
+      const k = Math.max(0, Math.floor((t - T1) / EVERY)), p = clamp((t - T1 - k * EVERY) / TURN);
+      turn.style.transform = `rotateY(${-180 * (k % 2 + ease(p))}deg)`;
       const dark = p < 1 ? Math.sin(Math.PI * ease(p)) ** 1.5 : 0;
       faces.forEach(f => { f.sh.style.opacity = .26 * dark; });
 
-      const when = (o, from) => (t - from - o.wait) / o.last;
-      const tp = text.map(o => when(o, 0)), pp = photos.map(o => when(o, P0));
-      [[tp.map(v => v >= 1 || (lift && v <= 0)), 0], [pp.map(v => v >= 1), 1]].forEach(([landed, b]) => {
+      const run = clamp((t - TITLE0) / RUN), wp = words.map(o => clamp((t - o.wait) / LINE)), pp = photos.map(o => clamp((t - P0 - o.wait) / PHOTO));
+      [[...letters.map(() => run === 1), ...wp.map(v => v === 1)], pp.map(v => v === 1)].forEach((landed, b) => {
         const key = landed.map(Number).join("");
         if (faces[b].last !== key) { paint(faces[b].cv, !!b, landed); faces[b].last = key; }
       });
 
-      const up = [...text.map((o, i) => [o, tp[i], lift]), ...photos.map((o, i) => [o, pp[i], false])].filter(a => a[1] > 0 && a[1] < 1);
-      if (!up.length && clear) return;
-      ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, air.width, air.height); clear = !up.length;
+      const busy = t < FRONT || (t > P0 && t < DONE);
+      if (!busy && clear) return;
+      ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, air.width, air.height); clear = !busy;
       if (clear) return;
-      const at = box.getBoundingClientRect(), vw = air.width / dpr, vh = air.height / dpr, S = at.width / D.w;
-      up.forEach(([o, v, off]) => {
-        const home = [at.left + o.x * S, at.top + o.y * S];
-        const e = off ? 1 - (1 - v ** 1.6) ** 1.9 : 1 - (1 - v) ** 1.6;
-        const [x, y] = along(way(o, round, off, home, vw, vh), e);
-        const loose = smooth(v * 5) * (1 - v) ** 1.1, beat = 2 * Math.PI * (v * (o.quad ? 2.6 : 2.1) + rnd(o.i, 20));
-        const sway = Math.sin(beat) * loose, big = 1 + loose * .35 * rnd(o.i, 21);
-        const spin = (rnd(o.i + round, 22) - .5) * (o.quad ? 2.4 : 4) * smooth(v * 4) * (1 - smooth(v)) + sway * .45;
-        const tilt = Math.cos(beat * .8) * loose * o.flip;
-        ac.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ac.translate(x + sway * (o.quad ? .07 : .035) * vw, y - Math.abs(sway) * .03 * vh);
-        ac.rotate(spin + o.axis); ac.scale(S * big, S * big * Math.cos(tilt)); ac.rotate(-o.axis);
-        if (!o.quad) return piece(ac, o, -o.l[6] / 2, -o.l[7] / 2);
+      // the sheet's own units, and how far the window reaches past it on either side
+      const at = box.getBoundingClientRect(), S = at.width / D.w, z = S * dpr, left = at.left / S, right = (air.width / dpr - at.right) / S;
+      const base = () => ac.setTransform(z, 0, 0, z, at.left * dpr, at.top * dpr);
+      const away = (o, half) => o.side < 0 ? -(o.x + left + half) : D.w - o.x + right + half;
+
+      words.forEach((o, i) => {
+        if (!wp[i] || wp[i] === 1) return;
+        const d = o.side * (D.w + Math.max(left, right)) / ax * (1 - out(wp[i], 4));
+        base(); piece(ac, o, o.l[4] + d * ax, o.l[5] + d * ay);
+      });
+      if (run && run < 1) {
+        const gone = (last - first + (left + M.x) / M.k + 1) * (1 - out(run, 3));
+        letters.forEach(o => {
+          const q = place(o.e - gone), g = q.k / o.home.k;
+          base(); ac.translate(q.x, q.y); ac.rotate(q.r - o.home.r); ac.scale(g, g); ac.translate(-o.home.x, -o.home.y);
+          piece(ac, o, o.l[4], o.l[5]);
+        });
+      }
+      photos.forEach((o, i) => {
+        if (!pp[i] || pp[i] === 1) return;
+        const e = 1 - out(pp[i], 3.2);
+        base(); ac.translate(o.x + away(o, 480) * e, o.y - 900 * e * e); ac.rotate(o.side * .7 * e);
         ac.save(); outline(ac, o.quad); ac.clip();
-        const last = o.n === photos.length - 1, k = D.clean;
-        last ? ac.drawImage(clean, k[0] - o.x, k[1] - o.y, k[2], k[3]) : ac.drawImage(back, -o.x, -o.y, back.naturalWidth / pq, back.naturalHeight / pq);
-        ac.fillStyle = `rgba(0,0,0,${(.3 * (1 - Math.cos(tilt))).toFixed(3)})`; ac.fill(); ac.restore();
-        if (last) { mirror(ac, S * dpr, at.left * dpr, at.top * dpr); D.over.forEach(i => piece(ac, text[i], text[i].l[4], text[i].l[5])); }   // it slides in under the title
+        const under = i === photos.length - 1, c = D.clean;
+        under ? ac.drawImage(clean, c[0] - o.x, c[1] - o.y, c[2], c[3]) : ac.drawImage(back, -o.x, -o.y, back.naturalWidth / pq, back.naturalHeight / pq);
+        ac.restore();
+        if (under) { mirror(ac, z, at.left * dpr, at.top * dpr); D.over.forEach(j => piece(ac, letters[j], letters[j].l[4], letters[j].l[5])); }   // it slides in under the title
       });
     };
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let now = still ? TEXT : 0, prev = 0, raf = 0, seen = false, on = !still;
+    let now = still ? FRONT : 0, prev = 0, raf = 0, seen = false, on = !still;
     const tick = ts => { now += Math.min(.05, Math.max(0, (ts - prev) / 1000)); prev = ts; draw(now); raf = requestAnimationFrame(tick); };
     const sync = () => {
       cancelAnimationFrame(raf); raf = 0;
