@@ -3,7 +3,7 @@
 Polina's drawn letters (A C I M O P Q R X Y, 8 and the points) are taken from her file, point for point. Everything she left
 neutral was Linotype's outline, which cannot be given away, so it is set from Archivo (SIL Open Font License) at the weight
 and width that match. The small letters type capitals. ss01 gives the neutral form of a drawn letter.
-Writes fonts/Dada-Regular.woff2 and fonts/download/Dada-Regular.zip."""
+Writes fonts/Dada-Regular.woff2 and fonts/download/Dada-Regular.zip. Then run dada_redraw.py: it puts in the redrawn outlines."""
 import sys, os, site, io, unicodedata, zipfile
 sys.path.append(site.getusersitepackages()); sys.path += [p for p in os.environ.get("DADA_LIBS", "").split(":") if p]  # DADA_LIBS: where skia-pathops is, if not installed
 import numpy as np

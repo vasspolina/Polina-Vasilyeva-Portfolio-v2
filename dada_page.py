@@ -13,7 +13,7 @@ BALL = [("ball-6", "bite", "To go to... Where was I going?, with a mask"), ("bal
         ("ball-1", "strips", "There's no telling what's going on"), ("ball-2", "columns", "So why aren't you going?"), ("ball-3", "belts", "To go to... Where was I going?"),
         ("ball-4", "liquid", "I... I... I... Who am I?, hand lettered"), ("ball-5", "boil", "That's atrocious! hand lettered"), ("ball-7", "tiles", "To go to... in two columns")]
 WALLS = [("wall-arp-1500", "arp", 1500, 550, "Wallpaper: a wooden sculpture coming into focus in four steps on blue"), ("wall-collage-1500", "collage", 1500, 600, "Wallpaper: collage of works from the collection, cut and stretched"),
-         ("wall-can-900", "can", 1500, 600, "Wallpaper: a soda can wrapped in a black and white photogram, repeated")]
+         ("can-cut", "can", 1500, 600, "Wallpaper: a soda can wrapped in a black and white photogram, repeated")]
 
 def html(r, ver, p):
     tt = TTFont(os.path.join(HERE, "fonts/Dada-Regular.woff2")); n = len(tt.getGlyphOrder()); cm = tt.getBestCmap()

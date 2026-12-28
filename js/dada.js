@@ -9,13 +9,37 @@
   G.forEach(g => { g.onmouseenter = g.onfocus = g.onclick = () => show(g); }); if (G[0]) show(G[0]);
   $$(".dd-try").forEach(t => t.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }));
   if (calm) return;
-  // the cover: plain letters, infected one at a time, then cured
-  const X = $$(".dd-big i.x"); let on = false, k = 0, order = [];
-  const step = () => {
-    if (k === order.length) { order = X.slice().sort(() => Math.random() - .5); k = 0; on = !on; return setTimeout(step, on ? 900 : 4200); }
-    order[k++].classList.toggle("n", !on); setTimeout(step, 150);
+  // plain letters, infected one at a time, then cured: the cover, and every title on its own clock while it is on screen
+  const infect = (letters, first, rest = 4200, gap = 150, live = () => true) => {
+    let on = true, k = 0, order = [];
+    const step = () => {
+      if (!live()) return setTimeout(step, 400);
+      if (k === order.length) { order = letters().sort(() => Math.random() - .5); k = 0; on = !on; return setTimeout(step, on ? 900 : rest); }
+      order[k++].classList.toggle("n", !on); setTimeout(step, gap);
+    };
+    setTimeout(step, first);
   };
-  setTimeout(() => { on = true; step(); }, 2600);
+  infect(() => $$(".dd-big i.x"), 2600);
+  // titles: letters one by one, in lines that stay as they were set, so a wider letter never moves a word down
+  const T = $$(".dd-t").map(p => ({ p, text: p.textContent, w: 0, on: false }));
+  const set = o => {
+    o.w = o.p.clientWidth; o.p.textContent = "";
+    const words = o.text.split(" ").map((t, i) => {
+      const s = document.createElement("span"); if (i) o.p.append(" ");
+      for (const c of t) { const l = document.createElement("i"); l.textContent = c; if (/[ACIMOPQRXY8.,:;!?]/i.test(c)) l.className = "x"; s.append(l); }
+      o.p.append(s); return s;
+    });
+    const tops = words.map(s => s.offsetTop), lines = []; words.forEach((s, i) => { if (!i || Math.abs(tops[i] - tops[i - 1]) > 4) lines.push([]); lines[lines.length - 1].push(s); });
+    o.p.replaceChildren(...lines.map(L => { const d = document.createElement("span"); d.className = "dd-row"; L.forEach((s, i) => d.append(...(i ? [" ", s] : [s]))); return d; }));
+  };
+  document.fonts.load('900 40px "Dada"').then(() => {
+    const seen = new IntersectionObserver(es => es.forEach(e => { T.find(o => o.p === e.target).on = e.isIntersecting; }));
+    T.forEach((o, i) => {
+      o.p.setAttribute("role", "img"); o.p.setAttribute("aria-label", o.text); set(o); seen.observe(o.p);
+      infect(() => $$("i.x", o.p), 300 + i * 650, 3400, o.p.classList.contains("dd-s") ? 60 : 150, () => o.on);
+    });
+    addEventListener("resize", () => T.forEach(o => { if (o.p.clientWidth !== o.w) set(o); }));
+  });
 
   const gl = document.createElement("canvas").getContext("webgl", { preserveDrawingBuffer: true, antialias: false }); if (!gl) return;
   const FX = ["roll", "echo", "smear", "strips", "columns", "belts", "liquid", "boil", "bite", "tiles", "swirl", "arp", "collage", "can"];
@@ -57,11 +81,13 @@
     if(m==11){b=floor(u.x*90.);g.x+=.05*sin(t*.6+b*.11)*sin(t*.37)*n2(vec2(b*.2,t*.4));g.y+=.045*sin(b*.16+t*.9);}
     else if(m==12){b=floor(u.y*70.);g.x+=.07*(n2(vec2(b*.13,t*.35))-.5)+.03*step(.8,h(b+floor(t*1.5)))*sin(t*5.);g.y+=.02*sin(u.x*7.+t*.8);}
     float d=.006+.010*(.5+.5*sin(t*.7+u.y*5.));vec3 i;
-    if(m==13){ // cans on a shelf, going round
-      float n=max(2.,floor(asp*2.2+.5)),x=u.x*n+t*.12,k=floor(x);vec2 f=vec2(fract(x),u.y);float cw=s.y*.9*(1325./2590.)/(s.x/n);f.x=(f.x-.5)/cw+.5;f.y=(f.y-.5)/.9+.5;if(f.x<.004||f.x>.996||f.y<.004||f.y>.996){gl_FragColor=vec4(1.);return;}
-      vec3 z=texture2D(T,f).rgb;if(z.r>.985&&(f.y<.12||f.y>.86||f.x<.03||f.x>.97)){gl_FragColor=vec4(1.);return;}
-      float o=.03*sin(floor(f.y*60.)*.3+t*1.3)*smoothstep(.12,.2,f.y)*smoothstep(.9,.82,f.y)*smoothstep(0.,.12,f.x)*smoothstep(1.,.88,f.x);i=vec3(texture2D(T,f+vec2(o+d,0.)).r,texture2D(T,f+vec2(o,0.)).r,texture2D(T,f+vec2(o-d,0.)).r);
-      float l=dot(i,vec3(.333));vec3 F=foil(l*.9+f.y*1.3+f.x*.7+k*.21+W);c=mix(i,F*(.35+l*1.05),.72);c+=.35*pow(max(0.,1.-abs(f.x-.5-.35*sin(W*3.+k))*5.),3.)*F;gl_FragColor=vec4(c,1.);return;}
+    if(m==13){ // cans side by side, going round: they fill the height, their edge is the drawn silhouette, rim and foot stay metal
+      float x=u.x*asp/(851./1728.)+t*.12,k=floor(x);vec2 f=vec2(fract(x),u.y);float h=min(1.,abs(f.x-.5)/.404),a=sqrt(max(0.,1.-h*h));
+      float A=texture2D(T,f).a,M=max(1.-smoothstep(.013,.016,f.y-.0394*(1.-a)),smoothstep(.942,.945,f.y-.0204*a));
+      float o=.03*sin(floor(f.y*60.)*.3+t*1.3)*smoothstep(.12,.2,f.y)*smoothstep(.9,.82,f.y)*smoothstep(0.,.12,f.x)*smoothstep(1.,.88,f.x);d*=(1.-M)*smoothstep(0.,.06,f.x)*smoothstep(1.,.94,f.x);
+      i=vec3(texture2D(T,f+vec2(o+d,0.)).r,texture2D(T,f+vec2(o,0.)).r,texture2D(T,f+vec2(o-d,0.)).r);
+      float l=dot(i,vec3(.333));vec3 F=foil(l*.9+f.y*1.3+f.x*.7+k*.21+W);c=mix(i,F*(.35+l*1.05),.72);c+=.35*pow(max(0.,1.-abs(f.x-.5-.35*sin(W*3.+k))*5.),3.)*F;
+      c=mix(c,i*(.86+.28*foil(f.x*.8+k*.21+W)),M);gl_FragColor=vec4(mix(vec3(1.),c,A),1.);return;}
     i=vec3(C(g+vec2(d,0.)).r,C(g).g,C(g-vec2(d,0.)).b);float l=dot(i,vec3(.3,.55,.15));
     ph=l*1.1+dot(v*vec2(asp,1.),vec2(.45,.8))*.8+.35*n2(v*vec2(asp,1.)*3.+t*.12)+W;vec3 F=foil(ph);
     float sheen=pow(.5+.5*sin((v.x*asp+v.y*.6)*3.2-t*.9+q.x*3.),4.);float gr=.5+.5*sin((v.x*asp-v.y)*420.);
@@ -73,17 +99,19 @@
   const U = n => gl.getUniformLocation(pr, n), ut = U("t"), um = U("m"), uq = U("q"), us = U("s");
   const list = $$("canvas[data-fx]").map((c, i) => ({ c, x: c.getContext("2d"), im: c.previousElementSibling, m: FX.indexOf(c.dataset.fx), t0: i * 1.37, q: [0, 0], w: [0, 0], on: false }));
   list.forEach(o => o.c.parentElement.addEventListener("pointermove", e => { const r = o.c.getBoundingClientRect(); o.w = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; }));
-  const tex = o => { // sheets of any size, filtered well
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, o.im);
+  const tex = (o, h) => { // sheets of any size, filtered well; the can is first brought to the size it is shown at, so its edge does not shimmer
+    let im = o.im, F = gl.RGB;
+    if (o.m === 13) { F = gl.RGBA; const k = Math.min(1, h / im.naturalHeight), c = document.createElement("canvas"); c.height = Math.round(im.naturalHeight * k); c.width = Math.round(im.naturalWidth * k); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); im = c; }
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, F, F, gl.UNSIGNED_BYTE, im);
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
   let raf = 0;
   const frame = now => {
     raf = 0; let any = false;
     for (const o of list) {
       if (!o.on) continue; any = true; if (!o.im.complete || !o.im.naturalWidth) continue;
-      if (!o.t) o.t = tex(o);
-      const k = Math.min(devicePixelRatio || 1, 2), w = Math.min(1500, Math.round(o.c.clientWidth * k)), h = Math.round(w * o.c.clientHeight / o.c.clientWidth); if (!w || !h) continue;
-      if (o.c.width !== w || o.c.height !== h) { o.c.width = w; o.c.height = h; }
+      const k = Math.min(devicePixelRatio || 1, 2), w = Math.min(o.m === 13 ? 2600 : 1500, Math.round(o.c.clientWidth * k)), h = Math.round(w * o.c.clientHeight / o.c.clientWidth); if (!w || !h) continue;
+      if (o.c.width !== w || o.c.height !== h) { o.c.width = w; o.c.height = h; if (o.m === 13 && o.t) { gl.deleteTexture(o.t); o.t = null; } }
+      if (!o.t) o.t = tex(o, h);
       if (gl.canvas.width < w || gl.canvas.height < h) { gl.canvas.width = Math.max(gl.canvas.width, w); gl.canvas.height = Math.max(gl.canvas.height, h); }
       o.q = o.q.map((v, i) => v + (o.w[i] - v) * .08);
       gl.viewport(0, gl.canvas.height - h, w, h); gl.bindTexture(gl.TEXTURE_2D, o.t); gl.uniform1f(ut, now / 1000 + o.t0); gl.uniform1i(um, o.m); gl.uniform2f(uq, ...o.q); gl.uniform2f(us, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
