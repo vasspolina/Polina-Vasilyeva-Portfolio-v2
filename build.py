@@ -385,7 +385,7 @@ SECTIONS = {
                      ("A rabid dog has no choice but to bite", [6, 7], "duo"),
                      ("By order from above", [8, 9], "duo"),
                      ("The Man Who Turned into a Wall", [4, 5], "duo"),
-                     ("Quite an Afternoon", [10, 12, 11, 13], "duo")],
+                     ("Quite an Afternoon", [10, 14, 11, 13, 12], "duo")],
     "literature-paper": [("Brand guidelines", "ident")],
 }
 # Pieces shown smaller than the rest of their section.
@@ -394,9 +394,14 @@ SMALL = set()
 # screen: scale 1 is 80% of the window's height. Keyed by the row's first index; figures of a "duo"
 # section that start no row here fall back to the two-up grid.
 DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), 1.081), 6: ((6, 7), .88), 8: ((8, 9), .625),
-                        11: ((11, 13), 1), 10: ((10, 12), 1)}}
+                        4: ((4, 5), 1), 10: ((10, 14), 1), 11: ((11, 13), 1), 12: ((12,), 1)}}
+# Rows that are the two sides of one sheet: it turns over slowly (js/turn.js). Panels between folds, extra class.
+TURN = {("isaac-howell", 0): (1, ""), ("isaac-howell", 6): (1, ""), ("isaac-howell", 8): (1, ""), ("isaac-howell", 10): (1, ""),
+        ("isaac-howell", 4): (2, " is-paper"), ("isaac-howell", 11): (3, " is-leaflet")}
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
-STACKED = {("isaac-howell", 4)}
+STACKED = set()
+# The section that carries the script for them.
+TURN_LAST = {"isaac-howell": "Quite an Afternoon"}
 # Figs left out of a project page altogether (not even in "More").
 DROP = {"verizon": set(VZ_RETAIL_DECK) | set(R(0, 14)) | {34, 60, 65, 67, 95} | {39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
         "alexander-wang": {5, 6} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
@@ -641,8 +646,18 @@ def duo_html(figs, row, scale, r):
     return (f'<figure class="piece duo" style="--s:{scale};--ar:{ar:.4f};--n:{len(figs)}">'
             f'<div class="duo-ground">{imgs}</div><figcaption>{esc(cap)}</figcaption></figure>')
 
+def turn_html(figs, scale, panels, cls, r):
+    """Front and back as one sheet that turns over."""
+    f = figs[0]; sizes = "(max-width: 900px) 100vw, " + ("74vw" if "paper" in cls else "50vw")
+    front, back = (media_tag(x, r, 2, sizes) for x in figs[:2])
+    front = front.replace("<img ", f'<img style="aspect-ratio:{f["w"]}/{f["h"]}" ', 1)
+    back = back.replace("<img ", '<img class="turn-back" ', 1)
+    return (f'<figure class="piece duo turn{cls}" data-panels="{panels}" style="--s:{scale};--ar:{f["w"] / f["h"]:.4f};--n:1">'
+            f'<div class="duo-ground"><span class="turn-sheet">{front}{back}</span></div><figcaption>{esc(f["cap"])}</figcaption></figure>')
+
 def malign(figs, row, scale, slug, k, r):
     """The Malign Influence poster is one sheet: text and photos come in once from the sides, then it turns every ten seconds (pieces cut by malign_motion.py)."""
+    if (slug, k) in TURN: return turn_html(figs, scale, *TURN[(slug, k)], r)
     if (slug, k) != ("isaac-howell", 2): return duo_html(figs, row, scale, r)
     duo = duo_html(figs[:1], row[:1], scale, r)
     a = f"{r}assets/isaac-howell/"
@@ -681,7 +696,8 @@ def flow_html(title, figs, idx, slug, r, kind, note):
                 plain.append(by[k]); plain_keys.append(k); seen.add(k)
         flush()
         return (f'<section class="sec flow flow-duo"><h2 class="sec-h">{esc(title)}</h2>'
-                + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + "".join(blocks) + "</section>")
+                + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + "".join(blocks)
+                + (f'<script src="{r}js/turn.js?v={VER}" defer></script>' if title == TURN_LAST.get(slug) else "") + "</section>")
     cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "row-70": "flow-row flow-row-70", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair", "strip": "flow-strip"}[kind]
     sizes = {"row": "(max-width: 900px) 100vw, 34vw", "row-small": "(max-width: 900px) 82vw, 28vw", "row-70": "(max-width: 900px) 70vw, 30vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
              "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw", "strip": "30vw"}[kind]
