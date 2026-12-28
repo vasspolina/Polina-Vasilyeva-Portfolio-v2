@@ -19,21 +19,21 @@ class Face:
         if not d: return 0
         X = [p[0] for r in y.rings(d) for p in r]; return s.g[c][0]-max(X) if right else min(X)
     def one(s, c, x, by, size): k = size/1000; d = s.g[c][1]; return f'<path transform="matrix({k:.5f} 0 0 {-k:.5f} {f_(x)} {f_(by)})" d="{d}"/>' if d else ""
-    def width(s, t, size): return (sum(s.g[c][0]+s.t for c in t)+sum(s.k.get(a+b, 0) for a, b in zip(t, t[1:]))-s.t-s.side(t[0])-s.side(t[-1], True))*size/1000
+    def width(s, t, size): return (sum(s.g[c][0]+y.after(s.g, s.k, t, i, size, s.t) for i, c in enumerate(t))-s.side(t[0])-s.side(t[-1], True))*size/1000
     def line(s, x, by, t, size):
         """The ink of the first letter starts on x."""
-        x -= s.side(t[0])*size/1000; o = ""; p = ""
-        for c in t: x += s.k.get(p+c, 0)*size/1000; o += s.one(c, x, by, size); x += (s.g[c][0]+s.t)*size/1000; p = c
+        x -= s.side(t[0])*size/1000; o = ""
+        for i, c in enumerate(t): o += s.one(c, x, by, size); x += (s.g[c][0]+y.after(s.g, s.k, t, i, size, s.t))*size/1000
         return o, x
 g = lambda col, s: f'<g fill="{col}">{s}</g>'
 
 def ad():
-    R, B = Face(T["g"], T["k"], 8), Face(T["b"], {}, 6); big = Face(T["b"], {}, 0); s = f'<path fill="{AQUA}" d="M0 0H{W}V{H}H0Z"/>'
+    R, B = Face(T["g"], T["k"], 6), Face(T["b"], {}, 0); big = Face(T["b"], {}, 0); s = f'<path fill="{AQUA}" d="M0 0H{W}V{H}H0Z"/>'
     # the title, to the full width
     t = "PRATT SHOWS:"; ti = Face(T["b"], {}, 34); z = 100*(W-2*M)/ti.width(t, 100); cap = .7*z; s += g(WHITE, ti.line(M, M+cap, t, z)[0])
     # DESIGN: every letter piled up, one fewer than the letter before it; each covers the lower part of the one behind
     t = "DESIGN"; z = 100*(W-2*M)/big.width(t, 100); c = .7*z; step = c*.56; x = M-big.side("D")*z/1000; at = []
-    for l in t: at.append(x); x += big.g[l][0]*z/1000
+    for i, l in enumerate(t): at.append(x); x += (big.g[l][0]+y.after(big.g, {}, t, i, z, 0))*z/1000
     for n in range(6, -1, -1):
         s += g((NAVY, WHITE)[n % 2], "".join(big.one(l, at[i], H-M-n*step, z) for i, l in enumerate(t) if n < 6-i))
     # what is left between them: the line of the ad, and the small text hung from one height
@@ -43,7 +43,7 @@ def ad():
     for l in ["A curated exhibition of work by", "exceptional graduating students", "in the School of Design, School", "of Architecture, and School of Art", "", "Pratt Brooklyn Campus, ARC Building", "200 Willoughby Avenue", "", "*MAY 12–17, 9 AM–9 PM", "Free and open to the public", "",
               "*MAY 11, 6–9 PM", "*CHAMPAGNE RECEPTION FOR ALUMNI", "*AND INDUSTRY PROFESSIONALS", "RSVP online at", "prattshowsdesign2017.eventbrite.com", "", "Shuttles will be provided between", "the Pratt Manhattan campus on", "14th street and the Brooklyn Campus", "on May 11th between 5:30–9:30 PM", "", "*VISIT PRATTSHOWS.ORG| to see a list", "of more than 20 events and exhibitions", "of student work."]:
         if l:
-            if l[0] == "*": a, _, b = l[1:].partition("|"); o, x = B.line(X, by, a, z); o += R.line(x+R.g[" "][0]*z/1000, by, b.strip(), z)[0] if b else ""
+            if l[0] == "*": a, _, b = l[1:].partition("|"); o, x = B.line(X, by, a, z); o += R.line(x+y.WORD*z/1000, by, b.strip(), z)[0] if b else ""
             else: o = R.line(X, by, l, z)[0]
             w = X+(B if l[0] == "*" else R).width(l.strip("*").split("|")[0], z); assert w <= W-M+.5, (l, w); s += g(NAVY, o)
         by += lead if l else lead*.6

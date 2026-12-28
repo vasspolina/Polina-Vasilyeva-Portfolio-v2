@@ -88,15 +88,28 @@ def shirt():
     return black("shirt", (-358, -1, 716, 696), (359, 21), [body(back[::-1]+half), body(front)], [whole(neck)],
                  [whole(rib), whole(until(tape, neck)), whole(foot(17)), whole(foot(21))]+both(seam, cuff(15), cuff(19)), "".join(shirt_l(l[1]) if l[0] == "L" else letter(*l) for l in A["shirt"]))
 
+def ribbon(mid, w):
+    """A band along a line; w(t) is its width from one end, 0, to the other, 1: narrower where the webbing turns away."""
+    n = len(mid)-1; o = []
+    for m in (1, -1):
+        for i in (range(n+1) if m > 0 else range(n, -1, -1)):
+            (a, b), (c, d) = mid[max(i-1, 0)], mid[min(i+1, n)]; h = math.hypot(c-a, d-b) or 1; k = m*w(i/n)/2; o.append((mid[i][0]+(d-b)/h*k, mid[i][1]-(c-a)/h*k))
+    return o
 def tote():
-    mid = bez((105, 306), (105, 278), ((98, 150), (88, 100), (66, 58)), ((46, 28), (24, 16), (0, 16))); out, inner = beside(mid, -16.5), beside(mid, 16.5)
-    if out[0][0] < inner[0][0]: out, inner = inner, out
-    out[-1], inner[-1] = (0, min(out[-1][1], inner[-1][1])), (0, max(out[-1][1], inner[-1][1])); strap = whole(out)+whole(inner)[::-1]
-    bag = [(-196, 278), (196, 278), (199, 700), (195, 705), (-195, 705), (-199, 700)]
+    """Canvas with a soft edge and two handles of webbing: the front one sewn on over the hem, the back one fallen lower behind it."""
+    turn = lambda at, by: lambda t: 32-by*math.exp(-((t-at)/.13)**2)
+    front = ribbon(bez((-105, 332), (-105, 279), ((-106, 178), (-102, 98), (-62, 50)), ((-38, 21), (-8, 9), (18, 12)), ((58, 17), (86, 62), (97, 132)), ((104, 180), (105, 232), (105, 279)), (105, 332)), turn(.62, 9))
+    behind = ribbon(bez((-106, 290), ((-107, 215), (-108, 158), (-80, 112)), ((-58, 77), (-26, 62), (2, 66)), ((44, 72), (72, 112), (87, 168)), ((98, 206), (106, 246), (106, 290))), turn(.4, 10))
+    bag = bez((-195, 279), ((-100, 281.5), (100, 281.5), (195, 279)), ((198, 420), (201, 590), (198.5, 690)), ((198, 702), (193, 706.5), (182, 706.5)), ((90, 710), (-80, 709), (-184, 706.5)), ((-194, 706), (-199, 701), (-199, 690)), ((-201, 590), (-198, 420), (-195, 279)))
+    hem = lambda y: bez((-196, y), ((-100, y+2.5), (100, y+2.5), (196, y)))
+    sewn = [q for m in (-1, 1) for x in (105*m,) for q in ([(x-11.5, 287), (x+11.5, 287), (x+11.5, 325), (x-11.5, 325), (x-11.5, 287)], [(x-11.5, 287), (x+11.5, 325)], [(x+11.5, 287), (x-11.5, 325)])]
+    solid = lambda P, edge=3.2: f'<path fill="{COL["blk"]}" stroke="#fff" stroke-width="{edge}" paint-order="stroke" d="{d_(P)}Z"/>'
+    thin = lambda Q: f'<path fill="none" stroke="#fff" stroke-width="1.2" d="{"".join(d_(q) for q in Q)}"/>'
     L = shape('d="M256.3 456.8h6.4v31.8h16v6.2h-22.4z"', COL["org"]); I = shape('d="M385.9 456.2h6.4v38h-6.4z"', COL["org"])
     B = lambda c: "".join(bar(*b, 5) for b in A["tote_bars"] if b[0] == c)
     art = B("nav")+B("wht")+"".join({"L": L, "I": I}.get(l[0]) or letter(*l) for l in A["tote"])+B("yel")+B("org")+B("blu")
-    return black("tote", (-201, -2, 402, 708), (207, 20), [strap, bag], both([(88, 278), (122, 278)]), [[(-196.2, 304), (196.2, 304)], [(-196.2, 308), (196.2, 308)]], art)
+    box = (-203, -4, 406, 716); N = json.load(open(OUT+"ya.json")); N["tote"] = {"w": box[2], "h": box[3]}; json.dump(N, open(OUT+"ya.json", "w"), indent=1)
+    return flat("ya-tote.svg", box, f'<g stroke-linejoin="round">{solid(behind)}{solid(bag)}{thin([hem(303), hem(307)])}{solid(front)}{thin(sewn)}</g><g transform="translate(-207 -20)">{art}</g>')
 
 # ---------- backdrop: a 10 x 8 ft sheet on a telescopic stand, in true perspective from the front left, as in the picture ----------
 def eye(turn=27, away=330, high=58, k=640):

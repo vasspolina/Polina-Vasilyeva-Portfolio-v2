@@ -20,20 +20,51 @@ LOGO = json.load(open(os.path.join(HERE, "identity_shapes.json")))["pratt"]["log
 f_ = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")
 
 # ---------- set type ----------
-def width(s, size, track=8):
-    k = size/1000; w = sum(T["g"].get(c, [500])[0]+track for c in s)+sum(T["k"].get(a+b, 0) for a, b in zip(s, s[1:])); return (w-track)*k
+# Spacing after Jost Hochuli, Detail in Typography: small type a little open, close word spaces, capitals opened, more when smaller; an en dash
+# free of its neighbours; large letters and figures by the white between them, not by the font's table. Wide capitals are a choice and stay wide.
+LARGE = 24; WORD = 225
+_prof = {}
+def profile(G, c):
+    """The white left and right of a letter at each height, from its box."""
+    if (id(G), c) not in _prof:
+        rows = range(20, 690, 15); X = {q: [] for q in rows}
+        for g in rings(G[c][1]):
+            for (a, b), (d, e) in zip(g, g[1:]+g[:1]):
+                for q in rows:
+                    if (b <= q < e) or (e <= q < b): X[q].append(a+(d-a)*(q-b)/(e-b))
+        _prof[id(G), c] = [(min(v), G[c][0]-max(v)) if v else (999, 999) for v in X.values()]
+    return _prof[id(G), c]
+def white(G, a, b):
+    """How far b must move for the white between a and b to equal that between two upright stems."""
+    P = [p[1]+q[0] for p, q in zip(profile(G, a), profile(G, b))]; least = min(P); H = [p[1]+q[0] for p, q in zip(profile(G, "H"), profile(G, "H"))]
+    see = lambda v: sum(min(t, min(v)+190) for t in v)/len(v)     # deep hollows count only so far
+    d = (see(H)*.93-see(P))*.8; return max(d, 52-least)
+def after(G, K, s, i, size, track):
+    """What is added after letter i of the line, in thousandths."""
+    if i == len(s)-1: return 0
+    a, b = s[i], s[i+1]; al = lambda c: c.isalnum() and c in G and G[c][1]; o = track
+    if size >= LARGE and al(a) and al(b): o += white(G, a, b)
+    else: o += K.get(a+b, 0)
+    if size < LARGE:
+        if a.isupper() and b.isupper(): o += 38
+        if "–" in (a, b): o += 34
+        if a == "1" and b == "1": o -= 14
+    if a == " ": o += (WORD if size < LARGE else WORD-25)-G[" "][0]
+    return o
+def width(s, size=None, track=6):
+    size = size or SM; return sum(T["g"].get(c, [500])[0]+after(T["g"], T["k"], s, i, size, track) for i, c in enumerate(s))*size/1000
 def side(c, right=False):
     """The white a letter carries on its left or right, taken off so that every line starts on the margin itself."""
     if c not in T["g"] or not T["g"][c][1]: return 0
     X = [p[0] for r in rings(T["g"][c][1]) for p in r]; return T["g"][c][0]-max(X) if right else min(X)
-def text(x, y, s, size=SM, col="blk", track=8, align=0):
-    """One line of Apercu Regular; y is the baseline; align 0 left, .5 middle, 1 right."""
-    USED.update(s); k = size/1000; o = ""; x += -width(s, size, track)*align-side(s[0])*k*(1-align)+side(s[-1], True)*k*align; prev = ""
-    for c in s:
+def text(x, y, s, size=SM, col="blk", track=6, align=0, cols=None):
+    """One line of Apercu Regular; y is the baseline; align 0 left, .5 middle, 1 right; cols: a colour for each letter."""
+    USED.update(s+"H"); k = size/1000; o = ""; x += -width(s, size, track)*align-side(s[0])*k*(1-align)+side(s[-1], True)*k*align+(side(s[-1], True)-side(s[0]))*k*.5*(align == .5)
+    for i, c in enumerate(s):
         if c not in T["g"]: continue
-        x += T["k"].get(prev+c, 0)*k; adv, d = T["g"][c]
-        if d: o += f'<path transform="matrix({k:.5f} 0 0 {-k:.5f} {f_(x)} {f_(y)})" d="{d}"/>'
-        x += (adv+track)*k; prev = c
+        adv, d = T["g"][c]
+        if d: o += f'<path transform="matrix({k:.5f} 0 0 {-k:.5f} {f_(x)} {f_(y)})"'+(f' fill="{COL[cols[i]]}"' if cols else "")+f' d="{d}"/>'
+        x += (adv+after(T["g"], T["k"], s, i, size, track))*k
     return f'<g fill="{COL[col]}">{o}</g>'
 CAP = .7                          # capitals, of the size
 def top(x, y, L, size=SM, lead=None, **k):
@@ -107,7 +138,6 @@ def turned(name): return "".join(glyph(l) for l in P.get(name, []))
 
 def homes():
     for a, b, d in (("n24", "4", "blu"), ("n28", "8", "org")): yield a, [["2", "org" if d == "blu" else "yel", 160, 424, -.1, .44], [b, d, 306, 428, .14, .44]], (0, 0, 500, 700), 1, None
-    yield "n29", [["2", "org", 0, 0, -.12, .1], ["9", "blu", 48, 2, .12, .1]], (-60, -60, 170, 120), 1, None
 def ink(l):
     """The points of one letter of the T-shirt, where it lies."""
     if l[0] == "L": return rings(L_)[0]
@@ -142,15 +172,14 @@ def event(name, ground, ink, title, month, num, left, right):
     sheet(name, 500, 700, (0, 0, 500, 700, ground, s))
 def big(c, col, x, y, k, r=0): return glyph([c, col, x, y, r, k])
 def calendar():
-    W, size, gap, pitch = 1240, 82, 24, 106; day = "Saturday Sunday Monday Tuesday Wednesday Thursday Friday".split(); n = 1; y = M+62*CAP+44; s = head(W/2, M, ["SEPTEMBER 2018"], 62, 150, align=.5)
+    W, H, size, gap, pitch = 1240, 820, 82, 26, 95; day = "Saturday Sunday Monday Tuesday Wednesday Thursday Friday".split(); n = 1; y = M+62*CAP+34; s = head(W/2, M, ["SEPTEMBER 2018"], 62, 150, align=.5)
     for c in (5, 6, 5, 4, 4, 3, 3):
-        it = [str(n+i) for i in range(c)]; n += c; dig = lambda t: width(t, size, 30); ws = [max(dig(t), width(day[(int(t)-1) % 7], SM)) for t in it]; x = W/2-(sum(ws)+gap*(c-1))/2
+        it = [str(n+i) for i in range(c)]; n += c; dig = lambda t: width(t, size, 20); ws = [max(dig(t), width(day[(int(t)-1) % 7], SM)) for t in it]; x = W/2-(sum(ws)+gap*(c-1))/2
         for t, w in zip(it, ws):
             d = int(t); s += text(x+w/2, y+SM*CAP, day[(d-1) % 7], col={20: "blu", 29: "org"}.get(d, "blk"), align=.5)
-            s += f'<g transform="translate({x+w/2-23:.1f} {y+49}) scale(.94)">{turned("n29")}</g>' if d == 29 else text(x+w/2, y+80, t, size, "blu" if d == 20 else "blk", 30, .5)
+            s += text(x+w/2, y+76, t, size, "blu" if d == 20 else "blk", 20, .5, ["org", "blu"] if d == 29 else None)
             x += w+gap
         y += pitch
-    H = round(y-pitch+80+M)
     L = head(M, M, ["ALUMNI DAY"], 26, 150, col="org")+top(M, M+38, ["September 29, 2018", "10:30 AM–10:30 PM"], col="org")
     L += top(M, M+98, ["Brooklyn campus"]+PLACE[1:])+top(M, M+178, ["Online registration", "closes September 20"], col="blu")
     r = ["Creative workshops", "and discussions", "", "Plein-air sketching and", "live horse drawing", "in the Rose Garden", "", "Campus Gallery Hop", "and Wine social mixer", "", "“Best in Class” dinner", "2018 Alumni", "Achievement Award", "50th Reunion Class", "", "“After Dark” party"]
