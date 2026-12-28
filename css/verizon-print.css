@@ -8,7 +8,7 @@
 .vp-fig figcaption{margin-top:12px;font-size:16px;line-height:1.25}
 .vp-fig img{display:block;width:100%;height:auto}
 
-.vp-red{display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(480px,88vh,900px);padding:clamp(20px,2.6vw,40px) var(--vp) clamp(24px,3vw,44px);background:#e00;color:#fff}
+.vp-red{width:fit-content;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(480px,88vh,900px);padding:clamp(20px,2.6vw,40px) var(--vp) clamp(24px,3vw,44px);background:#e00;color:#fff}
 .vp .vp-red p{font-weight:700;font-size:clamp(76px,min(16vw,19vh),220px);line-height:.79;letter-spacing:-.035em;margin:.06em 0 .4em -.05em}
 .vp-red .vp-logo{width:clamp(130px,17vw,240px)}
 
@@ -20,6 +20,11 @@
 .vp-strips .vp-sheet+.vp-sheet{margin-top:8px}
 .vp-lockers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .vp-lockers img{aspect-ratio:3/4;object-fit:cover}
+.vp-places{display:grid;gap:clamp(32px,4vw,56px);margin-top:clamp(32px,4vw,56px)}
+/* line drawings of the lockers (verizon_lockers_axo.py, css/axo.css), three at one scale */
+.vp-axo{margin-bottom:clamp(64px,8vw,128px);scrollbar-width:none;outline-offset:3px}
+.vp-axo::-webkit-scrollbar{display:none}
+.vp-axo .axo-row{gap:6%}
 
 .vp-talk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .vp-talk figure{display:flex;flex-direction:column;align-items:center;padding:clamp(40px,5vw,80px) var(--vp) 24px}
@@ -55,6 +60,9 @@
 @media(max-width:760px){
   .vp-two,.vp-talk,.vp-gray,.vp-lockers{grid-template-columns:minmax(0,1fr)}
   .vp-lockers{gap:28px}
+  .vp-axo{overflow-x:auto;margin-inline:calc(var(--vp)*-1);padding-inline:var(--vp)}
+  .vp-axo .axo-row{display:flex;gap:40px;width:max-content}
+  .vp-axo .axo{flex:none;width:calc(var(--w)*.8px)}
   .vp-red{min-height:480px}
   .vp-strips .vp-sheet{width:2300px}
   .is-cool>div{grid-template-columns:minmax(0,1fr)}

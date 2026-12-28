@@ -6,6 +6,7 @@ print is drawn over blank shirts, a bag and an apron, so every piece can move or
     import indoor_guide; indoor_guide.html("../", VER)
 """
 import json, os, re
+import indoor_plants
 OL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indoor_outlines.json")))
 GREEN = "#027725"
 COLORS = [("Fern", GREEN), ("Leaf", "#009C1F"), ("Moss", "#837A02"), ("Bloom", "#F37702"), ("Water", "#0589CA")]
@@ -56,6 +57,7 @@ def html(r, ver):
 <div class="ig-ch"><h3>Color</h3><div class="ig-cols">{cols}</div><p class="ig-say" role="status">Select a color to copy it</p></div>
 <div class="ig-ch ig-type"><h3>Type</h3><p class="ig-name">PP Radio Grotesk Regular</p>
   <button type="button" class="ig-film" data-f="aa" aria-label="PP Radio Grotesk set large, pause or play">{film}</button></div>
+<div class="ig-ch ig-plants"><h3>Illustration</h3><div class="ig-row">{indoor_plants.html()}</div></div>
 <div class="ig-ch"><h3>Business cards</h3><div class="ig-cards">
   <div class="ig-card"><p class="ig-say1">We are an Indoor Plant Care,<br>a service that maintains and<br>styles your business office<br>and residential interior space<br>with plants.</p></div>
   <div class="ig-card">{mark("ig-m")}<p class="ig-who"><span class="n">Anna Wang</span><br>Managing Director<br><span class="e">info@IndoorPlantCare.de</span><br>+49 (0) 176 371 46 271</p></div></div></div>

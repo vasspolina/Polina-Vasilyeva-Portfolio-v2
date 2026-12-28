@@ -125,18 +125,12 @@ def html(r, ver):
         + panel("57", "Mix and match", mixh, "is-mix") + '<div class="vs-two">' + promo("6", "MM CTA", "Save more on<br><em>Unlimited</em><br>with every line<br>you add.") + promo("8", "Promo", off + "Up to 30% off<br>Google Pixel 7<br>accessories.") + '</div></div>', "is-gray")
     live = chapter("Live Try") + band(shot("livetry", "The Live Try wall with print panels, and the checkmark on the wall", "Removed Ultra, gradient.")) + prints
 
-    H = [("Apple", "Make something|beautiful with|Apple."), ("Samsung", "Innovations|for everyday life|with Galaxy."), ("Google", "Google,|built around you."), ("Verizon branded", "Good for the|environment,|great for you."),
-         ("Magsafe", "Click in,|power up."), ("Audio, Headphones", "Get “whoaaa”|quality sound."), ("Audio, Speakers", "Get “whoaaa”|quality sound."), ("Wearables, Connected", "Stay a little|more|connected."),
-         ("Wearables, Bluetooth", "Accessorize|and track|your life."), ("3P Screen protectors (no display products)", "Safety first.|Style...also first.", "protector", "Hand holding a phone"), ("Chargers (no display products)", "Always|be charging.", "charger", "Hand lowering a phone onto a charger"),
-         ("Smart home", "Make your|house a home|with smart tech."), ("Gaming", "Level up|with the best|in gaming.")]
-    heads = '<div class="vs-heads">' + "".join(f'<figure><figcaption>{a}</figcaption><div><b>{br(b)}</b><span>{img(*p, "20vw") if p else ""}</span></div></figure>' for a, b, *p in H) + '</div>'
-    aisle = chapter("Aisle Fixtures") + band(shot("aisle", "Two aisle fixtures with framed headers", "=Introduction of frame on header and paper white “stage” behind products.")) + band(heads, "is-gray")
+    aisle = chapter("Aisle Fixtures") + band(shot("aisle", "Two aisle fixtures with framed headers", "=Introduction of frame on header and paper white “stage” behind products."))
 
     future = chapter("Future<br>State", "1.2", "is-k") + band(
         shot("homewall", "The Home wall with a screen and product imagery", "Leverage screen for VHI", "Structural update to add product imagery")
         + shot("livetry-digital", "The Live Try wall with screens in place of print", "Digital replaces print on Live Try.", "Plans on 40 inch. (2)", "Offers on 15 inch. (2)")
-        + duo(shot("approach", "Live Try wall and aisle fixtures from the entry", "Digital integration: Back Wall, Live Try, Collab, Bundles.", "Continue to optimize omnichannel backend system."), shot("wide", "The floor towards the Business wall", "=Integrate Tier 3 wayfinding throughout (cases, audio, bundles, smart home, gaming).")) + shot("collab", "The collaboration table with a welcome screen")
-        + shot("lockers", "Express Pickup Lockers in the Business wall", "Three types of wayfinding living together.", "Flush forward and set back signage creates a rhythmic experience."))
+        + duo(shot("approach", "Live Try wall and aisle fixtures from the entry", "Digital integration: Back Wall, Live Try, Collab, Bundles.", "Continue to optimize omnichannel backend system."), shot("wide", "The floor towards the Business wall", "=Integrate Tier 3 wayfinding throughout (cases, audio, bundles, smart home, gaming).")) + shot("collab", "The collaboration table with a welcome screen"))     # the locker wall and the storefront stand with the other lockers, in verizon_print.py
 
     T = [("A", "Vertical screen", "Apple", ["iPad Pro W/ Magic Keyboard & Pen", "iPad Air", "iPad Mini"]), ("B", "Vertical screen", "One Unlimited", ["13 Pro Max", "13 Pro", "13 Plus", "", "Watch Series 7 45mm", "Watch Series 7 41mm"]),
          ("C", "Vertical screen", "Samsung", ["13", "13 Mini", "AirPod Demo", "", "Watch SE44mm", "Watch SE 40mm"]), ("D", "Hero device", "Samsung S22 Ultra", ["Galaxy S22 Ultra", "S Pen Pro", "Galaxy S22+", "Galaxy S22 Purple", "", "Samsung Buds", "Samsung Buds 2"]),
@@ -144,7 +138,7 @@ def html(r, ver):
          ("G", "Vertical screen", "Motorola", ["Moto Edge+ 5G UW", "Moto Razr", "Moto Edge 5G", "Moto G Power", "Moto One 5G UW"]), ("H", "Vertical screen", "Google", ["Google Pixel 7", "Google Pixel 7 Pro", "", "Google Pixel Buds", "Google Pixel 6a", "Google Watch"])]
     def side(x): return f'<div><p>{x[1]}<b>{x[2]}</b></p><ul>{"".join(f"<li>{esc(i)}</li>" if i else "<li class=is-gap></li>" for i in x[3])}</ul></div>'
     table = band(head("Product Table - Merchandising") + '<div class="vs-trays">' + "".join(f'<div class="vs-tray"><div><b>{T[k][0]}</b>{img(f"tray{k//2+1}", f"Product table {T[k][0]} and {T[k+1][0]} from above", "120px")}<b>{T[k+1][0]}</b></div>{side(T[k])}{side(T[k+1])}</div>' for k in range(0, 8, 2)) + '</div>', "is-line")
-    gen = chapter("Next<br>Gen<br>Reset", "2", "is-k") + band(shot("ng-front", "The storefront") + shot("ng-floor", "The main floor: product tables, screens and the Home and Business walls")
+    gen = chapter("Next<br>Gen<br>Reset", "2", "is-k") + band(shot("ng-floor", "The main floor: product tables, screens and the Home and Business walls")
         + duo(shot("ng-tables", "Product tables in front of the Business wall"), shot("ng-play", "The +play wall with seating")) + shot("ng-home", "The Home wall and collaboration table", "Digital integration facilitates product discovery and less clutter.")) + table
 
     grow = band('<div class="vs-grow"><h3>Executing Growth Across 5 Vectors</h3><ul>' + "".join(f'<li><svg viewBox="{vb}" aria-hidden="true">{d}</svg><b>{br(t)}</b></li>' for vb, t, d in ICONS) + '</ul></div>', "is-line")
