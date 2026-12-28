@@ -14,14 +14,15 @@
 }
 @keyframes sl-rise { from { transform: translateY(105%); letter-spacing: .16em; } }
 @keyframes sl-in { from { transform: translateY(8%); opacity: 0; } }
-/* one grid: the large letter stands on it like the small ones, cap line on the first row, base line on the seventh */
+/* one grid: the large letter is centred by its ink between the page margin and the small ones, as high as seven rows */
 .sl-set { --n: 24; --c: calc((100vw - 2 * var(--pad)) / var(--n)); --cap: .5; --rows: 7; margin-bottom: clamp(120px, 15vw, 220px); }
 .sl-set, .sl-all { display: grid; grid-template-columns: repeat(var(--n), var(--c)); grid-auto-rows: var(--c); }
 .sl-all { display: contents; }
 .sl-one { grid-area: 1 / 1 / span var(--rows) / span 10; position: relative; }
 .sl-one span, .sl-all button { font-family: var(--face); line-height: 1; letter-spacing: 0; white-space: pre; }
 /* the base line lies .9 em under the top of a line 1 em high; capitals are .724 em */
-.sl-one span { --f: calc(var(--c) * (var(--rows) - 1 + var(--cap)) / .724); position: absolute; left: 0; top: calc(var(--f) * -.176); font-size: var(--f); margin-left: var(--l); }
+.sl-one { --w: 10; --h: calc(var(--c) * (var(--rows) - 1 + var(--cap))); }
+.sl-one span { position: absolute; left: calc(var(--c) * var(--w) / 2 - var(--x, .3) * 1em); top: calc(var(--h) / 2 - var(--y, .538) * 1em); font-size: calc(var(--h) / .724 * var(--k, 1)); }
 .sl-all button { display: block; position: relative; padding: 0; border: 0; background: none; text-align: left; color: var(--ink); font-size: calc(var(--c) * var(--cap) / .724); transition: color .2s; }
 .sl-all button::before { content: ""; position: absolute; inset: calc(var(--c) * -.2) 0 calc(var(--c) * .2) calc(var(--c) * -.1); }
 .sl-all button { margin-top: calc(var(--c) * var(--cap) / .724 * -.176); height: var(--c); line-height: 1; display: flex; align-items: flex-start; margin-left: var(--l); }
@@ -39,7 +40,7 @@
   .sl-line { --fs: calc(12px + var(--s) * .054vw); font-size: var(--fs); }
   .sl-open p:last-child .sl-line { font-size: 16px; line-height: 1.25; }
   .sl-set { --n: 8; --rows: 5; display: block; }
-  .sl-one { position: sticky; top: 0; z-index: 2; margin-left: -6px; padding-left: 6px; height: calc(var(--c) * 5.2 + 84px); background: #fff; } .sl-one span { margin-top: 84px; left: 6px; }
+  .sl-one { --w: 8; position: sticky; top: 0; z-index: 2; margin-left: -6px; padding-left: 6px; height: calc(var(--c) * 5.2 + 84px); background: #fff; } .sl-one span { margin: 84px 0 0 6px; }
   .sl-all { display: grid; padding-top: 12px; }
   .sl-info { grid-template-columns: 1fr; gap: 32px; } .sl-info dl { grid-template-columns: 1fr 1fr; }
 }
