@@ -126,10 +126,9 @@ def hair(x, y, w, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;wi
 def vhair(x, y, h, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;width:.75px;height:{h}px;background:{c}"></i>'
 def bk(x, y, w, *t): return f'<div class="abs tx bk" style="left:{x}px;top:{y}px;width:{w}px">{P(*t)}</div>'  # a justified book column
 def big(x, y, size, t, lh=.96): return f'<div class="abs" style="left:{x - ink("L", t[0], size):.2f}px;top:{y}px;font-size:{size}px;line-height:{lh};white-space:nowrap">{t}</div>'
-def brochure():  # front and back share one horizon and one middle line: the picture stands on the lower right squares of the plan overleaf
-    return ("brochure", 850, 1100, False, f"""{big(36, 22, 104, "Compass<br>and you", .92)}
-{line(36, 463, "compass.com")}<img class="abs" src="{pic('brochure')}" style="left:212.5px;top:463px;width:637.5px;height:637px;object-fit:cover">
-<div class="abs" style="left:36px;top:1048px">{logo(134)}</div>""")
+def brochure():  # the picture hangs from the top right corner, the title stands under it on the column that carries the text overleaf
+    return ("brochure", 850, 1100, False, f"""<img class="abs" src="{pic('brochure')}" style="left:224px;top:0;width:626px;height:850px;object-fit:cover">
+{big(224, 872, 46, "Compass<br>and you", 1.08)}{line(36, 1043, "compass.com")}<div class="abs" style="left:36px;top:36px">{logo(134)}</div>""")
 def erez():  # a chapter opening: the line in the middle of a white page, the portrait on the facing one
     return ("erez", 1100, 850, False, f"""<img class="abs" src="{pic('erez')}" style="left:550px;top:0;width:550px;height:850px;object-fit:cover">
 <div class="abs rv mid" style="left:0;top:32px;width:550px">Your Chelsea Real Estate Expert</div><div class="abs mid" style="left:0;top:380px;width:550px;font-size:74px;line-height:80px;white-space:nowrap">Hey, it’s Erez</div>
@@ -137,23 +136,11 @@ def erez():  # a chapter opening: the line in the middle of a white page, the po
 # The brochure's back is the last page of the 2018 bifold it belongs to; its sample telephone, address and handle are left out. The agent
 # introduction had none on file: its words and sales are from the agent's own Compass page, June 2018, the Chelsea sales only.
 # The twelve cities as a plan of squares. Each needle lies on the true bearing of its city from New York, which is the dot
-CITIES = [("New York City", 40.71, -74.01), ("Washington, DC", 38.91, -77.04), ("Miami", 25.76, -80.19), ("Boston &amp; Cambridge", 42.36, -71.06), ("The Hamptons", 40.93, -72.3), ("Los Angeles &amp;<br>Orange County", 34.05, -118.24),
-          ("Santa Barbara &amp;<br>Montecito", 34.42, -119.7), ("Aspen", 39.19, -106.82), ("San Francisco<br>Bay Area", 37.77, -122.42), ("Chicago", 41.88, -87.63), ("Dallas", 32.78, -96.8), ("San Diego", 32.72, -117.16)]
-def bearing(la, lo):
-    a, b, d = math.radians(40.71), math.radians(la), math.radians(lo + 74.01)
-    return math.atan2(math.sin(d) * math.cos(b), math.cos(a) * math.sin(b) - math.sin(a) * math.cos(b) * math.cos(d))
-def brochure_back():
-    Q, Y = 212.5, 462.5; o = names = ""
-    for i, (n, la, lo) in enumerate(CITIES):
-        x, y = i % 4 * Q, Y + i // 4 * Q; cx, cy = x + Q / 2, y + Q / 2 + 12; names += line(round(x + 12, 2), y + 8, n, 190, "sm")
-        t = bearing(la, lo); L = 52; o += f'<circle cx="{cx}" cy="{cy}" r="5.5" fill="currentColor"/>' if not i else f'<path d="M{cx - L * math.sin(t):.2f} {cy + L * math.cos(t):.2f}L{cx + L * math.sin(t):.2f} {cy - L * math.cos(t):.2f}" stroke="currentColor" stroke-width="5.5"/>'
-    g = "".join(hair(0, Y + j * Q, 850, PAPER) for j in range(3)) + "".join(vhair(j * Q, Y, 637.5, PAPER) for j in (1, 2, 3))
-    return ("brochure-back", 850, 1100, True, f"""{big(36, 28, 30, "Our Vision,<br>Realized", 1.1)}<div class="abs" style="left:36px;top:408px">{logo(134)}</div>
-{bk(224.5, 30, 188, "Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation,")}
-{bk(431, 30, 188, "our agents, business strategists, marketers, and software developers are motivated by a single mission:")}
-{line(649.5, 26, '<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson', 188, "sm")}
-{big(224.5, 268, 56, "To help everyone<br>find their place<br>in the world.", 1.03)}
-{g}{names}<svg class="abs" style="left:0;top:0" width="850" height="1100" viewBox="0 0 850 1100">{o}</svg>""")
+CITIES = ("New York City", "Washington, DC", "Miami", "Boston &amp; Cambridge", "The Hamptons", "Los Angeles &amp; Orange County", "Santa Barbara &amp; Montecito", "Aspen", "San Francisco Bay Area", "Chicago", "Dallas", "San Diego")
+def brochure_back():  # one column, one size: the mission, a line, and the places it has reached
+    return ("brochure-back", 850, 1100, True, f"""{big(36, 30, 24, "Our Vision,<br>Realized", 1.12)}{bk(224, 32, 400, "Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation, our agents, business strategists, marketers, and software developers are motivated by a single mission:")}
+{line(650, 32, "<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson", 170)}{big(224, 300, 46, "To help everyone find<br>their place in the world.", 1.08)}{hair(224, 446, 626, PAPER)}
+{big(224, 464, 46, "<br>".join(CITIES), 1.08)}<div class="abs" style="left:36px;top:1048px">{logo(134)}</div>""")
 INSIDE = [("The Country’s Leading<br>Agent Community", ["Compass has not only attracted the top 10% of agents in the country, but retained us, with an industry-leading 98% of signed agents still with the company."],
            ["The average non-Compass agent spends just 11% of their time with clients, but thanks to our stellar technology and full-time, in-house support staff, I’m 4x more efficient and can focus that attention back on you."]),
           ("The Most Sophisticated<br>Technology", ["Developed in partnership with Compass agents, our proprietary tools help me complete every facet of my job better: search for homes, price and market properties, communicate with clients, and track the local real estate market."],
@@ -455,50 +442,54 @@ def catalog():
     return ("ads-catalog", 1224, 792, True, f"""<div class="abs mid" style="left:0;top:330px;width:612px;font-size:62px;line-height:66px">Listing<br>Advertising</div>{vhair(612, 0, 792, PAPER)}
 {vhair(816, 36, 720, SOFT)}{vhair(1008, 36, 720, SOFT)}{big(636, 30, 24, "The Compass<br>Approach", 1.12)}{d(828, 32, *say[:3])}{d(1020, 32, *say[3:])}
 {line(1020, 740, "New national ad styles", 180, "sm")}<div class="abs" style="left:636px;top:738px">{logo(134)}</div>""")
-def la_josh():
-    home = lambda x, f, n, *t: shot(f, x, 978, 200, 131) + note(x, 1119, 230, n, *t)
-    return ("ads-josh", 1000, 1200, False, f"""{big(52, 34, 138, "Josh Goldstein")}{shot("la-josh", 0, 196, 1000, 598)}{big(52, 808, 118, "knows Hollywood")}
-{note(52, 974, 300, "Josh Goldstein", "josh.goldstein@compass.com", "424.226.8069")}{mark(52, 1134)}
-{home(532, "la-ives", "8871 St Ives Drive", "$7,295,000", "3 Bed | 5 Bath | 4,830 sf")}{home(748, "la-hollywood", "8381 Hollywood Boulevard", "$1,235,000", "3 Bed | 2 Bath | 1,552 sf")}""")
-def la_anja():
-    home = lambda y, f, n: shot(f, 540, y, 200, 126) + note(756, y - 4, 200, n, "$7,295,000", "3 Bed | 5 Bath", "4,830 sf")
-    return ("ads-anja", 1000, 1200, False, f"""{shot("la-anja", 0, 0, 500, 1004)}{big(540, 30, 108, "Anja<br>Breden<br>knows<br>Sag<br>Harbor", .93)}
-{home(578, "la-norris", "94 Norris Lane")}{home(728, "la-lumber", "311 Lumber Lane")}{home(878, "la-corwith", "63 Corwith Avenue")}
-{note(52, 1028, 300, "Anja Breden", "631.237.8040", "anja@castyliving.com", "castyliving.com")}{mark(540, 1034)}{legal(540, 48, 408)}""")
-def la_commonwealth():
-    return ("ads-commonwealth", 1000, 1200, True, f"""{shot("la-commonwealth", 300, 0, 700, 826)}{mark(52, 56)}
-{note(52, 622, 220, "25 Commonwealth Avenue", "$18,950,000", "5 Bedrooms", "4 Bathrooms", "2 Half Bath", "7,554 square feet")}{note(52, 760, 220, "Jeannemarie Conley", "617.312.3991", "jmc@compass.com")}
-{big(52, 842, 122, "Scale and luxury<br>in city living.", .94)}{legal(52, 48, 896)}""")
-def la_barn():
+# The ads after the catalog, set like plates and pages of an architecture book. All stand on three columns; each has its own structure
+AC, AW = (36, 350.67, 665.33), 298.67
+def nt(x, y, w, *t): return f'<div class="abs rv n15" style="left:{x}px;top:{y}px;width:{w}px"><span data-s>{t[0]}</span>{"".join("<br>" + v for v in t[1:])}</div>'
+def mid(y, size, t, lh=1.06, x=0, w=1000): return f'<div class="abs mid" style="left:{x}px;top:{y}px;width:{w}px;font-size:{size}px;line-height:{lh};white-space:nowrap">{t}</div>'
+def la_josh():  # a chapter opening: one centred line in an open page, the picture a band from edge to edge, the homes hung from it like captions
+    home = lambda x, f, n, *t: shot(f, x, 922, AW if x < 600 else 1000 - x, 168) + nt(x, 1097, AW, n, " | ".join(t))
+    return ("ads-josh", 1000, 1200, False, f"""{mid(116, 62, "Josh Goldstein<br>knows Hollywood")}{shot("la-josh", 0, 308, 1000, 598)}
+{nt(36, 917, AW, "Josh Goldstein", "josh.goldstein@compass.com", "424.226.8069")}{mark(36, 1144)}
+{home(AC[1], "la-ives", "8871 St Ives Drive", "$7,295,000", "3 Bed", "5 Bath", "4,830 sf")}{home(AC[2], "la-hollywood", "8381 Hollywood Boulevard", "$1,235,000", "3 Bed", "2 Bath", "1,552 sf")}""")
+def la_anja():  # the homes as a strip of plates down the left edge, touching the portrait
+    home = lambda i, f, n: shot(f, 0, i * 322, 400, 232) + nt(36, i * 322 + 237, 350, n, "$7,295,000", "3 Bed | 5 Bath | 4,830 sf")
+    return ("ads-anja", 1000, 1200, False, f"""{home(0, "la-norris", "94 Norris Lane")}{home(1, "la-lumber", "311 Lumber Lane")}{home(2, "la-corwith", "63 Corwith Avenue")}{shot("la-anja", 400, 0, 600, 944)}
+{big(428, 958, 46, "Anja Breden<br>knows Sag Harbor", 1.04)}{nt(36, 1078, 340, "Anja Breden", "631.237.8040", "anja@castyliving.com", "castyliving.com")}{legal(428, 38, 400)}{mark(850, 1144, 114)}""")
+def la_commonwealth():  # a quiet title in the middle of the white, the room standing in the lower right corner, its facts in the slim column beside it
+    return ("ads-commonwealth", 1000, 1200, False, f"""{mid(150, 62, "Scale and luxury<br>in city living.")}{shot("la-commonwealth", AC[1], 400, 1000 - AC[1], 800)}{vhair(AC[1], 0, 86)}{vhair(AC[1], 330, 70)}
+{nt(36, 394, AW, "25 Commonwealth Avenue", "$18,950,000", "5 Bedrooms", "4 Bathrooms", "2 Half Bath", "7,554 square feet")}{nt(36, 540, AW, "Jeannemarie Conley", "617.312.3991", "jmc@compass.com")}{legal(36, 82, 286)}{mark(36, 1144)}""")
+def la_barn():  # four columns ruled from the top of the sheet to its foot; the house stands across three of them
     law = "Compass is a licensed real estate brokerage that abides by Equal Housing Opportunity laws. Information is compiled from sources deemed reliable but is not guaranteed. All measurements and square footages are approximate. This is not intended to solicit property already listed. Compass is licensed as Compass Real Estate in DC and as Compass in Virginia and Maryland. 5471 Wisconsin Avenue, Suite 300, Chevy Chase, MD 20815 - 301.298.1001 | 1232 31st Street NW, Washington, DC 20007 - 202.448.9002 | 1313 14th Street NW, Washington, DC 20005 - 202.386.6330"
-    return ("ads-barn", 1000, 1200, False, f"""{shot("la-barn", 0, 0, 1000, 930)}{big(52, 944, 100, "10700 Red Barn Lane")}
-{note(52, 1066, 200, "Potomac, MD 20854", "6 Bed | 6 Full &amp; 6 Half Bath", "$5,000,000")}{note(292, 1066, 200, "Jill Schwartz", "@jschwartzgroup", "301.758.7224", "jill@compass.com")}{legal(532, 48, 416, law)}{mark(52, 1136)}""")
+    return ("ads-barn", 1000, 1200, False, f"""{vhair(250, 0, 400)}{vhair(500, 0, 400)}{vhair(750, 0, 1200)}{shot("la-barn", 0, 400, 750, 800)}
+{big(36, 28, 44, "10700<br>Red Barn<br>Lane", 1.04)}{nt(266, 32, 226, "Potomac, MD 20854", "6 Bed | 6 Full &amp; 6 Half Bath", "$5,000,000")}{nt(516, 32, 226, "Jill Schwartz", "@jschwartzgroup", "301.758.7224", "jill@compass.com")}
+{mark(766, 38)}{legal(766, 38, 200, law)}""")
 def la_east():  # the pictures touch, edge to edge, and the white strips under them carry the names
     H, S = 300, 40; home = lambda i, f, n: shot(f, i % 2 * 500, i // 2 * (H + S), 500, H) + line(i % 2 * 500 + 28, i // 2 * (H + S) + H + 7, n, 300, "sm")
     return ("ads-east-end", 1000, 1200, False, f"""{home(0, "la-east2", "Bridgehampton")}{home(1, "la-east5", "Water Mill")}{home(2, "la-east6", "Sagaponack")}{home(3, "la-east7", "Bridgehampton")}
 {shot("la-east1", 0, 680, 500, 480)}{line(28, 1167, "Water Mill", 300, "sm")}{big(528, 706, 54, "Immerse yourself<br>in the natural<br>beauty of the<br>East End.", 1)}
 {note(528, 940, 230, "New York City", "Washington, DC", "Miami", "Boston &amp; Cambridge", "The Hamptons").replace("<span data-s>", "<span data-r>")}{note(764, 940, 230, "Los Angeles", "Santa Barbara &amp; Montecito", "Aspen", "San Francisco Bay Area").replace("<span data-s>", "<span data-r>")}
 {mark(528, 1054)}{legal(528, 40, 444)}""")
-def la_dc():
+def la_dc():  # a chequerboard: picture and text change sides from row to row, the text squares as open as the rooms
     it = [("la-dc1", "Massachusetts Avenue Heights", "3120 Woodland<br>Drive NW", ("$6,999,000", "6 Bedroom", "6.5 Bath"), ("Daniel Hynes", "202.841.1694", "daniel@compass.com")),
           ("la-dc2", "Columbia Heights", "1239 Kenyon<br>Street NW", ("$1,579,000", "6 Bedroom", "5 Bath"), ("The Mandy &amp; David Team", "202.425.6417", "mandyanddavid@compass.com")),
           ("la-dc3", "Georgetown", "3329 Prospect<br>Street NW #4", ("$3,290,000", "2 Bedroom", "2 Bath"), ("Patrick Chauvin", "202.256.9595", "chauvinhouse@compass.com")),
           ("la-dc4", "Georgetown", "4054 52nd<br>Terrace NW", ("$3,290,000", "2 Bedroom", "2 Bath"), ("Morrell-Roth Team", "202.728.9500", "mrteam@compass.com"))]
-    o = ""
+    o, H = "", 246
     for i, (f, hood, a, b, c) in enumerate(it):
-        y = 272 + 204 * i
-        o += shot(f, 0, y, 316, 204) + hair(340, y, 660) + line(340, y + 10, hood, 260, "sm") + f'<div class="abs" style="left:{340 - ink("L", a[0], 38):.1f}px;top:{y + 30}px;font-size:38px;line-height:41px;white-space:nowrap">{a}</div>' + note(644, y + 10, 110, *b) + note(770, y + 10, 220, *c)
-    return ("ads-dc", 1000, 1200, False, f"""{big(52, 26, 118, "A Collection of<br>DC’s Finest Homes", .94)}{o}{mark(52, 1134)}{line(340, 1104, "Logan Circle | Capitol Hill | Chevy Chase | Georgetown", 460, "sm")}{legal(340, 26, 608)}""")
-def la_reservoir():
-    return ("ads-reservoir", 1000, 1200, False, f"""{big(52, -6, 500, "57", .9)}{shot("la-res1", 640, 0, 360, 382)}{big(52, 432, 62, "Reservoir Street<br>West Cambridge", 1.02)}{shot("la-res2", 392, 580, 608, 620)}
-{line(52, 578, "This upper level duplex with its private entry is flooded with light from abundant windows and skylights, and the semi-open floor plan makes this home perfect for&nbsp;entertaining.", 290)}
-{note(52, 790, 280, "$1,595,000", "3 Bedrooms", "2 Bathrooms", "1,661 square feet")}{note(52, 882, 280, "Bonny Lamb", "617.312.3991", "bonny.lamb@compass.com")}{mark(52, 966)}{legal(52, 48, 300)}""")
-def la_glen():
-    text = "Located on a quiet cul-de-sac street and only a mile to a world class ocean beach this south-of-the-highway modernist gem is a terrific value. All modern systems and world class architecture complete this timeless modern dream house that is in pristine move-in condition and ready for summer! Survey &amp; floor plans available upon&nbsp;request."
-    return ("ads-glen-oak", 1000, 1200, True, f"""{shot("la-glen", 0, 0, 1000, 647)}{big(52, 660, 126, "7 Glen Oak Court")}{line(52, 822, text, 440)}
-{note(532, 822, 180, "Wainscott", "$2,995,000", "5 Bedrooms", "6.5 Bathrooms", "3,800 square feet")}{note(748, 822, 200, "Bryan Midlam", "917.312.3991", "bmidlam@compass.com")}{note(748, 890, 200, "Vanessa Mothes", "631.365.9970", "vmothes@compass.com")}{mark(532, 974)}
-{legal(52, 122, 896)}<div class="abs" style="left:52px;bottom:52px">{row(896, 26, 25, 2.5)}</div>""")
-
+        y, l = 118 + H * i, i % 2 * 500; x = 500 - l + (28 if l == 0 else 36)
+        o += shot(f, l, y, 500, H) + line(x, y + 12, hood, 400, "n15") + big(x, y + 32, 38, a, 1.06) + nt(x, y + H - 74, 130, *b) + nt(x + 144, y + H - 74, 290, *c)
+    return ("ads-dc", 1000, 1200, False, f"""{big(36, 28, 50, "A Collection of DC’s Finest Homes", 1.06)}{o}{line(36, 1110, "Logan Circle | Capitol Hill<br>Chevy Chase | Georgetown", 300, "n15")}{mark(36, 1161, 114)}{legal(528, 28, 436)}""")
+def la_reservoir():  # a page of running text with its figures: columns of different depth, one picture in the column, one across two
+    return ("ads-reservoir", 1000, 1200, False, f"""{shot("la-res2", 0, 0, AC[2] - 16, 780)}{big(AC[2], 28, 40, "57 Reservoir<br>Street<br>West<br>Cambridge", 1.06)}
+<div class="abs tx bk b17" style="left:{AC[2]}px;top:480px;width:{AW}px">{P("This upper level duplex with its private entry is flooded with light from abundant windows and skylights, and the semi-open floor plan makes this home perfect for entertaining.")}</div>
+{shot("la-res1", AC[2], 662, 1000 - AC[2], 538)}{nt(AC[1], 796, 280, "$1,595,000", "3 Bedrooms", "2 Bathrooms", "1,661 square feet")}{nt(36, 796, 280, "Bonny Lamb", "617.312.3991", "bonny.lamb@compass.com")}{legal(AC[1], 38, 286)}{mark(36, 1144)}""")
+def la_glen():  # columns of text standing on the picture, each a storey lower than the one before
+    text = "Located on a quiet cul-de-sac street and only a mile to a world class ocean beach this south-of-the-highway modernist gem is a terrific value. All modern systems and world class architecture complete this timeless modern dream house that is in pristine move-in condition and ready for summer! Survey &amp; floor plans available upon request."
+    up = lambda x, inner: f'<div class="abs" style="left:{x}px;bottom:660px;width:{AW}px">{inner}</div>'
+    rel = lambda *t: f'<div class="rv n15"><span data-s>{t[0]}</span>{"".join("<br>" + v for v in t[1:])}</div>'
+    return ("ads-glen-oak", 1000, 1200, True, f"""{shot("la-glen", 0, 552, 1000, 648)}{big(36, 28, 62, "7 Glen Oak<br>Court", 1.04)}{mark(830, 38)}
+{up(36, f'<div class="tx bk b17">{P(text)}</div>')}{up(AC[1], rel("Wainscott", "$2,995,000", "5 Bedrooms", "6.5 Bathrooms", "3,800 square feet"))}{up(AC[2], rel("Bryan Midlam", "917.312.3991", "bmidlam@compass.com") + '<div style="height:20px"></div>' + rel("Vanessa Mothes", "631.365.9970", "vmothes@compass.com"))}
+{legal(AC[1], 0, 0).replace("bottom:0px;width:0px", f"top:92px;width:{1000 - 36 - AC[1]:.0f}px")}""")
 # ---------- Compass DC, By the Numbers ----------
 # The magazine page redrawn flat from its photograph (assets/compass/guide/numbers-2000.webp). A bar is a row of needles that can be counted: one
 # needle is one unit, a part of a unit is a shorter needle, and a fall leans the other way. The third chart's title is outside
@@ -594,7 +585,7 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .sr{{margin-bottom:27px}}.sr h5{{margin-bottom:5px}}.sr svg{{display:block;margin-left:27px}}.hd{{font-family:S;font-size:17px;line-height:22px;white-space:nowrap}}.nl,.nv,.nt,.nf{{font-family:R;white-space:nowrap}}.nl,.nv{{font-size:11.5px;line-height:18px}}.nl.me{{font-family:S}}.nv.me{{font-family:S;font-size:34px;line-height:36px}}
 .nt{{width:40px;text-align:center;font-size:8px;line-height:11px}}.nf{{font-size:8px;line-height:10.6px;white-space:normal}}
 .mp{{font-family:R;font-size:9.6px;line-height:13px}}.mp b{{display:block;font-family:S;font-weight:400;white-space:nowrap}}.mn+p{{white-space:nowrap}}.mp .tx,.mf{{font-family:R;font-size:9.6px;line-height:13px}}.mp .tx{{margin-top:6.5px}}.ma .tx{{margin-top:0}}.mh{{font-family:L;font-size:42px;line-height:44px;margin:-6px 0 8px;white-space:nowrap}}
-.mo,.pg1{{white-space:nowrap}}.pg1.nm{{font-family:S}}.pg1.pr{{text-align:right}}.mc2{{font-family:S;font-size:7.4px;line-height:10px;white-space:nowrap}}.mc2.sm{{font-family:R;font-size:7.4px}}.mc2.mid{{text-align:center}}.mc2.rt,.mc2.rt3{{text-align:right}}
+.mo,.pg1{{white-space:nowrap}}.pg1.nm{{font-family:S}}.pg1.pr{{text-align:right}}.mc2{{font-family:S;font-size:7.4px;line-height:10px;white-space:nowrap}}.mc2.sm{{font-family:R;font-size:7.4px}}.mc2.mid{{text-align:center}}.rv.n15{{font-size:15px;line-height:20px}}.tx.b17{{font-size:16px;line-height:20.8px}}.mc2.rt,.mc2.rt3{{text-align:right}}
 .hn{{font-family:L;white-space:nowrap}}.hs,.hf{{font-family:R;font-size:9.5px;line-height:12px;white-space:nowrap}}.hs b{{display:block;font-family:L;font-weight:400;font-size:17px;line-height:20px;margin-bottom:2px}}.hf{{bottom:26px;display:flex;gap:14px}}
 .mn{{font-family:L;font-size:14.8px;line-height:19px}}.ml{{font-size:9.6px;line-height:13px}}.ml p.l{{margin:0}}.ml .ast{{display:block}}.mt{{font-size:86px;line-height:82px;white-space:nowrap}}.tx.mf{{font-size:7.4px;line-height:9.4px}}
 .rv{{font-family:R;font-size:17px;line-height:24px;text-wrap:pretty}}.rv.r{{text-align:right}}.rv.bio p+p{{text-indent:17px}}.rv.sm{{font-size:13px;line-height:17px}}.rv.sm p+p{{text-indent:13px}}
@@ -719,7 +710,7 @@ ROWS = [("is-tall", ("sale-new-black", "The For Sale card"), ("sale-new-white", 
         ("cp-small", ("card-name", "Business card"), ("card-news", "Announcement card")), ("", (10, "Broker cover"), (11, "Broker cover")),
         ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("", ("brochure", "Brochure, Compass and you"), ("brochure-back", "Brochure, the back")), ("cp-spread", ("brochure-inside", "Brochure, inside")), ("cp-book", ("neighborhood", "245 10th Avenue", "Neighborhood Points of Interest")),
         ("cp-spread", ("ads-catalog", "Listing Advertising")), ("", ("ads-josh", "Listing ad", "Josh Goldstein"), ("ads-anja", "Listing ad", "Anja Breden")), ("", ("ads-commonwealth", "Listing ad", "25 Commonwealth Avenue"), ("ads-barn", "Listing ad", "10700 Red Barn Lane")),
-        ("", ("ads-east-end", "Listing ad", "The East End"), ("ads-dc", "Listing ad", "DC’s Finest Homes")), ("", ("ads-reservoir", "Listing ad", "57 Reservoir Street"), ("ads-glen-oak", "Listing ad", "7 Glen Oak Court"))]  # the booklet of the Market Report (report-*) is off the page: the mailer is the one shown
+        ("", ("ads-east-end", "Listing ad", "The East End"), ("ads-dc", "Listing ad", "DC’s Finest Homes")), ("", ("ads-reservoir", "Listing ad", "57 Reservoir Street"), ("ads-glen-oak", "Listing ad", "7 Glen Oak Court"))]
 def mailer_fig(r, ver):  # both sides, first in the Art Direction chapter of the guide, in place of the originals (drop09, drop10)
     return (f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer.svg?v={ver}" width="1836" height="792" alt="Brooklyn Market Report, the mailer: a black panel on eating, drinking and doing in Brooklyn, the letter from Lior Barak and Christine Blackburn, and the cover with the Brooklyn Bridge" loading="lazy" decoding="async"></div>'
             '<figcaption>Brooklyn Market Report, the mailer</figcaption></figure>'
