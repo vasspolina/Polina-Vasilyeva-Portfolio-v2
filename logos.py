@@ -60,15 +60,17 @@ L = {
     "clinique": ("#11852D", "#FFFFFF", 27, clinique), "indoor-plant-care": ("#FFFFFF", "#1A3C34", 70, indoor),
     "pratt": ("#CCDFDB", "#000000", 66, pratt), "chobani": ("#1A3C34", "#EAE8E1", 58, lambda: T("chobani")), "wsj": ("#16A076", "#FFFFFF", 74, lambda: T("wsj", "word")),
     "compass": ("#1F1E1D", "#FFFFFF", 60, compass),
-    "sarah-crowner": ("#0A73A2", "#8E2A2C", 66, lambda: T("crown", "title")), "willow-and-wu": ("#000000", "#FFFFFF", 52, willow),
+    "willow-and-wu": ("#000000", "#FFFFFF", 52, willow),
     "applecare-one": ("#000000", "#FFFFFF", 0, lambda: f'<b class="lg-t is-apple">{letters("AppleCare One")}</b>'),
     "lenka-ilic": ("#FFFFFF", "#6F6F6F", 0, lambda: '<b class="lg-t is-lenka"><span>Lenka Ilic</span></b>'),
     "van-meekren": ("#E8F0FE", "#002E6D", 0, lambda: '<b class="lg-t is-van"><span>Van Meekren</span><i>Advocatuur</i></b>'),
     "dada": ("#FFFFFF", "#000000", 0, lambda: f'<b class="lg-t is-dada">{letters("DADA")}</b>'),
     "spiritual-labour": ("#000000", "#FFFFFF", 0, lambda: f'<b class="lg-t is-spirit"><span>SPIRITUAL</span><span style="--i:4">LABOUR</span></b>'),
 }
-# projects that are posters are shown by one
-POSTER = {"literature-paper": "literature-paper/drop05-1839.webp", "isaac-howell": "isaac-howell/drop12-3600.webp", "sasha-sedelnikov": "sasha-sedelnikov/drop01-3508.webp"}
+# projects that are posters are shown by one, and the monograph by its cover
+POSTER = {"literature-paper": "literature-paper/drop05-1839.webp", "isaac-howell": "isaac-howell/drop12-3600.webp", "sasha-sedelnikov": "sasha-sedelnikov/drop01-3508.webp",
+          "sarah-crowner": "sarah-crowner/drop01-1053.webp"}
+BOOK = {"sarah-crowner"}  # said as a book cover in the alt text
 
 MOVING = {"literature-paper"}  # its poster plays in the tile (js/site.js mounts it over the still one)
 

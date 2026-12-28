@@ -209,7 +209,7 @@ def cover_tile(p, root, sizes, want=1600, lazy=True):
     t = logos.tile(p["slug"], root)
     if t: return t.replace('class="lg ', f'role="img" aria-label="{esc(p["name"])}" class="lg ', 1)
     src = logos.POSTER[p["slug"]]
-    still = (f'<img class="is-poster" src="{root}{img(src, want)}" srcset="{srcset(src, root)}" sizes="{sizes}" alt="{esc(p["name"])}, poster" '
+    still = (f'<img class="is-poster" src="{root}{img(src, want)}" srcset="{srcset(src, root)}" sizes="{sizes}" alt="{esc(p["name"])}, {"book cover" if p["slug"] in logos.BOOK else "poster"}" '
              f'{"loading=lazy " if lazy else ""}decoding="async">')
     return f'<span class="lg-poster" data-poster="{root}prototypes/{p["slug"]}/">{still}</span>' if p["slug"] in logos.MOVING else still
 def card(p, root, size, want=1600):

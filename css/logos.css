@@ -29,7 +29,7 @@
   .play .lg-clinique svg { animation: lg-up 1s both cubic-bezier(.2, .8, .1, 1); }
   /* colour: the pair turns over under the pointer */
   a:hover .lg-wsj { --g: #701900 !important; --k: #FF3601 !important; } a:hover .lg-alexander-wang { --g: #0150B4 !important; } a:hover .lg-koerber { --g: #00050D !important; }
-  a:hover .lg-sarah-crowner { --g: #A3C900 !important; --k: #162E7C !important; } a:hover .lg-willow-and-wu, a:hover .lg-spiritual-labour { --g: #fff !important; --k: #000 !important; } a:hover .lg-dada, a:hover .lg-verizon { --g: #000 !important; --k: #fff !important; }
+  a:hover .lg-willow-and-wu, a:hover .lg-spiritual-labour { --g: #fff !important; --k: #000 !important; } a:hover .lg-dada, a:hover .lg-verizon { --g: #000 !important; --k: #fff !important; }
   a:hover .lg-bts-advocaten { --g: #EC180E !important; --k: #D8F1FA !important; } a:hover .lg-van-meekren { --g: #0E1ADF !important; --k: #E8F0FE !important; } a:hover .lg-haworth { --g: #F5F0DF !important; --k: #2B313E !important; }
   a:hover .lg-chobani { --g: #EAE8E1 !important; --k: #1A3C34 !important; } a:hover .lg-pratt { --g: #FDDCE3 !important; } a:hover .lg-pratt .lg-line { fill: #B2B3B7; } a:hover .lg-pratt .lg-form { fill: #CCDFDB; }
   .lg-line { transition: fill .6s; }
