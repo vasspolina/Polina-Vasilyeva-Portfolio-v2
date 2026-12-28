@@ -1,7 +1,7 @@
 /* Home, normal scroll. The front page opens once: B T S unfolds to the full name (mark.js). */
 (() => {
   const root = document.documentElement, front = document.querySelector(".front"), word = front.querySelector(".front-w");
-  const head = () => document.querySelector(".mobile-bar").getBoundingClientRect().bottom || document.querySelector(".site-header").offsetHeight;
+  const head = () => document.querySelector(".site-header").offsetHeight;
   const mark = () => root.classList.toggle("is-front", front.getBoundingClientRect().bottom > head());
   addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
 

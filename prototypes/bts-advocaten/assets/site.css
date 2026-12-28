@@ -24,18 +24,19 @@
   --small: max(18px, calc(var(--sm) * var(--s)));   /* nothing reads below 18px */
   --front: calc(var(--fr) * var(--s));
   --lead: 1.1;                            /* text leading */
-  --small-lead: 1.15;
+  --read: 1.35;                           /* running text: room for the red frames, with space above the letters */
+  --small-lead: 1.5;
   --indent: 1em;                          /* Rule: indent one em, no paragraph space */
   --caps: 0.06em;                         /* capitals are always letterspaced */
   --front-adv: calc(var(--front) * 0.917);
 }
 /* Laptop */
 @media (max-width: 1599px) {
-  :root { --t: clamp(38px, 3.2vw, 50px); --lead: 1.1; --sm: clamp(20px, 1.65vw, 26px); --small-lead: 1.15; --fr: clamp(80px, 6.25vw, 100px); }
+  :root { --t: clamp(38px, 3.2vw, 50px); --lead: 1.1; --sm: clamp(20px, 1.65vw, 26px); --small-lead: 1.5; --fr: clamp(80px, 6.25vw, 100px); }
 }
 /* Tablet */
 @media (max-width: 1199px) {
-  :root { --t: clamp(28px, 3.6vw, 38px); --lead: 1.15; --sm: clamp(18px, 1.9vw, 20px); --small-lead: 1.15; --fr: clamp(64px, 8vw, 88px); }
+  :root { --t: clamp(28px, 3.6vw, 38px); --lead: 1.15; --sm: clamp(18px, 1.9vw, 20px); --small-lead: 1.5; --fr: clamp(64px, 8vw, 88px); }
 }
 
 * { box-sizing: border-box; }
@@ -68,14 +69,11 @@ a { color: inherit; }
 /* ---------- Header (sticky, desktop) ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 10;
-  height: clamp(90px, 9.8vw, 188px);
-  background: rgba(255,255,255,.72);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  background: #fff; border-bottom: 1px solid var(--red);   /* solid, closed by the red line 6px under the logo */
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: start;
-  padding: clamp(16px, 2.73vw, 52.5px) var(--pad) 0 calc(var(--pad) - 1px);
+  padding: clamp(16px, 2.73vw, 52.5px) var(--pad) calc(6px - var(--small) * .15) calc(var(--pad) - 1px);   /* .15: the space the letters leave under their baseline */
 }
 /* The wordmark, everywhere: PP Eiko capitals are 735 units tall and PP Mori's 700, so the serif is set at 700/735 of the
    sans. All three lines keep the sans line box, so the cap heights match and so do the two gaps. */
@@ -94,7 +92,7 @@ a { color: inherit; }
 /* ---------- Sections ---------- */
 .section { padding: var(--vpad) var(--pad); }
 .sky { background: var(--sky); }
-.prose { font-size: var(--text); line-height: var(--lead); letter-spacing: 0; }
+.prose { font-size: var(--text); line-height: var(--read); letter-spacing: 0; }
 .prose > * { max-width: 60ch; }  /* measure: about 60 characters; the section itself runs full width */
 .prose p { text-indent: var(--indent); }
 .prose .noindent { text-indent: 0; }
@@ -111,7 +109,7 @@ a { color: inherit; }
 .contact-block .gap { height: calc(var(--text) * var(--lead)); }
 .box { background: var(--sky); padding: var(--vpad) var(--pad); display: flex; flex-direction: column; gap: calc(var(--text) * var(--lead) * 1.25); letter-spacing: 0; }
 .box h2 { margin: 0; font-weight: 400; font-family: "PP Eiko", Georgia, serif; font-size: var(--text); line-height: var(--lead); }
-.list { display: flex; flex-direction: column; font-size: var(--text); line-height: var(--lead); max-width: 60ch; }
+.list { display: flex; flex-direction: column; font-size: var(--text); line-height: var(--read); max-width: 60ch; }
 .list.spaced { gap: calc(var(--text) * var(--lead) * 0.5); }
 .list p { text-indent: var(--indent); }
 .list .flat { text-indent: 0; }
@@ -125,7 +123,7 @@ a { color: inherit; }
 .blank { min-height: calc(var(--text) * var(--lead)); }
 
 /* ---------- Footer ---------- */
-.site-footer { padding: 40px var(--pad); display: flex; flex-direction: column; gap: calc(var(--small) * var(--small-lead) * 2.5); font-size: var(--small); line-height: var(--small-lead); }
+.site-footer { padding: 40px var(--pad); display: flex; flex-direction: column; gap: calc(var(--small) * 2.9); font-size: var(--small); line-height: var(--small-lead); }
 .site-footer .cols { display: grid; grid-template-columns: repeat(3, 1fr); }
 .site-footer a { text-decoration: none; }
 .site-footer .legal span { font-family: "PP Eiko", Georgia, serif; }
@@ -140,7 +138,7 @@ a { color: inherit; }
 
 /* ---------- Mobile (390px frames) ---------- */
 @media (max-width: 760px) {
-  :root { --s: 1; --t: 20px; --lead: 1.19; --small-lead: 1.19; --sm: 20px; --fr: clamp(40px, 12.4vw, 64px); --pad: var(--pad-m); }
+  :root { --s: 1; --t: 20px; --lead: 1.19; --small-lead: 1.5; --sm: 20px; --fr: clamp(40px, 12.4vw, 64px); --pad: var(--pad-m); }
   .prose, .list, .contact-block { letter-spacing: 0.01em; }
   .section { padding: 48px var(--pad-m); }
   .site-header { display: contents; }
@@ -150,9 +148,7 @@ a { color: inherit; }
     position: sticky; top: 0; z-index: 10;
     display: flex; align-items: center;
     padding: 20px var(--pad-m);
-    background: rgba(255,255,255,.72);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
+    background: #fff; border-bottom: 1px solid var(--red);
   }
   .mobile-bar .nav { flex: 1; gap: 0; font-size: var(--small); }
   .mobile-bar .nav a { flex: 1; }
@@ -182,11 +178,11 @@ a { color: inherit; }
 
 /* Home: the header scrolls away with the front page, then stays at the top with the small logo. */
 .home .site-header { position: fixed; inset: 0 0 auto; }
-.is-front .site-header { position: absolute; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.is-front .site-header { position: absolute; background: none; border-color: transparent; }
 .is-front .logo { visibility: hidden; }
 @media (max-width: 760px) {
   .home .site-header { display: block; height: auto; padding: 0; }
-  .home .mobile-bar { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .home .mobile-bar { position: static; background: none; border: 0; }
 }
 
 /* ---------- The red lines (lines.js, burst.js) ---------- */

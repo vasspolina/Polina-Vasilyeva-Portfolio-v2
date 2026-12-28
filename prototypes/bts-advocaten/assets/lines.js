@@ -15,7 +15,8 @@
   const thread = line("thread", main), front = document.querySelector(".front");
 
   // frame: one box per line of text, so a phrase that wraps stays framed
-  // top and bottom are measured from the baseline (em), so the box runs between the lines above and below
+  // top and bottom are measured from the baseline (em). In running text a box is exactly one line of leading tall,
+  // so the bottom of one row and the top of the next are the same hairline
   const ctx = document.createElement("canvas").getContext("2d");
   const framer = (host, n, padX, up, down) => {
     const parts = Array.from({ length: n }, () => line("frame", host)); let shown = false;
@@ -32,12 +33,12 @@
         if (b.width < 1) return;
         if (l && Math.abs(l.mid - mid) < b.height / 2) { l.a = Math.min(l.a, b.left); l.b = Math.max(l.b, b.right); } else rows.push({ a: b.left, b: b.right, mid, y: b.top + base });
       });
-      const box = Math.round(px * (up + down));
+      const tall = down ? px * (up + down) : parseFloat(cs.lineHeight), top = b => Math.round(b.y - h.top - px * up);
       parts.forEach((p, i) => {
         const b = rows[Math.min(i, rows.length - 1)]; if (!b) return;
         if (!shown) p.style.transition = "opacity .3s";
-        p.style.width = Math.round(b.b - b.a) + padX * 2 + "px"; p.style.height = box + "px";
-        p.style.transform = `translate(${Math.round(b.a - h.left) - padX}px,${Math.round(b.y - h.top - px * up)}px)`;
+        p.style.width = Math.round(b.b - b.a) + padX * 2 + "px"; p.style.height = (rows[i + 1] ? top(rows[i + 1]) - top(b) : Math.round(tall)) + 1 + "px";
+        p.style.transform = `translate(${Math.round(b.a - h.left) - padX}px,${top(b)}px)`;
         if (!shown) { p.offsetWidth; p.style.transition = ""; }
         p.style.opacity = i < rows.length ? 1 : 0;
       });
@@ -46,7 +47,7 @@
   };
 
   // the reading line goes from the top of the screen to the bottom over the page, so every phrase gets its turn
-  const words = $$(".prose .e, .list .e").filter(w => !w.matches("a, p, .u")), read = framer(main, 3, 4, .82, .3);
+  const words = $$(".prose .e, .list .e").filter(w => !w.matches("a, p, .u")), read = framer(main, 3, 4, 1.05);
   let hover = null, cur, queued = false;
   const scroll = force => {
     queued = false;
