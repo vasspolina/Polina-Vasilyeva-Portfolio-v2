@@ -35,6 +35,7 @@
 .cg-stage.is-set{grid-template:"a b c" auto "a b d" auto/300fr 300fr 970fr;gap:24px 28px;align-content:center;align-items:start;justify-items:start}
 .is-set .cg-ad{width:100%}.is-b300{grid-area:a}.is-b600{grid-area:b}.is-b728{grid-area:c;width:75%!important}.is-b970{grid-area:d}
 .cg-photo{display:block;width:100%;height:auto}
+.cg-axo{background:#fff;padding:clamp(20px,3vw,48px)}.cg-axo img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100svh - 96px);margin-inline:auto}
 .cg-flat{background:#000;overflow-x:auto}.cg-flat img{display:block;width:100%;height:auto}
 .cg-s{display:block;max-width:100%;height:auto;fill:currentColor;overflow:visible}
 .cg-l{fill:none;stroke:currentColor}.cg-k,.cg-w{fill:#fff}#cg-stats .cg-k{fill:var(--bg)}.cg-hit{fill:transparent}

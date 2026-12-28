@@ -108,7 +108,6 @@ def html(r, ver, campaign=""):
   <div class="aw-opts"><p>Size</p><div role="group" aria-label="Size">{stick("s", ("x-small", "small"))}</div><p>Color</p><div role="group" aria-label="Color">{stick("k", ("white", "black"))}</div>
   </div></div></div>
 <div class="aw-ch"><h3>Stickers</h3><div class="aw-stickers">{stickers}</div></div>
-<div class="aw-ch"><h3>Underwear</h3><div class="aw-two is-even">{shot(r, "underbrief", 2000, 1500, "White ribbed briefs, alexanderwang woven white on white into the waistband under a red and a blue line", half, ver)}{shot(r, "underboxer", 2000, 1500, "Black ribbed boxer briefs with a white alexanderwang waistband under a red and a blue line", half, ver)}</div></div>
 <div class="aw-ch"><h3>Illustration</h3>
   <div class="aw-band"><div>{svg(r, "flat-waistband", "Line drawing of the waistband close up: a red stripe over a blue one, alexanderwang woven under them")}<span aria-hidden="true"><b>1</b><b>2</b></span></div>
     <ol><li><b>1</b><i style="background:{COLORS[0][1]}"></i>{COLORS[0][0]}</li><li><b>2</b><i style="background:{COLORS[1][1]}"></i>{COLORS[1][0]}</li></ol></div>

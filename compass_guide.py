@@ -53,6 +53,10 @@ FORMATS = [("billboards", ["billboards"], "Dash pattern billboard on a building"
            ("banners", ["b300", "b600", "b728", "b970"], "Banner on a news site, on a tablet", 2000), ("single", ["print"], "", 0),
            ("double", ["double"], "Open magazine with the double page ad", 2000), ("bus", ["bus"], "Bus with the ad along its side", 1080)]
 
+def drawing(r):  # the billboard photograph as a line drawing (compass_axo.py)
+    d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))["billboard"]
+    return f'<div class="cg-axo"><img src="{r}assets/compass/guide/axo-billboard.svg" width="{d["w"]}" height="{d["h"]}" alt="Line drawing of the billboard seen from below: two square boards with the dash pattern on a mesh screen, a building behind" loading="lazy" decoding="async"></div>'
+
 def formats(r):
     tabs = "".join(f'<button type="button" role="tab" id="cg-tab-{k}" aria-controls="cg-{k}" aria-selected="{"true" if i == 0 else "false"}" aria-label="{esc(say(k))}">{T(k)}</button>' for i, (k, *_) in enumerate(FORMATS))
     out = ""
@@ -63,7 +67,7 @@ def formats(r):
             ss = f'{p}-1080.webp 1080w' + (f', {p}-2000.webp 2000w' if big == 2000 else "")
             pic = f'<img class="cg-photo" src="{p}-1080.webp" srcset="{ss}" sizes="(max-width: 1500px) 96vw, 1440px" width="1080" height="700" alt="{esc(alt)}" loading="lazy" decoding="async">'
         arts = "".join(ad(a, LINE) for a in ads)
-        out += f'<div class="cg-panel" role="tabpanel" id="cg-{k}" aria-labelledby="cg-tab-{k}"><div class="cg-stage{" is-set" if len(ads) > 1 else ""}">{arts}</div>{pic}</div>'
+        out += f'<div class="cg-panel" role="tabpanel" id="cg-{k}" aria-labelledby="cg-tab-{k}"><div class="cg-stage{" is-set" if len(ads) > 1 else ""}">{arts}</div>{pic}{drawing(r) if k == "billboards" else ""}</div>'
     tones = '<div class="cg-tones" role="group" aria-label="Version"><button type="button" class="is-white" data-tone="white" aria-pressed="true" aria-label="White version"></button><button type="button" class="is-black" data-tone="black" aria-pressed="false" aria-label="Black version"></button></div>'
     return f'<div class="cg-band cg-formats" data-tone="white"><p class="cg-kick" aria-hidden="true">{T("ga")}</p><div class="cg-pick"><div class="cg-tabs" role="tablist" aria-label="Formats">{tabs}</div>{tones}</div>{out}</div>'
 

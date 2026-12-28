@@ -854,7 +854,7 @@ for i, p in enumerate(P):
         if kind == "chlib":
             out.append(chobani_library.html(r, VER)); continue
         if idx == "cguide":
-            out.append(compass_guide.html(r, VER, compass_print.mailer_fig(r, VER) + "".join(art_figs("compass", figs, r, "(max-width: 767px) 94vw, 60vw", idx=[k]) + compass_print.reverse_fig(b, r, VER) for k, b in zip(ART["compass"][2:], ("brochure-back", "erez-back"))))); continue
+            out.append(compass_guide.html(r, VER, compass_print.mailer_fig(r, VER) + compass_print.erez_figs(r, VER))); continue
         if idx == "cprint":
             out.append(compass_print.html(r, VER, figs, media_tag)); continue
         if idx == "cmarks":

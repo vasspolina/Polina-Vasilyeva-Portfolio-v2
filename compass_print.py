@@ -9,6 +9,7 @@ catalogue entry: heavy number, semibold name, plain facts. The wordmark comes fr
 (Compass Sans and Compass Serif survive only as partial subsets inside the style guide PDF, so they cannot set this copy.)
 
     python3 compass_print.py layout     writes _mockup/cprint; open it on the mockup server (needs the fonts and _incoming/compass-print/graded, see compass_photos.py)
+    python3 compass_print.py originals  writes the 2018 print ad and billboard
     python3 compass_print.py outline    then this writes the sheets as vector (names after it: only those)
     import compass_print; compass_print.html("../", VER, figs)
 """
@@ -117,44 +118,85 @@ def billboard():
 <div class="abs" style="right:60px;top:64px">{logo(170)}</div>
 <div class="abs" style="right:60px;top:207px;font-size:22px;line-height:28px" data-r>compass.com</div>
 {field("billboard", "arrived.", "L", 90, .004, 60, 940, 400, 9, 6, 1000, 1000)}""")
-def brochure():
-    return ("brochure", 850, 1100, False, f"""<div class="abs c" style="top:42px">{logo(134)}</div>
-<img class="abs" src="{pic('brochure')}" style="left:76px;top:96px;width:698px;height:781px;object-fit:cover">
-<div class="abs c" style="top:899px;font-size:55px;line-height:1.1" data-s>Compass and you</div>
-<div class="abs c" style="bottom:42px;font-size:17px" data-r>compass.com</div>""")
-def erez():
-    return ("erez", 1100, 850, False, f"""<img class="abs" src="{pic('erez')}" style="left:48px;top:48px;width:552px;height:754px;object-fit:cover">
-<div class="abs c" style="left:600px;top:48px;right:0">{logo(134)}</div>
-<div class="abs c" style="left:600px;right:0;top:352px;font-size:68px;line-height:1.06" data-s>Hey,<br>it’s Erez</div>
-<div class="abs c" style="left:600px;right:0;bottom:46px;font-size:18px" data-r>Your Chelsea Real Estate Expert</div>""")
-
-# ---------- the reverses of the brochure and of the agent introduction ----------
-# The brochure's is the last page of the 2018 bifold it belongs to; its sample telephone, address and handle are left out. The agent
-# introduction had none on file: its words and sales are from the agent's own Compass page, June 2018, the Chelsea sales only.
-# One text size and one display size on each, everything on the three columns of the front's margins.
+# The brochure and the agent introduction, front and back, as two pairs. A front holds one phrase in the serif, split across the sheet with the
+# picture between its halves and running off the edge. A back is set like a programme: the serif once, then hairlines, names in the
+# first column, text on the lines the front already uses. Two sizes a sheet, everything upright, nothing centred.
 def line(x, y, t, w=233, c=""): return f'<div class="abs rv {c}" style="left:{x}px;top:{y}px;width:{w}px">{t}</div>'
+def hair(x, y, w, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:.75px;background:{c}"></i>'
+def big(x, y, size, t, lh=.96): return f'<div class="abs" style="left:{x - ink("L", t[0], size):.2f}px;top:{y}px;font-size:{size}px;line-height:{lh};white-space:nowrap">{t}</div>'
+def brochure():
+    A, B = 52, 308.67
+    return ("brochure", 850, 1100, False, f"""{big(A, 44, 152, "Compass")}
+<img class="abs" src="{pic('brochure')}" style="left:{B}px;top:238px;width:{850 - B:.2f}px;height:606px;object-fit:cover">
+{big(B, 868, 152, "and you")}
+{line(A, 233, "compass.com")}
+<div class="abs" style="left:{A}px;top:827px">{logo(134)}</div>""")
+def erez():
+    A, C = 52, 550
+    return ("erez", 1100, 850, False, f"""{big(A, 34, 190, "Hey,")}
+{big(A, 456, 190, "it’s<br>Erez")}
+<img class="abs" src="{pic('erez')}" style="left:{C}px;top:0;width:550px;height:751px;object-fit:cover">
+{line(C, 773, "Your Chelsea Real Estate Expert", 330)}
+<div class="abs" style="right:52px;top:778px">{logo(134)}</div>""")
+
+# The brochure's back is the last page of the 2018 bifold it belongs to; its sample telephone, address and handle are left out. The agent
+# introduction had none on file: its words and sales are from the agent's own Compass page, June 2018, the Chelsea sales only.
 def brochure_back():
-    A, B, C = 52, 308.67, 565.33; big = 'font-size:62px;line-height:66px;white-space:nowrap'
-    return ("brochure-back", 850, 1100, True, f"""<div class="abs" style="left:49px;top:44px;{big}" data-s>Our Vision,<br>Realized</div>
-{line(B, 338, "Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation, our agents, business strategists, marketers, and software developers are motivated by a single&nbsp;mission:", 489)}
-<div class="abs" style="left:48px;top:560px;{big}">To help everyone find<br>their place in the world.</div>
+    A, B, C = 52, 308.67, 565.33
+    return ("brochure-back", 850, 1100, True, f"""{big(A, 40, 112, "Our Vision,")}{big(B, 150, 112, "Realized")}
+{hair(B, 318, 489.33, PAPER)}
+{line(B, 330, "Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation, our agents, business strategists, marketers, and software developers are motivated by a single&nbsp;mission:", 489)}
+{big(B, 562, 66, "To help everyone<br>find their place<br>in the world.", 1.06)}
+{hair(A, 856, 746, PAPER)}
 {line(A, 868, '<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson')}
 {line(B, 868, "New York City<br>Washington, DC<br>Miami<br>Boston &amp; Cambridge<br>The Hamptons<br>Los Angeles &amp; Orange County", 250)}
 {line(C, 868, "Santa Barbara &amp; Montecito<br>Aspen<br>San Francisco Bay Area<br>Chicago<br>Dallas<br>San Diego", 250)}
-<div class="abs" style="left:52px;bottom:55px">{logo(134)}</div>""")
+<div class="abs" style="left:52px;top:990px">{logo(134)}</div>""")
+INSIDE = [("The Country’s Leading<br>Agent Community", ["Compass has not only attracted the top 10% of agents in the country, but retained us, with an industry-leading 98% of signed agents still with the company."],
+           ["The average non-Compass agent spends just 11% of their time with clients, but thanks to our stellar technology and full-time, in-house support staff, I’m 4x more efficient and can focus that attention back on you."]),
+          ("The Most Sophisticated<br>Technology", ["Developed in partnership with Compass agents, our proprietary tools help me complete every facet of my job better: search for homes, price and market properties, communicate with clients, and track the local real estate market."],
+           ["With 99% of millennials searching for their next home online – and millionaires and billionaires being created faster within this demographic than ever before – we speak the language of the next generation."]),
+          ("An Unparalleled<br>Support Network", ["Compass is backed by some of the most successful investors and entrepreneurs in the world, including SoftBank Vision Fund and Salesforce founder Marc Benioff."],
+           ["No other brokerage has leveraged top talent outside the real estate industry – from finance, technology, media, and more – and applied that thinking to modernize and elevate our business model."]),
+          ("A Top-Tier<br>Marketing Team", ["As a Compass agent, I have access to a best-in-class, in-house marketing and creative agency, comprised of designers, strategists, and producers from Google, L’Oreal, J. Walter Thompson, Condé Nast, WeWork, and more."],
+           ["We partner with luxury media outlets like Condé Nast Traveler, Wired, WSJ Magazine, The New York Times Magazine, Architectural Digest, and Elle Decor to create memorable, impactful brand expressions."])]
+ASKED = [("Why should I choose<br>Compass over another<br>brokerage?", ["Compass agents sell properties an average of 19 days faster and for a higher price than competitors.",
+           "Rather than a franchise, we are a wholly-owned, coast-to-coast company, which means that I have direct access to a national network of buyers, sellers, and other agents across the top markets in the US."],
+          ["Our syndication partners span 52 countries and 800+ websites, including WSJ.com, NYTimes.com, and China’s #1 real estate site, Fang.com.",
+           "Traffic to Compass.com averages 1.7M+ monthly page views generated by 223K+ users, with international audiences accounting for 142K+ views."]),
+         ("How will you market my<br>property to reach the<br>ideal buyer?", ["We’ve brought together top marketing minds to showcase homes more beautifully and innovatively.",
+           "Populated with gorgeous homes, influencer collaborations, press mentions, and videos, our expertly curated social media channels reach 115k followers."],
+          ["From multi-page brochures to custom mailers, Compass’ print collateral and bespoke lifestyle magazine, Compass Quarterly, help me create a cohesive story around each property.",
+           "Using the beautiful designs created by our in-house marketing team, I’m able to send impactful email campaigns to targeted audiences."]),
+         ("How does your<br>technology benefit me<br>as a client?", ["Our tools may be used by agents, but each one is envisioned with our clients’ interests in mind.",
+           "Using our Network tool, I am able to identify the top agents most likely to represent your ideal buyer and connect with them in an instant. This isn’t offered by any other brokerage and can take other agents years to accumulate."],
+          ["Our most collaborative tool, Collections, is a digital space where we can compare comparable listings and track status changes in real time.",
+           "Created by our product and design teams, our Marketing Center tool helps me efficiently create dynamic, modern, and elegant marketing pieces to best showcase any property.",
+           "Our personalized analytics dashboard, Insights, empowers me to make data-driven decisions based on how your listing is performing online."])]
+def brochure_inside():  # pages 2 and 3 of the same bifold, its own words: a head on each page, then rows of a name or a question and two columns of answer
+    def rows(x, items, ys): return "".join(hair(x, y, 746) + line(x, y + 12, f"<span data-s>{h}</span>", 240, "sm") + line(x + 256.67, y + 12, "".join(f"<p>{t}</p>" for t in a), 233, "sm") + line(x + 513.33, y + 12, "".join(f"<p>{t}</p>" for t in b), 233, "sm") for (h, a, b), y in zip(items, ys))
+    L, R = 52, 902
+    return ("brochure-inside", 1700, 1100, False, f"""{big(L, 34, 80, "The Compass")}{big(L + 256.67, 112, 80, "Advantage,")}{big(L + 256.67, 190, 80, "Defined")}
+{big(R, 34, 80, "Your Questions,")}{big(R + 256.67, 112, 80, "Answered")}
+{rows(L, INSIDE, (280, 469, 658, 847))}
+{rows(R, ASKED, (280, 469, 658))}
+{hair(R, 958, 746)}
+{line(R + 256.67, 970, "<span data-s>Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</span>", 489)}""")
 SALES = [("West 22nd Street", "", "$2,660,000"), ("520 W 23rd St, Unit 3B", "2 BD 2 BA", "$1,195,000"), ("West 22nd Street", "1 BD 1 BA", "$1,100,000"), ("West 20th Street", "1 BD 1 BA", "$1,095,000"),
          ("444 W 19th St, Unit 302", "1 BD 1 BA", "$1,080,000"), ("520 W 23rd St, Unit 6F", "1 BD 1 BA", "$800,000"), ("West 22nd Street", "1 BD 1 BA", "$775,000")]
 def erez_back():
-    L, R, W, T = 52, 588, 460, 176
     bio = ["A native New Yorker with a passion for real estate, Erez Rose has been helping clients exceed their real estate dreams throughout the city, whether they’re first-time buyers and sellers or savvy, veteran investors. With a winning approach that includes both endless patience and tenacious negotiation skills, Erez is known for putting his clients at ease, educating them on the complex New York City market and helping people with the most significant purchase of their&nbsp;lives.",
            "Erez studied theatre prior to entering real estate, and he credits the craft with honing his world-class listening skills. “In acting, as in real estate, it’s about understanding the other person’s needs and responding to those needs,” he says. “Each deal and every client is different, and you have to be prepared for&nbsp;anything.”",
            "Erez earned a BFA from Emerson College and today resides in Chelsea. When he’s not dashing from showing to showing, he can be found volunteering for amfAR Generation Cure, the LGBT Center, and the Bowery Mission. You may find him jogging on the West Side Highway, spending time with his beloved dog Leo or heading to the Theatre to catch the latest&nbsp;opening."]
-    rows = "".join(line(R, T + 12 + 24 * (i + 1), a, 230) + line(R + 230, T + 12 + 24 * (i + 1), b, 110) + line(R + 340, T + 12 + 24 * (i + 1), c, 120, "r") for i, (a, b, c) in enumerate(SALES))
-    return ("erez-back", 1100, 850, False, f"""<div class="abs" style="left:49px;top:42px;font-size:56px;line-height:60px" data-s>About Erez</div>
-<div class="abs rv bio" style="left:{L}px;top:{T}px;width:{W}px">{P(*bio)}</div>
-{line(R, T, '<span data-s>Recent Sales</span>', 230)}{line(R + 340, T, "Chelsea", 120, "r")}{rows}
-{line(R, 687, '<span data-s>Erez Rose</span><br>Licensed Real Estate Salesperson<br>90 Fifth Avenue, 3rd Floor<br>New York NY 10011<br>212.913.9058', 300)}
-<div class="abs" style="right:52px;bottom:49px">{logo(134)}</div>""")
+    A, B, C, T = 52, 301, 687, 578
+    rows = "".join(line(B, T + 24 * i, a, 300) + line(C, T + 24 * i, b, 120) + line(928, T + 24 * i, c, 120, "r") for i, (a, b, c) in enumerate(SALES))
+    return ("erez-back", 1100, 850, False, f"""{big(A, 34, 130, "About Erez")}
+{hair(A, 198, 996)}
+{line(A, 210, '<span data-s>Erez Rose</span><br>Licensed Real Estate<br>Salesperson<br>90 Fifth Avenue, 3rd Floor<br>New York NY 10011<br>212.913.9058', 230)}
+<div class="abs rv bio" style="left:{B}px;top:210px;width:747px;columns:2;column-gap:25px">{P(*bio)}</div>
+{hair(A, 566, 996)}
+{line(A, T, '<span data-s>Recent Sales</span><br>Chelsea', 230)}{rows}
+<div class="abs" style="left:{A}px;top:778px">{logo(134)}</div>""")
 
 # ---------- the Market Report ----------
 def report_cover():
@@ -232,29 +274,25 @@ SOLD = [("26", "338 Berry Skyhouse North", "Highest PPSQ FT in South Williamsbur
         ("31", "101 N 5th Street Unit 2F 5B", "PH with Private Outdoor Space in Williamsburg", "2BD | 2BA | $1,650,000"), ("41", "186 India St. Unit 8", "Exquisite PH Duplex in Greenpoint", "2BD | 3BA | $1,420,000"), ("18", "55 Berry Unit 5B", "Took over from another broker", "2BR | 2BA | $1,165,000"),
         ("33", "338 Berry Unit 2F", "Represented Buyer and Seller", "Studio | 1BR | $650,000"), ("43", "135 Concelyea Unit 3A", "Contract Sign within 15 days of listing", "2BR | 2BA | $1,350,000"), ("20", "70 Washington Unit 10H", "Negotiated for seller", "2BR | 2BA | $1,705,000")]
 # Nine homes to a spread, told by their house numbers: the number is the large type, the street follows it small, the facts stand in the sans.
-# Pictures come in many sizes, one on each page running off the sheet; one number is turned to read up the side of its picture.
-# The two spreads are each other's mirror. A place is: which home, picture x y w h, text x y, size of the number (0: turned).
-def house(it, px, py, pw, ph, tx, ty, size, side=0):
-    no, street = it[1].split(" ", 1); o = shot(it[0], px, py, pw, ph)
-    if size: o += f'<div class="abs hn" style="left:{tx - ink("L", no[0], size):.2f}px;top:{ty}px;font-size:{size}px;line-height:{size * .8:.1f}px">{no}</div>'
-    else:
-        d, l = word(no, "L", 88, -.02); y = py + ph  # turned: it stands on the picture's lower edge
-        o += f'<svg class="abs" style="left:0;top:0" width="1224" height="792" viewBox="0 0 1224 792"><path transform="translate({side} {y}) rotate(-90) translate({l / 2:.2f} 0)" d="{d}" fill="currentColor"/></svg>'
-    y = ty + (size * .8 + (8 if size > 100 else 3) if size else 0)
-    return o + f'<div class="abs hs" style="left:{tx}px;top:{y:.1f}px"><b>{street}</b><p>{it[2]}</p><p>{it[3]}</p></div>'
+# Pictures come in many sizes, one on each page running off the sheet; every number stands upright.
+# The two spreads are each other's mirror. A place is: which home, picture x y w h, text x y, size of the number.
+def house(it, px, py, pw, ph, tx, ty, size):
+    no, street = it[1].split(" ", 1)
+    return (shot(it[0], px, py, pw, ph) + f'<div class="abs hn" style="left:{tx - ink("L", no[0], size):.2f}px;top:{ty}px;font-size:{size}px;line-height:{size * .8:.1f}px">{no}</div>'
+            + f'<div class="abs hs" style="left:{tx}px;top:{ty + size * .8 + (8 if size > 100 else 3):.1f}px"><b>{street}</b><p>{it[2]}</p><p>{it[3]}</p></div>')
 def homes(name, head, items, n, spots, folios):
     fo = "".join(f'<div class="abs hf" style="{at}"><span>{n + i}</span><span>{head}</span></div>' for i, at in enumerate(folios))
     return (name, 1224, 792, False, "".join(house(items[k], *p) for k, *p in spots) + fo)
 def listings():
     return homes("report-listings", "Current listings", NOW, 6, [
-        (1, 0, 0, 420, 286, 436, 170, 150), (0, 36, 336, 216, 146, 266, 336, 64), (3, 436, 404, 140, 95, 436, 508, 64), (2, 112, 510, 240, 162, 112, 678, 0, 78),
+        (1, 0, 0, 420, 286, 436, 170, 150), (0, 36, 336, 216, 146, 266, 336, 64), (3, 436, 404, 140, 95, 436, 508, 64), (2, 112, 506, 179, 121, 112, 633, 64),
         (4, 648, 36, 140, 190, 802, 36, 64), (5, 972, 36, 216, 146, 972, 191, 64), (6, 648, 272, 180, 122, 648, 403, 64), (7, 648, 530, 138, 94, 648, 633, 64),
         (8, 800, 506, 424, 286, 918, 316, 150)], ("left:36px", "left:648px"))
 def sold():
     return homes("report-sold", "Recently sold", SOLD, 8, [
         (0, 36, 36, 216, 146, 36, 191, 64), (1, 452, 36, 124, 190, 270, 36, 64), (4, 438, 296, 138, 94, 438, 399, 64), (5, 438, 530, 138, 94, 438, 633, 64),
         (3, 0, 506, 424, 286, 36, 316, 150), (2, 804, 0, 420, 286, 648, 170, 150), (6, 972, 336, 216, 146, 818, 336, 64), (7, 648, 404, 140, 95, 648, 508, 64),
-        (8, 872, 510, 240, 162, 872, 678, 0, 1164)], ("left:438px", "right:36px"))
+        (8, 872, 506, 179, 121, 872, 633, 64)], ("left:438px", "right:36px"))
 
 # ---------- the mailer ----------
 # Three letter panels side by side, every panel on the same three columns. Outer panel black, its pictures running off the edges as in a
@@ -400,10 +438,10 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .mo,.pg1{{white-space:nowrap}}.pg1.nm{{font-family:S}}.pg1.pr{{text-align:right}}.mc2{{font-family:S;font-size:7.4px;line-height:10px;white-space:nowrap}}.mc2.sm{{font-family:R;font-size:7.4px}}.mc2.mid{{text-align:center}}.mc2.rt,.mc2.rt3{{text-align:right}}
 .hn{{font-family:L;white-space:nowrap}}.hs,.hf{{font-family:R;font-size:9.5px;line-height:12px;white-space:nowrap}}.hs b{{display:block;font-family:L;font-weight:400;font-size:17px;line-height:20px;margin-bottom:2px}}.hf{{bottom:26px;display:flex;gap:14px}}
 .mn{{font-family:L;font-size:14.8px;line-height:19px}}.ml{{font-size:9.6px;line-height:13px}}.ml p.l{{margin:0}}.ml .ast{{display:block}}.mt{{font-size:86px;line-height:82px;white-space:nowrap}}.tx.mf{{font-size:7.4px;line-height:9.4px}}
-.rv{{font-family:R;font-size:17px;line-height:24px;text-wrap:pretty}}.rv.r{{text-align:right}}.rv.bio p+p{{text-indent:17px}}
+.rv{{font-family:R;font-size:17px;line-height:24px;text-wrap:pretty}}.rv.r{{text-align:right}}.rv.bio p+p{{text-indent:17px}}.rv.sm{{font-size:13px;line-height:17px}}.rv.sm p+p{{text-indent:13px}}
 .sr text{{font-family:L;font-size:7px;fill:{INK}}}
 """
-def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), ad(), billboard(), brochure(), brochure_back(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers()]
+def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers()]
 
 # ---------- layout to outlines ----------
 # The sheets are laid out by a browser and saved as vector: every letter becomes an outline from the font file, as in the style
@@ -413,7 +451,7 @@ MOCK = os.path.join(HERE, "_mockup")
 # Letter and word spacing: the smaller the type the more air between letters, the larger the
 # tighter; capitals always opened; word gaps kept small; narrow columns ragged, since justifying them tears holes. The amounts are ours,
 # set by eye from the printed size in points (PT is points per layout pixel on each sheet).
-PT = {"card-name": .271, "card-news": .271, "billboard": 2.88, "sale-black": .52, "sale-white": .52, "sale-new-black": .68, "sale-new-white": .68, "ad": .72, "brochure": .72, "erez": .72, "brochure-back": .72, "erez-back": .72}
+PT = {"card-name": .271, "card-news": .271, "billboard": 2.88, "sale-black": .52, "sale-white": .52, "sale-new-black": .68, "sale-new-white": .68, "ad": .72, "brochure": .72, "erez": .72, "brochure-back": .72, "brochure-inside": .72, "erez-back": .72}
 TRACK = """for(const b of document.querySelectorAll('.sheet')){const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),E=new Set();let n;while(n=w.nextNode())if(n.data.trim())E.add(n.parentElement);
 for(const e of E){const c=getComputedStyle(e),f=c.fontFamily[0],p=parseFloat(c.fontSize)*b.dataset.pt,t=e.textContent;let k,w;
 {k=p<14?.026*Math.min(1,Math.log2(14/p)):-.011*Math.log2(p/14);k=Math.max(k,-.028);if('LB'.includes(f)&&p<14)k+=.008;w=p<14?-.02:-.01;}
@@ -497,12 +535,26 @@ def outline(*only):
         d = "".join(f'<path id="{k}" d="{v}"' + (f' fill="none" stroke="{fg}" stroke-width="22"' if k[0] == "O" else "") + "/>" for k, v in defs.items())
         open(f"{DST}/{name}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="{fg}"><defs>{d}</defs>{o}</svg>')
         print(name, w, h, os.path.getsize(f"{DST}/{name}.svg") // 1024, "KB")
+# ---------- Polina's own 2018 ads ----------
+# As they stand in the Campaign Style Guide, from the outlines compass_guide.py uses. ad() and billboard() above are later settings, off the page.
+ORIGINALS = {"ad-original": ("print", False), "billboard-original": ("billboards", True)}
+def original(key, dark, ground=True):
+    J = json.load(open(os.path.join(HERE, "compass_outlines.json"))); a = J["ads"][key]; fg, bg = (PAPER, INK) if dark else (INK, PAPER); L = a["L"] / 2; o = ""
+    d = "".join(f"M{x - L * math.cos(t):.2f} {y - L * math.sin(t):.2f}L{x + L * math.cos(t):.2f} {y + L * math.sin(t):.2f}" for x, y, t in ((x, y, math.radians(t)) for x, y, t in a["segs"]))
+    for n, b in a["place"].items():
+        q = J["pieces"][n]; k = (b[2] - b[0]) / (q["o"][2] - q["o"][0])
+        o += f'<path transform="translate({b[0] - q["o"][0] * k:.2f} {b[1] - q["o"][1] * k:.2f}) scale({k:.5f})" d="{q["d"]}" fill="{fg}" fill-rule="evenodd"/>'
+    w, h = a["w"], a["h"]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">' + (f'<rect width="{w}" height="{h}" fill="{bg}"/>' if ground else "")
+            + f'<path d="{d}" fill="none" stroke="{fg}" stroke-width="{a["B"]}"/>{o}</svg>')
+def originals():
+    for n, (key, dark) in ORIGINALS.items(): open(f"{DST}/{n}.svg", "w").write(original(key, dark))
 # ---------- the section on the page ----------
 # Rows of (piece, caption, note at the right); a number is an original figure. Captions: client, dash, title, in
 # plain black at the left. No years: the project is dated once at the top. The Market Report is shown flat, page by page (compass_capture.py makes it as a printed thing).
 ROWS = [("is-tall", ("sale-new-black", "The For Sale card"), ("sale-new-white", "The For Sale card")),
         ("cp-small", ("card-name", "Business card"), ("card-news", "Announcement card")), ("", (10, "Broker cover"), (11, "Broker cover")),
-        ("cp-free", ("ad", "Print ad"), ("billboard", "Billboard")), ("cp-free", ("brochure", "Brochure cover, Compass and you"), ("erez", "Agent introduction, Hey, it’s Erez")),
+        ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("", ("brochure", "Brochure, Compass and you"), ("brochure-back", "Brochure, the back")), ("cp-spread", ("brochure-inside", "Brochure, inside")),
         ("cp-book", ("report-cover", "Brooklyn Market Report", "Cover")), ("cp-spread", ("report-letter", "Brooklyn Market Report", "2–3")), ("cp-spread", ("report-market", "Brooklyn Market Report", "4–5")),
         ("cp-spread", ("report-listings", "Brooklyn Market Report", "6–7")), ("cp-spread", ("report-sold", "Brooklyn Market Report", "8–9"))]
 def mailer_fig(r, ver):  # both sides, first in the Art Direction chapter of the guide, in place of the originals (drop09, drop10)
@@ -510,12 +562,13 @@ def mailer_fig(r, ver):  # both sides, first in the Art Direction chapter of the
             '<figcaption>Brooklyn Market Report, the mailer</figcaption></figure>'
             f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer-reverse.svg?v={ver}" width="1836" height="792" alt="The back of the mailer: nine current listings, the market report for the second quarter of 2017 with its charts on black, and nine homes recently sold" loading="lazy" decoding="async"></div>'
             '</figure>')
-def reverse_fig(k, r, ver):  # beside its front in the Art Direction chapter
-    w, h, alt = {"brochure-back": (850, 1100, "The back of the brochure: Our Vision, Realized, the mission of Compass and its cities"), "erez-back": (1100, 850, "The back of the agent introduction: About Erez, with his recent sales in Chelsea")}[k]
-    return f'<figure><img src="{r}assets/compass/print/{k}.svg?v={ver}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async"></figure>'
+def erez_figs(r, ver):  # both sides, in the Art Direction chapter
+    f = lambda k, alt, cap="": f'<figure><img src="{r}assets/compass/print/{k}.svg?v={ver}" width="1100" height="850" alt="{alt}" loading="lazy" decoding="async">{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>'
+    return (f("erez", "Agent introduction, Hey, it’s Erez, Your Chelsea Real Estate Expert, with his portrait at a green door", "Agent introduction, Hey, it’s Erez")
+            + f("erez-back", "The back of the agent introduction: About Erez, with his recent sales in Chelsea"))
 def html(r, ver, figs, media):
     from PIL import Image
-    size = {n: (w, h) for n, w, h, *_ in sheets()}
+    size = {n: (w, h) for n, w, h, *_ in sheets()} | {"ad-original": (1500, 2100), "billboard-original": (1556, 1556)}
     def cell(c):
         k, t, *note = c; cap = f'<figcaption><span>Compass – {esc(t)}</span>{"".join(f"<span>{n}</span>" for n in note)}</figcaption>'
         if isinstance(k, int): return f'<figure class="stack-item"><div class="stack-frame">{media(figs[k], r, 2, "(max-width: 900px) 94vw, 48vw")}</div>{cap}</figure>'
@@ -524,4 +577,4 @@ def html(r, ver, figs, media):
     o = "".join(f'<div class="stack-row {"stack-pair cp-pair" if len(cells) > 1 else "stack-full"} {cls}">' + "".join(map(cell, cells)) + "</div>" for cls, *cells in ROWS)
     return (f'<section class="sec stack cp" aria-label="Print and collateral"><link rel="stylesheet" href="{r}css/compass-print.css?v={ver}">'
             f'<h2 class="sec-h">Print and collateral</h2>{o}</section>')
-if __name__ == "__main__": {"layout": layout, "outline": outline}[sys.argv[1]](*sys.argv[2:])
+if __name__ == "__main__": {"layout": layout, "outline": outline, "originals": originals}[sys.argv[1]](*sys.argv[2:])
