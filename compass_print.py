@@ -102,14 +102,18 @@ def at(x, base, size, text, f="s"):
     return f'<div class="abs" style="left:{x}px;top:{base - A}px;font-size:{size}px;line-height:{A + D}px;white-space:nowrap" data-{f}>{text}</div>'
 def dots(x, y):  # the four corners of one cell of the needle field
     return '<svg class="abs" style="left:0;top:0" width="931" height="559" viewBox="0 0 931 559">' + "".join(f'<circle cx="{x + 5.5 + a}" cy="{y + 5.5 + b}" r="5.5" fill="currentColor"/>' for a in (0, 80) for b in (0, 80)) + "</svg>"
-# Polina's 2018 cards redrawn sharp. The setting is theirs; every margin is now the same 45, and the spacing follows TRACK
-def card_name():  # the name as large as the card allows, its two lines interlocked; everything else reads upwards in the space left at the right
-    S, x0 = 296, 40; n = lambda t, y: f'<div class="abs" style="left:{x0 - ink("S", t[0], S):.2f}px;top:{y}px;font-size:{S}px;line-height:1;white-space:nowrap" data-s>{t}</div>'
-    a, b, c, d = LOGO["o"]; k = 150 / (c - a); h = (d - b) * k; R = 931 - 40; up = lambda x, t: (lambda w: f'<path transform="translate({x} {519 - w[1] / 2:.2f}) rotate(-90)" d="{w[0]}" fill="currentColor"/>')(word(t, "R", 25, .012))
-    side = f'''<svg class="abs" style="left:0;top:0" width="931" height="559" viewBox="0 0 931 559"><g transform="translate({R - h:.2f} 190) rotate(-90) scale({k:.5f}) translate({-a} {-b})"><path d="{LOGO["d"]}" fill-rule="evenodd" fill="currentColor"/></g>{up(R - 31, "arline.tarte@compass.com")}{up(R, "917.754.1161")}</svg>'''
-    return ("card-name", 931, 559, False, n("Arline", -12) + n("Tarte", 265) + side)
-def card_news():
-    return ("card-news", 931, 559, False, at(42.5, 104, 86, "Arline Tarte has joined") + at(42.5, 200, 86, "the Compass Family") + dots(45, 559 - 45 - 91))
+# Two cards that open the same way: the name stands in one place at one size. On the business card the details follow at the foot,
+# on the announcement the name runs on into the sentence
+def lines(x, y, size, *t): return "".join(big(x, y + i * size, size, v, 1) for i, v in enumerate(t))
+def card_name():
+    return ("card-name", 931, 559, False, f"""{lines(45, 26, 122, "Arline Tarte")}<div class="abs" style="left:45px;bottom:45px">{logo(176)}</div>
+{at(478, 480, 25, "arline.tarte@compass.com", "r")}{at(478, 514, 25, "917.754.1161", "r")}""")
+def card_news(): return ("card-news", 931, 559, True, lines(45, 26, 122, "Arline Tarte", "has joined", "the Compass", "Family"))
+# Two covers from the same two things, the logo and the title: each is monumental on one and small on the other
+def broker_logo():
+    return ("broker-logo", 1000, 750, True, f"""{big(36, 30, 46, "Real Estate<br>Broker", 1.08)}<div class="abs" style="left:36px;bottom:36px">{logo(928)}</div>""")
+def broker_title():
+    return ("broker-title", 1000, 750, False, f"""<div class="abs" style="left:36px;top:36px">{logo(134)}</div>{lines(36, 326, 204, "Real Estate", "Broker")}""")
 def ad():
     return ("ad", 1000, 1400, False, f"""<div class="abs" style="left:64px;top:66px">{logo(190)}</div>
 {needles(["America’s", "most", "innovative", "real", "estate", "company", "has", "arrived."], "L", 92, -.012, (64, 532), 512, 272, 42, 1000, 1400)}
@@ -595,7 +599,7 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
 .sr text{{font-family:R;font-size:7px;fill:{INK}}}
 """
-def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), stats_list(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]
+def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), broker_logo(), broker_title(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), stats_list(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]
 
 # ---------- layout to outlines ----------
 # The sheets are laid out by a browser and saved as vector: every letter becomes an outline from the font file, as in the style
@@ -707,7 +711,7 @@ def originals():
 # Rows of (piece, caption, note at the right); a number is an original figure. Captions: client, dash, title, in
 # plain black at the left. No years: the project is dated once at the top. The Market Report is shown flat, page by page (compass_capture.py makes it as a printed thing).
 ROWS = [("is-tall", ("sale-new-black", "The For Sale card"), ("sale-new-white", "The For Sale card")),
-        ("cp-small", ("card-name", "Business card"), ("card-news", "Announcement card")), ("", (10, "Broker cover"), (11, "Broker cover")),
+        ("cp-small", ("card-name", "Business card"), ("card-news", "Announcement card")), ("", ("broker-logo", "Broker cover"), ("broker-title", "Broker cover")),
         ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("", ("brochure", "Brochure, Compass and you"), ("brochure-back", "Brochure, the back")), ("cp-spread", ("brochure-inside", "Brochure, inside")), ("cp-book", ("neighborhood", "245 10th Avenue", "Neighborhood Points of Interest")),
         ("cp-spread", ("ads-catalog", "Listing Advertising")), ("", ("ads-josh", "Listing ad", "Josh Goldstein"), ("ads-anja", "Listing ad", "Anja Breden")), ("", ("ads-commonwealth", "Listing ad", "25 Commonwealth Avenue"), ("ads-barn", "Listing ad", "10700 Red Barn Lane")),
         ("", ("ads-east-end", "Listing ad", "The East End"), ("ads-dc", "Listing ad", "DC’s Finest Homes")), ("", ("ads-reservoir", "Listing ad", "57 Reservoir Street"), ("ads-glen-oak", "Listing ad", "7 Glen Oak Court"))]
