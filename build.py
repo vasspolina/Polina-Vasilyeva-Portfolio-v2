@@ -22,7 +22,6 @@ import aw_guide  # the bodywear packaging and art direction guidelines on the Al
 import clinique_guide  # the clinique iD brand guidelines on the Clinique page
 import chobani_library  # the design library, straight on the Chobani page
 import indoor_guide  # the interactive brand book on the Indoor Plant Care page
-import florida_guide  # the concept deck, live, on the Florida Blue page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
 import verizon_retail  # the retail design system board on the same page
 import verizon_store  # the retail presentations, live, on the same page
@@ -43,6 +42,8 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 
 spec = importlib.util.spec_from_file_location("data", os.path.join(SRC, "data.py"))
 D = importlib.util.module_from_spec(spec); spec.loader.exec_module(D)
+D.INTRO = D.INTRO.replace("Chobani, and Florida Blue", "and Chobani")  # Florida Blue lives in the product portfolio
+D.CLIENTS = [c for c in D.CLIENTS if "Florida Blue" not in str(c)]
 P = json.load(open(os.path.join(OUT, "content.json")))
 # New projects arrive as manifests in _incoming/<slug>.json with a "project" block; their slides are
 # merged into sections further down.
@@ -111,7 +112,7 @@ for p in P:
 
 # Card and hero imagery: a piece of the work rather than the wordmark slide.
 PICK = {"verizon": 1, "haworth": 6, "alexander-wang": 64, "compass": 9, "wsj": 0, "lenka-ilic": 0,
-        "clinique": 5, "chobani": 0, "furniture": 0, "florida-blue": 4, "pratt": 6, "literature-paper": 0,
+        "clinique": 5, "chobani": 0, "furniture": 0, "pratt": 6, "literature-paper": 0,
         "sarah-crowner": 4, "isaac-howell": 0, "sasha-sedelnikov": 0, "indoor-plant-care": 2, "van-meekren": 2}
 # Covers that are already a white ground: shown on white, without the grey card background.
 BARE = {"bts-advocaten", "lenka-ilic"}
@@ -126,7 +127,7 @@ for p in P:
 CATS = [("web", "Web"), ("mobile", "Mobile"), ("ecommerce", "Ecommerce"), ("brand", "Brand"),
         ("product", "UX and Product"), ("editorial", "Editorial"), ("strategy", "Strategy"), ("social", "Social")]
 CAT_COVER = {"all": "verizon", "web": "haworth", "mobile": "chobani", "ecommerce": "alexander-wang",
-             "brand": "compass", "product": "florida-blue", "editorial": "pratt",
+             "brand": "compass", "product": "furniture", "editorial": "pratt",
              "strategy": "furniture", "social": "wsj"}
 
 # pages on a coloured ground: white posters and white print need it to show their edges
@@ -230,7 +231,7 @@ def write(path, s):
 HERO = ["furniture", "verizon", "clinique", "haworth", "chobani", "alexander-wang"]
 # Home grid opens with the same lead as the Work page, then the other picks.
 SELECTED = LEAD + [s for s in ["wsj", "furniture", "compass", "haworth", "clinique", "chobani",
-                               "florida-blue", "pratt"] if s not in LEAD]
+                               "bts-advocaten", "pratt"] if s not in LEAD]
 LAYOUT = ["half"] * len(SELECTED)
 
 slides = "".join(
@@ -244,8 +245,7 @@ grid = "\n".join(card(BY[s], "", LAYOUT[i]) for i, s in enumerate(SELECTED))
 # Words in the home intro that link to a filtered work list or a project page.
 INTRO_LINKS = [("product", "work.html#product"), ("web", "work.html#web"), ("brand", "work.html#brand"),
                ("editorial", "work.html#editorial"), ("Verizon", "projects/verizon.html"), ("Haworth", "projects/haworth.html"),
-               ("Alexander Wang", "projects/alexander-wang.html"), ("Chobani", "projects/chobani.html"),
-               ("Florida Blue", "projects/florida-blue.html")]
+               ("Alexander Wang", "projects/alexander-wang.html"), ("Chobani", "projects/chobani.html")]
 def intro_html(text):
     out = esc(text)
     for word, href in INTRO_LINKS:
@@ -356,9 +356,6 @@ SECTIONS = {
                        ("SISTERS campaign", [52]), ("Heiress bag", [56]),
                        ("Story cards", [65, 72, 79, 80, 66, 81, 82, 83, 67, 84, 70, 85])],
     "furniture": [("Website", "site"), ("Brand guidelines", "fguide")],
-    # every slide of the deck is rebuilt live in florida_guide.py
-    "florida-blue": [("Loom, the concept", "fb:loom"), ("Health Hub", "fb:hub"), ("Promise Card", "fb:card"),
-                     ("Voice and sentiment", "fb:voice"), ("Marketing site", "fb:site")],
     # the digital and data slides were flat pages of the style guide, now live in compass_guide.py
     "compass": [("Brand guidelines", "cguide"), ("Print and collateral", "cprint"), ("Logo concepts", "cmarks")],
     "wsj": [("Brand guidelines", "ident")],  # the rest play live in the guidelines
@@ -399,7 +396,7 @@ DUO = {"isaac-howell": {0: ((0, 1), 1), 2: ((2, 3), 1.081), 6: ((6, 7), .88), 8:
 # Plain runs in a "duo" section shown one under another, 30% larger than a two-up column (by first index).
 STACKED = {("isaac-howell", 4)}
 # Figs left out of a project page altogether (not even in "More").
-DROP = {"florida-blue": set(R(0, 16)), "verizon": set(VZ_RETAIL_DECK) | {1, 39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
+DROP = {"verizon": set(VZ_RETAIL_DECK) | {1, 39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
         "alexander-wang": {5, 6} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
@@ -857,8 +854,6 @@ for i, p in enumerate(P):
             out.append(verizon_ultra.html(r, VER, art_figs("verizon", figs, r, "(max-width: 700px) 94vw, 46vw"))); continue
         if kind == "chlib":
             out.append(chobani_library.html(r, VER)); continue
-        if str(idx).startswith("fb:"):
-            out.append(florida_guide.html(r, VER, idx[3:])); continue
         if idx == "cguide":
             out.append(compass_guide.html(r, VER, compass_print.mailer_fig(r, VER) + "".join(art_figs("compass", figs, r, "(max-width: 767px) 94vw, 60vw", idx=[k]) + compass_print.reverse_fig(b, r, VER) for k, b in zip(ART["compass"][2:], ("brochure-back", "erez-back"))))); continue
         if idx == "cprint":

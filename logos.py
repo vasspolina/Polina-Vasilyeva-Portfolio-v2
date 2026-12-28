@@ -6,7 +6,7 @@ ground, each with one small motion of its own (css/logos.css). Poster projects s
 import html as _h, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 J = lambda f: json.load(open(os.path.join(HERE, f)))
-S, VZ, CO, IG, FB = J("identity_shapes.json"), J("verizon_outlines.json"), J("compass_outlines.json"), J("indoor_outlines.json"), J("florida_shapes.json")
+S, VZ, CO, IG = J("identity_shapes.json"), J("verizon_outlines.json"), J("compass_outlines.json"), J("indoor_outlines.json")
 from furniture_site import OL as FU, MARK as FMARK
 from indoor_guide import DROPS
 def rd(p): return open(os.path.join(HERE, p)).read()
@@ -40,9 +40,6 @@ def clinique():
     s = rd("clinique_guide.py"); d = re.findall(r'd="([^"]+)"', re.search(r'id="cg-lockup".*?</symbol>', s, re.S).group(0))
     m = re.search(r'<symbol id="cg-lockup"[^>]*>(.*?)</symbol>', s, re.S).group(1)
     return V("0 0 478 536", m)
-def florida():
-    """The Loom prototype itself, playing on a phone."""
-    return '<iframe class="lg-loom" src="{root}prototypes/florida-blue/loom.html?embed" title="Florida Blue Loom prototype" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>'
 def compass():
     """The letters hold still; only the needle inside the O moves."""
     ps = subs(CO["pieces"]["logo"]["d"]); needle = 8
@@ -60,7 +57,7 @@ def willow(): return V("60 0 880 1000" if 0 else f'0 0 {S["willow"]["w"]} {S["wi
 L = {
     "verizon": ("#FFFFFF", "#000000", 62, verizon), "haworth": ("#2B313E", "#F5F0DF", 66, haworth), "alexander-wang": ("#E0271D", "#FFFFFF", 70, aw),
     "furniture": ("#6B59FF", "#FFFFFF", 66, furniture), "koerber": ("#0060FF", "#FFFFFF", 46, koerber), "bts-advocaten": ("#D8F1FA", "#5A000F", 52, bts),
-    "clinique": ("#11852D", "#FFFFFF", 27, clinique), "florida-blue": ("#3A76D6", "#FFFFFF", 0, florida), "indoor-plant-care": ("#FFFFFF", "#1A3C34", 70, indoor),
+    "clinique": ("#11852D", "#FFFFFF", 27, clinique), "indoor-plant-care": ("#FFFFFF", "#1A3C34", 70, indoor),
     "pratt": ("#CCDFDB", "#000000", 66, pratt), "chobani": ("#1A3C34", "#EAE8E1", 58, lambda: T("chobani")), "wsj": ("#16A076", "#FFFFFF", 74, lambda: T("wsj", "word")),
     "compass": ("#1F1E1D", "#FFFFFF", 60, compass),
     "sarah-crowner": ("#0A73A2", "#8E2A2C", 66, lambda: T("crown", "title")), "willow-and-wu": ("#000000", "#FFFFFF", 52, willow),
