@@ -13,7 +13,6 @@ D = "assets/alexander-wang/guide/"
 CARDS = (("red", "#E0271D"), ("blue", "#0150B4"), ("black", "#000000"))   # card grounds, the logo always in white
 SHOTS = {"xred": (2400, 1350, "Cereal box, folded box, zip bag and milk carton on a tray, all in red with the artwork pressed in red"),
          "xshelf": (2400, 1350, "Five red folded boxes in a row, alexanderwang running across all of them in white"),
-         "xcrate": (2400, 1350, "White milk cartons of classic briefs, thongs and boxer briefs in a blue bodywear milk crate"),
          "xscale": (4144, 1120, "To scale on one surface: large blue bag, small red bag, milk carton, tray with a cereal box, folded box, zip bag and carton, and a blue crate of eight cartons"),
          "xwhite": (1440, 1800, "White folded boxes stacked in a tower, alexanderwang and bodywear pressed in white over a red and a blue line")}
 
@@ -64,9 +63,8 @@ def html(r, ver):
     say = {"lockup": "alexanderwang bodywear logo", "amark": "The letter a over bodywear"}
     cards = "".join(f'<img src="{r}{D}x-card-{k}-{n}.svg?v={ver}" alt="Card: {say[k]}, white on {n}" width="1000" height="571" loading="lazy" decoding="async">' for k in say for n, _ in CARDS)
     return f"""<div class="aw-ch awx"><link rel="stylesheet" href="{r}css/aw-expansion.css?v={ver}"><h3>Milk run</h3>
-  <div class="aw-wide">{shot("xcrate", "94vw")}</div>
-  <div class="awx-scale" tabindex="0" role="group" aria-label="Sizes side by side, scroll sideways"><div>{shot("xscale", "(max-width: 900px) 1000px, 94vw")}</div></div>
   {aw_axo.packs(r, ver)}
+  <div class="awx-scale" tabindex="0" role="group" aria-label="Sizes side by side, scroll sideways"><div>{shot("xscale", "(max-width: 900px) 1000px, 94vw")}</div></div>
   <div class="awx-cards">{cards}</div></div>"""
 
 if __name__ == "__main__":

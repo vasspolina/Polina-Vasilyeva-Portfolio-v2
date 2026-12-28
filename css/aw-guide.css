@@ -39,6 +39,13 @@
 .aw-w button:is([aria-pressed="true"], :hover) { opacity: 1; }
 .aw-try { font-size: clamp(38px, 9.9vw, 164px); font-weight: 700; line-height: 1.06; overflow-wrap: anywhere; outline: 0; cursor: text; padding-bottom: .12em; }
 .aw-book .aw-try:focus-visible { outline: 0; box-shadow: 0 3px 0 var(--red); }
+.aw-names { padding-top: clamp(40px, 5vw, 80px); font-weight: 700; line-height: 1.12; letter-spacing: .012em; }
+.aw-names p { font-size: clamp(var(--a), var(--v), var(--z)); padding-bottom: .3em; text-wrap: balance; }
+.aw-names p:nth-child(1) { --a: 27px; --v: 5.1vw; --z: 88px; } .aw-names p:nth-child(2) { --a: 22px; --v: 4vw; --z: 68px; } .aw-names p:nth-child(3) { --a: 18px; --v: 2.8vw; --z: 48px; }
+.aw-names p:nth-child(4) { --a: 15px; --v: 2vw; --z: 34px; } .aw-names p:nth-child(5) { --a: 13px; --v: 1.4vw; --z: 24px; }
+.aw-small { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px clamp(20px, 3vw, 48px); padding-top: clamp(28px, 3.4vw, 56px); line-height: 1.42; }
+.aw-small p { max-width: 34em; text-wrap: pretty; } .aw-small p:nth-child(2) { font-size: 14px; letter-spacing: .01em; } .aw-small p:nth-child(3) { font-size: 12px; letter-spacing: .02em; } .aw-small p:nth-child(4) { font-size: 11px; letter-spacing: .025em; }
+@media (max-width: 900px) { .aw-small { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .aw-slog { display: flex; flex-wrap: wrap; align-items: center; gap: 20px clamp(24px, 4vw, 64px); padding: clamp(40px, 5vw, 80px) 0 20px; }
 .aw-slog img { width: auto; height: clamp(34px, 5vw, 80px); max-width: 100%; }
 

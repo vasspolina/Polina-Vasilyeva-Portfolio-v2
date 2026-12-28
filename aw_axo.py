@@ -80,7 +80,7 @@ def rrect(w, d, r, n=6):
 def cereal(cls="w"):
     z = 1.345; return box(-4.125, 0, -z, 4.125, 9.75, z, cls)
 def brick(cls="w"):
-    w, h, d = 2.725, 6.5, 1.35; return box(-w, 0, -d, w, h, d, cls, [([(-w+.1, h, z), (w-.1, h, z)], "line") for z in (-.35, .15)]+[([(s*w, h, d), (s*w, h-d, 0), (s*w, h, -d)], "side", (s, 0, 0)) for s in (-1, 1)])
+    w, h, d = 2.725, 6.5, 1.35; return box(-w, 0, -d, w, h, d, cls)
 def carton(cls="w"):
     a, h, r, f = 1.875, 7.75, 2.2, .55; V = cube(-a, 0, -a, a, h, a)
     art = boxf(V)
@@ -362,14 +362,19 @@ try: NOTES_ = json.load(open(os.path.join(HERE, "aw_axo.json")))
 except FileNotFoundError: NOTES_ = {}
 def packs(r, ver):
     return f"""<div class="axo axo-map"><link rel="stylesheet" href="{r}css/aw-axo.css?v={ver}"><div class="axo-scroll" tabindex="0" role="group" aria-label="Packs on a measured ground, scroll sideways"><figure>{_fig(r, ver, "map", "Axonometric plan on a five inch grid: a blue and a red shopping bag, milk cartons, cereal boxes, folded boxes and polybags in white and blue, a red tray and a blue crate of cartons")}</figure></div>{_key((1, 2, 3, 4))}</div>"""
-def units(r, ver):
-    """The three cases stand at one scale, each as wide as its drawing."""
-    f = lambda n, t, alt: f'<figure class="is-{n}" style="--w:{NOTES_[n]["w"]}">{_fig(r, ver, n, alt)}{f"<figcaption>{t}</figcaption>" if t else ""}</figure>'
+def _named(r, ver):
+    return lambda n, t, alt: f'<figure class="is-{n}" style="--w:{NOTES_[n]["w"]}">{_fig(r, ver, n, alt)}{f"<figcaption>{t}</figcaption>" if t else ""}</figure>'
+def cases(r, ver):
+    """The coolers, drawn above their render. The three stand at one scale, each as wide as its drawing."""
+    f = _named(r, ver)
     return f"""<div class="axo axo-units"><div class="axo-cases">{f("case", "Axonometry", "Axonometric line drawing of two coolers, plain white and blue packs on every shelf, bodywear in red on the headers")}
 {f("section", "Section", "Sectional axonometry of one cooler, cut through the middle: header, shelves, base and floor in solid black")}
 {f("exploded", "Exploded view", "One cooler taken apart along its axes: glass sides, base, two stocked shelves, rail with hangers, header")}</div>
-<div class="axo-foot">{_key((1, 2, 3, 4))}<figure class="axo-plan">{_fig(r, ver, "plan", "Plan of the two coolers above the second shelf, posts and back in solid black")}<figcaption>Plan</figcaption></figure></div>
-<div class="axo-stands">{f("tiers", "", "Axonometric line drawing of the tiered platform on its pipe scaffold, white and blue packs on twelve red trays")}{f("tray", "", "Axonometric drawing of a red tray with a cereal box, a folded box in white and a milk carton in blue")}</div></div>"""
+<div class="axo-foot">{_key((1, 2, 3, 4))}<figure class="axo-plan">{_fig(r, ver, "plan", "Plan of the two coolers above the second shelf, posts and back in solid black")}<figcaption>Plan</figcaption></figure></div></div>"""
+def stands(r, ver):
+    """The tiered platform and the tray, each above its render."""
+    f = _named(r, ver)
+    return f"""<div class="axo axo-stands">{f("tiers", "", "Axonometric line drawing of the tiered platform on its pipe scaffold, white and blue packs on twelve red trays")}{f("tray", "", "Axonometric drawing of a red tray with a cereal box, a folded box in white and a milk carton in blue")}</div>"""
 
 if __name__ == "__main__":
     for s in (sheet_map, sheet_case, sheet_section, sheet_exploded, sheet_tiers, sheet_tray, sheet_plan): s()

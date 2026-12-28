@@ -9,6 +9,8 @@ slogans are outlined Helvetica Neue Condensed Black, slanted, as on the printed 
 """
 import os, re, sys
 RED, BLUE, SHELF = "#E0271D", "#0150B4", "#9DBFE6"
+# the pack slogans, the campaign line and the two sticker lines, in pairs that fill a row
+SLOGANS = ("New Classics to Live In", "Whenever. Wherever.", "Treat Your Body Right!", "Val-u Packed", "Packed with 100% Fresh!", "All Day Every Day!")
 HERE = os.path.dirname(os.path.abspath(__file__))
 AW = "/Library/Fonts/AWChinatownGrotesque-%s.ttf"
 HN = "/System/Library/Fonts/HelveticaNeue.ttc"
@@ -146,7 +148,7 @@ def _cv(*p, n=64):
                 t = i / n; u = 1 - t; o.append(tuple(u**3 * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t**3 * d[k] for k in (0, 1)))
     return o
 def garment(name, cx, cy, width=None, height=None, sw=1.5, stroke=BLUE):
-    """The garment in axonometry (aw_garments.py), its middle on cx, cy."""
+    """The garment laid flat (aw_garments.py), its middle on cx, cy."""
     if not _worn: import json; _worn.update(json.load(open(os.path.join(HERE, "aw_garments.json"))))
     A, B = _worn[name]; X, Y = [p[0] for l in A for p in l], [p[1] for l in A for p in l]; x, y = (min(X) + max(X)) / 2, (min(Y) + max(Y)) / 2
     k = min(width / (max(X) - min(X)) if width else 9e9, height / (max(Y) - min(Y)) if height else 9e9)
@@ -215,17 +217,20 @@ def barcode(x, y, w, h, seed=7):
     return "".join(o)
 
 # ---------- fronts (x, y from the panel's top left) ----------
+def fitted(g, cx, top, foot, w, h, sw, gap):
+    """The garment midway between the title and the words under it, with at least gap clear above and below."""
+    return garment(g, cx, (top + foot) / 2, w, min(h, foot - top - 2 * gap), sw)
 def front_carton(g, w=375, h=775):
     t, y = title(g, w / 2, 88, w * .66)
-    return (t + garment(g, w / 2, 348, w * .56, 200) + text("3 SERVINGS PER PACKAGE", w / 2, 502, 11.5, "Bold", RED) + lines(B1, w / 2, 526, 9.6) + lines(B2, w / 2, 560, 9.6)
+    return (t + fitted(g, w / 2, y, 492, w * .58, 200, 1.5, 36) + text("3 SERVINGS PER PACKAGE", w / 2, 502, 11.5, "Bold", RED) + lines(B1, w / 2, 526, 9.6) + lines(B2, w / 2, 560, 9.6)
             + lockup(w / 2, 690, 190))
 def front_brick(g, w=545, h=650):
     t, y = title(g, w / 2 + 12, 74, w * .62)
-    return (flash(0, 0, 160, 160) + t + garment(g, w / 2, 326, 240, 176, 1.6) + text("3 SERVINGS PER PACKAGE", w / 2, 460, 13, "Bold", RED) + lines(B2, w / 2, 484, 11)
+    return (flash(0, 0, 160, 160) + t + fitted(g, w / 2 + 6, y, 449, 240, 190, 1.6, 34) + text("3 SERVINGS PER PACKAGE", w / 2, 460, 13, "Bold", RED) + lines(B2, w / 2, 484, 11)
             + lockup(w / 2, 577, 200))
 def front_box(g, w=825, h=975):
     t, y = title(g, w / 2 + 8, 104, w * .52)
-    return (flash(0, 0, 190, 190) + t + garment(g, w / 2, 496, 350, 330, 2) + text("3 SERVINGS PER PACKAGE", w / 2, 716, 14, "Bold", RED) + lines(B2, w / 2, 741, 12.4) + lockup(w / 2, 872, 258))
+    return (flash(0, 0, 190, 190) + t + fitted(g, w / 2 + 4, y, 704, 350, 345, 2, 48) + text("3 SERVINGS PER PACKAGE", w / 2, 716, 14, "Bold", RED) + lines(B2, w / 2, 741, 12.4) + lockup(w / 2, 872, 258))
 def front_pouch(w=800, h=950):
     return (rules(0, w, 62, 3, 9) + flash(0, 128, 262, 246, off=.4, k=.088) + lockup(w / 2, 470, 420) + text("1 SERVING PER PACKAGE", w / 2, 776, 12.5, "Bold", RED) + lines(B2, w / 2, 800, 11.5))
 def back_pouch(w=800, h=950):
@@ -365,7 +370,7 @@ def textures():
     for g in ("briefs", "thongs", "boxer briefs"):
         T[f"carton-{g}"] = wrap(front_carton(g), 375, 375, 775, 636)
     for g in ("v-neck bralettes", "triangle bralettes"):
-        T[f"brick-{g}"] = wrap(front_brick(g), 545, 270, 650, 540, at(0, 85, side_facts(270, 540, 0)), at(0, 85, side_warn(270, 540)))
+        T[f"brick-{g}"] = wrap(front_brick(g), 545, 270, 650, 540, at(0, 30, side_facts(270, 540, 0)), at(0, 30, side_warn(270, 540)))
     for g in ("short sleeve crewnecks", "long sleeve crewnecks", "classic racer tanks", "classic tanks"):
         T[f"box-{g}"] = wrap(front_box(g), 825, 269, 975, 818)
     T["roof-flash"] = svg(375, 293, flash(0, 0, 178, 170))
@@ -473,7 +478,7 @@ def assets(d):
     for n, f in (("tag-front", tag_front), ("tag-a", tag_a), ("tag-back", tag_back)):
         put(n, "0 0 200 360", re.sub(r'(<circle cx="[\d.]+" cy="24" r="7") fill="[^"]+"/>', r'\1 fill="#fff" stroke="#000" stroke-opacity=".16" stroke-width=".7"/>', re.sub(r"^<svg[^>]*>|</svg>$", "", f())))
     put("net", "", net())
-    for i, t in enumerate(("New Classics to Live In", "All Day Every Day!", "Treat Your Body Right!")):
+    for i, t in enumerate(SLOGANS):
         _, lo, hi = _run(t, "Slogan", 100, None, 1, .2); put(f"slogan-{i + 1}", f"0 0 {hi - lo:.0f} 104", text(t, 0, 78, 100, "Slogan", RED, "s", None, 1, .2))
 
 if __name__ == "__main__":

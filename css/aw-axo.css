@@ -15,12 +15,12 @@
 .axo-key li b { font-weight: 500; letter-spacing: 0; font-feature-settings: "tnum", "case"; }
 .axo-key i { font-style: normal; font-feature-settings: "frac"; letter-spacing: 0; }
 
-.axo-map { padding: clamp(40px, 6vw, 96px) 0 0; }
+.axo-map { padding: 0; }
 .axo-map .axo-key { padding-top: 16px; }
 .axo-map .axo-key ol { grid-template-columns: repeat(4, max-content); gap: 1px 32px; }
 .axo-scroll { overflow-x: auto; scrollbar-width: none; }
 
-.axo-units { padding-top: clamp(64px, 9vw, 140px); }
+.axo + .aw-units { padding-top: clamp(48px, 6vw, 96px); }   /* each drawing first, its render under it */
 .axo-cases { display: flex; align-items: flex-end; gap: 2.5%; width: min(100%, (100svh - 70px) * 1.58); margin-inline: auto; }   /* the whole row in one screen */
 .axo-cases figure { flex: var(--w) 1 0; }
 .axo-foot { display: flex; justify-content: space-between; align-items: flex-end; width: min(100%, (100svh - 70px) * 1.58); margin: clamp(40px, 5vw, 72px) auto 0; }

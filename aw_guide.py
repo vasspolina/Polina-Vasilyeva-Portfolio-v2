@@ -6,8 +6,8 @@ Interaction: js/aw-guide.js. The section is complete without it.
 
     import aw_guide; aw_guide.html("../", VER)
 """
-import os
-import aw_axo, aw_expansion
+import os, re
+import aw_art, aw_axo, aw_expansion
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/"
 COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
@@ -67,7 +67,11 @@ def html(r, ver, campaign=""):
         ("white", "lockup-blue", "alexanderwang bodywear logo, all blue"), ("red", "bodywear-white", "The word bodywear on its own, white on red"), ("white", "lockup-red", "alexanderwang bodywear logo, all red")))
     cols = "".join(f'<button type="button" class="aw-c" style="--c:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><i></i><b>{n}</b><span>{h}</span></button>' for n, h in COLORS)
     weights = "".join(f'<button type="button" data-w="{w}" aria-pressed="{"true" if w == 700 else "false"}" style="font-weight:{w}">{n}</button>' for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
-    slog = "".join(svg(r, f"slogan-{i + 1}", t) for i, t in enumerate(("New Classics to Live In", "All Day Every Day!", "Treat Your Body Right!")))
+    slog = "".join(svg(r, f"slogan-{i + 1}", t) for i, t in enumerate(aw_art.SLOGANS))
+    # the same face upright, as the packs set it: product names stepping down, then the small print at its small sizes
+    names = "".join(f"<p>{' '.join(aw_art.SPLIT[g])}</p>" for g in ("boxer briefs", "short sleeve crewnecks", "triangle bralettes", "classic racer tanks", "v-neck bralettes"))
+    w = aw_art.WARN; cut = w.index("")
+    small = "".join(f"<p>{re.sub(r'(?:HI-FIBER|VAL-U|pre-shrunk)', lambda m: f'<span style=white-space:nowrap>{m[0]}</span>', ' '.join(t))}</p>" for t in (aw_art.B1, aw_art.B2, w[:cut])) + f'<p lang="fr">{" ".join(w[cut + 1:])}</p>'
     forms = "".join(f'<figure>{shot(r, n, 1440, 1800, a, "(max-width: 900px) 78vw, 34vw", ver)}<figcaption><b>{t}</b>{u and span(u)}{s and span(s)}</figcaption></figure>' for n, t, u, s, a in FORMATS)
     picks = "".join(f'<button type="button" data-p="{n.replace(" ", "-")}" data-f="{f}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (n, t, f) in enumerate(PACKS))
     stick = lambda k, l: "".join(f'<button type="button" data-{k}="{n}" aria-pressed="{"true" if i == 0 else "false"}">{svg(r, "st-" + n, "Sticker: " + n)}</button>' for i, n in enumerate(l))
@@ -78,7 +82,7 @@ def html(r, ver, campaign=""):
     wear = "".join(shot(r, f"wear-{n}", 2000, 2000, a, "(max-width: 900px) 46vw, 30vw", ver) for n, a in WEAR)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
     posters = "".join(f'<figure><img src="{r}{D}guide/poster-{n}-{min(w, 1200)}.webp?v={VER}" srcset="' + ", ".join(f"{r}{D}guide/poster-{n}-{x}.webp?v={VER} {x}w" for x in sorted({700, min(w, 1200), w})) + f'" sizes="(max-width: 900px) 76vw, 29vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">{c and f"<figcaption>{c}</figcaption>"}</figure>' for n, w, h, a, c in POSTERS)
-    units = "".join(f'<img class="is-{n}" src="{r}{D}guide/unit-{n}-1200.webp?v={ver}" srcset="' + ", ".join(f"{r}{D}guide/unit-{n}-{k}.webp?v={ver} {k}w" for k in (700, 1200, 2400)) + f'" sizes="(max-width: 900px) 94vw, {z}vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">' for n, w, h, z, a in UNITS if os.path.exists(os.path.join(HERE, D, f"guide/unit-{n}-2400.webp")))
+    units = lambda *names: "".join(f'<img class="is-{n}" src="{r}{D}guide/unit-{n}-1200.webp?v={ver}" srcset="' + ", ".join(f"{r}{D}guide/unit-{n}-{k}.webp?v={ver} {k}w" for k in (700, 1200, 2400)) + f'" sizes="(max-width: 900px) 94vw, {z}vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">' for n, w, h, z, a in UNITS if n in names and os.path.exists(os.path.join(HERE, D, f"guide/unit-{n}-2400.webp")))
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
 <div class="aw-book">
@@ -88,7 +92,12 @@ def html(r, ver, campaign=""):
 <div class="aw-ch"><h3>Type</h3><div class="aw-type"><div class="aw-w" role="group" aria-label="Weight">{weights}</div>
   <p class="aw-try" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="AW Chinatown Grotesque, type to try it">micro ribbed</p>
   <p><b>AW Chinatown Grotesque</b></p>
-  <div class="aw-slog">{slog}</div></div></div>
+  <div class="aw-names">{names}</div>
+  <div class="aw-small">{small}</div>
+  <div class="aw-slog">{slog}</div>
+  <p><b>Helvetica Neue Condensed Black, slanted</b></p></div></div>
+{aw_expansion.html(r, ver)}
+<div class="aw-ch"><h3>Display units</h3>{aw_axo.cases(r, ver)}<div class="aw-units">{units("case")}</div>{aw_axo.stands(r, ver)}<div class="aw-units">{units("tiers", "tray")}</div></div>
 <div class="aw-ch"><h3>Packaging</h3><div class="aw-row aw-forms" tabindex="0" role="group" aria-label="Packaging formats, scroll sideways">{forms}</div></div>
 <div class="aw-ch"><h3>Products</h3><div class="aw-make"><div class="aw-list" role="group" aria-label="Product">{picks}</div>
   <div class="aw-stage" data-f="carton"><div class="aw-pack">{svg(r, "pack-briefs", "Classic briefs, milk carton", "aw-front", False)}{svg(r, "st-x-small", "", "aw-s1")}{svg(r, "st-white", "", "aw-s2")}</div></div>
@@ -104,6 +113,4 @@ def html(r, ver, campaign=""):
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol>
   <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div>
   <div class="aw-row aw-shots" tabindex="0" role="group" aria-label="Campaign pictures">{campaign}</div></div>
-{aw_expansion.html(r, ver)}
-<div class="aw-ch"><h3>Display units</h3><div class="aw-units">{units}</div>{aw_axo.units(r, ver)}</div>
 </div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""

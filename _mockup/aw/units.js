@@ -25,7 +25,7 @@ export const box=(g,w)=>once('b'+g,async()=>K.box(await tex('box-'+g,TS(w)),8.25
 export const brick=(g,w)=>once('k'+g,async()=>K.brick(await tex('brick-'+g,TS(w)),5.45,2.7,6.5));
 export const carton=(g,w)=>once('c'+g,async()=>K.carton(await tex('carton-'+g,TS(w)),await tex('roof-flash',1024)));
 export const boxLite=(g,w)=>once('lb'+g,async()=>{const o=new T.Group();o.add(mesh(K.wrap(8.25,2.69,9.75,.055),K.card(await tex('box-'+g,TS(w)))),mesh(K.cap(8.25,2.69,9.75,.055),K.card(null)));return o});
-export const brickLite=(g,w)=>once('lk'+g,async()=>{const o=new T.Group(),m=K.card(null);o.add(mesh(K.wrap(5.45,2.7,6.5,.09),K.card(await tex('brick-'+g,TS(w)))),mesh(K.cap(5.45,2.7,6.5,.09,.05),m));const f=mesh(new T.BoxGeometry(5.29,.03,.5),m);f.position.set(0,6.56,-.1);o.add(f);return o});
+export const brickLite=(g,w)=>once('lk'+g,async()=>{const o=new T.Group(),m=K.card(null);o.add(mesh(K.wrap(5.45,2.7,6.5,.09),K.card(await tex('brick-'+g,TS(w)))),mesh(K.cap(5.45,2.7,6.5,.09,.05),m));return o});
 export const cartonLite=(g,w)=>once('lc'+g,async()=>{const o=(await carton(g,w)).clone();o.children[0]=mesh(K.wrap(3.75,3.75,7.75,.06),o.children[0].material);o.children[0].parent=o;const n=o.children.length;for(const k of[n-1,n-2]){const q=mesh(new T.BoxGeometry(3.72,.55,.034),o.children[k].material);q.position.set(0,7.75+2.2+.265,k===n-1?.018:-.018);q.parent=o;o.children[k]=q}return o});
 const front=()=>tex('pouch-front',3000);
 export const leaning=(p,st=1,lean=-.22)=>{const g=new T.Group();p.rotation.x=lean;p.position.set(0,.02,0);g.add(p);if(st){const s=K.stand();s.position.set(0,0,.66);s.rotation.x=lean;g.add(s)}return g};

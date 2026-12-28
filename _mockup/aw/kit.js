@@ -60,13 +60,8 @@ export function cap(w,d,h,r,e=.04){const p=[],t=[],ix=[],R=[];for(let k=0;k<=6;k
   const c=p.length/3,q=(R.length-1)*N;p.push(0,h+e,0);t.push(.5,.5);for(let i=0;i<N-1;i++)ix.push(q+i,q+i+1,c);return geo(p,t,ix)}
 export function box(map,w,d,h,o={}){               // straight tuck, shut: the lid folds over flush with the front
   const g=new T.Group();g.add(mesh(wrap(w,d,h,.055,.085,2),card(map,{...o.mat,normalScale:new T.Vector2(.35,.35)})),mesh(cap(w,d,h,.055),card(null,o.mat)));return g}
-export function brick(map,w,d,h,o={}){             // folded like a flour bag: a flat seam along the top, ears turned down each side
-  const g=new T.Group(),wm=card(null,o.mat);g.add(mesh(wrap(w,d,h,.09,.075,6),card(map,o.mat)),mesh(cap(w,d,h,.09,.05),wm));
-  const f=mesh(plate(w-.16,.5,.008,.015),wm);f.position.set(0,h+.052,-.1);g.add(f);
-  for(const s of[1,-1]){const t=new T.Shape(),q=d/2-.1;t.moveTo(-q,0);t.lineTo(q,0);t.lineTo(.03,-q);t.lineTo(-.03,-q);t.closePath();
-    const e=new T.ExtrudeGeometry(t,{depth:.02,bevelEnabled:true,bevelSize:.008,bevelThickness:.006,bevelSegments:2}),k=mesh(e,wm),p=new T.Group();
-    k.rotation.y=Math.PI/2;k.position.x=s>0?.008:-.028;p.add(k);p.position.set(s*w/2,h-.012,0);p.rotation.z=s*.045;g.add(p)}   // hinged at the fold, resting on the bowed side
-  return g}
+export function brick(map,w,d,h,o={}){             // small folded box, shut clean: plain sides, the lid flush with the front
+  const g=new T.Group(),wm=card(null,o.mat);g.add(mesh(wrap(w,d,h,.09,.075,6),card(map,o.mat)),mesh(cap(w,d,h,.09,.05),wm));return g}
 // ---------- bags: two flat sheets sealed at the edge and blown up, solved as cloth ----------
 export function bag({w=8,h=9.5,nx=110,top=1.15,bot=.18,side=.2,P=.02,it=520,seed=3,bend=.12,fill=null,cap=9,crease=1}){
   const ny=Math.round(nx*h/w),N=(nx+1)*(ny+1),dx=w/nx,dy=h/ny,X=new Float32Array(N*3),Q=new Float32Array(N*3),I=new Float32Array(N*3),id=(i,j)=>j*(nx+1)+i;
