@@ -115,6 +115,7 @@ def backdrop(k=3.86):
 
 def html(r, ver):
     """The Young Alumni section of the Pratt page."""
+    import young_alumni_print      # it draws with the letters of this file
     N = json.load(open(OUT+"ya.json")); src = lambda n: f"{r}{OUT}ya-{n}.svg?v={ver}"; _, _, w, h = A["pattern"]
     alt = {"backdrop": "Line drawing of the Young Alumni backdrop, a yellow sheet scattered with black, white and orange bars, hung on a telescopic stand and seen from the front left",
            "shirt": "The black T-shirt, laid flat, Young Alumni across the chest in overlapping, turned coloured letters",
@@ -122,7 +123,7 @@ def html(r, ver):
     figs = "".join(f'<figure class="piece"><img src="{src(n)}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{t}" loading="lazy" decoding="async"></figure>' for n, t in alt.items())
     return (f'<section class="sec flow flow-row flow-set"><h2 class="sec-h">Young Alumni</h2><div class="flow-items"><figure class="piece"><img src="{src("pattern")}" width="{w}" height="{h}" '
             'alt="Young Alumni pattern: the name repeated in black, white and orange on yellow, with bars scattered across it" loading="lazy" decoding="async">'
-            f'<figcaption>Pratt Young Alumni, identity and pattern for a global network of young professionals who graduated from Pratt</figcaption></figure>{figs}</div></section>')
+            f'<figcaption>Pratt Young Alumni, identity and pattern for a global network of young professionals who graduated from Pratt</figcaption></figure></div>{young_alumni_print.html(r, ver)}<div class="flow-items ya-things">{figs}</div></section>')
 
 if __name__ == "__main__":
     print(pattern()); S = Sheet(OUT, "ya")

@@ -282,6 +282,11 @@ main { padding: 0 var(--pad); }
 /* one wide piece on its own line, the rest under it at one height */
 .flow-set .flow-items { gap: 72px 56px; } .flow-set .piece:first-child { flex: 0 0 auto; width: min(100%, (100svh - 190px) * 1.35); margin-inline: 10%; } .flow-set .piece:first-child img { width: 100%; max-height: none; }
 .flow-set .piece:not(:first-child) img { height: min(34vw, calc(100svh - 170px)); max-width: none; }
+/* Young Alumni: invitations, calendar, pins, card */
+.ya-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 96px; } .ya-wide { margin-top: 96px; } .ya-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 8%; align-items: center; margin-top: 96px; }
+.ya-fig { margin: 0; } .ya-cards img { display: block; width: 100%; height: auto; } .ya-wide img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 130px); margin-inline: auto; } .ya-pair img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 170px); margin-inline: auto; }
+.flow-set .ya-things { margin-top: 96px; } .flow-set .ya-things .piece:first-child { width: auto; margin-inline: 0; flex: 0 1 auto; } .flow-set .ya-things .piece:first-child img { width: auto; height: min(34vw, calc(100svh - 170px)); }
+@media (max-width: 900px) { .ya-cards { grid-template-columns: 1fr 1fr; gap: 16px; } .ya-cards, .ya-wide, .ya-pair, .flow-set .ya-things { margin-top: 56px; } .ya-pair { grid-template-columns: 1fr; } .flow-set .ya-things .piece:first-child img { height: 33vw; } }
 @media (max-width: 900px) { .flow-set .flow-items { gap: 40px 16px; } .flow-set .piece:first-child { margin-inline: 0; } .flow-set .piece:not(:first-child) img { height: 33vw; } }
 .flow-row-70 .piece img { max-height: calc(86svh - 130px); }
 /* the printed swipe dots, live: the blue one swipes from dot to dot, there and back */
