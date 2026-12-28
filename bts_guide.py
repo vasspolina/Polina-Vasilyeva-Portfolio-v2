@@ -34,7 +34,7 @@ def glyphs():
             + f'</div><div class="bg-gl">{gl}</div>')
 
 MARK = '<p class="bg-mark"><span>BEKTESEVIC</span><span>TER STEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p>'
-CONTACT = """<div class="bg-row bg-foot"><p>Contact</p><p>info@btsadvocaten.nl<br>+31 (0)20 215 15 03</p><p>Sarphatistraat 600<br>1018 AV Amsterdam</p><p>btsadvocaten.nl</p></div>"""
+CONTACT = """<div class="bg-row bg-foot"><p>Contact</p><p>info@btsadvocaten.nl<br>+31 (0)20 215 15 03</p><p>Keizersgracht 332<br>1016 EZ Amsterdam</p><p>btsadvocaten.nl</p></div>"""
 LETTER = f"""<div class="bg-sheet" role="img" aria-label="Letterhead">{MARK}
   <div class="bg-row bg-letter"><p>Letter</p><div><p>There is no body of law in which the stakes are as high as in <span class="bg-e">criminal law</span>. A government can profoundly infringe on the life of a citizen, and often, <span class="bg-e">the citizen stands alone</span>.</p>
   <p>In every case, we seek <span class="bg-e">creative solutions</span> and formulate <span class="bg-e">innovative legal arguments</span> aimed at achieving the best possible outcome.</p>
