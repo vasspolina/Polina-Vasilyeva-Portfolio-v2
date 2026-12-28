@@ -281,8 +281,8 @@ main { padding: 0 var(--pad); }
 .flow-row-small .piece { flex: 0 0 var(--bcard); }  /* business cards */
 /* one wide piece on its own line, the rest under it at one height */
 .flow-set .flow-items { gap: 72px 56px; } .flow-set .piece:first-child { flex: 0 0 auto; width: min(100%, (100svh - 190px) * 1.35); margin-inline: 10%; } .flow-set .piece:first-child img { width: 100%; max-height: none; }
-.flow-set .piece:not(:first-child) img { height: min(42vw, calc(100svh - 170px)); max-width: none; }
-@media (max-width: 900px) { .flow-set .flow-items { gap: 40px 16px; } .flow-set .piece:first-child { margin-inline: 0; } .flow-set .piece:not(:first-child) img { height: 41vw; } }
+.flow-set .piece:not(:first-child) img { height: min(34vw, calc(100svh - 170px)); max-width: none; }
+@media (max-width: 900px) { .flow-set .flow-items { gap: 40px 16px; } .flow-set .piece:first-child { margin-inline: 0; } .flow-set .piece:not(:first-child) img { height: 33vw; } }
 .flow-row-70 .piece img { max-height: calc(86svh - 130px); }
 /* the printed swipe dots, live: the blue one swipes from dot to dot, there and back */
 .poster { position: relative; display: block; }

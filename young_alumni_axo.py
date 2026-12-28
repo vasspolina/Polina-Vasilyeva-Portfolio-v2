@@ -1,10 +1,10 @@
-"""Pratt Young Alumni: the pattern as vector, and the backdrop, T-shirt and tote bag as axonometric line drawings.
+"""Pratt Young Alumni: the pattern as vector, the backdrop as an axonometric line drawing, the T-shirt and tote bag as black flats.
 
     python3 young_alumni_axo.py        # writes assets/pratt/ya-*.svg
 
 young_alumni.json holds the artwork measured on the 2018 portfolio pictures: letters as [letter, colour, centre x, y, turn, scale x, y],
-bars as [colour, x0, y0, x1, y1]. The letters are the ones in identity_shapes.json. Sizes of the objects are estimated from the
-pictures, so no ruler is drawn; the shirt and bag are black in life and drawn white.
+bars as [colour, x0, y0, x1, y1]. The letters are the ones in identity_shapes.json. The size of the backdrop is estimated from the
+picture, so no ruler is drawn.
 """
 import json, math, os
 from axo import *
@@ -31,36 +31,71 @@ def pattern():
     s += "".join(letter(*l, dx=301*i, dy=172.5*j) for i in range(4) for j in range(5) for l in A["cell"])+"".join(bar(*b, 4.6) for b in A["pattern_bars"])
     return flat("ya-pattern.svg", (x, y, w, h), s)
 
-def cubic(p, a, b, q, n=14): return [tuple((1-t)**3*p[i]+3*t*(1-t)**2*a[i]+3*t*t*(1-t)*b[i]+t**3*q[i] for i in (0, 1)) for t in [j/n for j in range(n+1)]]
-def mirror(P): return P+[(-x, y) for x, y in P[::-1] if abs(x) > 1e-9]
+# ---------- T-shirt and tote bag: laid flat and seen straight on like the Alexander Wang garments (aw_garments.py), black with white seams ----------
+# In the pixels of the pictures, from the middle and top of each; only the right half is drawn, the left is its mirror.
+def bez(*P, n=60):
+    """Joined cubic curves: a start, then (handle, handle, end) for each; a lone point is a straight."""
+    o = [P[0]]
+    for q in P[1:]:
+        a = o[-1]
+        if len(q) == 2: o.append(q); continue
+        b, c, d = q; o += [tuple((1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * b[k] + 3 * (1 - t) * t * t * c[k] + t ** 3 * d[k] for k in (0, 1)) for t in (i / n for i in range(1, n + 1))]
+    return o
+def beside(L, d):
+    """The same line, d to the left of its run: a binding, a hem."""
+    o = []
+    for i, (x, y) in enumerate(L):
+        (a, b), (c, e) = L[max(i - 1, 0)], L[min(i + 1, len(L) - 1)]; h = math.hypot(c - a, e - b) or 1; o.append((x + (e - b) / h * d, y - (c - a) / h * d))
+    return o
+mir = lambda L: [(-x, y) for x, y in L]
+def whole(L):
+    """One line right across from a half that ends or begins on the middle."""
+    L = L if abs(L[0][0]) < 1e-6 else L[::-1]; return mir(L)[::-1][:-1] + L
+def both(*lines): return [m for l in lines for m in (l, mir(l))]
+def cross(p, q, M):
+    for r, s in zip(M, M[1:]):
+        d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0])
+        if abs(d) < 1e-12: continue
+        t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d; u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d
+        if 0 <= t <= 1 and 0 <= u <= 1: return p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])
+def until(L, M):
+    """L from its start to where it first crosses M; it is run straight on if it stops short."""
+    (a, b), (c, d) = L[-2:]; h = math.hypot(c - a, d - b); e = math.dist(L[0], L[-1]) * .2 / h; L = L + [(c + (c - a) * e, d + (d - b) * e)]
+    for i, (p, q) in enumerate(zip(L, L[1:])):
+        x = cross(p, q, M)
+        if x: return L[:i + 1] + [x]
+    return L[:-1]
+since = lambda L, M: until(L[::-1], M)[::-1]      # and from there to its end
+d_ = lambda L: "M"+"L".join(f"{x:.2f} {y:.2f}" for x, y in L)
+def black(name, box, at, solids, bold, fine, art):
+    """at: where the middle and top of the object lie in the picture its artwork was measured on."""
+    x, y, w, h = box; pen = lambda L, sw: f'<path fill="none" stroke="#fff" stroke-width="{sw}" d="{"".join(d_(l) for l in L)}"/>'
+    f = flat(f"ya-{name}.svg", box, '<g stroke-linejoin="round" stroke-linecap="butt">'+"".join(f'<path fill="{COL["blk"]}" d="{d_(l)}Z"/>' for l in solids)+pen(bold, 1.9)+pen(fine, 1.3)+f'</g><g transform="translate({-at[0]} {-at[1]})">{art}</g>')
+    N = json.load(open(OUT+"ya.json")); N[name] = {"w": round(w), "h": round(h)}; json.dump(N, open(OUT+"ya.json", "w"), indent=1); return f
 
-# ---------- T-shirt: outline measured on the picture in pixels from its centre line and top; the body is taken as 18 in across ----------
-def shirt(k=18.2, i=.043):
-    P = lambda Q: [(x*i, (693-y)*i) for x, y in Q]; F = lambda Q, z=.2: [(*p, z) for p in P(Q)]; n = (0, 0, 1)
-    side = [(-206, 693), (-208, 334), (-240, 347), (-355, 243)]+cubic((-355, 243), (-270, 150), (-240, 82), (-196, 52))[1:]+cubic((-196, 52), (-160, 36), (-120, 18), (-90, 0), 8)[1:]
-    back = extrude(P(mirror(side+cubic((-90, 0), (-55, 17), (-25, 19), (0, 19), 10)[1:])), 0, .1, name="back")
-    front = extrude(P(mirror(side+cubic((-90, 0), (-80, 40), (-40, 58), (0, 58), 12)[1:])), .1, .2, name="front")
-    front.line(F(mirror(cubic((-113, 12), (-100, 62), (-50, 82), (0, 82)))), F([(-206, 681), (206, 681)]),
-               *[F([(m*x, y) for x, y in cubic((-208, 334), (-196, 250), (-180, 140), (-196, 52))]) for m in (1, -1)], *[F([(m*343, 232), (m*229, 335)]) for m in (1, -1)], n=n)
-    back.line(F(mirror(cubic((-84, 14), (-55, 34), (-25, 38), (0, 38))), .1), n=n)
+def shirt():
+    tip, inn, pit, hem = (356, 242), (239, 346), (206, 333), (209, 690)
+    neck, rib = bez((86, 0), ((78, 42), (46, 63), (0, 63))), bez((112, 11), ((100, 62), (58, 90), (0, 90)))
+    back, tape = bez((86, 0), ((58, 17), (28, 21), (0, 21))), bez((0, 41), ((28, 41), (54, 38), (90, 24)))
+    top = bez((86, 0), (112, 11), ((150, 27), (176, 38), (197, 53)), ((238, 82), (286, 156), tip)); under = bez(inn, ((226, 343), (216, 339), pit)); side = bez(pit, ((203, 440), (205, 580), hem))
+    foot = lambda d: bez((0, 693-d), ((80, 693-d), (150, 692-d), (hem[0]-d*.03, hem[1]-d))); half = top+[inn]+under+side+foot(0)[::-1]
+    seam = bez((197, 53), ((178, 130), (182, 250), pit)); n = (inn[0]-tip[0], inn[1]-tip[1]); m = math.hypot(*n)
+    cuff = lambda d: since(until([(tip[0]+n[0]*t+n[1]/m*-d, tip[1]+n[1]*t+n[0]/m*d) for t in (-.2, .5, 1.3)], bez(inn, ((226, 343), (216, 339), pit))), top)
     # the L of the shirt is drawn longer than the typeface's
     L = shape('d="M268.4 331.7h14.6v83.6h38.7v14.4h-53.3z"', COL["org"])
-    art = flat("ya-shirt-art.svg", (180, 180, 330, 310), "".join(L if l[0] == "L" else letter(*l, edge=.9/(k*i)) for l in A["shirt"]))
-    front.logo(art, (*P([(180-359, 180-21)])[0], .2), (330*i, 0, 0), (0, -1, 0), n)
-    return iso(k), [back, front]
+    front = neck[::-1]+half; body = lambda P: P+mir(P)[::-1]
+    return black("shirt", (-358, -1, 716, 696), (359, 21), [body(back[::-1]+half), body(front)], [whole(neck)],
+                 [whole(rib), whole(until(tape, neck)), whole(foot(17)), whole(foot(21))]+both(seam, cuff(15), cuff(19)), "".join(L if l[0] == "L" else letter(*l) for l in A["shirt"]))
 
-# ---------- tote bag: 15 in across ----------
-def tote(k=21.6, i=.038):
-    P = lambda Q: [(x*i, (705-y)*i) for x, y in Q]; F = lambda Q, z: [(*p, z) for p in P(Q)]; n = (0, 0, 1)
-    strap = P(mirror([(-122, 278)]+cubic((-122, 278), (-112, 60), (-70, 0), (0, 0))[1:])+mirror([(-88, 278)]+cubic((-88, 278), (-80, 92), (-52, 32), (0, 32))[1:])[::-1])
-    back = extrude(strap, .02, .06, name="back handle"); front = extrude(strap, .24, .28, name="front handle")
-    bag = extrude(P([(-197, 705), (197, 705), (197, 278), (-197, 278)]), 0, .3, name="bag")
-    bag.line(F([(-197, 306), (197, 306)], .3), *[F([(x, 278), (x, 306)], .3) for x in (-122, -88, 88, 122)], n=n)
-    L = shape('d="M256.3 456.8h6.4v31.8h16v6.2h-22.4z"', COL["org"]); I = shape('d="M385.9 456.2h6.4v38h-6.4z"', COL["org"]); h = .9/(k*i)
-    B = lambda c: "".join(bar(*b, 5, h) for b in A["tote_bars"] if b[0] == c)
-    s = B("nav")+B("wht")+"".join({"L": L, "I": I}.get(l[0]) or letter(*l, edge=h) for l in A["tote"])+B("yel")+B("org")+B("blu")
-    art = flat("ya-tote-art.svg", (10, 360, 395, 300), s); bag.logo(art, (*P([(10-206, 360-3)])[0], .3), (395*i, 0, 0), (0, -1, 0), n)
-    return iso(k), [back, front, bag]
+def tote():
+    mid = bez((105, 306), (105, 278), ((98, 150), (88, 100), (66, 58)), ((46, 28), (24, 16), (0, 16))); out, inner = beside(mid, -16.5), beside(mid, 16.5)
+    if out[0][0] < inner[0][0]: out, inner = inner, out
+    out[-1], inner[-1] = (0, min(out[-1][1], inner[-1][1])), (0, max(out[-1][1], inner[-1][1])); strap = whole(out)+whole(inner)[::-1]
+    bag = [(-196, 278), (196, 278), (199, 700), (195, 705), (-195, 705), (-199, 700)]
+    L = shape('d="M256.3 456.8h6.4v31.8h16v6.2h-22.4z"', COL["org"]); I = shape('d="M385.9 456.2h6.4v38h-6.4z"', COL["org"])
+    B = lambda c: "".join(bar(*b, 5) for b in A["tote_bars"] if b[0] == c)
+    art = B("nav")+B("wht")+"".join({"L": L, "I": I}.get(l[0]) or letter(*l) for l in A["tote"])+B("yel")+B("org")+B("blu")
+    return black("tote", (-201, -2, 402, 708), (207, 20), [strap, bag], both([(88, 278), (122, 278)]), [[(-196.2, 304), (196.2, 304)], [(-196.2, 308), (196.2, 308)]], art)
 
 # ---------- backdrop: a 10 x 8 ft sheet on a telescopic stand ----------
 def backdrop(k=3.86):
@@ -82,8 +117,8 @@ def html(r, ver):
     """The Young Alumni section of the Pratt page."""
     N = json.load(open(OUT+"ya.json")); src = lambda n: f"{r}{OUT}ya-{n}.svg?v={ver}"; _, _, w, h = A["pattern"]
     alt = {"backdrop": "Line drawing of the Young Alumni backdrop, a yellow sheet scattered with black, white and orange bars, hung on a telescopic stand and seen from the front left",
-           "shirt": "Line drawing of the T-shirt, Young Alumni across the chest in overlapping, turned coloured letters",
-           "tote": "Line drawing of the tote bag, Young Alumni among scattered coloured bars"}
+           "shirt": "The black T-shirt, laid flat, Young Alumni across the chest in overlapping, turned coloured letters",
+           "tote": "The black tote bag, laid flat, Young Alumni among scattered coloured bars"}
     figs = "".join(f'<figure class="piece"><img src="{src(n)}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{t}" loading="lazy" decoding="async"></figure>' for n, t in alt.items())
     return (f'<section class="sec flow flow-row flow-set"><h2 class="sec-h">Young Alumni</h2><div class="flow-items"><figure class="piece"><img src="{src("pattern")}" width="{w}" height="{h}" '
             'alt="Young Alumni pattern: the name repeated in black, white and orange on yellow, with bars scattered across it" loading="lazy" decoding="async">'
@@ -91,5 +126,4 @@ def html(r, ver):
 
 if __name__ == "__main__":
     print(pattern()); S = Sheet(OUT, "ya")
-    for name, f in (("backdrop", backdrop), ("shirt", shirt), ("tote", tote)): V, I = f(); S.save(name, V, I)
-    for f in ("shirt", "tote", "backdrop"): os.remove(f"{OUT}ya-{f}-art.svg")
+    S.save("backdrop", *backdrop()); os.remove(OUT+"ya-backdrop-art.svg"); print(shirt(), tote())
