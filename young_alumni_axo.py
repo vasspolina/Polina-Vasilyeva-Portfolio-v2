@@ -1,4 +1,4 @@
-"""Pratt Young Alumni: the pattern as vector, the backdrop in perspective, the T-shirt and tote bag as black flats.
+"""Pratt Young Alumni: the pattern as vector, the backdrop in perspective, the T-shirt, tote bag and pens as flats.
 
     python3 young_alumni_axo.py        # writes assets/pratt/ya-*.svg
 
@@ -76,17 +76,28 @@ def black(name, box, at, solids, bold, fine, art):
     f = flat(f"ya-{name}.svg", box, '<g stroke-linejoin="round" stroke-linecap="butt">'+"".join(f'<path fill="{COL["blk"]}" d="{d_(l)}Z"/>' for l in solids)+pen(bold, 1.9)+pen(fine, 1.3)+f'</g><g transform="translate({-at[0]} {-at[1]})">{art}</g>')
     N = json.load(open(OUT+"ya.json")); N[name] = {"w": round(w), "h": round(h)}; json.dump(N, open(OUT+"ya.json", "w"), indent=1); return f
 
+def middle(L):
+    """The middle of the ink of turned letters."""
+    from young_alumni_print import rings
+    X, Y = [], []
+    for c, _, x, y, r, sx, sy in L:
+        w = ABC[c][0]; q, z = math.cos(r), math.sin(r)
+        for g in rings(ABC[c][1]):
+            for a, b in g: X.append(x+q*sx*(a-w/2)-z*sy*(b-350)); Y.append(y+z*sx*(a-w/2)+q*sy*(b-350))
+    return (min(X)+max(X))/2, (min(Y)+max(Y))/2
 def shirt():
-    tip, inn, pit, hem = (356, 242), (239, 346), (206, 333), (209, 690)
-    neck, rib = bez((86, 0), ((78, 42), (46, 63), (0, 63))), bez((112, 11), ((100, 62), (58, 90), (0, 90)))
-    back, tape = bez((86, 0), ((58, 17), (28, 21), (0, 21))), bez((0, 41), ((28, 41), (54, 38), (90, 24)))
-    top = bez((86, 0), (112, 11), ((150, 27), (176, 38), (197, 53)), ((238, 82), (286, 156), tip)); under = bez(inn, ((226, 343), (216, 339), pit)); side = bez(pit, ((203, 440), (205, 580), hem))
-    foot = lambda d: bez((0, 693-d), ((80, 693-d), (150, 692-d), (hem[0]-d*.03, hem[1]-d))); half = top+[inn]+under+side+foot(0)[::-1]
-    seam = bez((197, 53), ((178, 130), (182, 250), pit)); n = (inn[0]-tip[0], inn[1]-tip[1]); m = math.hypot(*n)
-    cuff = lambda d: since(until([(tip[0]+n[0]*t+n[1]/m*-d, tip[1]+n[1]*t+n[0]/m*d) for t in (-.2, .5, 1.3)], bez(inn, ((226, 343), (216, 339), pit))), top)
-    front = neck[::-1]+half; body = lambda P: P+mir(P)[::-1]
-    return black("shirt", (-358, -1, 716, 696), (359, 21), [body(back[::-1]+half), body(front)], [whole(neck)],
-                 [whole(rib), whole(until(tape, neck)), whole(foot(17)), whole(foot(21))]+both(seam, cuff(15), cuff(19)), "".join(shirt_l(l[1]) if l[0] == "L" else letter(*l) for l in A["shirt"]))
+    """A boxy T-shirt of heavy cotton: narrow bound collar, short wide sleeves. Its proportions are measured on a photograph of the Uniqlo U crew neck."""
+    tip, inn, pit, hem = (330, 268), (211, 349), (183, 331), (190, 690)
+    neck, rib = bez((85, 0), ((81, 50), (46, 91), (0, 91))), bez((104, 8), ((98, 70), (57, 114), (0, 114)))
+    back, tape = bez((85, 0), ((57, 10), (28, 12), (0, 12))), bez((0, 32), ((30, 32), (58, 30), (90, 22)))
+    top = bez((85, 0), (104, 8), ((128, 19), (152, 32), (175, 45)), ((206, 62), (218, 82), (232, 107)), ((262, 160), (296, 214), tip))
+    edge = bez(tip, ((292, 300), (250, 325), inn)); under = bez(inn, ((202, 340), (194, 335), pit)); side = bez(pit, ((184, 450), (186, 580), hem))
+    foot = lambda d: bez((0, 694-d), ((70, 694-d), (140, 693-d), (hem[0]-d*.02, hem[1]-d))); half = top+edge[1:]+under[1:]+side[1:]+foot(0)[::-1]
+    seam = bez((175, 45), ((160, 120), (166, 240), pit)); lift = lambda d: beside(edge[::-1], d)
+    cuff = lambda d: since(until(lift(d), top), under)
+    front = neck[::-1]+half; body = lambda P: P+mir(P)[::-1]; x, y = middle(A["shirt"])
+    return black("shirt", (-332, -2, 664, 698), (x, y-292), [body(back[::-1]+half), body(front)], [whole(neck)],
+                 [whole(rib), whole(until(tape, neck)), whole(foot(15)), whole(foot(19))]+both(seam, cuff(14), cuff(18)), "".join(shirt_l(l[1]) if l[0] == "L" else letter(*l) for l in A["shirt"]))
 
 def ribbon(mid, w):
     """A band along a line; w(t) is its width from one end, 0, to the other, 1: narrower where the webbing turns away."""
@@ -95,21 +106,61 @@ def ribbon(mid, w):
         for i in (range(n+1) if m > 0 else range(n, -1, -1)):
             (a, b), (c, d) = mid[max(i-1, 0)], mid[min(i+1, n)]; h = math.hypot(c-a, d-b) or 1; k = m*w(i/n)/2; o.append((mid[i][0]+(d-b)/h*k, mid[i][1]-(c-a)/h*k))
     return o
+def gapped(p, q, B):
+    """The least distance between a new bar and the ones already there."""
+    T = [i/6 for i in range(7)]; at = lambda a, b: [(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t) for t in T]; N = at(p, q); return min([math.dist(u, v) for b in B for u in N for v in at(b[1:3], b[3:5])]+[999])
+def strew(box, n, B, keep, size, seed, cols=("nav", "wht", "yel", "org", "blu")):
+    """n more bars of the lengths in size, each where the others leave most room. keep(x, y): where bars may lie."""
+    import random
+    r = random.Random(seed); B = list(B); new = []; x0, y0, x1, y1 = box
+    for i in range(n):
+        best = None; m = size[i % len(size)]
+        for _ in range(140):
+            x, y, a = r.uniform(x0, x1), r.uniform(y0, y1), r.uniform(0, math.pi); u, v = math.cos(a)*m/2, math.sin(a)*m/2
+            if not keep(x, y): continue
+            g = gapped((x-u, y-v), (x+u, y+v), B)
+            if best is None or g > best[0]: best = (g, (x-u, y-v), (x+u, y+v))
+        c = min(cols, key=lambda c: sum(1/(math.dist(best[1], b[1:3])+20) for b in B if b[0] == c)); b = [c, *best[1], *best[2]]; B.append(b); new.append(b)
+    return new
+def clipped(i, P, art): return f'<clipPath id="{i}"><path d="{d_(P)}Z"/></clipPath><g clip-path="url(#{i})">{art}</g>'
+def note(name, w, h): N = json.load(open(OUT+"ya.json")); N[name] = {"w": round(w), "h": round(h)}; json.dump(N, open(OUT+"ya.json", "w"), indent=1)
+
 def tote():
-    """Canvas with a soft edge and two handles of webbing: the front one sewn on over the hem, the back one fallen lower behind it."""
-    turn = lambda at, by: lambda t: 32-by*math.exp(-((t-at)/.13)**2)
-    front = ribbon(bez((-105, 332), (-105, 279), ((-106, 178), (-102, 98), (-62, 50)), ((-38, 21), (-8, 9), (18, 12)), ((58, 17), (86, 62), (97, 132)), ((104, 180), (105, 232), (105, 279)), (105, 332)), turn(.62, 9))
-    behind = ribbon(bez((-106, 290), ((-107, 215), (-108, 158), (-80, 112)), ((-58, 77), (-26, 62), (2, 66)), ((44, 72), (72, 112), (87, 168)), ((98, 206), (106, 246), (106, 290))), turn(.4, 10))
-    bag = bez((-195, 279), ((-100, 281.5), (100, 281.5), (195, 279)), ((198, 420), (201, 590), (198.5, 690)), ((198, 702), (193, 706.5), (182, 706.5)), ((90, 710), (-80, 709), (-184, 706.5)), ((-194, 706), (-199, 701), (-199, 690)), ((-201, 590), (-198, 420), (-195, 279)))
-    hem = lambda y: bez((-196, y), ((-100, y+2.5), (100, y+2.5), (196, y)))
-    sewn = [q for m in (-1, 1) for x in (105*m,) for q in ([(x-11.5, 287), (x+11.5, 287), (x+11.5, 325), (x-11.5, 325), (x-11.5, 287)], [(x-11.5, 287), (x+11.5, 325)], [(x+11.5, 287), (x-11.5, 325)])]
-    solid = lambda P, edge=3.2: f'<path fill="{COL["blk"]}" stroke="#fff" stroke-width="{edge}" paint-order="stroke" d="{d_(P)}Z"/>'
-    thin = lambda Q: f'<path fill="none" stroke="#fff" stroke-width="1.2" d="{"".join(d_(q) for q in Q)}"/>'
+    """The bars run over the whole bag and up its handles. Shape and proportions are measured on a photograph of Uniqlo's cotton tote, 45 x 42 cm with a
+    gusset of 11: corners cut below, two soft straps sewn in under the hem, lying crossed. Origin: the middle of the opening."""
+    w, h = 200, 384; bag = bez((-w, 0), ((-90, 1.5), (90, 1.5), (w, 1)), ((w+1.5, 110), (w+1, 230), (w, h-48)), (w-46, h-1), ((80, h+2), (-80, h+2), (-w+48, h)), (-w-.5, h-50), ((-w-2, 230), (-w-1, 110), (-w, 0)))
+    turn = lambda *K: lambda t: 27-sum(b*math.exp(-((t-a)/s)**2) for a, b, s in K)
+    front = ribbon(bez((-80, 8), ((-83, -60), (-84, -110), (-82, -150)), ((-79, -196), (-58, -212), (-28, -211)), ((14, -208), (40, -168), (55, -108)), ((66, -66), (80, -34), (86, 8))), turn((.42, 17, .09)))
+    behind = ribbon(bez((-66, 8), ((-66, -60), (-70, -110), (-56, -152)), ((-42, -190), (-18, -206), (6, -204)), ((48, -200), (76, -158), (80, -104)), ((83, -64), (84, -30), (78, 8))), turn((.2, 8, .1), (.8, 6, .12)))
+    inside = lambda x, y: -w < x < w and -5 < y < h; dx, dy = -207, -365+48      # from the picture of the 2018 portfolio
+    old = [[c, x0+dx, y0+dy, x1+dx, y1+dy] for c, x0, y0, x1, y1 in A["tote_bars"]]; words = [["", l[2]+dx-8, l[3]+dy-14, l[2]+dx+8, l[3]+dy+14] for l in A["tote"]]
+    more = strew((-w, -4, w, h), 34, old+words, inside, [56, 24, 38, 14, 70, 30, 12, 44], 11); B = old+more
     L = shape('d="M256.3 456.8h6.4v31.8h16v6.2h-22.4z"', COL["org"]); I = shape('d="M385.9 456.2h6.4v38h-6.4z"', COL["org"])
-    B = lambda c: "".join(bar(*b, 5) for b in A["tote_bars"] if b[0] == c)
-    art = B("nav")+B("wht")+"".join({"L": L, "I": I}.get(l[0]) or letter(*l) for l in A["tote"])+B("yel")+B("org")+B("blu")
-    box = (-203, -4, 406, 716); N = json.load(open(OUT+"ya.json")); N["tote"] = {"w": box[2], "h": box[3]}; json.dump(N, open(OUT+"ya.json", "w"), indent=1)
-    return flat("ya-tote.svg", box, f'<g stroke-linejoin="round">{solid(behind)}{solid(bag)}{thin([hem(303), hem(307)])}{solid(front)}{thin(sewn)}</g><g transform="translate(-207 -20)">{art}</g>')
+    bars = lambda B, *c: "".join(bar(*b, 5) for b in B if b[0] in c)
+    name = f'<g transform="translate({dx} {dy})">'+"".join({"L": L, "I": I}.get(l[0]) or letter(*l) for l in A["tote"])+"</g>"
+    art = bars(B, "nav", "wht")+name+bars(B, "yel", "org", "blu")
+    def strap(P, seed):
+        import cv2, numpy as np
+        Q = np.array(P, np.float32); on = lambda x, y: cv2.pointPolygonTest(Q, (x, y), False) >= 0
+        return "".join(bar(*b, 5) for b in strew((-100, -225, 105, 5), 17, [], on, [30, 14, 40, 22, 11], seed))
+    solid = lambda P: f'<path fill="{COL["blk"]}" stroke="#fff" stroke-width="3.4" paint-order="stroke" d="{d_(P)}Z"/>'
+    thin = lambda Q: f'<path fill="none" stroke="#fff" stroke-width="1.2" d="{"".join(d_(q) for q in Q)}"/>'
+    hem = bez((-w-.6, 21), ((-90, 22.5), (90, 22.5), (w+.4, 22)))
+    s = solid(behind)+clipped("t2", behind, strap(behind, 4))+solid(front)+clipped("t1", front, strap(front, 7))+solid(bag)+clipped("t0", bag, art)+thin([hem])
+    box = (-w-4, -226, 2*w+8, h+230); note("tote", box[2], box[3]); return flat("ya-tote.svg", box, f'<g stroke-linejoin="round">{s}</g>')
+
+def pens():
+    """Two ball pens, black and yellow, with the bars only: 14 cm long, 1.1 across; button, clip, barrel and point."""
+    s = ""
+    for i, (x, col, ink, cols) in enumerate(((0, "blk", "#fff", ("nav", "wht", "yel", "org", "blu")), (92, "yel", INK, ("blk", "wht", "org")))):
+        P = lambda L: [(x+a, b) for a, b in L]; R = 25; k = COL[col]
+        body = P(bez((-R+3, 58), ((-R+1, 58), (-R, 60), (-R, 64)), (-R, 560), ((-R, 600), (-15, 640), (-9, 672)), (9, 672), ((15, 640), (R, 600), (R, 560)), (R, 64), ((R, 60), (R-1, 58), (R-3, 58)), (-R+3, 58)))
+        knob = P(bez((-10, 58), (-10, 8), ((-10, 2), (-6, 0), (0, 0)), ((6, 0), (10, 2), (10, 8)), (10, 58), (-10, 58))); tip = P([(-7, 675), (7, 675), (2.4, 697), (-2.4, 697)])
+        clip_ = P(bez((-7, 72), (7, 72), (7, 236), ((7, 246), (-7, 246), (-7, 236)), (-7, 72)))
+        fill = lambda Q, c: f'<path fill="{c}" d="{d_(Q)}Z"/>'; line = lambda Q: f'<path fill="none" stroke="{ink}" stroke-width="1.3" d="{d_(Q)}"/>'
+        art = "".join(bar(*b, 4.4) for b in strew((x-R, 60, x+R, 668), 30, [], lambda a, b: True, [40, 18, 28, 11, 54, 22], 3+i, cols))
+        s += fill(knob, COL["blk"])+fill(tip, COL["blk"])+fill(body, k)+clipped(f"n{i}", body, art)+line(P([(-R, 338), (R, 338)]))+f'<path fill="{k}" stroke="{ink}" stroke-width="1.3" d="{d_(clip_)}Z"/>'
+    box = (-27, -2, 146, 701); note("pens", box[2], box[3]); return flat("ya-pens.svg", box, s)
 
 # ---------- backdrop: a 10 x 8 ft sheet on a telescopic stand, in true perspective from the front left, as in the picture ----------
 def eye(turn=27, away=330, high=58, k=640):
@@ -153,11 +204,12 @@ def html(r, ver):
     N = json.load(open(OUT+"ya.json")); src = lambda n: f"{r}{OUT}ya-{n}.svg?v={ver}"; _, _, w, h = A["pattern"]
     alt = {"backdrop": "Line drawing of the Young Alumni backdrop, a yellow sheet scattered with black, white and orange bars, hung on a black telescopic stand and seen from the front left",
            "shirt": "The black T-shirt, laid flat, Young Alumni across the chest in overlapping, turned coloured letters",
-           "tote": "The black tote bag, laid flat, Young Alumni among scattered coloured bars"}
-    figs = "".join(f'<figure class="piece"><img src="{src(n)}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{t}" loading="lazy" decoding="async"></figure>' for n, t in alt.items())
+           "tote": "The black tote bag, laid flat, Young Alumni among coloured bars scattered over the whole bag and its handles",
+           "pens": "Two ball pens, one black and one yellow, scattered with the coloured bars"}
+    fig = lambda n, c: f'<figure class="{c}"><img src="{src(n)}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{alt[n]}" loading="lazy" decoding="async"></figure>'
     return (f'<section class="sec flow flow-row flow-set"><h2 class="sec-h">Young Alumni</h2><div class="flow-items"><figure class="piece"><img src="{src("pattern")}" width="{w}" height="{h}" '
             'alt="Young Alumni pattern: the name repeated in black, white and orange on yellow, with bars scattered across it" loading="lazy" decoding="async">'
-            f'<figcaption>Pratt Young Alumni, identity and pattern for a global network of young professionals who graduated from Pratt</figcaption></figure></div>{young_alumni_print.html(r, ver)}<div class="flow-items ya-things">{figs}</div></section>')
+            f'<figcaption>Pratt Young Alumni, identity and pattern for a global network of young professionals who graduated from Pratt</figcaption></figure></div>{young_alumni_print.html(r, ver)}<div class="ya-wide ya-stand">{fig("backdrop", "ya-fig")}</div><div class="ya-things">{"".join(fig(n, "ya-fig") for n in ("shirt", "tote", "pens"))}</div></section>')
 
 if __name__ == "__main__":
-    print(pattern()); backdrop(); print(shirt(), tote())
+    print(pattern()); backdrop(); print(shirt(), tote(), pens())

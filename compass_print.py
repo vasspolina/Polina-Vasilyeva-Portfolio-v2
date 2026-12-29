@@ -119,9 +119,9 @@ def hair(x, y, w, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;wi
 def vhair(x, y, h, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;width:.75px;height:{h}px;background:{c}"></i>'
 def bk(x, y, w, *t): return f'<div class="abs tx bk" style="left:{x}px;top:{y}px;width:{w}px">{P(*t)}</div>'  # a justified book column
 def big(x, y, size, t, lh=.96): return f'<div class="abs" style="left:{x - ink("L", t[0], size):.2f}px;top:{y}px;font-size:{size}px;line-height:{lh};white-space:nowrap">{t}</div>'
-def brochure():  # the picture hangs from the top right corner, the title stands under it on the column that carries the text overleaf
-    return ("brochure", 850, 1100, False, f"""<img class="abs" src="{pic('brochure')}" style="left:224px;top:0;width:626px;height:850px;object-fit:cover">
-{big(224, 872, 46, "Compass<br>and you", 1.08)}{line(36, 1043, "compass.com")}<div class="abs" style="left:36px;top:36px">{logo(134)}</div>""")
+def brochure():  # the skeleton of the back: the title stands on the same line, and the picture is a square plate in the place of the cities
+    return ("brochure", 850, 1100, True, f"""{line(650, 32, "compass.com", 170)}{big(224, 196, 104, "Compass<br>and you", .98)}{hair(224, 446, 626, PAPER)}
+<img class="abs" src="{pic('brochure')}" style="left:224px;top:474px;width:590px;height:590px;object-fit:cover;object-position:50% 60%"><div class="abs" style="left:36px;top:1048px">{logo(134)}</div>""")
 def erez():  # a chapter opening: the line in the middle of a white page, the portrait on the facing one
     return ("erez", 1100, 850, False, f"""<img class="abs" src="{pic('erez')}" style="left:550px;top:0;width:550px;height:850px;object-fit:cover">
 <div class="abs rv mid" style="left:0;top:32px;width:550px">Your Chelsea Real Estate Expert</div><div class="abs mid" style="left:0;top:380px;width:550px;font-size:74px;line-height:80px;white-space:nowrap">Hey, it’s Erez</div>
@@ -690,7 +690,7 @@ ROWS = [("is-tall", ("sale-new-black", "The For Sale card"), ("sale-new-white", 
         ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("", ("brochure", "Brochure, Compass and you"), ("brochure-back", "Brochure, the back")), ("cp-spread", ("brochure-inside", "Brochure, inside")), ("cp-book", ("neighborhood", "245 10th Avenue", "Neighborhood Points of Interest")),
         ("cp-spread", ("ads-catalog", "Listing Advertising")), ("", ("ads-josh", "Listing ad", "Josh Goldstein"), ("ads-anja", "Listing ad", "Anja Breden")), ("", ("ads-commonwealth", "Listing ad", "25 Commonwealth Avenue"), ("ads-barn", "Listing ad", "10700 Red Barn Lane")),
         ("", ("ads-east-end", "Listing ad", "The East End"), ("ads-dc", "Listing ad", "DC’s Finest Homes")), ("", ("ads-reservoir", "Listing ad", "57 Reservoir Street"), ("ads-glen-oak", "Listing ad", "7 Glen Oak Court"))]
-def mailer_fig(r, ver):  # both sides, first in the Art Direction chapter of the guide, in place of the originals (drop09, drop10)
+def mailer_fig(r, ver):  # both sides, first in the Print Design chapter of the guide, in place of the originals (drop09, drop10)
     return (f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer.svg?v={ver}" width="1836" height="792" alt="Brooklyn Market Report, the mailer: a black panel on eating, drinking and doing in Brooklyn, the letter from Lior Barak and Christine Blackburn, and the cover with the Brooklyn Bridge" loading="lazy" decoding="async"></div>'
             '<figcaption>Brooklyn Market Report, the mailer</figcaption></figure>'
             f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer-reverse.svg?v={ver}" width="1836" height="792" alt="The back of the mailer: nine current listings, the market report for the second quarter of 2017 with its charts on black, and nine homes recently sold" loading="lazy" decoding="async"></div>'

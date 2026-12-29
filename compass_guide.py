@@ -57,12 +57,10 @@ def ad(k, label):
             f'<path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/>{art}</svg>')
 LINE = "Compass. America’s most innovative real estate company has arrived."
 FORMATS = [("billboards", ["billboards"], "", 0), ("newspapers", ["print"], "Full page ad in the Chicago Tribune", 2000),
-           ("banners", ["b300", "b600", "b728", "b970"], "Banner on a news site, on a tablet", 2000), ("single", ["print"], "", 0),
-           ("double", ["double"], "", 0), ("bus", ["bus"], "Bus with the ad along its side", 1080)]
+           ("banners", ["b300", "b600", "b728", "b970"], "Banner on a news site, on a tablet", 2000), ("bus", ["bus"], "", 0)]
 
-DRAWN = {"billboards": ("billboard", "Line drawing of the billboard seen from below: two square boards with the dash pattern on a mesh screen, a building behind"),
-         "single": ("single", "Line drawing of the magazine lying open, the ad on its right page"),
-         "double": ("double", "Line drawing of the same magazine lying open, the ad across both pages")}
+DRAWN = {"billboards": ("billboard", "Line drawing of the billboard seen from below: two square boards with the dash pattern on the plain wall of a building with windows and shops below, a tower behind"),
+         "bus": ("bus", "Line drawing of a city bus seen from the front and the side, the ad with its dash pattern between the wheels")}
 def drawing(r, k, ver):  # line drawings in place of photographs (compass_axo.py)
     f, alt = DRAWN[k]; d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))[f]
     return f'<div class="cg-axo is-{f}"><img src="{r}assets/compass/guide/axo-{f}.svg?v={ver}" width="{d["w"]}" height="{d["h"]}" alt="{alt}" loading="lazy" decoding="async"></div>'
@@ -162,18 +160,15 @@ def tables():
         v = [x if i < 2 else num(x) for i, x in enumerate(r)]
         rs += f'<div class="cg-row" role="row" data-v="{esc(json.dumps(v))}">' + "".join(f'<span role="cell" aria-label="{esc(x)}">{sans(x)}</span>' for x in r) + "</div>"
     one = f'<div class="cg-scroll" tabindex="0"><div class="cg-list" role="table" aria-label="2017 Inventory Summary"><div class="cg-heads" role="row">{hs}</div>{rs}</div></div>'
-    entry = lambda r: f'<li aria-label="{esc(r[1])}, {r[4]} BD, {r[5]} BA, {r[6]} DOM"><p>{sans(r[1])}</p><p class="cg-in">{sans(r[4] + " BD")}{sans(r[5] + " BA")}{sans(r[6] + " DOM")}</p></li>'
-    two = '<div class="cg-colo">' + "".join(f'<ul>{"".join(map(entry, rows[i:i + 5]))}</ul>' for i in (0, 5)) + "</div>"
     p = PG["37"]["text"]; homes = {}
     for t in p:
         if t["s"] == 9: homes[t["t"]] = [q["t"] for q in sorted((q for q in p if q["s"] == 8 and abs(q["x"] - t["x"]) < 2 and 0 < q["y"] - t["y"] < 25), key=lambda q: q["y"])]
     def home(a):
         price, d = homes[a]; d = [" ".join(q.split()).replace("2 H", "2H") for q in re.split(r" {3}", d)]
-        return f'<li aria-label="{esc(a)}, {price}, {", ".join(d)}"><p class="cg-no">{sans(price, "b", 0)}</p><p>{sans(a, "b")}</p><p class="cg-facts">{"".join(map(sans, d))}</p></li>'
-    cols = (("6219 Kennedy Dr", "6605 Kennedy Dr", "6105 Kennedy Dr"), ("5304 Sunset Ln", "6419 Shadow Rd", "5509 Chamberlin Ave"), ("6404 Highland Dr", "6615 Radnor Rd", "6205 Brookside Dr"))
-    three = '<div class="cg-homes">' + "".join(f'<ul>{"".join(map(home, c))}</ul>' for c in cols) + "</div>"
-    page = lambda l, x: f'<div class="cg-page">{l}{x}</div>'
-    return picker("tables", [page(label(), one), page(label(), two), page('<div class="cg-label"></div>', three)])
+        return f'<li aria-label="{price}, {esc(a)}, {", ".join(d)}"><p class="cg-no">{sans(price, "b", 0)}</p><p>{sans(a, "b")}</p>{"".join(f"<p>{sans(q)}</p>" for q in d)}</li>'
+    order = ("6219 Kennedy Dr", "5304 Sunset Ln", "6419 Shadow Rd", "5509 Chamberlin Ave", "6404 Highland Dr", "6615 Radnor Rd", "6605 Kennedy Dr", "6205 Brookside Dr", "6105 Kennedy Dr")
+    two = f'<ul class="cg-homes">{"".join(map(home, order))}</ul>'      # the prices and type of page 37 in the columns of page 35
+    return picker("tables", [f'<div class="cg-page">{label()}{one}</div>', two])
 def maps():
     p = PG["39"]; dots = [s for s in p["shapes"] if s["k"] == "fs" and s["w"] > 12]; rest = [s for s in p["shapes"] if s not in dots]
     j = lambda f: "".join(s["d"] for s in rest if f(s))
@@ -212,12 +207,19 @@ def wordmark():
     p = PC["logo"]; x0, y0, x1, y1 = p["o"]; parts = re.findall(r"M[^M]*", p["d"]); nd = next(s for s in parts if s.startswith("M741.37"))
     return (tone("word") + f'<div class="cg-ground"><svg class="cg-word" viewBox="{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}" role="img" aria-label="Compass"><path fill-rule="evenodd" d="{"".join(s for s in parts if s is not nd)}"/>'
             f'<path class="cg-turns" d="{nd}"/></svg></div>', "", "")
+def turning(b, still, needle, c, label):
+    return (f'<div class="cg-ground"><svg class="cg-word" data-c="{c[0]:.2f} {c[1]:.2f}" viewBox="{b[0]:.1f} {b[1]:.1f} {b[2] - b[0]:.1f} {b[3] - b[1]:.1f}" role="img" aria-label="{esc(label)}">'
+            f'<path fill-rule="evenodd" d="{"".join(still)}"/><path class="cg-turns" style="transform-origin:{c[0]:.2f}px {c[1]:.2f}px" d="{needle}"/></svg></div>')
 def field():
     """The needles of the double page ad, without the ad: at rest each keeps the angle it has there."""
     a, L = ADS["double"], ADS["double"]["L"] / 2; s = [q for q in a["segs"] if q[0] < 1326 and q[1] < 610]
     w, h = round(max(q[0] for q in s) + min(q[0] for q in s)), round(max(q[1] for q in s) + min(q[1] for q in s))
     d = "".join(f'M{n(x - L * math.cos(math.radians(t)))} {n(y - L * math.sin(math.radians(t)))}L{n(x + L * math.cos(math.radians(t)))} {n(y + L * math.sin(math.radians(t)))}' for x, y, t in s)
-    return tone("needle") + f'<div class="cg-stage is-wide"><svg class="cg-ad is-field" viewBox="0 0 {w} {h}" role="img" aria-label="A field of needles, each turned a little from the next"><path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/></svg></div>', "", ""
+    logo = re.findall(r"M[^M]*", PC["logo"]["d"]); mark = re.findall(r"M[^M]*", PC["mark"]["d"]); xy = lambda d: [float(v) for v in re.findall(r"-?\d*\.?\d+", d)]
+    mid = lambda d: ((min(xy(d)[::2]) + max(xy(d)[::2])) / 2, (min(xy(d)[1::2]) + max(xy(d)[1::2])) / 2)
+    x0, y0, x1, y1 = PC["mark"]["o"]; c = ((x0 + x1) / 2, (y0 + y1) / 2); nd = min(mark, key=lambda d: math.dist(mid(d), c))
+    pair = '<div class="cg-pair">' + turning((658.6, 482.1, 774.4, 597.9), logo[:2], logo[8], (716.52, 540), "The O of the wordmark, a needle in a ring") + turning((x0, y0, x1, y1), [d for d in mark if d is not nd], nd, mid(nd), "The needle in a ring of type, Dallas, TX, with its coordinates") + "</div>"
+    return tone("needle") + pair + f'<div class="cg-stage is-wide"><svg class="cg-ad is-field" viewBox="0 0 {w} {h}" role="img" aria-label="A field of needles, each turned a little from the next"><path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/></svg></div>', "", ""
 def typography():
     def face(f, first):
         rows = "".join("<p>" + "".join(f'<svg data-c="{esc(c)}" viewBox="0 -960 {TY[f][c][0]} 1260" style="width:{TY[f][c][0] / 1000}em"><path d="{TY[f][c][1]}"/></svg>' for c in r if c in TY[f]) + "</p>" for r in compass_type.SET)
@@ -227,15 +229,20 @@ def typography():
         a = "".join(f'<div class="cg-{s}">{face(f, first)}</div>' for s, (f, _) in zip("abc", faces))
         seg = f'<div class="cg-seg" role="group" aria-label="Weight">' + "".join(f'<button type="button" data-face="{s}" aria-pressed="{"true" if s == "a" else "false"}" aria-label="{w}">{sans(w, f)}</button>' for s, (f, w) in zip("abc", faces)) + "</div>" if len(faces) > 1 else ""
         return f'<div class="cg-face is-type" data-face="a"><div class="cg-face-h"><h4 aria-label="{name}">{sans(name, faces[0][0])}</h4>{seg}</div><div role="img" aria-label="The letters, figures and marks of {name}">{a}</div></div>'
-    return picker("type", [view("Compass Sans", [("m", "Medium"), ("b", "Bold"), ("r", "Regular")], "C"), view("Compass Serif", [("s", "Regular"), ("e", "SemiBold")], "a"), view("GT Pressura Mono", [("g", "")], "5")])
+    # every face in the job it has in the book, set as a table: the name at the left, a line of the book at the right
+    use = (("m", "Compass Sans Medium", "Campaign Style Guide 2018", 3), ("e", "Compass Serif SemiBold", "Data Visualization", 2.4), ("s", "Compass Serif Regular", "America’s most innovative", 2),
+           ("b", "Compass Sans Bold", "$3,700,000", 1.6), ("r", "Compass Sans Regular", "6 BD  5.5 BA  6 DOM", 1.6), ("g", "GT Pressura Mono", "$900M+", 1.6))
+    table = '<ul class="cg-uses">' + "".join(f'<li aria-label="{esc(a)}: {esc(b)}"><p>{sans(a, f)}</p><p style="font-size:{k}em">{sans(b, f)}</p></li>' for f, a, b, k in use) + "</ul>"
+    a, count, arrows = picker("type", [view("Compass Sans", [("m", "Medium"), ("b", "Bold"), ("r", "Regular")], "C"), view("Compass Serif", [("s", "Regular"), ("e", "SemiBold")], "a"), view("GT Pressura Mono", [("g", "")], "5")])
+    return a + table, count, arrows
 def color():
     return '<div class="cg-color">' + "".join(f'<div style="background:{c};color:{t}" role="img" aria-label="{c}">{sans(c)}</div>' for c, t in (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))) + "</div>", "", ""
 def brand():
     return band("word", wordmark(), "ga", ' data-tone="white"') + band("needle", field(), "ga", ' data-tone="white"') + band("type", typography(), "ga") + band("color", color(), "ga")
 
-def art(shots):
-    ls = [set_line("Art"), set_line("Direction")]
-    return f'<div class="cg-chap"><h3 aria-label="Art Direction">{"".join(T(l) for l in ls)}</h3></div><div class="cg-art">{shots}</div>'
+def printed(shots):
+    ls = [set_line("Print"), set_line("Design")]
+    return f'<div class="cg-chap"><h3 aria-label="Print Design">{"".join(T(l) for l in ls)}</h3></div><div class="cg-art">{shots}</div>'
 
 def html(r, ver, shots=""):
     defs = "".join(f'<path id="cg-{k}" d="{d}"/>' for k, d in J["glyphs"].items()) + "".join(f'<path id="cg-p-{k}" d="{p["d"]}" fill-rule="evenodd"/>' for k, p in PC.items())
@@ -255,7 +262,7 @@ def html(r, ver, shots=""):
 <div class="cg-flat" tabindex="0" role="group" aria-label="Compass DC, By the Numbers"><img src="{r}assets/compass/print/by-the-numbers.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers. Washington, DC market share by volume: Compass 12.2%, L&amp;F 12%, TTR 11.7%, WFP 11%, Keller Williams 6.5%, Coldwell Banker 5.5%. January to September 2017 against 2016: Compass 41.8%, WFP 17.8%, Redfin 15.3%, TTR 13%, Keller Williams −3.7%, Coldwell Banker −5%, L&amp;F −5.1%. Days on market for homes priced $1.5 million and above: Compass 22, L&amp;F 47, Coldwell Banker 50, WFP 56, TTR 57." loading="lazy" decoding="async"></div>
 <figure class="cg-sheet"><div class="cg-fold"><img src="{r}assets/compass/print/numbers-plan.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers, drawn as a building: market share as a floor plan with Compass the solid black room, days on market as an elevation, growth as a section through the ground" loading="lazy" decoding="async"></div></figure>
 {band("stats", stats())}{band("multi", multi())}<figure class="cg-sheet"><div class="cg-fold"><img src="{r}assets/compass/print/stats-list.svg?v={ver}" width="1224" height="792" alt="Local Expertise with National Reach: 3 Compass offices in Back Bay, Cambridge, and Chestnut Hill; 30 locations nationwide; 90 top-producing local agents; 1,400+ agents coast to coast; $900M+ yearly sales volume in Greater Boston; $4.5B value of Compass exclusives. $7B, Our Growth. 58K, Our Homes" loading="lazy" decoding="async"></div></figure>{band("tables", tables())}{band("maps", maps())}
-{art(shots)}
+{printed(shots)}
 </div>
 <script src="{r}js/compass-guide.js?v={ver}" defer></script>
 </section>"""

@@ -33,6 +33,7 @@ import haworth_brief  # the short native guidelines section on the Haworth page
 import spiritual_page  # the Spiritual Labour page, whole
 import dada_page  # the Dada specimen, posters, wallpapers and neon
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
+import prattfolio_shapes  # the shapes of the Prattfolio cover, floating under it
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
 import logos  # logo tiles for the front page, the hero and the Work page
 from fontTools.ttLib import TTFont
@@ -637,6 +638,7 @@ def deck_html(title, figs, r, first, idx=(), slug="", note=""):
             body = "".join('<figure class="stack-item">' + frame(f, r, n + j if first else n + j + 2, sizes, slug, key)
                            + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for j, (f, key) in enumerate(row))
             out.append(f'<div class="stack-row {cls}{" is-scaled" if sc else ""}"{f" style=--w:{sc}" if sc else ""}>{body}</div>'); n += len(row)
+    out = [o + prattfolio_shapes.html(r, VER) if "prattfolio-2017" in o else o for o in out]   # the cover's shapes float under it
     return (f'<section class="sec stack" aria-label="{esc(title)}"><h2 class="sec-h">{esc(title)}</h2>'
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + "".join(out) + "</section>")
 

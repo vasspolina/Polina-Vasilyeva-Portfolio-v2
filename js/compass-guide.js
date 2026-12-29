@@ -30,9 +30,9 @@
 
   /* the wordmark: the needle in its O points at the pointer, and goes back to its place */
   $$(".cg-ground").forEach(g => {
-    const word = g.querySelector(".cg-word"), nd = g.querySelector(".cg-turns"); let a = 0;
+    const word = g.querySelector(".cg-word"), nd = g.querySelector(".cg-turns"), [cx, cy] = (word.dataset.c || "716.52 540").split(" ").map(Number); let a = 0;
     const turn = to => { a += ((to - a) % 180 + 270) % 180 - 90; nd.style.transform = `rotate(${a}deg)`; };  // a needle has two ends, so the nearer one turns
-    const move = e => { const b = word.getBoundingClientRect(), v = word.viewBox.baseVal, k = b.width / v.width; turn(Math.atan2(e.clientY - b.top - (540 - v.y) * k, e.clientX - b.left - (716.52 - v.x) * k) * 180 / Math.PI + 45); };
+    const move = e => { const b = word.getBoundingClientRect(), v = word.viewBox.baseVal, k = b.width / v.width; turn(Math.atan2(e.clientY - b.top - (cy - v.y) * k, e.clientX - b.left - (cx - v.x) * k) * 180 / Math.PI + 45); };
     ["pointermove", "pointerdown"].forEach(t => g.addEventListener(t, move));
     ["pointerleave", "pointercancel"].forEach(t => g.addEventListener(t, () => turn(0)));
   });

@@ -3,8 +3,8 @@
     python3 pratt_brochure.py             # writes assets/pratt/artists-leaders-{outside,inside}.svg
     python3 pratt_brochure.py --type FONT # first reads the letters it needs from Apercu Regular Pro into pratt_brochure_type.json
 
-Words, painting and photograph are those of the printed brochure (assets/pratt/scps-2019-5400.webp). Layouts after typography-references: the second
-line of the title pushed right (1843), the picture as a block under it (1722), the dates as a programme with a hairline between months (1719).
+Words, painting and photograph are those of the printed brochure (assets/pratt/scps-2019-5400.webp). Layouts: the second
+line of the title pushed right, the picture as a block under it, the dates as a programme with a hairline between months.
 """
 import base64, io, json, os, sys
 from PIL import Image

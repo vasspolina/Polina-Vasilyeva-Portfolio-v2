@@ -2990,17 +2990,15 @@
     "cap": "Pratt Shows: Design 2017, full-page ad for the Metropolis design guide, redesigned"
    },
    {
-    "src": "pratt/museum-1-1460.webp",
-    "w": 1460,
-    "h": 545,
-    "max": 1460,
+    "src": "pratt/museum-outside.svg",
+    "w": 2920,
+    "h": 1080,
     "cap": "Toward a Pratt Museum of Design, exhibition brochure, outside"
    },
    {
-    "src": "pratt/museum-2-1460.webp",
-    "w": 1460,
-    "h": 533,
-    "max": 1460,
+    "src": "pratt/museum-inside.svg",
+    "w": 2920,
+    "h": 1080,
     "cap": "Toward a Pratt Museum of Design, exhibition brochure, inside"
    },
    {
