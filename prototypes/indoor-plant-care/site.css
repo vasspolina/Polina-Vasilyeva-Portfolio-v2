@@ -41,8 +41,8 @@ a.blue:hover,a.or:hover{color:var(--g)}
 @keyframes tick{to{transform:translateX(-50%)}}
 
 /* plants, drawn with the drop from the logo: they stand on one line and hang from another */
-.floor{display:flex;align-items:flex-end;justify-content:space-between;margin:40px var(--pad) 0;padding:0 1.5%}
-.floor svg{display:block;flex:var(--w) 1 0;min-width:0;height:auto;overflow:visible}
+.floor{display:flex;align-items:flex-end;justify-content:space-around;margin:40px var(--pad) 0}
+.floor svg{display:block;flex:0 1 calc(var(--w)*.056vw);min-width:0;height:auto;overflow:visible}
 .include{position:relative}
 .list{max-width:70%}
 .hang{position:absolute;top:0;right:1%;width:min(24vw,340px);padding-top:5.5vw;overflow:hidden;pointer-events:none}
@@ -131,8 +131,8 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .giant{margin-top:38px;font-size:42px;line-height:1.1;letter-spacing:-.01em;margin-left:-.05em}
   .ticker{margin-top:28px;padding-bottom:20px}
   .track span{font-size:26px;margin-right:22px}
-  .floor{margin-top:20px;padding:0}
-  .floor :is(.p-snake,.p-pilea){display:none}
+  .floor{margin-top:20px}
+  .floor svg{flex:var(--w) 1 0}
   .list{max-width:none}
   .hang{right:0;width:120px;padding-top:26px}
   .include .label{max-width:60%;min-height:150px}

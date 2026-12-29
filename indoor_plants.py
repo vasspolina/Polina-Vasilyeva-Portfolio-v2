@@ -1,6 +1,6 @@
-"""Indoor Plant Care illustrations: seven potted plants drawn with the logo's drop.
+"""Indoor Plant Care illustrations: six potted plants drawn with the logo's drop.
 
-Every leaf, pad and flower is the drop from indoor_outlines.json, turned about its tip and scaled; every pot is the
+Every leaf, pad and bud is the drop from indoor_outlines.json, turned about its tip and scaled; every pot is the
 same drop with its ends cut flat. Flat brand colours, white gaps in place of outlines. Units are the drop's own,
 the floor is y = 0.
 
@@ -82,26 +82,19 @@ def palm():
 
 def trailing():
     """Hangs from the top of the card, water drops at the ends."""
-    p, t = pot(1.5, BLOOM, lip=.4); o = [stem(f"M-38 {t + 6}L0 {t - 120}L38 {t + 6}", FERN, 2.5), f'<g class="ig-cord">{stem(f"M0 {t - 120}V-900", FERN, 2.5)}</g>']
-    for x, end in ((-66, 92), (66, 40), (-110, 30), (110, 108)):
-        s = 1 if x > 0 else -1; o.append(stem(f"M{s * 30} {t}C{s * 34} {t - 40} {x} {t - 40} {x} {t + 6}V{end}", LEAF, 3))
+    p, t = pot(1.5, BLOOM, lip=.4); o = [stem(f"M-13 {t + 4}L0 {t - 110}L13 {t + 4}", FERN, 2.5), f'<g class="ig-cord">{stem(f"M0 {t - 110}V-900", FERN, 2.5)}</g>']
+    for x, end in ((-74, 92), (74, 40), (-118, 30), (118, 108)):
+        s = 1 if x > 0 else -1; a, up = (24, 62) if abs(x) > 100 else (34, 34)   # the long strands start inside and arch over the short ones
+        o.append(stem(f"M{s * a} {t + 3}C{s * (a + 4)} {t - up} {x} {t - up} {x} {t + 6}V{end}", LEAF, 3))
         y, i = t + 14, 0
         while y < end - 6:
             q = 1 if i % 2 else -1; o.append(leaf(x + q * 2.5, y, 180 - q * 46, .3, LEAF)); y += 17; i += 1
         o.append(leaf(x, end, 180, .46, WATER))
-    for a, k in ((-44, .5), (0, .66), (44, .5)): o.append(leaf(a * .22, t - 4, a, k, LEAF))
-    return o + [p], 280, 200
-
-def tulips():
-    p, t = pot(1.85, MOSS, lip=.3); o = []
-    for x, h, a in ((-20, 236, -15), (0, 330, 0), (20, 272, 13)):
-        fx, fy = at(x, t, a, h); o += [stem(f"M{x} {t}L{fx:.1f} {fy:.1f}", FERN, 4.5)]
-        for b, k in ((-33, .86), (0, .98), (33, .86)): px, py = at(fx, fy, a + b, 3); o.append(leaf(px, py, a + b, k, BLOOM, .5))
-    for x, a, k in ((-34, -38, 1.9), (34, 36, 2.1)): o.append(leaf(x, t + 4, a, k, FERN, .4, True))
-    return o + [p], 270, 480
+    return o + [p], 296, 200
 
 PLANTS = [("Rubber plant", rubber), ("Prickly pear", prickly), ("Snake plant", snake), (("Trailing plant", trailing), ("Chinese money plant", pilea)),
-          ("Tulips", tulips), ("Fan palm", palm)]
+          ("Fan palm", palm)]
+SITE = (rubber, prickly, palm)   # the three on the website
 
 def _svg(name, f):
     parts, w, h = f(); low = 170 if f is trailing else 0
@@ -116,11 +109,11 @@ def html():
     return "".join(out)
 
 def site():
-    """Put the plants on the website prototype: six stand on the line over the services, one hangs from the line over the list."""
+    """Put the plants on the website prototype: three stand on the line over the services, one hangs from the line over the list."""
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prototypes", "indoor-plant-care", "index.html")
     s = open(root).read()
     flat = [q for p in PLANTS for q in ([p] if callable(p[1]) else p)]
-    row = "".join(_svg(n, f)[0].replace("<svg ", f'<svg class="p-{f.__name__}" ', 1) for n, f in flat if f is not trailing)
+    row = "".join(_svg(n, f)[0].replace("<svg ", f'<svg class="p-{f.__name__}" ', 1) for n, f in flat if f in SITE)
     hang = _svg("Trailing plant", trailing)[0]
     for key, block in (("floor", f'<div class="floor grow">{row}</div>'), ("hang", f'<div class="hang grow">{hang}</div>')):
         a, b = f"<!-- {key} -->", f"<!-- /{key} -->"
