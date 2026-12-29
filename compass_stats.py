@@ -1,11 +1,11 @@
-"""The stats sheet of the Compass guide, set in Compass Sans (compass_sans.json): the weights are those of the guide, Medium for the figures,
+"""The stats sheet of the Compass guide, set in Compass Sans (compass_type.py): the weights are those of the guide, Medium for the figures,
 Bold for heads and numbers, Regular for the text. Three columns on one page. The label stands alone at the left; the numbers of the list hang
 in a column of their own; under each figure the head is flush and its text indented. Three sizes: 17, 26 and 136.
 
     python3 compass_stats.py      writes assets/compass/print/stats-list.svg
 """
 import json, os
-HERE = os.path.dirname(os.path.abspath(__file__)); C = json.load(open(os.path.join(HERE, "compass_sans.json")))
+HERE = os.path.dirname(os.path.abspath(__file__)); C = json.load(open(os.path.join(HERE, "compass_type.json")))
 LOGO = json.load(open(os.path.join(HERE, "compass_outlines.json")))["pieces"]["logo"]
 W, H, M, RULE = 1224, 792, 40, "#8c8c8c"
 TRACK = {17: 8, 26: 2, 136: 12}     # thousandths of an em: small type on black a little more open

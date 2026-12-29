@@ -2,7 +2,7 @@
 
 Source: "Compass 2018 Campaign Style Guide_JPS_R01.pdf". Everything here is on a page of that book; add nothing that is not.
 The one exception is the start of chapter 1 (logo, needle, typography, color): the parts and tints are the book's, the full alphabets come from
-the typefaces the brand is set in, Tiempos Headline, Harmonia Sans and GT Pressura Mono (compass_type.py).
+the typefaces of the brand, Compass Serif, Compass Sans and GT Pressura Mono (compass_type.py).
 Its body copy is placeholder Latin and its contents page has no numbers, so neither is shown, and there are no written rules to quote.
 Lettering is outlines taken from the book (Compass Sans, Compass Serif, GT Pressura Mono), never a web font. The ads are redrawn as
 vector: every dash sits at the place and angle measured from the artwork. compass_outlines.json holds the outlines and coordinates.
@@ -18,8 +18,8 @@ HD, PG, ADS, PC = J["head"], J["pages"], J["ads"], J["pieces"]
 n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
 
 TY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "compass_type.json")))
-J["glyphs"]["m2f"] = "M383 -700H495L118 120H6Z"  # the slash of the regular, at the weight of the medium
-J["glyphs"]["m4c"] = "M69 -700H181V-101H489V0H69Z"  # the medium has no L in the book; stem and bar as in its N and T
+J["glyphs"].update({f"m{ord(c):x}": TY["m"][c][1] for c in "/L"})  # not among the letters of the book
+J["glyphs"] = {k: d for k, d in J["glyphs"].items() if k[0] != "t"}
 
 # ---------- lettering ----------
 def glyphs(g): return "".join(f'<use href="#cg-{k}" x="{x}"/>' if x else f'<use href="#cg-{k}"/>' for k, x in g)
@@ -130,13 +130,12 @@ def multi():
 
 # the tables as plain lists: the label alone in the first column, always in one place; one rule under the heads, none between the rows.
 # They are examples, so each shows only as many entries as stand on one screen.
-SANS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "compass_sans.json")))
 def sans(t, f="r", track=4):
-    """a line in the Compass Sans of the guide, with its own kerning"""
+    """a line in a Compass typeface, with its own kerning"""
     x, o = 0, ""
     for i, c in enumerate(t):
         if c == " ": x += 255 + track; continue
-        w, d = SANS[f][c]; o += f'<path d="{d}"' + (f' transform="translate({x})"' if x else "") + "/>"; x += w + track + SANS["kern"].get(f + t[i:i + 2], 0)
+        w, d = TY[f][c]; o += f'<path d="{d}"' + (f' transform="translate({x})"' if x else "") + "/>"; x += w + track + TY["kern"].get(f + t[i:i + 2], 0)
     return f'<svg class="cg-t" viewBox="0 -960 {x} 1260" style="width:{x / 1000:.3f}em" aria-hidden="true" focusable="false">{o}</svg>'
 def num(t):
     t = t.replace("$", "").replace(",", "")
@@ -154,7 +153,7 @@ def inventory(count):
     return [h["t"] for h in heads], rows
 def label():
     p = PG["35"]["text"]; v = next(t for t in p if t["v"]); h = next(t for t in p if t["s"] == 14)
-    return f'<div class="cg-label"><p role="img" aria-label="{esc(v["t"])}">{T(dict(v, x=0, s=1000, r=v["g"][-1][1] + 400))}</p><p role="img" aria-label="{esc(h["t"])}">{sans(h["t"], "b")}</p></div>'
+    return f'<div class="cg-label"><p role="img" aria-label="{esc(v["t"])}">{sans(v["t"], "s", 0)}</p><p role="img" aria-label="{esc(h["t"])}">{sans(h["t"], "b")}</p></div>'
 def tables():
     heads, rows = inventory(10)
     hs = "".join(f'<span role="columnheader"><button type="button" class="cg-sort" data-i="{i}" aria-label="Sort by {esc(h)}">{sans(h, "b")}</button></span>' for i, h in enumerate(heads))
@@ -198,28 +197,16 @@ def band(key, inner, kick="dv", extra=""):
 def chapter(*keys): return f'<div class="cg-chap"><h3 aria-label="{esc(say(*keys))}">{"".join(T(k) for k in keys)}</h3></div>'
 
 def set_line(t):
-    """a new line in the book's Compass Sans, spaced with the advances measured from its own headings"""
-    adv = {}
-    for l in HD.values():
-        for (a, x), (_, y) in zip(l["g"], l["g"][1:]): adv[a] = min(adv.get(a, 9999), y - x)  # the smallest one has no word space in it
-    adv["m2f"] = 510; adv["m4c"] = 505; adv["m66"] = 330  # the f is only ever measured before a word space
+    """a new line in the medium of Compass Sans, spaced and kerned by the font"""
     x, g = 0, []
-    for c in t:
-        k = f"m{ord(c):x}"
+    for i, c in enumerate(t):
         if c == " ": x += 260; continue
-        g.append([k, x]); x += adv.get(k, 560)
+        g.append([f"m{ord(c):x}", x]); x += TY["m"][c][0] + TY["kern"].get("m" + t[i:i + 2], 0)
     return {"t": t, "x": 0, "y": 0, "r": x, "s": 1000, "w": False, "v": 0, "g": g}
 
 # ---------- chapter 1: the brand itself, before the ads ----------
 NEW = {"word": "Logo", "needle": "Needle", "type": "Typography", "color": "Color"}
 HD.update({k: set_line(t) for k, t in NEW.items()})
-def line(t, f="k"):
-    """a line of one of the typefaces"""
-    x, o = 0, ""
-    for c in t:
-        if c == " ": x += 240; continue
-        w, d = TY[f][c]; o += f'<path d="{d}" transform="translate({x})"/>'; x += w
-    return f'<svg class="cg-t" viewBox="0 -960 {x + 10} 1260" style="width:{(x + 10) / 1000:.3f}em" aria-hidden="true" focusable="false">{o}</svg>'
 def wordmark():
     """The needle inside the O is a piece of its own and turns to the pointer."""
     p = PC["logo"]; x0, y0, x1, y1 = p["o"]; parts = re.findall(r"M[^M]*", p["d"]); nd = next(s for s in parts if s.startswith("M741.37"))
@@ -237,12 +224,12 @@ def typography():
         w, d = TY[f][first]
         return f'<div class="cg-letters"><svg class="cg-big" viewBox="{w / 2 - 520:.0f} -800 1040 1060"><path d="{d}"/></svg><div class="cg-all">{rows}</div></div>'
     def view(name, faces, first):
-        a = "".join(f'<div class="cg-{s}">{face(f, first)}</div>' for s, (f, _) in zip("ab", faces))
-        seg = f'<div class="cg-seg" role="group" aria-label="Weight">' + "".join(f'<button type="button" data-face="{s}" aria-pressed="{"true" if s == "a" else "false"}" aria-label="{w}">{line(w, f)}</button>' for s, (f, w) in zip("ab", faces)) + "</div>" if len(faces) > 1 else ""
-        return f'<div class="cg-face is-type" data-face="a"><div class="cg-face-h"><h4 aria-label="{name}">{line(name, faces[0][0])}</h4>{seg}</div><div role="img" aria-label="The letters, figures and marks of {name}">{a}</div></div>'
-    return picker("type", [view("Tiempos Headline", [("t", "")], "a"), view("Harmonia Sans", [("k", "Semi Bold"), ("h", "Regular")], "C"), view("GT Pressura Mono", [("g", "")], "5")])
+        a = "".join(f'<div class="cg-{s}">{face(f, first)}</div>' for s, (f, _) in zip("abc", faces))
+        seg = f'<div class="cg-seg" role="group" aria-label="Weight">' + "".join(f'<button type="button" data-face="{s}" aria-pressed="{"true" if s == "a" else "false"}" aria-label="{w}">{sans(w, f)}</button>' for s, (f, w) in zip("abc", faces)) + "</div>" if len(faces) > 1 else ""
+        return f'<div class="cg-face is-type" data-face="a"><div class="cg-face-h"><h4 aria-label="{name}">{sans(name, faces[0][0])}</h4>{seg}</div><div role="img" aria-label="The letters, figures and marks of {name}">{a}</div></div>'
+    return picker("type", [view("Compass Sans", [("m", "Medium"), ("b", "Bold"), ("r", "Regular")], "C"), view("Compass Serif", [("s", "Regular"), ("e", "SemiBold")], "a"), view("GT Pressura Mono", [("g", "")], "5")])
 def color():
-    return '<div class="cg-color">' + "".join(f'<div style="background:{c};color:{t}" role="img" aria-label="{c}">{line(c)}</div>' for c, t in (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))) + "</div>", "", ""
+    return '<div class="cg-color">' + "".join(f'<div style="background:{c};color:{t}" role="img" aria-label="{c}">{sans(c)}</div>' for c, t in (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))) + "</div>", "", ""
 def brand():
     return band("word", wordmark(), "ga", ' data-tone="white"') + band("needle", field(), "ga", ' data-tone="white"') + band("type", typography(), "ga") + band("color", color(), "ga")
 
