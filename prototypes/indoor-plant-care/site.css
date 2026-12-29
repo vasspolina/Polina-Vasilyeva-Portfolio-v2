@@ -40,6 +40,18 @@ a.blue:hover,a.or:hover{color:var(--g)}
 .ticker:hover .track{animation-play-state:paused}
 @keyframes tick{to{transform:translateX(-50%)}}
 
+/* plants, drawn with the drop from the logo: they stand on one line and hang from another */
+.floor{display:flex;align-items:flex-end;justify-content:space-between;margin:40px var(--pad) 0;padding:0 1.5%}
+.floor svg{display:block;flex:var(--w) 1 0;min-width:0;height:auto;overflow:visible}
+.include{position:relative}
+.list{max-width:70%}
+.hang{position:absolute;top:0;right:1%;width:min(24vw,340px);padding-top:5.5vw;overflow:hidden;pointer-events:none}
+.hang svg{display:block;width:100%;height:auto;overflow:visible}
+.ig-grow,.ig-lean{transform-origin:0 0;transform-box:view-box}
+.ig-lean{transform:rotate(var(--lean,0deg));transition:transform .9s cubic-bezier(.2,.7,.1,1)}
+.js .grow .ig-grow{transform:scale(0);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.js .grow.in .ig-grow{transform:none}
+
 /* labels */
 .label{font-size:26px;line-height:1.2}
 
@@ -119,6 +131,11 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .giant{margin-top:38px;font-size:42px;line-height:1.1;letter-spacing:-.01em;margin-left:-.05em}
   .ticker{margin-top:28px;padding-bottom:20px}
   .track span{font-size:26px;margin-right:22px}
+  .floor{margin-top:20px;padding:0}
+  .floor :is(.p-snake,.p-pilea){display:none}
+  .list{max-width:none}
+  .hang{right:0;width:120px;padding-top:26px}
+  .include .label{max-width:60%;min-height:150px}
   .services{padding-top:34px}
   .label{font-size:24px}
   .cards{grid-template-columns:1fr;gap:20px;margin-top:28px}
@@ -150,4 +167,5 @@ a.blue:hover,a.or:hover{color:var(--g)}
   html{scroll-behavior:auto}
   .track,.giant span{animation:none}
   .js .rv{opacity:1;transform:none;transition:none}
+  .js .grow .ig-grow,.ig-lean{transform:none;transition:none}
 }

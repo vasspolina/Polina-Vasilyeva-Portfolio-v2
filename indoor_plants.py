@@ -114,3 +114,18 @@ def html():
         (top, a), (foot, b) = _svg(*p[0]), _svg(*p[1])
         out.append(f'<div class="ig-pair" style="--w:{b};--top:{a / b:.3f}">{top}{foot}</div>')   # one hangs over the other
     return "".join(out)
+
+def site():
+    """Put the plants on the website prototype: six stand on the line over the services, one hangs from the line over the list."""
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prototypes", "indoor-plant-care", "index.html")
+    s = open(root).read()
+    flat = [q for p in PLANTS for q in ([p] if callable(p[1]) else p)]
+    row = "".join(_svg(n, f)[0].replace("<svg ", f'<svg class="p-{f.__name__}" ', 1) for n, f in flat if f is not trailing)
+    hang = _svg("Trailing plant", trailing)[0]
+    for key, block in (("floor", f'<div class="floor grow">{row}</div>'), ("hang", f'<div class="hang grow">{hang}</div>')):
+        a, b = f"<!-- {key} -->", f"<!-- /{key} -->"
+        i, j = s.index(a), s.index(b); s = s[:i] + a + block + s[j:]
+    open(root, "w").write(s)
+
+if __name__ == "__main__":
+    site()

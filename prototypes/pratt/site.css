@@ -158,7 +158,7 @@ p, h1, h2, figure { margin: 0; }
   .blob > .layer { clip-path: url(#blob-tall); -webkit-clip-path: url(#blob-tall); object-fit: cover; }
   .outline .wide { display: none; }
   .outline .tall { display: inline; }
-  .layer[data-layer="lockup"], .photo--lockup img { content: url(img/lockup-mobile.svg); }
+  .layer[data-layer="lockup"], .photo--lockup img { content: url(img/lockup-mobile.svg?v=2); }
   .layer[data-layer="painting"] { content: url(img/painting-rect.webp); }
   .layer--photo { content: url(img/msaud-model.webp); }
   .photo--model img { content: url(img/msaud-model.webp); object-fit: cover; }
