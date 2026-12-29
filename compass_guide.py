@@ -1,6 +1,8 @@
 """Compass Campaign Style Guide 2018 (version 1), digitised: a live section on the Compass page.
 
 Source: "Compass 2018 Campaign Style Guide_JPS_R01.pdf". Everything here is on a page of that book; add nothing that is not.
+The one exception is the start of chapter 1 (logo, needle, typography, color): the parts and tints are the book's, the full alphabets come from
+the typefaces the brand is set in, Tiempos Headline, Harmonia Sans and GT Pressura Mono (compass_type.py).
 Its body copy is placeholder Latin and its contents page has no numbers, so neither is shown, and there are no written rules to quote.
 Lettering is outlines taken from the book (Compass Sans, Compass Serif, GT Pressura Mono), never a web font. The ads are redrawn as
 vector: every dash sits at the place and angle measured from the artwork. compass_outlines.json holds the outlines and coordinates.
@@ -8,11 +10,16 @@ Added for the screen only: the data layouts are galleries, dashes turn towards t
 
     import compass_guide; compass_guide.html("../", VER)
 """
-import html as _h, json, math, os
+import html as _h, json, math, os, re
+import compass_type
 esc = _h.escape
 J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "compass_outlines.json")))
 HD, PG, ADS, PC = J["head"], J["pages"], J["ads"], J["pieces"]
 n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
+
+TY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "compass_type.json")))
+J["glyphs"]["m2f"] = "M383 -700H495L118 120H6Z"  # the slash of the regular, at the weight of the medium
+J["glyphs"]["m4c"] = "M69 -700H181V-101H489V0H69Z"  # the medium has no L in the book; stem and bar as in its N and T
 
 # ---------- lettering ----------
 def glyphs(g): return "".join(f'<use href="#cg-{k}" x="{x}"/>' if x else f'<use href="#cg-{k}"/>' for k, x in g)
@@ -51,25 +58,29 @@ def ad(k, label):
 LINE = "Compass. America’s most innovative real estate company has arrived."
 FORMATS = [("billboards", ["billboards"], "", 0), ("newspapers", ["print"], "Full page ad in the Chicago Tribune", 2000),
            ("banners", ["b300", "b600", "b728", "b970"], "Banner on a news site, on a tablet", 2000), ("single", ["print"], "", 0),
-           ("double", ["double"], "Open magazine with the double page ad", 2000), ("bus", ["bus"], "Bus with the ad along its side", 1080)]
+           ("double", ["double"], "", 0), ("bus", ["bus"], "Bus with the ad along its side", 1080)]
 
-def drawing(r):  # the billboard as a line drawing, in place of its photograph (compass_axo.py)
-    d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))["billboard"]
-    return f'<div class="cg-axo"><img src="{r}assets/compass/guide/axo-billboard.svg" width="{d["w"]}" height="{d["h"]}" alt="Line drawing of the billboard seen from below: two square boards with the dash pattern on a mesh screen, a building behind" loading="lazy" decoding="async"></div>'
+DRAWN = {"billboards": ("billboard", "Line drawing of the billboard seen from below: two square boards with the dash pattern on a mesh screen, a building behind"),
+         "single": ("single", "Line drawing of the magazine lying open, the ad on its right page"),
+         "double": ("double", "Line drawing of the same magazine lying open, the ad across both pages")}
+def drawing(r, k, ver):  # line drawings in place of photographs (compass_axo.py)
+    f, alt = DRAWN[k]; d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))[f]
+    return f'<div class="cg-axo is-{f}"><img src="{r}assets/compass/guide/axo-{f}.svg?v={ver}" width="{d["w"]}" height="{d["h"]}" alt="{alt}" loading="lazy" decoding="async"></div>'
 
-def formats(r):
-    tabs = "".join(f'<button type="button" role="tab" id="cg-tab-{k}" aria-controls="cg-{k}" aria-selected="{"true" if i == 0 else "false"}" aria-label="{esc(say(k))}">{T(k)}</button>' for i, (k, *_) in enumerate(FORMATS))
+def tone(k): return f'<div class="cg-tones" role="group" aria-label="{esc(say(k))}, version"><button type="button" class="is-white" data-tone="white" aria-pressed="true" aria-label="White version"></button><button type="button" class="is-black" data-tone="black" aria-pressed="false" aria-label="Black version"></button></div>'
+def formats(r, ver):
+    """One section for each format, under its own title; the table of contents leads to them."""
     out = ""
     for k, ads, alt, big in FORMATS:
-        pic = ""
+        pic = drawing(r, k, ver) if k in DRAWN else ""
         if alt:
             p = f"{r}assets/compass/guide/{k}"
             ss = f'{p}-1080.webp 1080w' + (f', {p}-2000.webp 2000w' if big == 2000 else "")
             pic = f'<img class="cg-photo" src="{p}-1080.webp" srcset="{ss}" sizes="(max-width: 1500px) 96vw, 1440px" width="1080" height="700" alt="{esc(alt)}" loading="lazy" decoding="async">'
         arts = "".join(ad(a, LINE) for a in ads)
-        out += f'<div class="cg-panel" role="tabpanel" id="cg-{k}" aria-labelledby="cg-tab-{k}"><div class="cg-stage{" is-set" if len(ads) > 1 else ""}">{arts}</div>{pic}{drawing(r) if k == "billboards" else ""}</div>'
-    tones = '<div class="cg-tones" role="group" aria-label="Version"><button type="button" class="is-white" data-tone="white" aria-pressed="true" aria-label="White version"></button><button type="button" class="is-black" data-tone="black" aria-pressed="false" aria-label="Black version"></button></div>'
-    return f'<div class="cg-band cg-formats" data-tone="white"><p class="cg-kick" aria-hidden="true">{T("ga")}</p><div class="cg-pick"><div class="cg-tabs" role="tablist" aria-label="Formats">{tabs}</div>{tones}</div>{out}</div>'
+        tones = tone(k)
+        out += band(k, (f'{tones}<div class="cg-stage{" is-set" if len(ads) > 1 else ""}">{arts}</div>{pic}', "", ""), "ga", ' data-tone="white"')
+    return out
 
 # ---------- chapter 2: the data pages ----------
 KEYS = {"$4.5B": "v", "30": "l", "$900M+": "b"}
@@ -99,12 +110,12 @@ def faces(a, b, name):
 def picker(key, views):
     N = len(views); name = esc(say(key))
     pn = "".join(f'<div class="cg-view" role="group" id="cg-{key}-{i}" aria-label="{name}, layout {i} of {N}">{v}</div>' for i, v in enumerate(views, 1))
-    # the count stands next to the title, the arrows at the end of the same line
-    ct = "".join(f'<span role="img" aria-label="{i} of {N}">{T(set_line(f"{i} of {N}"))}</span>' for i in range(1, N + 1))
+    # the arrows and the count close the line of the title; the count comes last, so the Contact button of the site never covers an arrow
+    ct = "".join(f'<span role="img" aria-label="{i} of {N}"><b>{T(set_line(str(i)))}</b><i>{T(set_line(f"/{N}"))}</i></span>' for i in range(1, N + 1))
     ar = "".join(f'<button type="button" class="cg-go" data-go="{d}" aria-label="{name}, {w} layout"><svg viewBox="0 0 72 44" aria-hidden="true" focusable="false"><path d="{path}"/></svg></button>'
                  for d, w, path in ((-1, "previous", "M68 22H1.4M21.4 2L1.4 22L21.4 42"), (1, "next", "M4 22H70.6M50.6 2L70.6 22L50.6 42")))
     # a click anywhere on a layout goes on to the next; in the tables a click sorts, so there only the arrows turn the page
-    return (f'<div class="cg-gal{"" if key == "tables" else " is-click"}"><div class="cg-views">{pn}</div></div>',
+    return (f'<div class="cg-gal{"" if key in ("tables", "type") else " is-click"}"><div class="cg-views">{pn}</div></div>',
             f'<div class="cg-count" aria-live="polite">{ct}</div>', f'<div class="cg-arrows">{ar}</div>')
 def rows(ts, ss, cuts):
     """split a column of lines at the given heights"""
@@ -117,35 +128,53 @@ def multi():
     def col(pg, cuts): p = PG[pg]; return svg(box(p["text"], p["shapes"], .5), rows(p["text"], p["shapes"], cuts), 1.7)
     return picker("multi", [a, faces(col("32", [0, 300, 379, 448, 517, 587, 700]), col("33", [0, 310, 387, 457, 526, 595, 700]), "Compass Sans")])
 
+# the tables as plain lists: the label alone in the first column, always in one place; one rule under the heads, none between the rows.
+# They are examples, so each shows only as many entries as stand on one screen.
+SANS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "compass_sans.json")))
+def sans(t, f="r", track=4):
+    """a line in the Compass Sans of the guide, with its own kerning"""
+    x, o = 0, ""
+    for i, c in enumerate(t):
+        if c == " ": x += 255 + track; continue
+        w, d = SANS[f][c]; o += f'<path d="{d}"' + (f' transform="translate({x})"' if x else "") + "/>"; x += w + track + SANS["kern"].get(f + t[i:i + 2], 0)
+    return f'<svg class="cg-t" viewBox="0 -960 {x} 1260" style="width:{x / 1000:.3f}em" aria-hidden="true" focusable="false">{o}</svg>'
 def num(t):
     t = t.replace("$", "").replace(",", "")
     try: return float(t)
     except ValueError: return -1
-def table(pg, wide):
-    p = PG[pg]; ts = p["text"]; hy = 260.39 if wide else 284.28
-    top = [t for t in ts if t["y"] < hy - 5 or t["v"]]; heads = [t for t in ts if abs(t["y"] - hy) < 1 and not t["v"]]
-    body = {}
-    for t in ts:
-        if t["y"] > hy + 5 and not t["v"]: body.setdefault(t["y"], []).append(t)
-    ys = sorted(body); mids = [(h["x"] + h["r"]) / 2 for h in heads]; out = ""
-    for y in ys:
-        cell = {}
-        for t in body[y]: cell[min(range(len(mids)), key=lambda i: abs(mids[i] - (t["x"] + t["r"]) / 2))] = t["t"]
-        vals = [cell.get(i, "") for i in range(len(heads))]
-        v = [x if heads[i]["t"] in ("Stat", "Address") else num(x) for i, x in enumerate(vals)]
-        lab = ", ".join(f'{heads[i]["t"]} {x}' for i, x in enumerate(vals))
-        out += f'<g class="cg-g cg-row" data-y="{y}" data-v="{esc(json.dumps(v))}" role="img" aria-label="{esc(lab)}"><rect class="cg-hit" x="{heads[0]["x"] - 20}" y="{y - 11}" width="300" height="{ys[1] - ys[0]:.1f}"/>' + "".join(map(put, body[y])) + "</g>"
-    hs = "".join(f'<g class="cg-sort" data-i="{i}" tabindex="0" role="button" aria-label="Sort by {esc(h["t"])}"><rect class="cg-hit" x="{h["x"] - 7}" y="{h["y"] - 13}" width="{h["r"] - h["x"] + 14:.1f}" height="19"/>{put(h)}<path class="cg-u" d="M{h["x"]} {h["y"] + 3.2}H{h["r"]}"/></g>' for i, h in enumerate(heads))
-    lines = "".join(s["d"] for s in p["shapes"])
-    grid = f'<path class="cg-l" d="{lines}" stroke-width=".25"/>' if lines else ""
-    s = svg(box(ts, p["shapes"]), grid + "".join(map(put, top)) + hs + out, 2.7, "is-table" + (" is-wide" if wide else ""))
-    return f'<div class="cg-scroll" tabindex="0">{s}</div>' if wide else s
+def inventory(count):
+    """the heads and the first rows of page 35"""
+    ts = [t for t in PG["35"]["text"] if not t["v"] and t["y"] > 250]; ys = sorted({round(t["y"], 1) for t in ts}); heads = sorted((t for t in ts if round(t["y"], 1) == ys[0]), key=lambda t: t["x"])
+    mid = lambda t: (t["x"] + t["r"]) / 2; rows = []
+    for y in ys[1:count + 1]:
+        r = [""] * len(heads)
+        for t in ts:
+            if round(t["y"], 1) == y: r[min(range(len(heads)), key=lambda i: abs(mid(heads[i]) - mid(t)) if i > 1 else abs(heads[i]["x"] - t["x"]))] = t["t"]
+        rows.append(r)
+    return [h["t"] for h in heads], rows
+def label():
+    p = PG["35"]["text"]; v = next(t for t in p if t["v"]); h = next(t for t in p if t["s"] == 14)
+    return f'<div class="cg-label"><p role="img" aria-label="{esc(v["t"])}">{T(dict(v, x=0, s=1000, r=v["g"][-1][1] + 400))}</p><p role="img" aria-label="{esc(h["t"])}">{sans(h["t"], "b")}</p></div>'
 def tables():
-    p = PG["37"]; ts = p["text"]; g = ""
-    for i in range(0, len(ts)):
-        if ts[i]["s"] != 9: continue
-        g += grp(f"h{i}", [t for t in ts if t["x"] == ts[i]["x"] and 0 <= t["y"] - ts[i]["y"] < 25], [])
-    return picker("tables", [table("35", True), table("36", False), svg(box(ts, p["shapes"]), "".join(map(draw, p["shapes"])) + g, 2)])
+    heads, rows = inventory(10)
+    hs = "".join(f'<span role="columnheader"><button type="button" class="cg-sort" data-i="{i}" aria-label="Sort by {esc(h)}">{sans(h, "b")}</button></span>' for i, h in enumerate(heads))
+    rs = ""
+    for r in rows:
+        v = [x if i < 2 else num(x) for i, x in enumerate(r)]
+        rs += f'<div class="cg-row" role="row" data-v="{esc(json.dumps(v))}">' + "".join(f'<span role="cell" aria-label="{esc(x)}">{sans(x)}</span>' for x in r) + "</div>"
+    one = f'<div class="cg-scroll" tabindex="0"><div class="cg-list" role="table" aria-label="2017 Inventory Summary"><div class="cg-heads" role="row">{hs}</div>{rs}</div></div>'
+    entry = lambda r: f'<li aria-label="{esc(r[1])}, {r[4]} BD, {r[5]} BA, {r[6]} DOM"><p>{sans(r[1])}</p><p class="cg-in">{sans(r[4] + " BD")}{sans(r[5] + " BA")}{sans(r[6] + " DOM")}</p></li>'
+    two = '<div class="cg-colo">' + "".join(f'<ul>{"".join(map(entry, rows[i:i + 5]))}</ul>' for i in (0, 5)) + "</div>"
+    p = PG["37"]["text"]; homes = {}
+    for t in p:
+        if t["s"] == 9: homes[t["t"]] = [q["t"] for q in sorted((q for q in p if q["s"] == 8 and abs(q["x"] - t["x"]) < 2 and 0 < q["y"] - t["y"] < 25), key=lambda q: q["y"])]
+    def home(a):
+        price, d = homes[a]; d = [" ".join(q.split()).replace("2 H", "2H") for q in re.split(r" {3}", d)]
+        return f'<li aria-label="{esc(a)}, {price}, {", ".join(d)}"><p class="cg-no">{sans(price, "b", 0)}</p><p>{sans(a, "b")}</p><p class="cg-facts">{"".join(map(sans, d))}</p></li>'
+    cols = (("6219 Kennedy Dr", "6605 Kennedy Dr", "6105 Kennedy Dr"), ("5304 Sunset Ln", "6419 Shadow Rd", "5509 Chamberlin Ave"), ("6404 Highland Dr", "6615 Radnor Rd", "6205 Brookside Dr"))
+    three = '<div class="cg-homes">' + "".join(f'<ul>{"".join(map(home, c))}</ul>' for c in cols) + "</div>"
+    page = lambda l, x: f'<div class="cg-page">{l}{x}</div>'
+    return picker("tables", [page(label(), one), page(label(), two), page('<div class="cg-label"></div>', three)])
 def maps():
     p = PG["39"]; dots = [s for s in p["shapes"] if s["k"] == "fs" and s["w"] > 12]; rest = [s for s in p["shapes"] if s not in dots]
     j = lambda f: "".join(s["d"] for s in rest if f(s))
@@ -162,9 +191,10 @@ def maps():
         chips += f'<button type="button" data-k="{t["t"]}" aria-pressed="false" aria-label="{t["t"]}">{T(t)}</button>'
     return f'<div class="cg-map">{svg(box([], p["shapes"]), base + c, 2, "is-map", " role=img aria-label=" + chr(34) + "Map of the United States drawn in small shapes, with thirteen cities marked" + chr(34))}<div class="cg-chips" role="group" aria-label="Cities">{chips}</div></div>'
 
-def band(key, inner, kick="dv"):
+def band(key, inner, kick="dv", extra=""):
     inner, count, arrows = inner if isinstance(inner, tuple) else (inner, "", "")
-    return f'<div class="cg-band" id="cg-{key}"><p class="cg-kick" aria-hidden="true">{T(kick)}</p><div class="cg-head"><div class="cg-name"><h3 class="cg-h" aria-label="{esc(say(key))}">{T(key)}</h3>{count}</div>{arrows}</div><i class="cg-rule"></i>{inner}</div>'
+    turn = f'<div class="cg-turn">{arrows}{count}</div>' if arrows else ""
+    return f'<div class="cg-band" id="cg-{key}"{extra}><p class="cg-kick" aria-hidden="true">{T(kick)}</p><div class="cg-head"><div class="cg-name"><h3 class="cg-h" aria-label="{esc(say(key))}">{T(key)}</h3></div>{turn}</div><i class="cg-rule"></i>{inner}</div>'
 def chapter(*keys): return f'<div class="cg-chap"><h3 aria-label="{esc(say(*keys))}">{"".join(T(k) for k in keys)}</h3></div>'
 
 def set_line(t):
@@ -172,13 +202,49 @@ def set_line(t):
     adv = {}
     for l in HD.values():
         for (a, x), (_, y) in zip(l["g"], l["g"][1:]): adv[a] = min(adv.get(a, 9999), y - x)  # the smallest one has no word space in it
-    adv["m66"] = 330  # the f is only ever measured before a word space
+    adv["m2f"] = 510; adv["m4c"] = 505; adv["m66"] = 330  # the f is only ever measured before a word space
     x, g = 0, []
     for c in t:
         k = f"m{ord(c):x}"
         if c == " ": x += 260; continue
         g.append([k, x]); x += adv.get(k, 560)
     return {"t": t, "x": 0, "y": 0, "r": x, "s": 1000, "w": False, "v": 0, "g": g}
+
+# ---------- chapter 1: the brand itself, before the ads ----------
+NEW = {"word": "Logo", "needle": "Needle", "type": "Typography", "color": "Color"}
+HD.update({k: set_line(t) for k, t in NEW.items()})
+def line(t, f="k"):
+    """a line of one of the typefaces"""
+    x, o = 0, ""
+    for c in t:
+        if c == " ": x += 240; continue
+        w, d = TY[f][c]; o += f'<path d="{d}" transform="translate({x})"/>'; x += w
+    return f'<svg class="cg-t" viewBox="0 -960 {x + 10} 1260" style="width:{(x + 10) / 1000:.3f}em" aria-hidden="true" focusable="false">{o}</svg>'
+def wordmark():
+    """The needle inside the O is a piece of its own and turns to the pointer."""
+    p = PC["logo"]; x0, y0, x1, y1 = p["o"]; parts = re.findall(r"M[^M]*", p["d"]); nd = next(s for s in parts if s.startswith("M741.37"))
+    return (tone("word") + f'<div class="cg-ground"><svg class="cg-word" viewBox="{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}" role="img" aria-label="Compass"><path fill-rule="evenodd" d="{"".join(s for s in parts if s is not nd)}"/>'
+            f'<path class="cg-turns" d="{nd}"/></svg></div>', "", "")
+def field():
+    """The needles of the double page ad, without the ad: at rest each keeps the angle it has there."""
+    a, L = ADS["double"], ADS["double"]["L"] / 2; s = [q for q in a["segs"] if q[0] < 1326 and q[1] < 610]
+    w, h = round(max(q[0] for q in s) + min(q[0] for q in s)), round(max(q[1] for q in s) + min(q[1] for q in s))
+    d = "".join(f'M{n(x - L * math.cos(math.radians(t)))} {n(y - L * math.sin(math.radians(t)))}L{n(x + L * math.cos(math.radians(t)))} {n(y + L * math.sin(math.radians(t)))}' for x, y, t in s)
+    return tone("needle") + f'<div class="cg-stage is-wide"><svg class="cg-ad is-field" viewBox="0 0 {w} {h}" role="img" aria-label="A field of needles, each turned a little from the next"><path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/></svg></div>', "", ""
+def typography():
+    def face(f, first):
+        rows = "".join("<p>" + "".join(f'<svg data-c="{esc(c)}" viewBox="0 -960 {TY[f][c][0]} 1260" style="width:{TY[f][c][0] / 1000}em"><path d="{TY[f][c][1]}"/></svg>' for c in r if c in TY[f]) + "</p>" for r in compass_type.SET)
+        w, d = TY[f][first]
+        return f'<div class="cg-letters"><svg class="cg-big" viewBox="{w / 2 - 520:.0f} -800 1040 1060"><path d="{d}"/></svg><div class="cg-all">{rows}</div></div>'
+    def view(name, faces, first):
+        a = "".join(f'<div class="cg-{s}">{face(f, first)}</div>' for s, (f, _) in zip("ab", faces))
+        seg = f'<div class="cg-seg" role="group" aria-label="Weight">' + "".join(f'<button type="button" data-face="{s}" aria-pressed="{"true" if s == "a" else "false"}" aria-label="{w}">{line(w, f)}</button>' for s, (f, w) in zip("ab", faces)) + "</div>" if len(faces) > 1 else ""
+        return f'<div class="cg-face is-type" data-face="a"><div class="cg-face-h"><h4 aria-label="{name}">{line(name, faces[0][0])}</h4>{seg}</div><div role="img" aria-label="The letters, figures and marks of {name}">{a}</div></div>'
+    return picker("type", [view("Tiempos Headline", [("t", "")], "a"), view("Harmonia Sans", [("k", "Semi Bold"), ("h", "Regular")], "C"), view("GT Pressura Mono", [("g", "")], "5")])
+def color():
+    return '<div class="cg-color">' + "".join(f'<div style="background:{c};color:{t}" role="img" aria-label="{c}">{line(c)}</div>' for c, t in (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))) + "</div>", "", ""
+def brand():
+    return band("word", wordmark(), "ga", ' data-tone="white"') + band("needle", field(), "ga", ' data-tone="white"') + band("type", typography(), "ga") + band("color", color(), "ga")
 
 def art(shots):
     ls = [set_line("Art"), set_line("Direction")]
@@ -194,9 +260,10 @@ def html(r, ver, shots=""):
 <div class="cg-site">
 <div class="cg-cover"><i class="cg-rule"></i><h3 aria-label="{esc(say("c1", "c2"))}">{T("c1")}{T("c2")}</h3></div>
 <nav class="cg-band cg-toc" aria-label="{esc(say("toc"))}"><p class="cg-h" aria-hidden="true">{T("toc")}</p><i class="cg-rule"></i>
-<div class="cg-cols"><div><p aria-hidden="true">{T("ga")}</p><ul>{links([f[0] for f in FORMATS])}</ul></div><div><p aria-hidden="true">{T("dv")}</p><ul>{links(["stats", "multi", "tables", "maps"])}</ul></div></div></nav>
+<div class="cg-cols"><div><p aria-hidden="true">{T("ga")}</p><ul>{links([*NEW, *(f[0] for f in FORMATS)])}</ul></div><div><p aria-hidden="true">{T("dv")}</p><ul>{links(["stats", "multi", "tables", "maps"])}</ul></div></div></nav>
 {chapter("g1", "g2")}
-{formats(r)}
+{brand()}
+{formats(r, ver)}
 {chapter("d1", "d2")}
 <div class="cg-flat" tabindex="0" role="group" aria-label="Compass DC, By the Numbers"><img src="{r}assets/compass/print/by-the-numbers.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers. Washington, DC market share by volume: Compass 12.2%, L&amp;F 12%, TTR 11.7%, WFP 11%, Keller Williams 6.5%, Coldwell Banker 5.5%. January to September 2017 against 2016: Compass 41.8%, WFP 17.8%, Redfin 15.3%, TTR 13%, Keller Williams −3.7%, Coldwell Banker −5%, L&amp;F −5.1%. Days on market for homes priced $1.5 million and above: Compass 22, L&amp;F 47, Coldwell Banker 50, WFP 56, TTR 57." loading="lazy" decoding="async"></div>
 <figure class="cg-sheet"><div class="cg-fold"><img src="{r}assets/compass/print/numbers-plan.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers, drawn as a building: market share as a floor plan with Compass the solid black room, days on market as an elevation, growth as a section through the ground" loading="lazy" decoding="async"></div></figure>

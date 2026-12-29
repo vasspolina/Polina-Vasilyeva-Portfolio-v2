@@ -34,6 +34,9 @@ button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer
 .muted-link:hover { color: var(--fg); }
 
 /* ---------- header ---------- */
+/* only the logo, the menu and Contact take clicks; the empty part of the bar lets them through to the page */
+.site-header { pointer-events: none; }
+.site-header > * { pointer-events: auto; }
 .site-header {
   position: fixed; inset: 0 0 auto 0; z-index: 50; height: 94px;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--pad);

@@ -1,4 +1,4 @@
-"""The Compass billboard on its building, a line drawing.
+"""The Compass billboard on its building and the glossy magazine lying open, line drawings.
 
 Parallel projection from below and from the left, the angle of the photograph (assets/compass/guide/billboards-2000.webp). The artwork is
 the vector of the 2018 style guide. Everything is measured in the units of that artwork (1556 to a side) after the photograph was squared
@@ -6,7 +6,10 @@ up on it: the gap between the boards, the bands and windows behind and the turn 
 the boards is an estimate, and the mesh is opened to the pitch of the dashes, about four times its own. The second board is cut off
 by the photograph and is drawn whole. The boards are black in the photograph, white here (the guide has both).
 
-    python3 compass_axo.py       writes assets/compass/guide/axo-billboard.svg and axo.json
+The magazine lies open and flat, seen from the side its photograph was taken from (guide/double-2000.webp). It is 10 7/8 inches high,
+the usual trim of a glossy magazine; the width of a page follows from each ad, and its thickness is an estimate.
+
+    python3 compass_axo.py       writes assets/compass/guide/axo-billboard.svg, axo-double.svg, axo-single.svg and axo.json
 """
 import math, os
 from axo import *
@@ -43,4 +46,14 @@ def billboard():
     b = [board(GAP-RIM), board(2*GAP+B-3*RIM)]
     S.save("billboard", below(.36), [building(), screen()]+b)
     os.remove(D+"/billboard-lines.svg")
-if __name__ == "__main__": billboard()
+H, THICK = 10.875, .34
+def magazine(name, key, spread):
+    """Two blocks of pages meeting at the spine. The ad runs over both, or stands on the right page with the left one empty."""
+    a = compass_print.json.load(open(os.path.join(HERE, "compass_outlines.json")))["ads"][key]; w = a["w"]/a["h"]*H/(2 if spread else 1)
+    tmp = f"{D}/{name}-lines.svg"; open(tmp, "w").write(compass_print.original(key, False, ground=False))
+    o = box(-w, 0, 0, w, THICK, H, name="magazine"); up, near, left = (0, 1, 0), (0, 0, 1), (-1, 0, 0)
+    o.line([(0, THICK, 0), (0, THICK, H)], n=up, w=HAIR); o.line([(0, 0, H), (0, THICK, H)], n=near, w=HAIR)
+    for i in range(1, 5): y = THICK*i/5; o.line([(-w, y, H), (w, y, H)], n=near); o.line([(-w, y, 0), (-w, y, H)], n=left)
+    o.logo(tmp, (-w if spread else 0, THICK, 0), ((2 if spread else 1)*w, 0, 0), (0, 0, 1), up)
+    S.save(name, iso(50), [o]); os.remove(tmp)
+if __name__ == "__main__": billboard(); magazine("double", "double", True); magazine("single", "print", False)

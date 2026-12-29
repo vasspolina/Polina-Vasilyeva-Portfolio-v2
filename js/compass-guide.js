@@ -1,4 +1,4 @@
-/* Compass Campaign Style Guide 2018: pick a format or layout, switch white and black, turn the dashes like compass
+/* Compass Campaign Style Guide 2018: go to a format, pick a layout, switch white and black, turn the dashes like compass
    needles, single out a stat or a city, sort the tables. Nothing moves until the visitor does something. */
 (() => {
   const site = document.querySelector(".cg-site");
@@ -7,23 +7,6 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   site.classList.add("is-live");
 
-  /* tabs: the ad formats */
-  const pick = tab => {
-    $$("[role=tab]", tab.closest("[role=tablist]")).forEach(t => {
-      const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls")).classList.toggle("on", on);
-    });
-  };
-  $$("[role=tablist]").forEach(l => {
-    const tabs = $$("[role=tab]", l); pick(tabs[0]);
-    tabs.forEach((t, i) => {
-      t.addEventListener("click", () => pick(t));
-      t.addEventListener("keydown", e => {
-        const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
-        e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus();
-      });
-    });
-  });
   /* galleries: the arrows go back and forth, a click on the layout itself goes on; both run round */
   $$(".cg-gal").forEach(g => {
     const band = g.closest(".cg-band"), views = $$(".cg-view", g), count = $$(".cg-count span", band); let at = 0;
@@ -32,17 +15,35 @@
     $$(".cg-go", band).forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
     if (g.classList.contains("is-click")) g.querySelector(".cg-views").addEventListener("click", e => { if (!e.target.closest("button,.cg-seg")) go(1); });
   });
+  /* the contents: a line scrolls to its section */
   $$(".cg-toc a").forEach(a => a.addEventListener("click", e => {
-    const id = a.hash.slice(1), tab = document.getElementById("cg-tab-" + id.slice(3)); if (tab) pick(tab);
-    e.preventDefault(); (tab ? tab.closest(".cg-band") : document.getElementById(id)).scrollIntoView({ behavior: still ? "auto" : "smooth" });
+    e.preventDefault(); document.getElementById(a.hash.slice(1)).scrollIntoView({ behavior: still ? "auto" : "smooth" });
+    history.replaceState(null, "", a.hash);
   }));
 
   /* white and black versions, and the two numeral faces */
   const toggle = (box, key) => $$("button[data-" + key + "]", box).forEach(b => b.addEventListener("click", () => {
     box.dataset[key] = b.dataset[key]; $$("button[data-" + key + "]", box).forEach(o => o.setAttribute("aria-pressed", o === b));
   }));
-  toggle(site.querySelector(".cg-formats"), "tone");
+  $$(".cg-band[data-tone]").forEach(b => toggle(b, "tone"));
   $$(".cg-face").forEach(f => toggle(f, "face"));
+
+  /* the wordmark: the needle in its O points at the pointer, and goes back to its place */
+  $$(".cg-ground").forEach(g => {
+    const word = g.querySelector(".cg-word"), nd = g.querySelector(".cg-turns"); let a = 0;
+    const turn = to => { a += ((to - a) % 180 + 270) % 180 - 90; nd.style.transform = `rotate(${a}deg)`; };  // a needle has two ends, so the nearer one turns
+    const move = e => { const b = word.getBoundingClientRect(), v = word.viewBox.baseVal, k = b.width / v.width; turn(Math.atan2(e.clientY - b.top - (540 - v.y) * k, e.clientX - b.left - (716.52 - v.x) * k) * 180 / Math.PI + 45); };
+    ["pointermove", "pointerdown"].forEach(t => g.addEventListener(t, move));
+    ["pointerleave", "pointercancel"].forEach(t => g.addEventListener(t, () => turn(0)));
+  });
+  /* the letters: the one under the pointer stands large at the left */
+  $$(".cg-letters").forEach(l => {
+    const big = l.querySelector(".cg-big"), show = e => {
+      const c = e.target.closest("[data-c]"); if (!c) return;
+      big.firstElementChild.setAttribute("d", c.firstElementChild.getAttribute("d")); big.setAttribute("viewBox", `${c.viewBox.baseVal.width / 2 - 520} -800 1040 1060`);
+    };
+    ["pointerover", "click"].forEach(t => l.addEventListener(t, show));
+  });
 
   /* needles: at rest every dash keeps the angle it has in the book; close to the pointer it turns to point at it */
   $$(".cg-ad").forEach(ad => {
@@ -88,19 +89,15 @@
   });
 
   /* tables: a heading sorts its column, a second press turns it round, a third returns to the book's order */
-  $$(".is-table").forEach(t => {
-    const rows = $$(".cg-row", t).map(el => ({ el, y: +el.dataset.y, v: JSON.parse(el.dataset.v) })), ys = rows.map(r => r.y), heads = $$(".cg-sort", t);
-    let col = -1, dir = 1;
+  $$(".cg-list").forEach(t => {
+    const rows = $$(".cg-row", t).map((el, i) => ({ el, i, v: JSON.parse(el.dataset.v) })), heads = $$(".cg-sort", t); let col = -1, dir = 1;
     const sort = i => {
       if (col !== i) { col = i; dir = 1; } else if (dir === 1) dir = -1; else col = -1;
-      const s = col < 0 ? rows : [...rows].sort((a, b) => dir * (typeof a.v[col] === "string" ? a.v[col].localeCompare(b.v[col], "en", { numeric: true }) : a.v[col] - b.v[col]) || a.y - b.y);
-      s.forEach((r, k) => { r.el.style.transform = `translateY(${ys[k] - r.y}px)`; });
-      heads.forEach((h, k) => { if (k === col) h.dataset.on = dir; else delete h.dataset.on; });
+      const s = col < 0 ? rows : [...rows].sort((a, b) => dir * (typeof a.v[col] === "string" ? a.v[col].localeCompare(b.v[col], "en", { numeric: true }) : a.v[col] - b.v[col]) || a.i - b.i);
+      s.forEach((r, k) => { r.el.style.transform = `translateY(${(k - r.i) * 100}%)`; });
+      heads.forEach((h, k) => h.parentElement.setAttribute("aria-sort", k !== col ? "none" : dir > 0 ? "ascending" : "descending"));
     };
-    heads.forEach((h, i) => {
-      h.addEventListener("click", () => sort(i));
-      h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sort(i); } });
-    });
+    heads.forEach((h, i) => h.addEventListener("click", () => sort(i)));
   });
 
   /* map: point at a city, or press its name to keep it */

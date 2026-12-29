@@ -562,14 +562,7 @@ def numbers_plan():
 <div class="abs nf" style="left:648px;top:733px;width:540px">Compass is a licensed real estate brokerage that abides by Equal Housing Opportunity laws. All material presented herein is intended for informational purposes only. All measurements and square footages are approximate. This is not intended to solicit property already listed.</div>""")
 # The call-out stats of the style guide, its own figures and words: six of them as a table of contents, two as columns of different height
 REACH = [("3", "Compass offices in Back Bay,<br>Cambridge, and Chestnut Hill"), ("30", "Compass locations nationwide"), ("90", "Top-producing local agents"), ("1,400+", "Compass agents coast to coast"), ("$900M+", "Total yearly sales volume<br>in Greater Boston"), ("$4.5B", "Value of Compass exclusives<br>nationwide as of Q4 2016")]
-def stats_list():
-    o, y = "", 98
-    for n, t in REACH: o += at(36, y, 25, n) + "".join(at(166, y + 31 * i, 25, l, "r") for i, l in enumerate(t.split("<br>"))); y += 31 * (1 + t.count("<br>"))
-    st = lambda x, y, n, h, t: vhair(x - 12, y, 756 - y, PAPER) + big(x, y - 12, 104, n, 1) + f'<div class="abs tx bk" style="left:{x}px;top:{y + 112}px;width:228px"><p class="l" data-s>{h}</p>{P(t)}</div>'
-    return ("stats-list", 1224, 792, True, f"""{line(166, 32, "<span data-s>Local Expertise with National Reach</span>", 400, "sm")}{o}<div class="abs" style="left:36px;top:738px">{logo(134)}</div>{vhair(612, 0, 792, PAPER)}
-{st(684, 420, "$7B", "Our Growth", "Our national sales volume in 2016, representing a 251% spike — Southern California accounted for $1.3B of that increase.")}
-{st(960, 36, "58K", "Our Homes", "Compass transactions that took place nationwide in 2016 — our SoCal team experienced a 155% rise year-over-year in total transactions.")}""")
-
+# the stats sheet is set apart, in Compass Sans: compass_stats.py
 F = "/Library/Fonts/"
 FONTS = {"L": "TiemposHeadline-Regular.otf", "S": "HarmoniaSansPro-SemiBd.ttf", "R": "HarmoniaSansPro-Regular.ttf", "B": "TiemposHeadline-Semibold.otf", "X": "HarmoniaSansPro-SemiBd.ttf", "O": "HarmoniaSansPro-SemiBd.ttf"}
 def face(k): return next(d + FONTS[k] for d in (F, os.path.expanduser("~/Library/Fonts/")) if os.path.exists(d + FONTS[k]))
@@ -599,7 +592,7 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
 .sr text{{font-family:R;font-size:7px;fill:{INK}}}
 """
-def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), broker_logo(), broker_title(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), stats_list(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]
+def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), broker_logo(), broker_title(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]
 
 # ---------- layout to outlines ----------
 # The sheets are laid out by a browser and saved as vector: every letter becomes an outline from the font file, as in the style
@@ -609,7 +602,7 @@ MOCK = os.path.join(HERE, "_mockup")
 # Letter and word spacing: the smaller the type the more air between letters, the larger the
 # tighter; capitals always opened; word gaps kept small; narrow columns ragged, since justifying them tears holes. The amounts are ours,
 # set by eye from the printed size in points (PT is points per layout pixel on each sheet).
-PT = {"card-name": .271, "card-news": .271, "billboard": 2.88, "sale-black": .52, "sale-white": .52, "sale-new-black": .68, "sale-new-white": .68, "ad": .72, "numbers-plan": .72, "stats-list": .72, "brochure": .72, "erez": .72, "brochure-back": .72, "brochure-inside": .72, "erez-back": .72, "neighborhood": .72} | {k: .72 for k in ("ads-catalog", "ads-josh", "ads-anja", "ads-commonwealth", "ads-barn", "ads-east-end", "ads-dc", "ads-reservoir", "ads-glen-oak")}
+PT = {"card-name": .271, "card-news": .271, "billboard": 2.88, "sale-black": .52, "sale-white": .52, "sale-new-black": .68, "sale-new-white": .68, "ad": .72, "numbers-plan": .72, "brochure": .72, "erez": .72, "brochure-back": .72, "brochure-inside": .72, "erez-back": .72, "neighborhood": .72} | {k: .72 for k in ("ads-catalog", "ads-josh", "ads-anja", "ads-commonwealth", "ads-barn", "ads-east-end", "ads-dc", "ads-reservoir", "ads-glen-oak")}
 TRACK = """for(const b of document.querySelectorAll('.sheet')){const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),E=new Set();let n;while(n=w.nextNode())if(n.data.trim())E.add(n.parentElement);
 for(const e of E){const c=getComputedStyle(e),f=c.fontFamily[0],p=parseFloat(c.fontSize)*b.dataset.pt,t=e.textContent;let k,w;
 {k=p<14?.026*Math.min(1,Math.log2(14/p)):-.011*Math.log2(p/14);k=Math.max(k,-.028);if('LB'.includes(f)&&p<14)k+=.008;w=p<14?-.02:-.01;}
