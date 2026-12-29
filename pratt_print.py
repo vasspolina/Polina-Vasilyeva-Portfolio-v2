@@ -3,7 +3,7 @@
     python3 pratt_print.py             # writes assets/pratt/shows-design-ad.svg
     python3 pratt_print.py --type FONT # first reads Apercu Regular Pro, and Apercu Bold as embedded in the 2017 ad itself, into pratt_type.json
 
-The words, size, colours and typeface are those of the printed ad; the layout is new. From Experimental Jetset's posters it takes the letters
+The words, size, colours and typeface are those of the printed ad; the layout is new: the letters
 piled up in columns that merge into one another, the title set to the full width, and the small text hung in the space the columns leave.
 """
 import json, os, sys

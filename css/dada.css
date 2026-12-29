@@ -1,4 +1,4 @@
-/* The Dada page (dada_page.py): a specimen in the manner of a type foundry, then neon, posters, wallpapers. White, black, and the wallpaper's blue. */
+/* The Dada page (dada_page.py): a type specimen, then neon, posters, wallpapers. White, black, and the wallpaper's blue. */
 .dd { --blue: #00f; --ink: #000; font-variant-ligatures: none; }
 .dd-cover { position: relative; display: grid; place-items: center; min-height: min(86svh, 900px); margin-bottom: 120px; padding: 90px 20px 70px; background: var(--blue); color: #fff; border-radius: 4px; overflow: hidden; }
 .dd-nav { position: absolute; inset: 14px 14px auto; display: flex; flex-wrap: wrap; gap: 4px; }
