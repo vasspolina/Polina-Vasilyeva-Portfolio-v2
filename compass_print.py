@@ -360,65 +360,53 @@ def reverse():
     return ("mailer-reverse", 1836, 792, False, a + b + "</div>" + c)
 
 # ---------- 245 10th Avenue, the neighborhood map ----------
-# Redrawn from the 2018 sheet. The streets are lines between points measured on it (map units, 1354 by 2196): the numbered streets stand evenly along
-# 10th Avenue. The gallery district, gray there, is the one white field; the waves of the river are the needle field. The sheet also carries
-# seven dots, 23 to 29, that its list does not name, and a small portrait too coarse to print; both are left out.
-AVES = {"12": [(710, 0), (560, 270), (420, 520), (370, 650), (330, 780), (297, 920), (302, 990), (332, 1070), (340, 1156), (330, 1276), (300, 1466), (285, 1656), (260, 1796), (215, 1956), (180, 2026), (172, 2196)],
-        "11": [(1003, 0), (640, 645), (555, 800), (425, 1035), (342, 1180)], "10": [(1277, 0), (1000, 505), (859, 762), (612, 1212), (435, 1534), (310, 1776), (262, 1800)],
-        "9": [(1354, 395), (1210, 640), (1075, 870), (945, 1126), (840, 1326), (600, 1736), (553, 1832), (440, 2036), (440, 2196)], "hudson": [(553, 1832), (538, 1890), (500, 2196)],
-        "8": [(1354, 915), (1240, 1096), (1050, 1446), (880, 1746), (740, 2011), (722, 2056), (595, 2196)], "greenwich": [(722, 2056), (790, 2196)], "7": [(1354, 1426), (1250, 1606), (1120, 1826), (960, 2131), (925, 2196)], "6": [(1354, 1946), (1210, 2196)]}
-LANES = [[(395, 1831), (325, 1946), (312, 2196)], [(205, 2046), (640, 2036)], [(195, 2106), (745, 2106)], [(188, 2171), (770, 2171)], [(640, 2036), (640, 2196)], [(945, 1126), (1000, 1010), (1100, 1022), (1150, 1050), (1200, 1130)], [(905, 1200), (940, 1310), (1000, 1366), (1090, 1376)]]
-GALLERIES = [(370, 740), (550, 835), (580, 775), (782, 882), (612, 1212), (437, 1500), (320, 1445), (342, 1180), (425, 1035), (505, 893), (350, 805)]
-SPOTS = {"21": (718, 425), "11": (696, 464), "8": (579, 485), "7": (569, 566), "19": (543, 603), "22": (551, 641), "14": (596, 641), "H": (529, 672), "15": (445, 677), "9": (295, 610), "3": (512, 714), "18": (357, 719), "1": (509, 763), "4": (630, 745),
-         "16": (295, 819), "2": (465, 838), "20": (502, 817), "17": (425, 924), "5": (403, 955), "13": (450, 987), "10": (503, 1020), "6": (342, 1125)}
+# Drawn from the city's own survey (compass_map.py): every building, curb, pier, park and tree where it stands. The listed places are the solid
+# buildings, each number inside its building or in the street at its door. The gallery district, gray on the 2018 sheet, is the one white field. That sheet
+# also carries seven dots, 23 to 29, that its list does not name, and a small portrait too coarse to print; both are left out.
 PLACES = [("Restaurants/Cafes", [("Empire Diner", "210 10th Avenue"), ("The Cookshop", "156 10th Avenue"), ("The Red Cat", "227 10th Avenue"), ("El Quinto Pino", "401 W 24th Street"), ("Morimoto", "88 10th Avenue")]),
           ("Art/Culture", [("The Whitney Museum", "99 Gansevoort Street"), ("The Highline Nine Galleria", "520 West 28th Street"), ("The Shed", "545 W 30th Street"), ("Chelsea Art Gallery District", "18th Street – 28th Street"), ("Atlantic Theater Company", "76 9th Avenue")]),
           ("Shopping", [("Whole Foods", "5 Manhattan West"), ("Gristedes", "307 West 26th Street"), ("Chelsea Market", "75 9th Avenue")]), ("Parks", [("Chelsea Park", "450 West 27th Street"), ("Chelsea Waterside Park", "557 West 23rd Street"), ("The Highline", "14th Street – 30th Street")]),
           ("Gym", [("Equinox Highline", "100 10th Avenue"), ("Chelsea Piers", "62 Chelsea Piers")]), ("Hotel", [("Hotel Americano", "518 West 27th Street"), ("The High Line Hotel", "180 10th Avenue")]), ("Residential", [("Hudson Yards", "")]), ("School", [("Avenues: The World School", "259 10th Avenue")])]
-def across(line_, n):
-    """Where a numbered street meets an avenue; the streets fall .53 to the right and stand 35.3, 64.3 apart along 10th Avenue."""
-    x0, y0 = 1000 - 35.3 * (34 - n), 505 + 64.3 * (34 - n); f = lambda p: p[1] - y0 - .53 * (p[0] - x0)
-    for p, q in zip(line_, line_[1:]):
-        if f(p) <= 0 <= f(q) or f(q) <= 0 <= f(p): t = f(p) / (f(p) - f(q)); return p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])
-    return (1354, y0 + .53 * (1354 - x0))
 def chelsea(w):
-    k = w / 1354; path = lambda P: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in P); A, (wide, mid, thin) = AVES, ("", "", "")
-    def st(n, a, b): return path([across(A[a], n) if a in A else a, across(A[b], n) if b != "e" else across([(0, -9), (1, -9)], n)])
-    for n in range(35, 42): thin += st(n, "11", "e")
-    thin += st(33, "11", "e") + st(31, "10", "e")
-    for n in list(range(24, 31)) + list(range(15, 23)): thin += st(n, "12", "9") + (st(n, "8", "e") if 24 <= n < 29 else st(n, "9", "e"))
-    thin += st(13, "12", "8") + path([across(A["8"], 13), (880, 2196)]) + "".join(map(path, LANES)); mid = st(34, "11", "e") + st(23, "12", "e") + st(14, "12", "e"); wide = "".join(map(path, A.values()))
-    net = f'<path d="{wide}" stroke-width="11" stroke-linejoin="round"/><path d="{mid}" stroke-width="7"/><path d="{thin}" stroke-width="2.4"/>'
-    nudge = {"1": (34, 6), "2": (36, 8), "7": (-6, 16)}  # clear of the edge of the white field
-    spot = {t: ((x - 213) * 2 + nudge.get(t, (0, 0))[0], (y - 132) * 2 + nudge.get(t, (0, 0))[1]) for t, (x, y) in SPOTS.items()}; shore = A["12"]; river = ""
-    for j in range(40):
-        y = 28 + j * 56; x1 = next(p[0] + (y - p[1]) / (q[1] - p[1]) * (q[0] - p[0]) for p, q in zip(shore, shore[1:]) if p[1] <= y <= q[1]) - 48 if y < 2196 else 0
-        for i in range(14):
-            x = 28 + i * 56
-            if x + 17 < x1 and all(math.hypot(x - a, y - b) > 46 for a, b in spot.values()): river += seg(x, y, 34, needle(min(1, i / 13), j / 40))
-    lead = "".join(f"M{spot[t][0] + 34 + i * 46} {spot[t][1]}h26" for t, m in (("9", 7), ("16", 6)) for i in range(m))
-    zone = "M" + "L".join(f"{x} {y}" for x, y in GALLERIES) + "Z"
-    inside = {"7", "19", "22", "H", "15", "3"}
-    def mark(t, x, y, font, size, ground, ink_, track=0, pad=9):
-        d, l = word(t, font, size, track); r = size * .37 + pad * .6
-        return f'<rect x="{x - l / 2 - pad:.1f}" y="{y - r:.1f}" width="{l + 2 * pad:.1f}" height="{2 * r:.1f}" fill="{ground}"/><path transform="translate({x:.1f} {y + (size * .09 if font == "X" else 0):.1f})" d="{d}" fill="{ink_}"/>'
-    names = [("12th Ave", 352, 700), ("11th Ave", 800, 362), ("10th Ave", 1180, 178), ("9th Ave", 1142, 755), ("8th Ave", 905, 1702), ("7th Ave", 1125, 1818), ("West St", 238, 1880), ("Hudson St", 520, 2042),
-             ("W 41st St", 1288, 77), ("W 36th St", 1040, 360), ("W 34th St", 1180, 600), ("W 30th St", 1210, 948), ("W 23rd St", 1210, 1529), ("W 16th St", 970, 2002), ("Horatio St", 390, 2106)]
-    o = f'<path d="{river}" stroke="{PAPER}" stroke-width="2.4"/><g stroke="{PAPER}">{net}</g><path d="{zone}" fill="{PAPER}"/><clipPath id="galleries"><path d="{zone}"/></clipPath><g stroke="{INK}" clip-path="url(#galleries)">{net}</g>'
-    o += "".join(mark(t, x, y, "S", 23, INK, PAPER, .015, 6) for t, x, y in names) + mark("Chelsea", 818, 1312, "L", 74, INK, PAPER, -.005, 10)
-    o += f'<path d="{lead}" stroke="{PAPER}" stroke-width="2.4"/><path d="{lead}" stroke="{INK}" stroke-width="2.4" clip-path="url(#galleries)"/>' + "".join(mark(t, *p, "X", 45, *((PAPER, INK) if t in inside else (INK, PAPER))) for t, p in spot.items())
+    J = json.load(open(os.path.join(HERE, "compass_map.json"))); k, C = w / 1354, J["cross"]; U, V = (.4854, -.8743), (.8743, .4854)  # up the avenues, along the streets
+    at = lambda p, u=0, v=0: (p[0] + U[0] * u + V[0] * v, p[1] + U[1] * u + V[1] * v); X = lambda a, n, u=0, v=0: at(C[f"{a} {n}"], u, v)
+    between = lambda a, m, b, n, t=.5: tuple(p + t * (q - p) for p, q in zip(C[f"{a} {m}"], C[f"{b} {n}"]))
+    def door(t, ave, n=23, v=0):  # the point of an avenue straight in front of a building
+        p, q = J["places"][t], C[f"{ave} {n}"]; u = (p[0] - q[0]) * U[0] + (p[1] - q[1]) * U[1]; return at(q, u, v)
+    zone = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in [X(10, 28, -10, -17), X(10, 18, 10, -17)] + [X(11, n, 10 if n == 18 else 0, 20) for n in range(18, 28)] + [X(11, 28, -10, 17)]) + "Z"
+    P = J["places"]
+    spot = {t: P[t][:2] for t in ("8", "11", "21", "17", "6")}
+    spot |= {"7": (737, 709), "19": (655, 801), "22": door("22", 10, 23, 4), "H": door("H", 10), "3": door("3", 10), "1": door("1", 10, 23, -3), "20": door("20", 10, 23, -5), "2": door("2", 10), "4": door("4", 9, 24), "5": at(P["5"], 0, -105), "13": at(P["5"], 0, 105),
+             "10": at(P["10"], 0, -105), "12": (1230, 1111), "14": (872, 806), "15": (335, 903), "16": (469, 1228), "18": (96, 1308), "9": (112, 842)}
+    solid = {"8", "11", "21", "17", "6", "5", "13", "10"}; white = {"19", "16"}
+    def mark(t, p, font, size, ground, ink_, track=0, turn=0, halo=7):
+        f, l = word(t, font, size, track); g = f'<g transform="translate({p[0]:.1f} {p[1]:.1f}) rotate({turn})">'; e = f'<path transform="translate(0 {size * .09 if font == "X" else 0:.1f})" d="{f}"'
+        return g + (f'{e} stroke="{ground}" stroke-width="{halo * 2}" stroke-linejoin="round"/>' if halo else "") + f'{e} fill="{ink_}"/></g>'
+    a, b = -60.95, 29.04
+    names = [("12th Ave", between(12, 29, 12, 28, .5), -76), ("11th Ave", between(11, 30, 11, 33, .55), a), ("10th Ave", between(10, 34, 10, 35), a), ("9th Ave", between(9, 28, 9, 29), a), ("8th Ave", between(8, 18, 8, 19), a), ("7th Ave", between(7, 16, 7, 17), a),
+             ("West St", (178, 1852), -80), ("Hudson St", (503, 2030), -87), ("W 36th St", between(10, 36, 9, 36), b), ("W 34th St", between(9, 34, 8, 34, .55), b), ("W 30th St", between(9, 30, 8, 30), b), ("W 23rd St", between(9, 23, 8, 23), b),
+             ("W 16th St", between(8, 16, 7, 16), b), ("Horatio St", (370, 2108), 1)]
+    net = (f'<g id="net" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="{J["curbs"]}" stroke-width=".7"/><path d="{J["buildings"]}" stroke-width=".95"/><path d="{J["parks"]}" stroke-width="1.3"/>'
+           f'<path d="{"".join(f"M{x} {y}h0" for x, y in J["trees"])}" stroke-width="2.8" stroke-linecap="round"/></g>')
+    homes = "".join(J["homes"].values()); hl = f'<path d="{J["highline"]}" fill="GROUND" stroke="INKED" stroke-width="2.6" stroke-linejoin="round"/>'
+    paint = lambda g, i: hl.replace("GROUND", g).replace("INKED", i) + f'<path d="{homes}" fill="{i}"/>'
+    o = f'<path d="{J["shore"]}" stroke="{PAPER}" stroke-width="3.6" stroke-linejoin="round"/><path d="{J["piers"]}" fill="{INK}" stroke="{PAPER}" stroke-width="1.6" stroke-linejoin="round"/><g color="{PAPER}">{net}</g>{paint(INK, PAPER)}'
+    o += f'<clipPath id="galleries"><path d="{zone}"/></clipPath><path d="{zone}" fill="{PAPER}"/><g clip-path="url(#galleries)"><use href="#net" color="{INK}"/>{paint(PAPER, INK)}</g>'
+    o += "".join(mark(t, p, "S", 21, INK, PAPER, .02, r, 6) for t, p, r in names) + mark("Chelsea", (1108, 985), "L", 74, INK, PAPER, -.005, 0, 12)
+    o += f'<path d="M138 842H446" stroke="{INK}" stroke-width="9"/><path d="M138 842H446" stroke="{PAPER}" stroke-width="1.8"/>'
+    o += "".join(mark(t, p, "X", 33, *((PAPER, INK) if t in solid | white else (INK, PAPER)), halo=0 if t in solid or t == "7" else 4) for t, p in spot.items())
     return f'<svg class="abs" style="left:0;top:{1100 - 2196 * k:.2f}px" width="{w}" height="{2196 * k:.2f}" viewBox="0 0 1354 2196"><clipPath id="sheet"><path d="M0 0H1354V2196H0z"/></clipPath><g clip-path="url(#sheet)">{o}</g></svg>'
 def neighborhood():
-    A, X, W, n, rows = 52, 600, 560, 0, ""
+    A, X, W, n, rows = 52, 590, 560, 0, ""
     for head, items in PLACES:
         rows += f'<div class="ph">{head}</div>'
-        for a, b in items: n += 1; rows += f'<div class="pl"><b>{n}</b><div><span data-s>{a}</span>{"<br>" + b if b else ""}</div></div>'
+        for a, b in items: n += 1; rows += f'<div class="pl"><b>{n}</b><span>{a}</span>{f"<i>{b}</i>" if b else ""}</div>'
     top = 1100 - 2196 * W / 1354
     return ("neighborhood", 850, 1100, False, f"""{big(A, 38, 107, "245 10th Avenue")}
 <div class="abs" style="left:{A}px;top:150px;font-size:17px;line-height:22px" data-r>Neighborhood Points of Interest</div>
 <i class="abs" style="left:0;top:{top:.2f}px;width:{W}px;height:{1100 - top:.2f}px;background:{INK}"></i>{chelsea(W)}
-<div class="abs pp" style="left:{X}px;top:{top - 3:.0f}px;width:210px">{rows}</div>
-<div class="abs pp" style="left:{X}px;top:998px;width:210px"><span data-s>Andrew Chung</span><br>Licensed Real Estate Salesperson<br>andrew.chung@compass.com<br>917.548.4255</div>""")
+<div class="abs pp" style="left:{X}px;top:{top - 3:.0f}px;width:230px">{rows}</div>
+<div class="abs pp" style="left:{X}px;top:1012px;width:230px"><div class="pl"><span data-s>Andrew Chung</span><i>Licensed Real Estate Salesperson</i><i>andrew.chung@compass.com</i><i>917.548.4255</i></div></div>""")
 
 # ---------- Listing Advertising, the 2017 catalog of ad styles ----------
 # Its opening and eight of its twenty-eight styles, 10 by 12 inches, one idea each. Words, names, prices and photographs are the catalog's;
@@ -578,7 +566,7 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .mn{{font-family:L;font-size:14.8px;line-height:19px}}.ml{{font-size:9.6px;line-height:13px}}.ml p.l{{margin:0}}.ml .ast{{display:block}}.mt{{font-size:86px;line-height:82px;white-space:nowrap}}.tx.mf{{font-size:7.4px;line-height:9.4px}}
 .rv{{font-family:R;font-size:17px;line-height:24px;text-wrap:pretty}}.rv.r{{text-align:right}}.rv.bio p+p{{text-indent:17px}}.rv.sm{{font-size:13px;line-height:17px}}.rv.sm p+p{{text-indent:13px}}
 .lg{{font-family:R;font-size:8.2px;line-height:10.4px;text-wrap:pretty}}
-.pp{{font-family:R;font-size:10.6px;line-height:12.6px}}.ph{{font-family:B;margin-top:12.6px}}.ph:first-child{{margin-top:0}}.pl{{display:flex;align-items:baseline}}.pl b{{font-family:X;font-weight:400;width:26px;flex:none}}
+.pp{{font-family:R;font-size:10.6px;line-height:12.6px}}.ph{{font-family:B;margin:12.6px 0 5px 34px}}.ph:first-child{{margin-top:0}}.pl{{position:relative;padding-left:34px}}.pl b{{position:absolute;left:0;top:0;width:15px;text-align:right;font-family:R;font-weight:400}}.pl i{{display:block;font-style:normal;padding-left:14px}}
 .tx,.cap,.fo,.ft,.key,.mk,.mc,.ml{{font-family:R}}.fo span+span,.cap b,.ph{{font-family:S}}
 .tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
 .sr text{{font-family:R;font-size:7px;fill:{INK}}}
