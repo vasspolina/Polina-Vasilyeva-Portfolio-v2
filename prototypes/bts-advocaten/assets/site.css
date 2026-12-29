@@ -142,7 +142,7 @@ a { color: inherit; }
   .prose, .list, .contact-block { letter-spacing: 0.01em; }
   .section { padding: 48px var(--pad-m); }
   .site-header { display: contents; }
-  .logo { display: flex; width: 100%; align-items: center; gap: 0; padding: 16px var(--pad-m) 0; text-align: center; }
+  .logo { display: flex; width: 100%; align-items: center; gap: 0; padding: 16px var(--pad-m) 20px; text-align: center; }
   .logo .name { font-size: var(--small); }
   .mobile-bar {
     position: sticky; top: 0; z-index: 10;
