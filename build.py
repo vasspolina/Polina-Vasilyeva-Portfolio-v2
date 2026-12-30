@@ -136,8 +136,9 @@ CAT_COVER = {"all": "verizon", "web": "haworth", "mobile": "chobani", "ecommerce
              "strategy": "furniture", "social": "wsj"}
 
 # pages on a coloured ground: white posters and white print need it to show their edges
-PAGE_BG = {"isaac-howell": ("#dcdcdc", "#666"), "compass": ("#1f1e1d", "#a5a4a3")}
-ON_BLACK = {"compass"}  # black from top to bottom, white type
+PAGE_BG = {"isaac-howell": ("#dcdcdc", "#666"), "compass": ("#1f1e1d", "#a5a4a3"),
+           "sarah-crowner": ("#1f1e1d", "#a5a4a3")}
+ON_BLACK = {"compass", "sarah-crowner"}  # black from top to bottom, white type
 
 def page_bg(slug):
     if slug not in PAGE_BG: return ""
@@ -721,6 +722,7 @@ def flow_html(title, figs, idx, slug, r, kind, note):
     cls = {"row": "flow-row", "row-small": "flow-row flow-row-small", "row-70": "flow-row flow-row-70", "scroll": "flow-scroll", "pair": "flow-pair", "pair-small": "flow-pair", "strip": "flow-strip"}[kind]
     sizes = {"row": "(max-width: 900px) 100vw, 34vw", "row-small": "(max-width: 900px) 82vw, 28vw", "row-70": "(max-width: 900px) 70vw, 30vw", "scroll": "(max-width: 900px) 100vw, min(1200px, 90vw)",
              "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw", "strip": "30vw"}[kind]
+    if slug == "sarah-crowner": sizes = "(max-width: 900px) 100vw, min(94vw, (100svh - 130px) * 1.57)"  # the spreads fill the screen
     items = "".join(f'<figure class="piece{" is-small" if (slug, k) in SMALL else ""}">' + swipe(media_tag(f, r, 2, sizes), slug, k)
                     + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for k, f in zip(idx, figs))
     if slug in GROUND: cls += " flow-ground"
