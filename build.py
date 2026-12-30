@@ -379,7 +379,7 @@ SECTIONS = {
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Campus signage", [16, 13, 18], "banners"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 14, 15, 12, 17, 19, 20]),
+    "pratt": [("Website", "site"), ("Campus signage", [16, 13, 18], "banners"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 14, 15, 12, 17, 19, 20, 21, 22, 23, 24, 25, 26]),
               ("Young Alumni", "yalumni")],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
@@ -495,7 +495,7 @@ WHITESHOW = {("alexander-wang", 3)}
 # width and 45.8% of the a mark image's width.
 FIT = {("alexander-wang", 0): 1.1, ("alexander-wang", 1): 0.807, ("alexander-wang", 2): 1.15}
 # Pieces forced to share one row, listed left to right by figure index.
-PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(18, 19)]}
+PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(18, 19)], "pratt": [(19, 20), (21, 22), (23, 24), (25, 26)]}
 # Explicit rows (left to right, by figure index) that override the automatic two/three-up grouping.
 ROWS = {"alexander-wang": [(50, 62, 75), (76, 77, 78), (65, 72, 79, 80), (66, 81, 82, 83), (67, 84, 70, 85)]}  # each drop: its story card, then its lookbook
 # Rows whose pieces share one grey ground, side by side at a common height (by the row's first index).

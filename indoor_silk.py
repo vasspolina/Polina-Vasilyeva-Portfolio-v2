@@ -1,5 +1,5 @@
 """Indoor Plant Care silk scarves, axonometric line drawings (axo.py): a scarf with the monstera and the name, spread on the floor with one
-corner turned back, and a very large one with the four drops, hung from a rail beside a flowerpot.
+corner turned back, and a very large one with the four drops, hung from a rail.
 
 The cloth is a surface; the hem, the folds and the print are laid on it point by point, so the print bends with the silk. The drops and the name are
 the vectors of the identity file. Sizes in centimetres, both chosen here: 90 x 90, and 180 x 180 on a rail 200 high.
@@ -7,7 +7,7 @@ the vectors of the identity file. Sizes in centimetres, both chosen here: 90 x 9
     python3 indoor_silk.py      # writes assets/indoor-plant-care/guide/silk-*.svg
 """
 import json, math, os, re
-from axo import iso, box, rod, turned, draw, path, HAIR, FINE, INK
+from axo import iso, box, rod, draw, path, HAIR, FINE, INK
 from indoor_plants import FERN, LEAF, MOSS, BLOOM, WATER
 from indoor_square import field
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "assets/indoor-plant-care/guide/")
@@ -93,10 +93,7 @@ def drops(S=180, H=206):
     for i, u in enumerate(ex): F.append(path([c.P(p) for p in follow(u, S * reach[i % 10])], False))
     f = "".join(F); o += line(f) + art + f'<clipPath id="a"><path d="{"".join(re.findall(chr(32) + "d=" + chr(34) + "([^" + chr(34) + "]*)", art))}"/></clipPath><g clip-path="url(#a)">{line(f, "#fff", .9)}</g>'
     o += line(c.pts([(1.6, 1.6), (S - 1.6, 1.6), (S - 1.6, S - 1.6), (1.6, S - 1.6)])) + line(out, INK, HAIR)
-    # a 28 cm flowerpot, for the size
-    px, pz = 150, 74; pot = turned([(9.5, 0), (12.6, 21), (14.4, 21), (15, 27)], x=px, z=pz)
-    pot = pot if isinstance(pot, list) else [pot]; o += draw(V, pot)
-    P = nums(out) + [V(p) for it in back + post + pot for p in it.V]; return save("drops", o, P)
+    P = nums(out) + [V(p) for it in back + post for p in it.V]; return save("drops", o, P)
 
 if __name__ == "__main__":
     json.dump({"plant": plant(), "drops": drops()}, open(OUT + "silk.json", "w")); print(open(OUT + "silk.json").read())

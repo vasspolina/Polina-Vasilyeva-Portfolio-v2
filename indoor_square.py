@@ -129,7 +129,6 @@ def scene(ground=BLOOM, S=1000):
     o += rubber((384, 700), (300, 478), .08, (FERN, MOSS), V, left=1.25, right=1.1)
     o += rubber((380, 822), (540, 792), -.22, (FERN, LEAF), V, left=1.1, right=.7)
     o += pot(376, 985, 84, 56, 128, "#fff")
-    o += pot(890, 985, 48, 34, 84, "#fff")
     return o
 
 def poster(ground=BLOOM, w=1000, h=1414):
@@ -151,7 +150,7 @@ def poster(ground=BLOOM, w=1000, h=1414):
     o += stem([(c, 1130), (c - 10, 1040), (c + 26, 960), (c + 14, 800)], 18, 8, side=1, lit=MOSS)
     o += rubber((c + 14, 880), (c - 66, 640), .08, (FERN, MOSS), V, left=1.25, right=1.1) + rubber((c + 6, 1080), (c + 186, 1050), -.22, (FERN, LEAF), V, left=1.1, right=.7) + rubber((c - 2, 1100), (c - 150, 1110), .2, (MOSS, FERN), V, left=1.05, right=.6)
     l = Set([(0, 0), (.06, .04), (.09, .2), (.06, .5), (.02, .8), (0, 1)], (c + 15, 806), (c + 34, 700), .06); o += f_(l.whole(), "#fff")
-    o += pot(c, 1254, 88, 60, 134, "#fff") + pot(866, 1254, 48, 34, 86, "#fff")
+    o += pot(c, 1254, 88, 60, 134, "#fff")
     d = json.load(open(os.path.join(HERE, "indoor_outlines.json")))["word"]; b = box_(d); k = (w - 76) / (b[2] - b[0])
     return o + f'<path fill="#fff" transform="translate({38 - b[0] * k:.2f} {h - 38 - b[3] * k:.2f}) scale({k:.4f})" d="{d}"/>'
 
