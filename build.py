@@ -362,7 +362,7 @@ SECTIONS = {
     "alexander-wang": [("Identity and packaging", "wguide"), ("Retail displays", "wshop"),
                        ("Website", "site"), ("Vault brand guidelines", "vault"),
                        ("Flagship installations and animation", "sguide"),
-                       ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78, 59]),
+                       ("Ecommerce and email", [48, 49, 50, 62, 75, 76, 77, 78]),
                        ("SISTERS campaign", [52]), ("Heiress bag", [56]),
                        ("Story cards", [65, 72, 79, 80, 66, 81, 82, 83, 67, 84, 70, 85])],
     "furniture": [("Website", "site"), ("Brand guidelines", "fguide")],
@@ -443,7 +443,7 @@ for p in P:
                 else: secs[hit] = (g, list(secs[hit][1]) + ix) + tuple(secs[hit][2:])
 
 # Pictures that belong to a guideline's own Art direction chapter, by figure index.
-ART = {"alexander-wang": [27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 12, 1, 10, 13, 14],
+ART = {"alexander-wang": [59, 27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 12, 1, 10, 13, 14],
        "pratt": [9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(6, 12) + [17, 18] + R(20, 25),
        "sarah-crowner": R(0, 3), "literature-paper": [5] + R(0, 3)}  # the cover, then the spreads
 POSTERS = {"literature-paper": [4],  # shown on their own under the chapter

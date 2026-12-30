@@ -11,7 +11,7 @@
 .vp-pair{display:flex;gap:10px;margin-bottom:clamp(64px,8vw,128px)}
 .vp-pair img{flex:1 1 0;min-width:0;width:0;object-fit:cover;object-position:30% 0}
 .vp-red{flex:none;width:fit-content;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(480px,88vh,900px);padding:clamp(20px,2.6vw,40px) var(--vp) clamp(24px,3vw,44px);background:#e00;color:#fff}
-.vp .vp-red p{font-weight:700;font-size:clamp(76px,min(16vw,19vh),220px);line-height:.79;letter-spacing:-.035em;margin:.06em 0 .4em -.05em}
+.vp .vp-red p{font-weight:700;font-size:clamp(76px,min(16vw,19vh),220px);line-height:.79;letter-spacing:0;margin:.06em 0 .4em -.05em}
 .vp-red .vp-logo{width:clamp(130px,17vw,240px)}
 
 .vp-two{display:grid;grid-template-columns:minmax(0,.7727fr) minmax(0,.7857fr);gap:clamp(20px,3vw,48px);align-items:start}

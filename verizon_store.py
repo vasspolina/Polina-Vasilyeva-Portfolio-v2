@@ -9,6 +9,7 @@ Uses the bands and type of css/verizon-guide.css.
     import verizon_store; verizon_store.html("../", VER)
 """
 import html as _h, json, os
+from verizon_type import kept
 from verizon_retail import APPLE, CHECK
 esc = _h.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +35,7 @@ ICONS = [
     ("1650 14 310 304", "New|Markets", '<path d="M1784 191L1810 78A116 116 0 1 0 1891 146ZL1672 164M1784 191L1697 266M1784 191L1859 278"/><path class="is-r" d="M1834 129L1861 17A115 115 0 0 1 1941 85Z"/>' + dots("M1803 166L1829 60") + dots("M1812 164L1904 126") + tip(1831, 53, -76) + tip(1911, 122, -22)),
 ]
 
+@kept
 def html(r, ver):
     g = f"{r}assets/verizon/store/"
     def img(n, alt, sizes="(max-width:760px) 92vw, 90vw"):
@@ -47,7 +49,7 @@ def html(r, ver):
     def shot(n, alt, *t): return f'<figure class="vs-shot"><div class="vg-ph">{img(n, alt)}</div>{notes(*t)}</figure>'
     def duo(*f): return f'<div class="vs-duo">{"".join(f)}</div>'.replace("90vw", "46vw")
     def band(inner, cls=""): return f'<div class="vg-band vs-band {cls}">{inner}</div>'
-    def chapter(t, n="", cls=""): return f'<h3 class="vs-ch {cls}">{f"<span>{n}</span>" if n else ""}{t}</h3>'
+    def chapter(t, n="", cls=""): return f'<h3 class="vs-ch {cls}">{f"{n} " if n else ""}{t}</h3>'
     def head(t, cls=""): return f'<h4 class="vs-h {cls}">{t}</h4>'
 
     agenda = band('<h3 class="vs-agenda">Agenda</h3><ol class="vs-ag"><li><b>1<br>Retail<br>Design<br>System</b><p>Review short- and long-term updates to current stores.</p></li>'
@@ -127,7 +129,7 @@ def html(r, ver):
 
     aisle = chapter("Aisle Fixtures") + band(shot("aisle", "Two aisle fixtures with framed headers", "=Introduction of frame on header and paper white “stage” behind products."))
 
-    future = chapter("Future<br>State", "1.2", "is-k") + band(
+    future = chapter("Future State", "1.2", "is-k") + band(
         shot("homewall", "The Home wall with a screen and product imagery", "Leverage screen for VHI", "Structural update to add product imagery")
         + shot("livetry-digital", "The Live Try wall with screens in place of print", "Digital replaces print on Live Try.", "Plans on 40 inch. (2)", "Offers on 15 inch. (2)")
         + duo(shot("approach", "Live Try wall and aisle fixtures from the entry", "Digital integration: Back Wall, Live Try, Collab, Bundles.", "Continue to optimize omnichannel backend system."), shot("wide", "The floor towards the Business wall", "=Integrate Tier 3 wayfinding throughout (cases, audio, bundles, smart home, gaming).")) + shot("collab", "The collaboration table with a welcome screen"))     # the locker wall and the storefront stand with the other lockers, in verizon_print.py
@@ -138,7 +140,7 @@ def html(r, ver):
          ("G", "Vertical screen", "Motorola", ["Moto Edge+ 5G UW", "Moto Razr", "Moto Edge 5G", "Moto G Power", "Moto One 5G UW"]), ("H", "Vertical screen", "Google", ["Google Pixel 7", "Google Pixel 7 Pro", "", "Google Pixel Buds", "Google Pixel 6a", "Google Watch"])]
     def side(x): return f'<div><p>{x[1]}<b>{x[2]}</b></p><ul>{"".join(f"<li>{esc(i)}</li>" if i else "<li class=is-gap></li>" for i in x[3])}</ul></div>'
     table = band(head("Product Table - Merchandising") + '<div class="vs-trays">' + "".join(f'<div class="vs-tray"><div><b>{T[k][0]}</b>{img(f"tray{k//2+1}", f"Product table {T[k][0]} and {T[k+1][0]} from above", "120px")}<b>{T[k+1][0]}</b></div>{side(T[k])}{side(T[k+1])}</div>' for k in range(0, 8, 2)) + '</div>', "is-line")
-    gen = chapter("Next<br>Gen<br>Reset", "2", "is-k") + band(shot("ng-floor", "The main floor: product tables, screens and the Home and Business walls")
+    gen = chapter("Next Gen Reset", "2", "is-k") + band(shot("ng-floor", "The main floor: product tables, screens and the Home and Business walls")
         + duo(shot("ng-tables", "Product tables in front of the Business wall"), shot("ng-play", "The +play wall with seating")) + shot("ng-home", "The Home wall and collaboration table", "Digital integration facilitates product discovery and less clutter.")) + table
 
     grow = band('<div class="vs-grow"><h3>Executing Growth Across 5 Vectors</h3><ul>' + "".join(f'<li><svg viewBox="{vb}" aria-hidden="true">{d}</svg><b>{br(t)}</b></li>' for vb, t, d in ICONS) + '</ul></div>', "is-line")

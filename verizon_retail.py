@@ -7,6 +7,7 @@ be read on the board is left out. Uses the bands and type of css/verizon-guide.c
     import verizon_retail; verizon_retail.html("../", VER)
 """
 import html as _h
+from verizon_type import kept
 esc = _h.escape
 CHECK = "M0 283H88L176 472 396 0H484L220 567H132Z"
 APPLE = ("M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 "
@@ -17,7 +18,9 @@ APPLE = ("M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 
 def rect(x, y, w, h, fill="#fff", more=""): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" {more}/>'
 def text(x, y, size, lines, fill="#000", lead=1.0, more=""):
     return "".join(f'<text x="{x}" y="{y + i*size*lead:.1f}" font-size="{size}" fill="{fill}" {more}>{esc(t)}</text>' for i, t in enumerate(lines.split("|")))
-def tile(label, inner): return f'<svg class="vr-tile" viewBox="0 0 540 231" role="img" aria-label="{esc(label)}">{inner}</svg>'
+def tile(label, inner, box="0 0 540 231"):
+    """box: the part of the board's 540 x 231 tile the drawing takes up, so it fills the column."""
+    w, h = box.split()[2:]; return f'<svg class="vr-tile" viewBox="{box}" style="--a:{float(w)/float(h):.4f}" role="img" aria-label="{esc(label)}">{inner}</svg>'
 def arrow(x, y, s=1): return f'<path d="M{x} {y}h{9*s}m{-3.5*s} {-3.5*s}l{3.5*s} {3.5*s}l{-3.5*s} {3.5*s}" fill="none" stroke="#777" stroke-width="{.9*s}"/>'
 
 def defs():
@@ -52,7 +55,7 @@ def plan(label, fix, zones):
          (74, 22, 8, 30), (72, 35, 12, 4), (74, 66, 8, 30), (72, 79, 12, 4), (18, 39, 4, 44)])
     walls = "M0 0h147v51h-3V3H0zM144 67h3v51H0v-3h15V17h3v98h126zM1 24h14v3H1z"
     return tile(label, f'<g transform="translate(152 26) scale(1.495)"><path d="{walls}"/><path d="{f}" fill="{fix}"/>{rect(122, 51, 3, 17, "#000" if fix == "#000" else "#f00")}'
-                f'{rect(125, 51, 3, 17, zones)}{rect(140, 20, 3, 11, zones)}{rect(46, 113, 91, 2.6, "#f00")}</g>')
+                f'{rect(125, 51, 3, 17, zones)}{rect(140, 20, 3, 11, zones)}{rect(46, 113, 91, 2.6, "#f00")}</g>', "152 26 220 176.500")
 
 def plans(cols, w, h, x0, s):
     """The "Plans" screen: the first `cols` columns of it, at scale s."""
@@ -63,6 +66,7 @@ def plans(cols, w, h, x0, s):
         o += f'<path d="M{x-8*s:.1f} {3*s}V{h-3*s:.1f}" stroke="#e9e9e9" stroke-width="{s}"/>' + text(x, 18*s, 11.6*s, a, lead=1.06) + text(x, 41*s, 5.4*s, b, lead=1.15) + arrow(x + 58*s, h - 13*s, .6*s)
     return o
 
+@kept
 def html(r, ver):
     g = f"{r}assets/verizon/retail/"
     def pic(k, w, h, alt, cls=""): return f'<div class="vr-tile vr-pic {cls}"><img src="{g}{k}.webp" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></div>'
@@ -80,8 +84,8 @@ def html(r, ver):
             + '<text transform="translate(97 150) rotate(-90)" font-size="33">Home</text>' + rect(146, 60, 64, 88, "#e00") + "".join(rect(326, y, 72, 3, "#c9c9c9") for y in (68, 98, 128)) + rect(420, 62, 68, 40, "#000"))),
         item("Use red to add emphasis,|selectively.", tile("Counter sign: Build your bundle. Choose 3 or more of your favorites and get up to 30% off.",
             '<g transform="translate(-29 -32) scale(1.12)">' + rect(212, 47, 105, 134, "#000", 'rx="3"') + rect(216.5, 51.5, 96, 127) + rect(203, 178, 123, 8, "#000")
-            + text(220, 72, 22.5, "Build|your|bundle.", "#e2231a") + text(220, 138, 8.6, "Choose 3 or more|of your favorites|and get up to 30% off.", "#222", .98, 'style="font-weight:400"') + '</g>')),
-        item("Use gray as|a support color.", tile("Shelf header: Level up with the best in gaming.", rect(55, 67, 429, 90) + rect(167, 78, 306, 69, "#e4e5e7") + text(66, 87, 13, "Level up|with the best|in gaming."))))
+            + text(220, 72, 22.5, "Build|your|bundle.", "#e2231a") + text(220, 138, 8.6, "Choose 3 or more|of your favorites|and get up to 30% off.", "#222", .98, 'style="font-weight:400"') + '</g>', "197 19.500 139.500 158")),
+        item("Use gray as|a support color.", tile("Shelf header: Level up with the best in gaming.", rect(55, 67, 429, 90) + rect(167, 78, 306, 69, "#e4e5e7") + text(66, 87, 13, "Level up|with the best|in gaming."), "66 77 408 71")))
     typ = theme("Type",
         item("Approved|sizes", table([("1000", "Navigation"), ("700", "Focal wall"), ("250", "Headers|Wayfinding"), ("100", "Secondary|wayfinding|RTBs|CTAs"),
                                       ("36", "Detail copy|Features|Prices"), ("18", "Disclaimers|6x7 cards"), ("8", "Legal")], "is-4"), "is-wide"),
@@ -89,7 +93,7 @@ def html(r, ver):
     imagery = theme("Imagery",
         item("Type 1:|Product curations", pic("curation", 1230, 260, "Smart home products on red", "is-framed")),
         item("Type 2:|Product and humanity", pic("humanity", 1155, 394, "Hand carrying a tablet in a black case", "is-framed")),
-        item("Type 3:|Partner visuals (P1 only)", tile("iPhone 13 poster, two green phones leaning on each other", '<use href="#vr-poster" transform="translate(133 25) scale(.397)"/>')))
+        item("Type 3:|Partner visuals (P1 only)", tile("iPhone 13 poster, two green phones leaning on each other", '<use href="#vr-poster" transform="translate(133 25) scale(.397)"/>', "133 25 274 183.500")))
     copy = theme("Copy",
         item("Keep copy|conversational.", say("The price|is the price.|Period.")),
         item("Differentiate with|Verizon’s value.", say("All your|entertainment.|All in|one place.")),
@@ -102,13 +106,13 @@ def html(r, ver):
         f'<defs>{cut(1, 81)}{cut(2, 347)}</defs>' + rect(77, 217, 367, 9, "#b9b9b9") + stand(81) + stand(347) + rect(71, 182, 380, 35)
         + '<g clip-path="url(#vr-cut1)"><use href="#vr-back" transform="matrix(.115 -.04 0 .345 127 37)"/><use href="#vr-front" transform="matrix(.12 .04 0 .345 110 32)"/></g>'
         + '<g clip-path="url(#vr-cut2)"><use href="#vr-back" transform="translate(360 36) scale(.325)"/><use href="#vr-front" transform="translate(384 36) scale(.325)"/></g>'
-        + '<use href="#vr-poster" transform="translate(183 44) scale(.2265)"/>' + rect(183, 148, 156.300, 69, "url(#vr-wood)"))
+        + '<use href="#vr-poster" transform="translate(183 44) scale(.2265)"/>' + rect(183, 148, 156.300, 69, "url(#vr-wood)"), "71 24 380 202")
     panels = tile("Back to school wall: Students. Own the school year. Get the new iPad Air for less than $12/mo.",
         "".join(rect(x, 42, 82, 145) for x in (55, 142, 229, 315, 401)) + '<text transform="translate(129 172) rotate(-90)" font-size="31">Students</text>'
         + text(183, 100, 11.5, "Own|the|school|year.", more='text-anchor="middle"') + text(356, 98, 10.6, "Get the new|iPad Air|for less than|$12/mo.", more='text-anchor="middle"')
         + '<g transform="translate(246 74)"><path d="M3 1L13 0V80L3 79Q1 78 1 76V4Q1 1 3 1Z" fill="url(#vr-q)"/><path d="M10 6L44 0Q47 0 47 3V77Q47 80 44 79.500L10 72Z" transform="matrix(1 0 0 1.03 -1 1)" fill="#17131f"/>'
           '<g clip-path="url(#vr-ip)"><path d="M12 8L45 2V78L12 71Z" fill="url(#vr-p)"/><g fill="none" stroke-linecap="round" stroke-width="7"><path d="M14 26Q30 8 44 22" stroke="#8d6bff"/><path d="M14 48Q26 28 44 42" stroke="#1a0b45"/><path d="M18 62Q34 42 44 60" stroke="#a98bff"/></g></g></g>'
-        + f'<path transform="translate(410 75) scale(.135)" fill="#e00" d="{CHECK}"/>')
+        + f'<path transform="translate(410 75) scale(.135)" fill="#e00" d="{CHECK}"/>', "100 40 380 140")
     campaign = theme("Campaign",
         item("P1 stories may have|a unique look.", display),
         item("P1 identity exists only on|S2D, spotlight, ticker.", plan("Store plan with only the window, spotlight and ticker in red", "#000", "#f00")),
@@ -117,8 +121,8 @@ def html(r, ver):
 
     tablet = tile("Tablet screen: Mix and match your plans. Pick one plan for all your lines. Explore our plans for Apple.",
         rect(211, 11.5, 115, 202, "#fff", 'stroke="#000" stroke-width="1.8"') + "".join(
-            f'<path d="M219 {y+38}h100" stroke="#ededed"/>' + text(226, y, 8.2, t, lead=1.12) + arrow(303, y + 26, .85) for y, t in ((55, "Mix and match|your plans."), (111, "Pick one plan for|all your lines."), (167, "Explore our plans|for Apple."))))
-    screen = tile("Wide screen: Plans. 5G Get More, 5G Do More, 5G Play More, 5G Start.", '<g transform="translate(67 59)">' + rect(0, 0, 400, 114, "#fff", 'stroke="#000" stroke-width="1.8"') + plans(4, 400, 114, 92, 1) + '</g>')
+            f'<path d="M219 {y+38}h100" stroke="#ededed"/>' + text(226, y, 8.2, t, lead=1.12) + arrow(303, y + 26, .85) for y, t in ((55, "Mix and match|your plans."), (111, "Pick one plan for|all your lines."), (167, "Explore our plans|for Apple."))), "210 10.500 117 204")
+    screen = tile("Wide screen: Plans. 5G Get More, 5G Do More, 5G Play More, 5G Start.", '<g transform="translate(67 59)">' + rect(0, 0, 400, 114, "#fff", 'stroke="#000" stroke-width="1.8"') + plans(4, 400, 114, 92, 1) + '</g>', "66 58 402 116")
     wood = lambda x, y, w, h: rect(x, y, w, h, "url(#vr-wood)")
     slot = lambda x, y, w: rect(x, y, w, 2.4, "#6d6154")
     shelf = tile("Live Try wall with a wide Plans screen and a small screen in matching black frames",
@@ -130,7 +134,7 @@ def html(r, ver):
         + rect(171, 61, 199, 73, "#fff", 'stroke="#000" stroke-width="4" rx="2"') + f'<g transform="translate(172 62)">{plans(3, 196, 71, 87, .63)}</g>' + rect(387, 62, 42, 71, "#fff", 'stroke="#000" stroke-width="4" rx="2"'))
     laptop = tile("Screen: Wireless home internet, powered by 5G Ultra Wideband.",
         '<path d="M132 187V39q0-6 6-6h260q6 0 6 6v148z" fill="#000"/>' + rect(135.5, 37, 265, 150) + rect(125, 186, 286, 17, "#000") + text(148, 58, 16, "Wireless home|internet, powered by") + text(148, 90, 16, "5G Ultra Wideband.", "#e00")
-        + rect(182, 178, 21, 1.8, "#e00"))
+        + rect(182, 178, 21, 1.8, "#e00"), "125 33 286 170")
     digital = theme("Digital",
         item("Ensure role clarity|before adding.", tablet), item("Leverage digital to|replace print.", screen),
         item("Follow human-centered|sizing hierarchy.", table([("Small", "Focused|interaction", "15” tablet|Showcase"), ("Medium", "Light|interaction", "40”"), ("Large", "Passive|attract", "S2D|Ticker|TVs")], "is-3")),

@@ -8,6 +8,7 @@ Uses the bands, grids and type of css/verizon-guide.css, which it loads.
     import verizon_ultra; verizon_ultra.html("../", VER)
 """
 import os
+from verizon_type import kept
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -41,6 +42,7 @@ def shape(i):
     x, top, sh = MARKS[i]
     return (f"M{x} {top}H{x+WIDE}V{sh}L{x+WIDE-INSET} {FOOT}H{x+INSET}L{x} {sh}Z", f"M{x+6} {DOT}H{x+WIDE-6}V{BASE}H{x+6}Z")
 
+@kept
 def html(r, ver, shots=""):
     defs = "".join(f'<linearGradient id="vu-g{i}" gradientUnits="userSpaceOnUse" x1="{a}" y1="{b}" x2="{c}" y2="{d}">{stops(s)}</linearGradient>' for i, ((a, b, c, d), s) in enumerate(GRAD))
     marks = "".join(f'<g class="vu-m" style="--i:{i}"><path fill="url(#vu-g{2*i})" d="{shape(i)[0]}"/><path fill="url(#vu-g{2*i+1})" d="{shape(i)[1]}"/></g>' for i in range(4))

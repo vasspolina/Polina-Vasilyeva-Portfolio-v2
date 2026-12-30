@@ -9,7 +9,7 @@
   // Words are measured where they wrap, grouped into lines, and put back as plain text once they
   // have arrived, so the copy reflows normally afterwards.
   const rise = el => {
-    const text = el.textContent, words = text.trim().split(/\s+/);
+    const text = el.textContent, words = text.trim().split(/[ \t\n\r]+/);
     el.innerHTML = "";
     const spans = words.map(w => { const s = document.createElement("span"); s.style.display = "inline-block"; s.textContent = w; el.append(s, " "); return s; });
     const lines = []; let top = null;
@@ -43,6 +43,11 @@
     // lines are measured in the real typeface
     (document.fonts ? Promise.race([Promise.all([document.fonts.load('700 40px "VZ NHG"'), document.fonts.load('400 20px "VZ NHG"')]), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(start, start);
   }
+
+  // the .com page: a click sends the diagrid through again
+  $$(".vg-web button").forEach(b => b.addEventListener("click", () => {
+    const w = b.closest(".vg-web"); w.classList.add("is-again"); w.getBoundingClientRect(); w.classList.remove("is-again");
+  }));
 
   const fit = c => {
     const d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight;

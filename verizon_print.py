@@ -8,6 +8,7 @@ Prints that repeat another piece are not here: the Ultra walls are in verizon_ul
     import verizon_print; verizon_print.html("../", VER); verizon_print.digital("../", VER)
 """
 import html as _h, math, os
+from verizon_type import kept
 from fontTools.ttLib import TTFont
 import verizon_guide as vg, verizon_lockers_axo
 esc = _h.escape
@@ -93,6 +94,7 @@ def plans_tiers():  # drop03
               + "".join(f'<text x="{b + (20 if t.startswith(" ") else 0)}" y="{67 + i*13.1:.1f}" font-size="13.800">{esc(t.strip())}</text>' for i, t in enumerate(l.split("|"))))
     return sheet(3600, 285, "5G Get More $55, 5G Play More $45, 5G Do More $45, 5G Start $35 per month per line with 4 lines", o, "is-black")
 
+@kept
 def html(r, ver):
     pic = lambda f, w, h, alt: f'<img src="{r}assets/verizon/print/{f}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
     place = lambda f, w, h, alt: f'<img src="{r}assets/verizon/store/{f}.webp" srcset="{r}assets/verizon/store/{f}-s.webp 1200w, {r}assets/verizon/store/{f}.webp {w}w" sizes="92vw" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
@@ -161,6 +163,7 @@ def dashboard():  # drop67, the charcoal half at 1414 x 1020
     o += card(1355, 875, 200) + t(1380, 923, 18, "Home", True) + t(1380, 995, 28.5, "Complete your|5G self-setup.", lead=1.12)
     return f'<svg class="vp-dash" viewBox="166 18 1414 1020" role="img" aria-label="Dashboard cards on charcoal: devices, bill, data usage, home">{o}</svg>'
 
+@kept
 def digital(r, ver):
     states = "".join(f"<li>{voice(s.lower() if s != 'Idle' else '')}<b>{s}</b></li>" for s in ("Idle", "Waiting", "Listening", "Thinking", "Done", "Error"))
     card = lambda a, b: f'<div><h5>{a}</h5><p>{b}</p><span>Learn more</span></div>'

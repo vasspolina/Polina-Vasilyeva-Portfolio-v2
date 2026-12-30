@@ -10,6 +10,7 @@ line out of a mask, dotted rules that draw across, cards that arrive once.
     import verizon_guide; verizon_guide.html("../", VER)
 """
 import html as _h, json, os
+from verizon_type import kept
 import verizon_axo, verizon_packs
 esc = _h.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,6 +45,7 @@ def head(black, red="", text="", n=""):
 
 def band(cls, inner): return f'<div class="vg-band {cls}">{inner}</div>'
 
+@kept
 def html(r, ver):
     g = f"{r}assets/verizon/guide/"
     def img(k, alt):
@@ -134,7 +136,7 @@ def html(r, ver):
 </div>""")
 
     apps = band("", head("Applications", "Quiet confidence")
-        + figs(2, fig("hardware", "Checkmark debossed on a router", "On hardware"), fig("card", "Black Verizon Visa cards with a small red checkmark", "Verizon Visa Card")))
+        + figs(2, f'<figure class="vg-card"><div class="vg-ph"><img src="{g}axo-router.svg?v={ver}" width="1200" height="1402" alt="Line drawing of a router seen from slightly above: a rounded body with a perforated top, a base that turns in, and the checkmark on its front" loading="lazy" decoding="async"></div><figcaption>On hardware</figcaption></figure>', fig("card", "Black Verizon Visa cards with a small red checkmark", "Verizon Visa Card")))
 
     impact = band("is-gray", head("Using the checkmark at large sizes", "Iconic impact")
         + f"""<div class="vg-split"><div class="vg-defs">
@@ -179,7 +181,7 @@ def html(r, ver):
         "Vertical typography allows us to use text at a larger sizes and acts as a clearer wayfinding tool within the store.".replace("at a larger", "at larger")])
         + figs(2, fig("vert1", "Store front with vertical signage"), fig("vert2", "In-store screen with vertical menu names"), art(packs_phone().replace('<svg x="314" y="38" width="184" height="41.3" viewBox="0 0 2081 467">@LOGO@</svg>', f'<svg x="314" y="36" width="184" height="{184*H/W:.1f}" viewBox="0 0 {W} {H}"><g transform="translate(0 49.8)">{logo()}</g><g fill="#e00">{g2(cx, 0)}</g></svg>')), art(packs_family())) + verizon_axo.html(r, ver))
     custom = band("", head("NHG Customized", text="We’ll continue to create customized display versions of NHG for special campaigns, programs, and shorter-lived applications: season campaigns, keynote presentations, special events, internal campaigns.")
-        + figs(2, fig("cust1", "Holiday, in outlined letters with stars and trees"), fig("cust2", "NHG Super Italic"), art(f'<img src="{g}tee.svg?v={ver}" width="1856" height="1330" alt="Flat drawing of a black T-shirt with white seams, NAV across the chest in white, red and yellow, over Native Americans of Verizon, Protect the Sacred" loading="lazy" decoding="async">'), fig("cust4", "5G Lab Palo Alto badge")))
+        + figs(2, fig("cust1", "Holiday, in outlined letters with stars and trees"), fig("cust2", "NHG Super Italic"), art(f'<img src="{g}tee.svg?v={ver}" width="1400" height="1234" alt="Flat drawing of a black T-shirt with white seams, NAV across the chest in white, red and yellow, over Native Americans of Verizon, Protect the Sacred" loading="lazy" decoding="async">'), art(f'<img src="{g}badge.svg?v={ver}" width="1223" height="1078" alt="Flat drawing of a badge on a black hook: Hans Vestberg, CEO, above, and 5G Palo Alto Lab in white and red on black below" loading="lazy" decoding="async">')))
 
     # ---- diagrid
     import math
@@ -252,8 +254,17 @@ def html(r, ver):
         + f"""<div class="vg-grid is-3"><figure class="vg-card vg-draw"><div class="vg-ph vg-even">{pat("is-inv")}</div><figcaption class="vg-flex"><i class="vg-x" aria-hidden="true"></i><span>Do not use the diagrid as a default black and white pattern.</span></figcaption></figure>
   <figure class="vg-card"><div class="vg-ph vg-even"><canvas class="vg-net" aria-hidden="true"></canvas></div><figcaption>Use the diagrid in more dynamic ways. This variation feels more active and resembles the Verizon network.</figcaption></figure>
   <figure class="vg-card vg-draw"><div class="vg-ph vg-even">{pat("is-tonal")}</div><figcaption>Applications like packaging can utilize the base diagrid, but the print must be subtle/tonal. The pattern can also be embossed/debossed to create an element of dimension.</figcaption></figure></div>""")
+    def webpage():
+        """The .com page (1543 x 935): live type and vector lines; a click on the button sends the diagrid through again."""
+        P = lambda *v: "".join(f"--{n}:{x:g};" for n, x in zip("xywh", v)); I = lambda k, w, h, alt: f'<img src="{g}{k}.webp?v={ver}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
+        sl = 132/283.5; ln = ["M0 830H1543"]+[f"M{b-830*s*sl:.1f} 0L{b+105*s*sl:.1f} 935" for b in (564, 1230) for s in (1, -1)]
+        grid_ = "".join(f'<path pathLength="1" style="--i:{i*6}" d="{d}"/>' for i, d in enumerate(ln))
+        return (f'<figure class="vg-card"><div class="vg-web vg-draw"><div><svg class="vg-web-grid vg-ink is-grid" viewBox="0 0 1543 935" preserveAspectRatio="none" aria-hidden="true">{grid_}</svg>'
+                f'<i class="is-a" style="{P(650, 147, 463, 603)}">{I("dotcom-1", 797, 1041, "Woman leaning into the wind, the skyline behind her")}</i><i class="is-b" style="{P(1113, 393, 341, 446)}">{I("dotcom-2", 586, 766, "Woman in a yellow sweater smiling at her phone")}</i>'
+                f'<i class="is-ck" style="{P(21, 25, 39.3, 46)}">{ck("vg-r")}</i><svg class="is-menu" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 1.500H36M0 14H36M0 26.500H36" fill="none" stroke="#000" stroke-width="2"/></svg>'
+                '<div class="is-txt"><p class="is-t">Connecting<br>you with what<br>matters.</p><p>Now with the coverage of 5G Nationwide<br>and the unprecedented performance of<br>5G. ultrawide band</p><button type="button">Get started</button></div></div></div></figure>')
     com = band("is-gray is-next", head(".com", "Network graphic", "The diagrid can be used as an interactive element online. For example, upon clicking a button, a subtle diagrid can animate in the background to indicate an action has been made. In every case, the treatment should be active and animated, never static.")
-        + fig("dotcom", "Verizon.com page with the diagrid running behind the photographs"))
+        + webpage())
 
     # ---- colour
     def sw(cls, name, pms, cmyk, rgb, hx):

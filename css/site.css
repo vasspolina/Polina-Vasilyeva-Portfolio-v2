@@ -565,3 +565,6 @@ main { padding: 0 var(--pad); }
 
 /* guide pictures never stand taller than the window */
 .cg-cover-pic img, .aw-wide img, .vg-ph > img, .hb-motion video, .cg-panel img, .cg-site img { max-height: calc(100svh - 24px); object-fit: contain; }
+
+/* no single word left on the last line of a caption or a fact */
+figcaption, .show-cap, dd { text-wrap: balance; }

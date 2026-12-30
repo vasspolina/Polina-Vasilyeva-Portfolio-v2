@@ -1,8 +1,8 @@
 /* A printed sheet turning over: it rests on one side, turns slowly to the other, and always goes on in the same
    direction. A folded sheet (data-panels) bends along its folds on the way. While it rests the plain picture is on
-   the page, so the print stays sharp. A click pauses and plays. */
+   the page, so the print stays sharp. A click turns it over at once; a click on the way stops it there, and the next one lets it go on. */
 (() => {
-  const REST = 5, TURN = 5, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const REST = 2.5, TURN = 4, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ease = v => (1 - Math.cos(Math.PI * v)) / 2, el = c => { const e = document.createElement("span"); e.className = c; return e; };
   document.querySelectorAll(".turn").forEach(root => {
     const sheet = root.querySelector(".turn-sheet"), pics = [...sheet.querySelectorAll("img")];
@@ -47,18 +47,19 @@
       });
       side(p > .5 ? k + 1 : k); shown = k % 2;   // ready underneath for when it lands
     };
-    const tick = ts => { t += Math.min(.05, Math.max(0, (ts - prev) / 1000)); prev = ts; draw(); raf = requestAnimationFrame(tick); };
+    const tick = ts => { t += Math.min(.25, Math.max(0, (ts - prev) / 1000)); prev = ts; draw(); raf = requestAnimationFrame(tick); };
     const sync = () => {
       cancelAnimationFrame(raf); raf = 0;
       if (ready && on && seen) { prev = performance.now(); raf = requestAnimationFrame(tick); }
-      sheet.setAttribute("aria-pressed", !on);
     };
     const press = () => {
       if (still) { t = (Math.floor(t / (REST + TURN)) + 1) * (REST + TURN); draw(); return; }   // no motion: just the other side
-      on = !on; sync();
+      const k = Math.floor(t / (REST + TURN)), rest = k * (REST + TURN) + REST;
+      if (t < rest) { t = rest; on = true; } else on = !on;
+      sync();
     };
     sheet.setAttribute("role", "button"); sheet.tabIndex = 0;
-    sheet.setAttribute("aria-label", (pics[0].alt || "The sheet") + ", turning over, front and back. " + (still ? "Show the other side" : "Pause"));
+    sheet.setAttribute("aria-label", (pics[0].alt || "The sheet") + ", turning over, front and back. " + (still ? "Show the other side" : "Turn it over"));
     sheet.addEventListener("click", press);
     sheet.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); press(); } });
     new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "800px" }).observe(root);
