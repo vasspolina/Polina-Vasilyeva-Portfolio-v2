@@ -2,15 +2,20 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const panels = $$(".ip"), on = new Set();
+  const panels = $$(".ip"), on = new Set(), beats = new Map();
   const io = new IntersectionObserver(es => es.forEach(e => {
     const p = e.target, v = e.isIntersecting;
-    if (e.intersectionRatio > .3) p.classList.add("is-in");
-    p.classList.toggle("on", v); v ? on.add(p) : on.delete(p);
-  }), { threshold: [0, .31] });
+    if (e.intersectionRatio > .12) p.classList.add("is-in");
+    p.classList.toggle("on", v);
+    if (v && !on.has(p)) { on.add(p); (beats.get(p) || []).forEach(b => b.go()); }
+    else if (!v) { on.delete(p); (beats.get(p) || []).forEach(b => clearTimeout(b.t)); }
+  }), { threshold: [0, .13] });
   panels.forEach(p => io.observe(p));
-  /* run fn every ms while its panel is on screen */
-  const every = (p, ms, fn) => { if (!still) setInterval(() => { if (on.has(p) && !document.hidden) fn(); }, ms); };
+  /* run fn every ms while its panel is on screen, the first time soon after it arrives */
+  const every = (p, ms, fn) => {
+    if (still) return; const b = { t: 0, go: (wait = Math.min(ms, 500)) => { clearTimeout(b.t); b.t = setTimeout(() => { if (!document.hidden) fn(); b.go(ms); }, wait); } };
+    beats.set(p, [...(beats.get(p) || []), b]);
+  };
   const tone = (p, t, k) => { p.dataset.tone = t; if (k) p.dataset.ink = k; p.style.setProperty("--b", t); if (k) p.style.setProperty("--f", k); dispatchEvent(new Event("tone")); };
   const press = (bs, b) => bs.forEach(x => x.setAttribute("aria-pressed", x === b));
 
@@ -56,7 +61,7 @@
     const seed = ls.map((_, i) => [((i * 37) % 11 - 5) * 90, ((i * 53) % 9 - 4) * 90]);
     const home = v => ls.forEach((l, i) => { l.style.setProperty("--dx", v ? 0 : seed[i][0] + "px"); l.style.setProperty("--dy", v ? 0 : seed[i][1] + "px"); });
     if (still) return; home(false);
-    new IntersectionObserver(es => { if (es[0].intersectionRatio > .45) home(true); else if (!es[0].isIntersecting) home(false); }, { threshold: [0, .46] }).observe(s);
+    new IntersectionObserver(es => { if (es[0].intersectionRatio > .2) home(true); else if (!es[0].isIntersecting) home(false); }, { threshold: [0, .21] }).observe(s);
     s.addEventListener("pointermove", e => {
       const r = sv.getBoundingClientRect(), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
       ls.forEach(l => { const m = l.parentNode.transform.baseVal[0].matrix, b = l.getBBox(), dx = m.e + b.width / 2 - x, dy = m.f + b.height / 2 - y, d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / 330) * 90; l.style.setProperty("--dx", dx / d * f + "px"); l.style.setProperty("--dy", dy / d * f + "px"); });

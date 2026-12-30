@@ -14,13 +14,13 @@
   const infect = (letters, first, rest = 4200, gap = 150, live = () => true) => {
     let on = true, k = 0, order = [];
     const step = () => {
-      if (!live()) return setTimeout(step, 400);
+      if (!live()) return setTimeout(step, 120);
       if (k === order.length) { order = letters().sort(() => Math.random() - .5); k = 0; on = !on; return setTimeout(step, on ? 900 : rest); }
       order[k++].classList.toggle("n", !on); setTimeout(step, gap);
     };
     setTimeout(step, first);
   };
-  infect(() => $$(".dd-big i.x"), 2600);
+  infect(() => $$(".dd-big i.x"), 200);
   // titles: letters one by one, in lines that stay as they were set, so a wider letter never moves a word down
   const T = $$(".dd-t").map(p => ({ p, text: p.textContent, w: 0, on: false }));
   const set = o => {
@@ -37,7 +37,7 @@
     const seen = new IntersectionObserver(es => es.forEach(e => { T.find(o => o.p === e.target).on = e.isIntersecting; }));
     T.forEach((o, i) => {
       o.p.setAttribute("role", "img"); o.p.setAttribute("aria-label", o.text); set(o); seen.observe(o.p);
-      infect(() => $$("i.x", o.p), 300 + i * 650, 3400, o.p.classList.contains("dd-s") ? 60 : 150, () => o.on);
+      infect(() => $$("i.x", o.p), i * 90, 2400, o.p.classList.contains("dd-s") ? 60 : 150, () => o.on);
     });
     addEventListener("resize", () => T.forEach(o => { if (o.p.clientWidth !== o.w) set(o); }));
   });
@@ -52,11 +52,11 @@
   vec3 P(vec2 u){return texture2D(T,fract(u)).rgb;}
   vec3 C(vec2 u){return texture2D(T,clamp(u,.003,.997)).rgb;}
   // out of rest, held away, and back again
-  float env(float p){float c=mod(t,p)/p;return e3((c-.22)/.24)-e3((c-.72)/.24);}
+  float env(float p){float c=mod(t,p)/p;return e3(c/.24)-e3((c-.5)/.24);}
   vec3 foil(float x){return .5+.5*cos(6.2832*(x+vec3(0.,.33,.67)));}
   void main(){vec2 u=v;vec3 c;
   if(m==0){ // a drum: the sheet rolls round, bulging where it is near
-    float r=e3(mod(t,7.)/7.*1.7-.35),k=env(7.);float y=(u.y-.5)*2.;float z=mix(y,asin(clamp(y,-1.,1.))*.6366,k);u.x=.5+(u.x-.5)*mix(1.,1./(.45+.55*sqrt(max(0.,1.-y*y))),k*.8);u.y=z*.5*mix(1.,1.5,k)+.5+r;c=P(u);}
+    float r=e3(mod(t,7.)/7.*1.7+.024),k=env(7.);float y=(u.y-.5)*2.;float z=mix(y,asin(clamp(y,-1.,1.))*.6366,k);u.x=.5+(u.x-.5)*mix(1.,1./(.45+.55*sqrt(max(0.,1.-y*y))),k*.8);u.y=z*.5*mix(1.,1.5,k)+.5+r;c=P(u);}
   else if(m==1){ // echo: the sheet again inside itself
     float k=env(8.);c=P(u);vec3 g=C(vec2(.02));for(int i=1;i<8;i++){float f=float(i);vec2 w=(u-vec2(.5,.44))*(1.+f*.2*k)+vec2(.5,.44)+k*vec2(sin(t*.9+f*.45),cos(t*.7+f*.4))*.022*f;if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<.86){vec3 s1=C(w);float d=step(.35,distance(s1,g));c=mod(f,2.)<.5?mix(c,s1,d):mix(c,mix(c,g,step(.35,distance(c,g))),d*k);}}if(k<.01)c=P(v);}
   else if(m==2){ // smear: a line of the sheet is held and pulled down
@@ -98,7 +98,7 @@
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return; gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "p"), 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n), ut = U("t"), um = U("m"), uq = U("q"), us = U("s");
-  const list = $$("canvas[data-fx]").map((c, i) => ({ c, x: c.getContext("2d"), im: c.previousElementSibling, m: FX.indexOf(c.dataset.fx), t0: i * 1.37, q: [0, 0], w: [0, 0], on: false }));
+  const list = $$("canvas[data-fx]").map((c, i) => ({ c, x: c.getContext("2d"), im: c.previousElementSibling, m: FX.indexOf(c.dataset.fx), t0: 0, q: [0, 0], w: [0, 0], on: false }));
   list.forEach(o => o.c.parentElement.addEventListener("pointermove", e => { const r = o.c.getBoundingClientRect(); o.w = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; }));
   const tex = (o, h) => { // sheets of any size, filtered well; the can is first brought to the size it is shown at, so its edge does not shimmer
     let im = o.im, F = gl.RGB;
@@ -122,11 +122,11 @@
       if (!o.t) try { o.t = tex(o, h); } catch (e) { inside(o); continue; }
       if (gl.canvas.width < w || gl.canvas.height < h) { gl.canvas.width = Math.max(gl.canvas.width, w); gl.canvas.height = Math.max(gl.canvas.height, h); }
       o.q = o.q.map((v, i) => v + (o.w[i] - v) * .08);
-      gl.viewport(0, gl.canvas.height - h, w, h); gl.bindTexture(gl.TEXTURE_2D, o.t); gl.uniform1f(ut, now / 1000 + o.t0); gl.uniform1i(um, o.m); gl.uniform2f(uq, ...o.q); gl.uniform2f(us, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.viewport(0, gl.canvas.height - h, w, h); gl.bindTexture(gl.TEXTURE_2D, o.t); gl.uniform1f(ut, Math.max(0, now - o.t0) / 1000); gl.uniform1i(um, o.m); gl.uniform2f(uq, ...o.q); gl.uniform2f(us, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
       o.x.drawImage(gl.canvas, 0, 0, w, h, 0, 0, w, h);
     }
     if (any) raf = requestAnimationFrame(frame);
   };
-  const io = new IntersectionObserver(es => { es.forEach(e => { list.find(o => o.c === e.target).on = e.isIntersecting; }); if (!raf) raf = requestAnimationFrame(frame); }, { rootMargin: "80px" });
+  const io = new IntersectionObserver(es => { es.forEach(e => { const o = list.find(o => o.c === e.target); if (e.isIntersecting && !o.on) o.t0 = performance.now(); o.on = e.isIntersecting; }); if (!raf) raf = requestAnimationFrame(frame); }, { rootMargin: "80px" });
   list.forEach(o => io.observe(o.c));
 })();

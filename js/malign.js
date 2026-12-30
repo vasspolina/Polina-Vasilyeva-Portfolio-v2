@@ -1,14 +1,15 @@
 /* Malign Influence, one sheet in motion. Once: the lines slide in from the two sides of the window, the title runs in
    from the left and round its oval, the sheet turns over, the photos drop in from the sides onto the back. From then on
-   the finished sheet only turns, every ten seconds. What is in the air is drawn on a canvas over the page, what has
+   the finished sheet only turns, every eight seconds. What is in the air is drawn on a canvas over the page, what has
    landed is drawn on the sheet. The pieces come from malign_motion.py. A click pauses and plays. */
 (() => {
   const D = window.MALIGN, root = document.querySelector(".malign");
   if (!D || !root) return;
-  const LINE = 1.5, TITLE0 = .5, RUN = 3.8, PHOTO = 1.5;                   // the arrivals, in seconds
-  const FRONT = TITLE0 + RUN, T1 = FRONT + 2.7, TURN = 4.2, EVERY = 10, P0 = T1 + TURN * .85;
+  const LINE = 1.5, TITLE0 = 0, RUN = 3.8, PHOTO = 1.5;                   // the arrivals, in seconds
+  const FRONT = TITLE0 + RUN, T1 = FRONT + .5, TURN = 3.8, EVERY = 8, P0 = T1 + TURN * .85;
   const clamp = v => Math.min(1, Math.max(0, v));
   const ease = v => (1 - Math.cos(Math.PI * v)) / 2;
+  const spin = v => ease(v ** .75);   // the turn picks up at once
   const out = (v, k) => 1 - (1 - v) ** k;
 
   /* The title's way: its own curve from the M on, and before the M a bend that comes level from the left.
@@ -90,8 +91,8 @@
     let dpr = 1, clear = true;
     const draw = t => {
       const k = Math.max(0, Math.floor((t - T1) / EVERY)), p = clamp((t - T1 - k * EVERY) / TURN);
-      turn.style.transform = `rotateY(${-180 * (k % 2 + ease(p))}deg)`;
-      const dark = p < 1 ? Math.sin(Math.PI * ease(p)) ** 1.5 : 0;
+      turn.style.transform = `rotateY(${-180 * (k % 2 + spin(p))}deg)`;
+      const dark = p < 1 ? Math.sin(Math.PI * spin(p)) ** 1.5 : 0;
       faces.forEach(f => { f.sh.style.opacity = .26 * dark; });
 
       const run = clamp((t - TITLE0) / RUN), wp = words.map(o => clamp((t - o.wait) / LINE)), pp = photos.map(o => clamp((t - P0 - o.wait) / PHOTO));
@@ -157,12 +158,12 @@
     fit(); root.classList.add("is-live");
     new ResizeObserver(fit).observe(ground); addEventListener("resize", fit);
     addEventListener("scroll", () => { if (seen && !raf) draw(now); }, { passive: true });
-    // it starts once half the sheet is in view and leaves the page alone when the sheet is nearly gone
+    // it starts once a quarter of the sheet is in view and leaves the page alone when the sheet is nearly gone
     new IntersectionObserver(es => {
       const r = es[es.length - 1].intersectionRatio, was = seen;
-      seen = was ? r > .2 : r >= .5;
+      seen = was ? r > .1 : r >= .25;
       if (seen !== was) sync();
-    }, { threshold: [0, .2, .21, .5, .51] }).observe(ground);
+    }, { threshold: [0, .1, .11, .25, .26] }).observe(ground);
     D.seek = v => { on = false; sync(); draw(now = v); };
   };
 

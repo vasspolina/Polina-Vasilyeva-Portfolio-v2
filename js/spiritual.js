@@ -20,8 +20,9 @@
   cells[0].classList.add("is-on"); centre(); document.fonts.load('20px "Spiritual Labour"').then(centre);
   if (!still) new IntersectionObserver(([e]) => {
     clearInterval(timer);
-    if (e.isIntersecting && !touched) timer = setInterval(() => pick((at + 1) % 26), 1100);
-  }, { threshold: .3 }).observe(set);
+    const next = () => pick((at + 1) % 26);
+    if (e.isIntersecting && !touched) { next(); timer = setInterval(next, 1100); }
+  }, { threshold: .1 }).observe(set);
   /* typed or pasted, a line stays plain text, and wraps once it is longer than the page */
   document.querySelectorAll(".sl-line span").forEach(s => {
     s.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); s.blur(); } });

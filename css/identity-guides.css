@@ -19,7 +19,7 @@
 .idg-wsj .ip { grid-template-rows: auto minmax(0, 1fr); gap: 4vh; padding-bottom: 86px; justify-items: center; }
 .ws-mast { height: clamp(20px, 4.2vh, 40px); }
 .idg-wsj .ip-n { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 var(--pad); font-weight: 500; }
-.idg-wsj .ip-n::before, .idg-wsj .ip-n::after { content: ""; flex: 0 1 200px; height: 1px; background: currentColor; transform: scaleX(0); transition: transform 1s .3s var(--ease); }
+.idg-wsj .ip-n::before, .idg-wsj .ip-n::after { content: ""; flex: 0 1 200px; height: 1px; background: currentColor; transform: scaleX(0); transition: transform 1s var(--ease); }
 .idg-wsj .ip-n::before { transform-origin: right; } .idg-wsj .ip-n::after { transform-origin: left; }
 .idg-wsj .is-in .ip-n::before, .idg-wsj .is-in .ip-n::after { transform: none; }
 .ws-sq { position: relative; height: 100%; aspect-ratio: 1144/1040; max-width: 100%; background: #FF3601; }
@@ -68,7 +68,7 @@
 .is-in .ko-lab::after { transform: none; }
 .ko-mode { grid-template: minmax(0, 1fr) auto / 1.5fr 1fr !important; gap: 20px 5vw; align-items: center; }
 .ko-logo.is-big { width: 100%; max-height: 100%; }
-.ko-ring, .ko-word { clip-path: inset(0 100% 0 0); transition: clip-path 1.3s cubic-bezier(.4, 0, .2, 1); } .ko-word { transition-delay: .55s; }
+.ko-ring, .ko-word { clip-path: inset(0 100% 0 0); transition: clip-path 1.3s cubic-bezier(.4, 0, .2, 1); } .ko-word { transition-delay: .15s; }
 .is-in .ko-ring, .is-in .ko-word { clip-path: inset(0); }
 .ko-sem { list-style: none; margin: 14px 0 0; padding: 0; font: 14px/1 "Koerber Noto", sans-serif; }
 .ko-sem li { display: grid; grid-template-columns: 1fr 18px 8em; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
@@ -99,7 +99,7 @@
 .ko-shapes { flex: 1; min-height: 0; display: grid; grid-template: 1fr 1fr / repeat(3, 1fr); gap: 12px; } .ko-shapes figure { margin: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .ko-shapes i { flex: 1; min-height: 0; background: #CCDFFF; border-radius: 0; transition: border-radius .9s .2s cubic-bezier(.4, 0, .2, 1); } .is-in .ko-shapes i { border-radius: var(--r); }
 .is-motion svg { flex: 1; min-height: 0; width: 100%; overflow: visible; } .is-motion path { fill: none; stroke: #CCDFFF; stroke-width: 2.50; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(.4, 0, .2, 1); } .is-in .is-motion path { stroke-dashoffset: 0; }
-.is-motion circle { fill: #fff; offset-path: path("M0 200C160 200 80 0 400 0"); } .on .is-motion circle { animation: ko-go 3s infinite cubic-bezier(.4, 0, .2, 1); } @keyframes ko-go { 0%, 15% { offset-distance: 0; } 75%, 100% { offset-distance: 100%; } }
+.is-motion circle { fill: #fff; offset-path: path("M0 200C160 200 80 0 400 0"); } .on .is-motion circle { animation: ko-go 3s infinite cubic-bezier(.4, 0, .2, 1); } @keyframes ko-go { 0% { offset-distance: 0; } 75%, 100% { offset-distance: 100%; } }
 .ko-cols { flex: 1; min-height: 0; display: flex; } .ko-cols i { flex: 1; margin-right: 12px; background: #CCDFFF; border-radius: 0; transition: flex .6s cubic-bezier(.4, 0, .2, 1), margin .6s cubic-bezier(.4, 0, .2, 1), opacity .4s; }
 .ko-cols[data-n="4"] i:nth-child(n+5), .ko-cols[data-n="8"] i:nth-child(n+9) { flex: 0; margin: 0; opacity: 0; }
 .ko-bps { display: flex; justify-content: space-between; } .ko-bps button { opacity: .6; } .ko-bps [aria-pressed="true"], .ko-bps button:hover { opacity: 1; text-decoration: underline; text-underline-offset: 5px; }
@@ -108,7 +108,7 @@
 /* ---- Pratt Shows: everything is outlined in one black line */
 .pr-svg { width: 100%; height: 100%; overflow: visible; } .idg-pratt .ip { place-items: center; padding-bottom: 80px; }
 .pr-form { fill: var(--form); stroke: #000; stroke-width: 3; transition: fill .7s var(--ease), stroke-dashoffset 2.2s var(--ease); stroke-dasharray: 1; stroke-dashoffset: 1; } .pr-form.is-line { fill: none; } .pr-form.is-fill { stroke: none; } .is-in .pr-form { stroke-dashoffset: 0; }
-.pr-let path { fill: var(--let); stroke: #000; stroke-width: 3; opacity: 0; transform: translateY(46px); transition: fill .7s var(--ease), opacity .3s calc(.5s + var(--i) * 70ms), transform .8s calc(.5s + var(--i) * 70ms) var(--ease); } .is-in .pr-let path { opacity: 1; transform: none; }
+.pr-let path { fill: var(--let); stroke: #000; stroke-width: 3; opacity: 0; transform: translateY(46px); transition: fill .7s var(--ease), opacity .3s calc(var(--i) * 70ms), transform .8s calc(var(--i) * 70ms) var(--ease); } .is-in .pr-let path { opacity: 1; transform: none; }
 .pr-tabs { position: absolute; left: var(--pad); bottom: 22px; display: flex; gap: 20px; } .ip .pr-tabs button { position: relative; display: flex; padding: 0 0 9px; border: 0; border-radius: 0; background: none; } .pr-tabs i { width: 32px; height: 32px; border: 1.5px solid #000; } .pr-tabs i + i { border-left: 0; }
 .ip .pr-tabs [aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #000; }
 .idg-pratt .ip-n { font-family: "Pratt Shows", sans-serif; letter-spacing: .04em; text-transform: uppercase; font-size: 15px; }
@@ -153,7 +153,7 @@
 
 /* ---- Willow and Wu: the frame opens, the title comes up letter by letter */
 .wi-title { place-items: center; } .wi-bars { width: 100%; height: 100%; display: grid; place-items: center; clip-path: inset(49% 0); transition: clip-path 1.8s cubic-bezier(.6, 0, .1, 1); } .is-in .wi-bars { clip-path: inset(0); }
-.wi-bars svg { height: 100%; max-width: 100%; } .wi-bars path { opacity: 0; transition: opacity .9s calc(.9s + var(--i) * .13s); } .is-in .wi-bars path { opacity: 1; }
+.wi-bars svg { height: 100%; max-width: 100%; } .wi-bars path { opacity: 0; transition: opacity .9s calc(.1s + var(--i) * .13s); } .is-in .wi-bars path { opacity: 1; }
 
 @media (max-width: 800px) {
   .ip { padding: 96px var(--pad) 40px; }

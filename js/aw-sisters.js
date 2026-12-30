@@ -19,7 +19,7 @@ document.querySelectorAll("[data-film]").forEach(a => a.addEventListener("click"
     const go = () => { const [f, ms] = steps[k]; f(); k = (k + 1) % steps.length; t = setTimeout(go, ms); };
     const stop = () => { clearTimeout(t); t = 0; k = 0; rest(); };
     const sync = () => { const on = seen && !held; if (on && !t) go(); else if (!on && t) stop(); };
-    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; sync(); }, { threshold: .35 }).observe(el);
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; sync(); }, { threshold: .1 }).observe(el);
     document.addEventListener("visibilitychange", () => { if (document.hidden) { if (t) stop(); } else sync(); });
     return () => { held = !held; sync(); };
   }

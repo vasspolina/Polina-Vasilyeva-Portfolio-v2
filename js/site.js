@@ -216,7 +216,7 @@
   const lgs = $$(".card .lg");
   const play = e => { e.classList.remove("play"); void e.offsetWidth; e.classList.add("play"); };
   if (lgs.length && !reduced) {
-    const lio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("play"); lio.unobserve(e.target); } }), { threshold: .35 });
+    const lio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("play"); lio.unobserve(e.target); } }), { threshold: .1 });
     lgs.forEach(l => { lio.observe(l); l.closest("a").addEventListener("mouseenter", () => play(l)); });
   }
   /* A cover that is a moving poster: the still one until it comes near, then the animation in its place */
@@ -272,10 +272,15 @@
       sh.addEventListener("mouseleave", () => { held = false; wait(); });
     }
   });
+  // a video is fetched while it is still below the screen, so it plays the moment it arrives
+  if (!reduced && "IntersectionObserver" in window) {
+    const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); e.target.preload = "auto"; } }), { rootMargin: "800px" });
+    document.querySelectorAll("video[preload=none]").forEach(v => near.observe(v));
+  }
   // videos in the stacked layout run while they are on screen
   const vids = [...document.querySelectorAll(".stack video")];
   if (vids.length && "IntersectionObserver" in window) {
-    const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !reduced ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: 0.25 });
+    const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !reduced ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: 0.1 });
     vids.forEach(v => vio.observe(v));
   }
 })();

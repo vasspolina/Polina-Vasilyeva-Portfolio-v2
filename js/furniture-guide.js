@@ -24,7 +24,7 @@
     const order = [...frames.slice(0, last), frames[last]];
     order.forEach((f, i) => timers.push(setTimeout(() => {
       f.style.transition = "none"; f.classList.remove("on"); f.style.zIndex = i + 1; f.getBoundingClientRect(); f.style.transition = ""; f.classList.add("on");
-    }, 900 + i * 2400)));
+    }, i * 2400)));
     frames.forEach(f => { if (f !== frames[last]) f.classList.remove("on"); f.style.zIndex = 0; });
   };
   site.querySelector(".fg-play").addEventListener("click", play);
@@ -57,7 +57,7 @@
   const paint = now => {
     raf = 0; const t = still ? 20 : (now - t0) / 1000; heat += (want - heat) * .06; x.clearRect(0, 0, W, H); x.fillStyle = "#fff";
     for (const [px, py, inside, o] of pts) {
-      const a = Math.min(1, Math.max(0, (t - .3 - o * 3) / 1.4)); if (!a) continue;
+      const a = Math.min(1, Math.max(0, (t - o * 3) / 1.4)); if (!a) continue;
       const near = heat * Math.max(0, 1 - Math.hypot(px - mx, py - my) / 150);
       x.globalAlpha = a * (inside ? .95 : .2 + near * .5); x.beginPath(); x.arc(px, py, (inside ? (W < 700 ? 2.1 : 3.1) : .8) + near * 1.4, 0, 6.3); x.fill();
     }

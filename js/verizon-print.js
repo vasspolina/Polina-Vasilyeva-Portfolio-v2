@@ -6,5 +6,5 @@
     if (!e.isIntersecting) return; o.disconnect(); d.classList.remove("is-wait"); const t0 = performance.now();
     const step = now => { const t = Math.min(1, (now - t0) / 1400), v = 1 - (1 - t) ** 3; N.forEach(([e, s]) => { e.textContent = String(Math.round(s * v)).padStart(s[0] === "0" ? 2 : 1, "0"); }); if (t < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
-  }, { threshold: .3 }).observe(d);
+  }, { threshold: .1 }).observe(d);
 })();

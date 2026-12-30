@@ -1,9 +1,9 @@
-/* A printed sheet turning over: it rests on one side, turns slowly to the other, and always goes on in the same
+/* A printed sheet turning over: it starts turning as soon as it is seen, rests a moment on the other side, and always goes on in the same
    direction. A folded sheet (data-panels) bends along its folds on the way. While it rests the plain picture is on
    the page, so the print stays sharp. A click turns it over at once; a click on the way stops it there, and the next one lets it go on. */
 (() => {
-  const REST = 2.5, TURN = 4, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ease = v => (1 - Math.cos(Math.PI * v)) / 2, el = c => { const e = document.createElement("span"); e.className = c; return e; };
+  const REST = 1.4, TURN = 3.4, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = v => (1 - Math.cos(Math.PI * v ** .75)) / 2, el = c => { const e = document.createElement("span"); e.className = c; return e; };
   document.querySelectorAll(".turn").forEach(root => {
     const sheet = root.querySelector(".turn-sheet"), pics = [...sheet.querySelectorAll("img")];
     const N = +root.dataset.panels || 1, BEND = [0, 0, 16, 30][N] * Math.PI / 180;
@@ -16,7 +16,7 @@
     }
     sheet.append(body);
 
-    let ready = false, loading = false, on = !still, seen = false, raf = 0, prev = 0, t = 0, shown = 0;
+    let ready = false, loading = false, on = !still, seen = false, raf = 0, prev = 0, t = still ? 0 : REST, shown = 0;   // no rest before the first turn
     const load = () => {
       if (loading) return; loading = true;
       pics.forEach(i => { i.loading = "eager"; });
@@ -63,7 +63,7 @@
     sheet.addEventListener("click", press);
     sheet.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); press(); } });
     new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "800px" }).observe(root);
-    new IntersectionObserver(es => { const v = es[es.length - 1].intersectionRatio >= .35; if (v !== seen) { seen = v; sync(); } }, { threshold: [0, .35, .36] }).observe(sheet);
+    new IntersectionObserver(es => { const v = es[es.length - 1].intersectionRatio >= .15; if (v !== seen) { seen = v; sync(); } }, { threshold: [0, .15, .16] }).observe(sheet);
     root.seek = v => { on = false; sync(); t = v; draw(); };
   });
 })();

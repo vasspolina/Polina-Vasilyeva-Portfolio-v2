@@ -82,7 +82,7 @@
       heat += (want - heat) * .14;
       x.clearRect(0, 0, W, H);
       for (const [px, y, inside, ord] of pts) {
-        let a = Math.min(1, Math.max(0, (t - (inside ? .25 + ord * 1.3 : ord * 1.4)) / .5));
+        let a = Math.min(1, Math.max(0, (t - (inside ? ord * 1.3 : ord * 1.4)) / .5));
         if (!a) continue;
         const d = Math.hypot(px - mx, y - my), near = heat * Math.max(0, 1 - d / 150), r = (inside ? 1.55 : .8) + near * 1.5;
         x.globalAlpha = a * (inside ? .92 : .26 + near * .5);
@@ -142,11 +142,11 @@
 
   /* ---- sliced corners ---- */
   // Each shows itself once when it is reached; after that it answers the pointer, a tap or the keyboard.
-  const once = (el, fn) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fn(); } }, { threshold: .5 }); o.observe(el); };
+  const once = (el, fn) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fn(); } }, { threshold: .25 }); o.observe(el); };
   const touch = matchMedia("(hover: none)").matches;
   $$(".vg-slice").forEach(b => {
     let shown = false;
-    if (!still) once(b, () => setTimeout(() => { if (shown) return; b.classList.add("is-cut"); setTimeout(() => { if (!shown) b.classList.remove("is-cut"); }, 2000); }, 1500));
+    if (!still) once(b, () => setTimeout(() => { if (shown) return; b.classList.add("is-cut"); setTimeout(() => { if (!shown) b.classList.remove("is-cut"); }, 2000); }, 100));
     b.addEventListener("pointerenter", () => { shown = true; if (!touch) b.classList.remove("is-cut"); });
     b.addEventListener("click", () => { if (touch) { shown = true; b.classList.toggle("is-cut"); } });
   });
@@ -159,7 +159,7 @@
     const hold = v => { if (v) { used = true; lap.classList.remove("is-wait"); } lap.classList.toggle("is-held", v); };
     if (!still) {
       pick(null); lap.classList.add("is-wait");
-      once(lap, () => setTimeout(() => { if (used) return; lap.classList.remove("is-wait"); setTimeout(() => { if (!used) pick(last); }, 800); }, 900));
+      once(lap, () => setTimeout(() => { if (used) return; lap.classList.remove("is-wait"); setTimeout(() => { if (!used) pick(last); }, 700); }, 50));
     }
     scr.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold(true); });
     scr.addEventListener("pointerover", e => { if (e.pointerType === "mouse") pick(e.target.closest(".vg-plan")); });

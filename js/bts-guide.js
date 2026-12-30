@@ -13,7 +13,7 @@
     const run = () => { on && seen ? m.play() : m.pause(); };
     btn.hidden = false;
     btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "Pause" : "Play"; run(); });
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .3 }).observe(stage);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .1 }).observe(stage);
   });
 
   const say = book.querySelector(".bg-say"), first = say.textContent; let t;

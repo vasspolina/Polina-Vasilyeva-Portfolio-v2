@@ -34,6 +34,6 @@
   a:hover .lg-chobani { --g: #EAE8E1 !important; --k: #1A3C34 !important; } a:hover .lg-pratt { --g: #FDDCE3 !important; } a:hover .lg-pratt .lg-line { fill: #B2B3B7; } a:hover .lg-pratt .lg-form { fill: #CCDFDB; }
   .lg-line { transition: fill .6s; }
   /* the needle swings past north and settles, like a real one */
-  .lg-needle { transform-box: fill-box; transform-origin: 50% 50%; } .play .lg-needle { animation: lg-needle 3.2s .15s both; }
+  .lg-needle { transform-box: fill-box; transform-origin: 50% 50%; } .play .lg-needle { animation: lg-needle 3.2s both; }
   @keyframes lg-needle { 0% { rotate: -128deg; animation-timing-function: cubic-bezier(.45, 0, .4, 1); } 30% { rotate: 38deg; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } 50% { rotate: -17deg; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } 68% { rotate: 7deg; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } 84% { rotate: -2.5deg; animation-timing-function: cubic-bezier(.4, 0, .5, 1); } 100% { rotate: 0deg; } }
 }

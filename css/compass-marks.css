@@ -10,9 +10,9 @@
 .cm { display: block; width: 100%; height: auto; fill: #fff; }
 .cm-dial { transform-origin: var(--o); animation: cm-dial 12s infinite; }
 .cm-needle { transform-origin: var(--n); animation: cm-needle 12s infinite; }
-.cm-item:nth-child(2) path { animation-delay: .7s; }
-.cm-item:nth-child(3) path { animation-delay: 1.4s; }
-@keyframes cm-dial { 0% { transform: rotate(0); animation-timing-function: cubic-bezier(.6, 0, .15, 1); } 55%, 100% { transform: rotate(360deg); } }
+.cm-item:nth-child(2) path { animation-delay: -.7s; }
+.cm-item:nth-child(3) path { animation-delay: -1.4s; }
+@keyframes cm-dial { 0% { transform: rotate(0); animation-timing-function: cubic-bezier(.6, 0, .15, 1); } 82%, 100% { transform: rotate(360deg); } }
 @keyframes cm-needle {
   0% { transform: rotate(0); } 14% { transform: rotate(-64deg); } 29% { transform: rotate(38deg); } 42% { transform: rotate(-21deg); }
   54% { transform: rotate(11deg); } 64% { transform: rotate(-5deg); } 72% { transform: rotate(2deg); } 79%, 100% { transform: rotate(0); }

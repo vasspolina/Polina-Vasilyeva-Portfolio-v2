@@ -33,8 +33,8 @@
     seed();
     const io = new IntersectionObserver(es => {
       if (!es[0].isIntersecting) return;
-      io.disconnect(); timers = [setTimeout(grow, 200), setTimeout(() => set("mark"), 1500), setTimeout(name, 2800)];
-    }, { threshold: .4 });
+      io.disconnect(); timers = [setTimeout(grow, 0), setTimeout(() => set("mark"), 1000), setTimeout(name, 1900)];
+    }, { threshold: .15 });
     io.observe(stage);
     lean(stage);
   }
@@ -62,7 +62,7 @@
   if (!still && "IntersectionObserver" in window) {
     let at = 0, seen = false, held = false, tick;
     const play = () => { clearTimeout(tick); if (seen && !held) { film.dataset.f = cuts[at][0]; tick = setTimeout(() => { at = (at + 1) % cuts.length; play(); }, cuts[at][1]); } };
-    new IntersectionObserver(es => { const on = es[0].isIntersecting; if (on && !seen) at = 0; seen = on; play(); }, { threshold: .3 }).observe(film);
+    new IntersectionObserver(es => { const on = es[0].isIntersecting; if (on && !seen) at = 0; seen = on; play(); }, { threshold: .1 }).observe(film);
     film.addEventListener("click", () => { held = !held; film.classList.toggle("is-held", held); play(); });
   }
 

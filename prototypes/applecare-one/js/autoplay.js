@@ -41,7 +41,7 @@
     addEventListener("pointerdown", took, true);
     addEventListener("keydown", took, true);
     document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(timer); else if (!user) go(); });
-    setTimeout(go, 600);
+    setTimeout(go, 50);
   }
   if (document.readyState === "complete") wire(); else addEventListener("load", wire);
 })();
