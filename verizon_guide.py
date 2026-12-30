@@ -46,6 +46,25 @@ def head(black, red="", text="", n=""):
 def band(cls, inner): return f'<div class="vg-band {cls}">{inner}</div>'
 
 @kept
+def router_front():
+    """The gray router from the front, whole: the photograph stopped at its right edge. Its left half is measured, and mirrored about the checkmark."""
+    ink = 'fill="#fff" stroke="#111" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"'
+    w, h = SZ["recap2"]; H = 1840 * h / w
+    return (f'<svg class="vg-line-art" viewBox="8 {455 - H/2:.0f} 1840 {H:.0f}" role="img" aria-label="Line drawing of the router from the front, wide and low, the checkmark in the middle and its cable below"><g {ink}>'
+            '<path d="M186 632C214 700 330 727 560 727H1296C1526 727 1642 700 1670 632Z"/><path d="M892 727V716C892 700 906 692 928 692S964 700 964 716V727Z"/><path d="M914 700L932 905H964L946 700Z" stroke="none"/><path d="M914 700L932 905M946 700L964 905" fill="none"/>'
+            '<path d="M258 250C290 190 420 162 600 162H1256C1436 162 1566 190 1598 250L1716 602C1722 622 1700 634 1670 641C1570 668 1420 686 1256 686H600C436 686 286 668 186 641C156 634 134 622 140 602Z"/>'
+            f'<path transform="translate(879 367) scale(.2028)" vector-effect="non-scaling-stroke" stroke-width="1.100" d="{NEW}"/></g></svg>')
+
+def terms_laptop():
+    """The terms page on the whole laptop. The photograph was cut through its lines; the last word or two of each is filled in."""
+    w, h = SZ["thin2"]; H = 2124 * h / w
+    L = ["Thank you for using our products and services.", "When you use our technologies, you agree", "to certain terms, which can be found in this", "section. We also provide you with information", "about state-specific tariffs, an archive of", "network disclosures and a guide on our", "network management principles."]
+    return (f'<svg viewBox="0 {598 - H/2:.0f} 2124 {H:.0f}" role="img" aria-label="Terms and Conditions on verizon.com, on a laptop"><defs><linearGradient id="tl-b" x2="0" y2="1"><stop stop-color="#f4f5f5"/><stop offset=".45" stop-color="#e3e4e4"/><stop offset=".5" stop-color="#cfd0d0"/><stop offset="1" stop-color="#b9baba"/></linearGradient></defs>'
+            '<path d="M221 1119V54Q221 8 267 8H1855Q1901 8 1901 54V1119Z" fill="#d4d6d6"/><path d="M224 1119V56Q224 11 269 11H1853Q1898 11 1898 56V1119Z"/><path fill="#fff" d="M289 214H1835V1060H289Z"/>'
+            '<path d="M3 1118H2121V1138Q2090 1172 2010 1172H114Q34 1172 3 1138Z" fill="url(#tl-b)"/><path d="M845 1118H1284Q1282 1130 1268 1130H861Q847 1130 845 1118Z" fill="#c3c5c5"/>'
+            f'<path transform="translate(346 104) scale(.128)" fill="#e00" d="{NEW}"/><g font-family="VZ NHG,Helvetica Neue,Arial,sans-serif"><text x="346" y="308" font-size="26">Business About &gt; Terms &amp; Conditions &gt; <tspan font-weight="700">Overview</tspan></text>'
+            '<text x="372" y="490" font-size="63" font-weight="700" letter-spacing="-1">Terms &amp; Conditions</text>' + "".join(f'<text x="372" y="{560 + i*69}" font-size="63" letter-spacing="-1">{t}</text>' for i, t in enumerate(L)) + '</g></svg>')
+
 def html(r, ver):
     g = f"{r}assets/verizon/guide/"
     def img(k, alt):
@@ -154,9 +173,9 @@ def html(r, ver):
     <figcaption>The logo should appear much smaller than the checkmark. When possible, align the two graphics.</figcaption></figure></div>""")
 
     def rec(k, alt, t, p, ex):
-        return (f'<figure class="vg-card"><div class="vg-ph">{img(k, alt)}</div><figcaption><b>{esc(t)}</b><span>{esc(p)}</span>{ul(ex)}</figcaption></figure>')
+        return (f'<figure class="vg-card"><div class="vg-ph">{k if k[0] == "<" else img(k, alt)}</div><figcaption><b>{esc(t)}</b><span>{esc(p)}</span>{ul(ex)}</figcaption></figure>')
     recap = band("", head("Recap", "Checkmark and logo use") + figs(3,
-        rec("recap1", "Grey device with a tonal checkmark", "Using just the standalone check", "Use in Verizon environments or where the connection back to the brand is clear.",
+        rec(router_front(), "", "Using just the standalone check", "Use in Verizon environments or where the connection back to the brand is clear.",
             ["Checkmark on Verizon hardware", "Accessories packaging sold in Verizon stores", "Social media or .com"]),
         rec("recap2", "Two shopping bags, one with a large checkmark", "Standalone check as the lead + masterbrand logo", "Use in non-Verizon environments where connection to the brand is needed, but there’s opportunity to build checkmark recognition.",
             ["Shopping bag", "Commercials with unclear connection to Verizon", "Fleet"]),
@@ -175,7 +194,7 @@ def html(r, ver):
   <div data-lines><b class="vg-tag"><i class="vg-x" aria-hidden="true"></i>Don’t</b><div class="vg-o2">{ow("avoid1", "Avoid mixing weights of NHG")}{ow("avoid2")}</div><div class="vg-o1">{ow("ital", "Avoid NHG Thin Italic")}</div>
     <h4>Do not use NHG Thin in body copy</h4></div></div>""")
     typeapps = band("is-next", head("Applications", "NHG Thin") + figs(3, fig("thin1", "Notice to customers on a store window", "Customer facing messaging"),
-        fig("thin2", "Social post with thin red line lettering", "Expressive graphics"), fig("thin3", "Terms and conditions page on a laptop", "Online use")))
+        fig("thin2", "Social post with thin red line lettering", "Expressive graphics"), art(terms_laptop()).replace("</div></figure>", "</div><figcaption>Online use</figcaption></figure>")))
     vert = band("is-gray", head("", "Vertical NHG Bold in retail", [
         "Vertical NHG Bold will become a distinctive typographic treatment for the retail experience. Vertical type will be incorporated into static signage, on-screen graphics, and packaging.",
         "Vertical typography allows us to use text at a larger sizes and acts as a clearer wayfinding tool within the store.".replace("at a larger", "at larger")])

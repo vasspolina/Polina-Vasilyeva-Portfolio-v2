@@ -9,12 +9,16 @@
 .vp-fig img{display:block;width:100%;height:auto}
 
 .vp-pair{display:flex;gap:10px;margin-bottom:clamp(64px,8vw,128px)}
-.vp-pair img{flex:1 1 0;min-width:0;width:0;object-fit:cover;object-position:30% 0}
+.vp-bay{display:block;flex:0 1 auto;min-width:0;width:auto;height:clamp(480px,88vh,900px)}
+.vp-bay :is(path,rect,ellipse){fill:#fff;stroke:#111;stroke-width:1.1px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.vp-bay .f{fill:none;stroke-width:.7px}
+.vp-bay path.d{fill:none;stroke-width:1.5px;stroke-linecap:round}
 .vp-red{flex:none;width:fit-content;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(480px,88vh,900px);padding:clamp(20px,2.6vw,40px) var(--vp) clamp(24px,3vw,44px);background:#e00;color:#fff}
 .vp .vp-red p{font-weight:700;font-size:clamp(76px,min(16vw,19vh),220px);line-height:.79;letter-spacing:0;margin:.06em 0 .4em -.05em}
 .vp-red .vp-logo{width:clamp(130px,17vw,240px)}
 
-.vp-two{display:grid;grid-template-columns:minmax(0,.7727fr) minmax(0,.7857fr);gap:clamp(20px,3vw,48px);align-items:start}
+/* each sheet is seen whole: its height is the screen less the menu above and the caption below */
+.vp-two{--h:max(420px,100svh - 190px);display:grid;grid-template-columns:minmax(0,calc(var(--h)*.7727)) minmax(0,calc(var(--h)*.7857));justify-content:center;gap:clamp(20px,3vw,48px);align-items:start}
 .vp-slide{overflow-x:auto;scrollbar-width:none;outline-offset:3px}
 .vp-slide::-webkit-scrollbar{display:none}
 .vp-strips{display:grid;gap:clamp(32px,4vw,56px);margin-right:calc(var(--vp)*-1)}
@@ -24,6 +28,8 @@
 .vp-strips .is-faces .vp-sheet{width:100%}
 .vp-lockers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .vp-lockers img{aspect-ratio:3/4;object-fit:cover}
+.vp-places figure>*{max-height:max(320px,100svh - 160px)}
+.vp-places :is(img,svg){display:block;width:auto;height:auto;max-width:100%}
 .vp-places{display:grid;gap:clamp(32px,4vw,56px);margin-top:clamp(32px,4vw,56px)}
 /* line drawings of the lockers (verizon_lockers_axo.py, css/axo.css), three at one scale */
 .vp-axo{margin-bottom:clamp(64px,8vw,128px);scrollbar-width:none;outline-offset:3px}
@@ -40,21 +46,9 @@
 .vp-voice{overflow:visible;fill:none;stroke:currentColor;stroke-width:12.5}
 .vp-states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,48px) 16px;width:100%;max-width:620px;margin-top:clamp(36px,4vw,64px)!important;text-align:center;font-size:18px}
 .vp-states svg{display:block;width:62%;max-width:120px;margin:0 auto 10px}
-@media(prefers-reduced-motion:no-preference){
-  .vp-states .is-waiting{animation:vp-breathe 2.4s ease-in-out infinite alternate}
-  .vp-states .is-listening path{stroke-dasharray:1 2;animation:vp-hear .7s ease-in-out calc(var(--i)*-.19s) infinite alternate}
-  .vp-states .is-thinking path{stroke-dasharray:1 2;animation:vp-think 2.4s linear calc(var(--i)*.2s) infinite}
-}
-/* the charcoal cards, once, when they are reached: lines draw, bars stand up (js/verizon-print.js counts the figures) */
-.vp-dash.is-wait .d-line{stroke-dasharray:1 1.1;stroke-dashoffset:1.05;opacity:0}
-.vp-dash.is-wait .d-up{transform:scaleY(0)}
-.vp-dash.is-wait .d-dot{opacity:0}
-.vp-dash .d-line{stroke-dasharray:1 1.1;transition:stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1),opacity .1s}
-.vp-dash .d-up{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.16,1,.3,1) calc(var(--i,0)*60ms)}
-.vp-dash .d-dot{transition:opacity .3s 1.3s}
-@keyframes vp-breathe{to{transform:scale(1.08)}}
-@keyframes vp-hear{to{stroke-dashoffset:.24}}
-@keyframes vp-think{0%,100%{stroke-dashoffset:0}12%{stroke-dashoffset:.85}26%{stroke-dashoffset:0}}
+/* the charcoal cards run on js/verizon-print.js: bars stand up, lines draw, figures count, round and round */
+.vp-dash .d-line{stroke-dasharray:1 1.1}
+.vp-dash .d-up{transform-box:fill-box;transform-origin:50% 100%}
 
 .vp-gray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .vp-gray>div{display:flex;flex-direction:column}
@@ -75,7 +69,7 @@
   .vp-axo .axo-row{display:flex;gap:40px;width:max-content}
   .vp-axo .axo{flex:none;width:calc(var(--w)*.8px)}
   .vp-pair{flex-direction:column}
-  .vp-pair img{width:100%;height:auto;flex:none;aspect-ratio:760/813}
+  .vp-bay{width:100%;height:auto;flex:none}
   .vp-strips .vp-sheet{width:2300px}
   .vp-red{min-height:480px;width:auto}
   .vp-strips .is-faces .vp-sheet{width:100%}

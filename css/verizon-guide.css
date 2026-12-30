@@ -51,6 +51,10 @@
 .is-live .vg-card.on{opacity:1;transform:none}
 .vg-ph{border-radius: 0;overflow:hidden}
 .vg-ph img{width:100%;height:auto}
+.vg-ph>svg[role=img]{display:block;width:100%;height:auto}
+.vg-line-art :is(path,g){vector-effect:non-scaling-stroke;stroke-width:1.2px}
+/* nothing is taller than the screen */
+.vg-ph img,.vg-ph>svg[role=img],.vg-pane>svg{max-height:max(380px,100svh - 150px);object-fit:contain;object-position:0 50%}
 .vg-white .vg-ph{background:#fff}
 .vg-card figcaption{margin-top:12px;font-size:16px;line-height:1.25;color:#5c6063;max-width:46ch}
 .vg-card figcaption b{display:block;color:#000}
