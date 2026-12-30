@@ -120,7 +120,7 @@ def vhair(x, y, h, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;w
 def bk(x, y, w, *t): return f'<div class="abs tx bk" style="left:{x}px;top:{y}px;width:{w}px">{P(*t)}</div>'  # a justified book column
 def big(x, y, size, t, lh=.96): return f'<div class="abs" style="left:{x - ink("L", t[0], size):.2f}px;top:{y}px;font-size:{size}px;line-height:{lh};white-space:nowrap">{t}</div>'
 def brochure():  # the skeleton of the back: the title stands on the same line, and the picture is a square plate in the place of the cities
-    return ("brochure", 850, 1100, True, f"""{line(224 - ink("R", "c", 17), 32, "compass.com", 170)}{big(224, 196, 104, "Compass<br>and you", .98)}{hair(224, 446, 626, PAPER)}
+    return ("brochure", 850, 1100, True, f"""{line(36, 32, "<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson", 170)}{line(224 - ink("R", "c", 17), 32, "compass.com", 170)}{big(224, 196, 104, "Compass<br>and you", .98)}{hair(224, 446, 626, PAPER)}
 <img class="abs" src="{pic('brochure')}" style="left:224px;top:474px;width:590px;height:590px;object-fit:cover;object-position:50% 60%"><div class="abs" style="left:36px;top:1048px">{logo(134)}</div>""")
 def erez():  # a chapter opening: the line in the middle of a white page, the portrait on the facing one
     return ("erez", 1100, 850, False, f"""<img class="abs" src="{pic('erez')}" style="left:550px;top:0;width:550px;height:850px;object-fit:cover">
@@ -133,7 +133,7 @@ CITIES = ("New York City", "Washington, DC", "Miami", "Boston &amp; Cambridge", 
 def brochure_back():  # the opening runs the width of the page as in OFFICE: its name at the margin, a deep space, then the text back to the margin
     return ("brochure-back", 850, 1100, True, f"""<div class="abs" style="left:36px;top:30px;width:778px;font-family:R;font-size:20px;line-height:26px"><span style="display:inline-block;width:240px;font-family:L">Our Vision, Realized</span>Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation, our agents, business strategists, marketers, and software developers are motivated by a single mission:</div>
 {big(224, 300, 44, "To help everyone find<br>their place in the world.", 1.08)}{hair(224, 446, 626, PAPER)}
-{big(224, 464, 44, "<br>".join(CITIES), 1.13)}{line(36, 990, "<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson", 170)}""")
+{big(224, 464, 44, "<br>".join(CITIES), 1.13)}""")
 INSIDE = [("The Country’s Leading<br>Agent Community", ["Compass has not only attracted the top 10% of agents in the country, but retained us, with an industry-leading 98% of signed agents still with the company."],
            ["The average non-Compass agent spends just 11% of their time with clients, but thanks to our stellar technology and full-time, in-house support staff, I’m 4x more efficient and can focus that attention back on you."]),
           ("The Most Sophisticated<br>Technology", ["Developed in partnership with Compass agents, our proprietary tools help me complete every facet of my job better: search for homes, price and market properties, communicate with clients, and track the local real estate market."],
@@ -175,7 +175,7 @@ def erez_back():  # the sales as a table of contents, the life in two columns, t
     rows = "".join(at(36, 92 + 31 * i, 14, c, "r") + at(122, 92 + 31 * i, 26, a, "r") + (at(446, 92 + 31 * i, 14, b, "r") if b else "") for i, (a, b, c) in enumerate(SALES))
     return ("erez-back", 1100, 850, False, f"""{line(122, 28, "<span data-s>Recent Sales</span>, Chelsea", 300, "sm")}{rows}
 {line(122, 680, '<span data-s>Erez Rose</span><br>Licensed Real Estate<br>Salesperson<br>90 Fifth Avenue, 3rd Floor<br>New York NY 10011<br>212.913.9058', 230, "sm")}<div class="abs" style="left:380px;top:798px">{logo(134)}</div>
-{vhair(550, 0, 850)}{big(586, 470, 46, "About Erez")}{bk(586, 534, 231, bio[0])}{bk(833, 33, 231, bio[1], bio[2])}""")
+{vhair(550, 0, 850)}{big(586, 450, 46, "About Erez")}{bk(586, 514, 231, bio[0]).replace('tx bk', 'tx bk rg')}{bk(833, 33, 231, bio[1], bio[2]).replace('tx bk', 'tx bk rg')}""")
 # ---------- the Market Report ----------
 def report_cover():
     return ("report-cover", 612, 792, False, f"""<div class="abs" style="left:{40 - ink("L", "B", 130):.2f}px;top:30px;font-size:130px;line-height:.92">Brooklyn<br>Market<br>Report</div>
@@ -601,7 +601,7 @@ e.style.letterSpacing=k.toFixed(4)+'em';e.style.wordSpacing=w+'em';}}"""
 # points, and what is left over on a line is shared between word gaps and, by a hair, the letters, so no line tears open.
 JUST = "const HY=" + json.dumps(DATA["hyphens"]) + r""";
 for(const e of document.querySelectorAll('.mo p')){const a=document.createRange();a.selectNodeContents(e);const d=a.getBoundingClientRect().width-e.parentElement.clientWidth;if(d>0&&d<8)e.style.letterSpacing=parseFloat(getComputedStyle(e).letterSpacing)-(d+.5)/e.textContent.length+'px';}
-for(const p of document.querySelectorAll('.tx p:not(.l)')){const c=getComputedStyle(p),fs=parseFloat(c.fontSize),W=p.clientWidth,ls=parseFloat(c.letterSpacing)||0,ws=parseFloat(c.wordSpacing)||0,ind=parseFloat(c.textIndent)||0,rag=!!p.closest('.mp,.ml,.mf,.rg'),nh=!!p.closest('.nh');
+for(const p of document.querySelectorAll('.tx p:not(.l)')){const c=getComputedStyle(p),fs=parseFloat(c.fontSize),W=p.clientWidth,ls=parseFloat(c.letterSpacing)||0,ws=parseFloat(c.wordSpacing)||0,ind=parseFloat(c.textIndent)||0,rag=!!p.closest('.mp,.ml,.mf,.rg'),nh=!p.closest('[id^=report]')/* words stay whole everywhere but in the old report */;
 const x=document.createElement('canvas').getContext('2d');x.font=c.fontSize+' '+c.fontFamily;x.fontKerning='normal';const M=t=>x.measureText(t).width+t.length*ls+(t.split(/[ \u00a0]/).length-1)*ws;
 const t=p.textContent.replace(/[ \n]+/g,' ').replace(/ \| /g,'\u00a0| ').trim(),B=[[0,0]];
 for(const m of t.matchAll(/ |[a-z]-(?=[a-z])|[a-z]{5,}/g)){if(m[0]==' ')B.push([m.index,1]);else if(nh)continue;else if(m[0][1]=='-')B.push([m.index+2,2]);else for(const h of rag&&/[A-Z]/.test(t[m.index-1]||'')?[]:HY[m[0]]||[])if(m[0].length-h>2)B.push([m.index+h,3]);}
@@ -702,7 +702,15 @@ def mailer_fig(r, ver):  # both sides, first in the Print Design chapter of the 
     return (f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer.svg?v={ver}" width="1836" height="792" alt="Brooklyn Market Report, the mailer: a black panel on eating, drinking and doing in Brooklyn, the letter from Lior Barak and Christine Blackburn, and the cover with the Brooklyn Bridge" loading="lazy" decoding="async"></div>'
             '<figcaption>Brooklyn Market Report, the mailer</figcaption></figure>'
             f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer-reverse.svg?v={ver}" width="1836" height="792" alt="The back of the mailer: nine current listings, the market report for the second quarter of 2017 with its charts on black, and nine homes recently sold" loading="lazy" decoding="async"></div>'
-            '</figure>' + compass_versions.figures(r, ver, "mailer"))
+            '</figure>' + original_mailer(r) + compass_versions.figures(r, ver, "mailer"))
+def original_mailer(r):  # the mailer as first printed, both sides
+    from PIL import Image
+    def f(n, alt, cap):
+        w, h = Image.open(os.path.join(HERE, f"assets/compass/{n}-3600.webp")).size; src = f"{r}assets/compass/{n}"
+        return (f'<figure class=cg-full><div class="cg-fold"><img src="{src}-2400.webp" srcset="{", ".join(f"{src}-{q}.webp {q}w" for q in (1200, 1600, 2400, 3600))}" sizes="94vw" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async"></div>'
+                f'<figcaption>{cap}</figcaption></figure>')
+    return (f("drop09", "Brooklyn Market Report, the original mailer: eating, drinking and doing in three rows on white, the letter, and the cover with the Brooklyn Bridge above the title", "Brooklyn Market Report, the original mailer")
+            + f("drop10", "The back of the original mailer, with the listings, the market report and the homes recently sold", "Brooklyn Market Report, the back of the original mailer"))
 def erez_figs(r, ver):  # both sides, in the Art Direction chapter
     f = lambda k, alt, cap="": f'<figure><img src="{r}assets/compass/print/{k}.svg?v={ver}" width="1100" height="850" alt="{alt}" loading="lazy" decoding="async">{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>'
     return (f("erez", "Agent introduction, Hey, it’s Erez, Your Chelsea Real Estate Expert, with his portrait at a green door", "Agent introduction, Hey, it’s Erez")

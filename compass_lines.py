@@ -8,7 +8,8 @@ paper at the fold and the thickness of the stack are estimates. The ad is the ve
 only it is white, everything else is lines on the black page. The masthead has no exact vector, so its place stays empty.
 
 The iPad is the 13 inch iPad Pro of 2024 in place of the older one in the photograph (banners-2000.webp), with Apple's sizes: 281.6 x 215.5 x 5.1 mm,
-the screen 2752 x 2064 pixels at 264 to an inch. The radii and the holes in its lower edge are estimates. The news site is placed
+the screen 2752 x 2064 pixels at 264 to an inch. It stands upright, seen from a little above and the right, so its top and right edges show.
+The radii, the buttons and the holes in the upper edge are estimates. The news site is placed
 after the photograph and goes on below where that was cut off.
 
     python3 compass_lines.py      writes assets/compass/guide/axo-newspaper.svg, axo-ipad.svg and their sizes to axo.json
@@ -115,18 +116,20 @@ def rounded(x0, y0, x1, y1, r, n=14):
     return [(cx + r * math.cos(t), cy + r * math.sin(t)) for cx, cy, a in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 1), (x0 + r, y0 + r, 2), (x1 - r, y0 + r, 3)) for t in [(a + i / n) * math.pi / 2 for i in range(n + 1)]]
 def ipad():
     w, h, t, k = 215.5, 281.6, 5.1, 3.3; sw, sh = 2064 / 264 * 25.4, 2752 / 264 * 25.4; bx, by = (w - sw) / 2, (h - sh) / 2
-    top = lambda x, y: view(x, t, y, k); q = sw / 1062; at = lambda x, y: top(bx + (x - 478) * q, by + (y - 222) * q)     # the screen, in the pixels of the photograph
+    s, c, se, ce = math.sin(AZ), math.cos(AZ), math.sin(math.radians(20)), math.cos(math.radians(20))
+    stand = lambda x, y, z=0: ((x * c + z * s) * k, ((x * s - z * c) * se - (h - y) * ce) * k)     # x across, y down the glass, z back from it
+    top = stand; q = sw / 1062; at = lambda x, y: top(bx + (x - 478) * q, by + (y - 222) * q)     # the screen, in the pixels of the photograph
     ring = lambda P, f=top: path([f(*p) for p in P], True); line = lambda x0, x1, y: path([at(x0, y), at(x1, y)])
-    body = rounded(0, 0, w, h, 17); s, c = math.sin(AZ), math.cos(AZ); N = len(body)
-    seen = [(i, (x - min(max(x, 17), w - 17)) * s + (y - min(max(y, 17), h - 17)) * c > 0) for i, (x, y) in enumerate(body)]
+    body = rounded(0, 0, w, h, 17); N = len(body)
+    seen = [(i, (x - min(max(x, 17), w - 17)) * s * ce - (y - min(max(y, 17), h - 17)) * se > 0) for i, (x, y) in enumerate(body)]
     a = next(i for i, v in seen if v and not seen[i - 1][1]); run_ = []
     while seen[a % N][1]: run_.append(body[a % N]); a += 1
-    foot = lambda x, y: view(x, 0, y, k)
+    foot = lambda x, y: stand(x, y, t)
     out = ring(body) + path([top(*run_[0])] + [foot(*p) for p in run_] + [top(*run_[-1])])
     fine = ring(rounded(1.3, 1.3, w - 1.3, h - 1.3, 15.7)) + ring(rounded(bx, by, bx + sw, by + sh, 5.5)) + ring([(w - by / 2 + 1.3 * math.cos(u * math.pi / 12), h / 2 + 1.3 * math.sin(u * math.pi / 12)) for u in range(24)])
-    edge = lambda x, r: path([view(x + r * math.cos(u * math.pi / 8), t / 2 + r * math.sin(u * math.pi / 8), h, k) for u in range(16)], True)
-    fine += "".join(edge(w * m + i * 3.2, .75) for m in (.16, .84) for i in range(-4, 5))                                  # the speakers
-    fine += path([view(w / 2 + e * 3 + 1.4 * math.cos(u), t / 2 + 1.4 * math.sin(u), h, k) for e, b in ((1, -.5), (-1, .5)) for u in [(b + i / 8) * math.pi for i in range(9)]], True)  # the socket
+    pill = lambda at, l: path([at(e * (l / 2 - .8) + .8 * math.cos(u), .8 * math.sin(u)) for e, b in ((1, -.5), (-1, .5)) for u in [(b + i / 8) * math.pi for i in range(9)]], True)
+    fine += "".join(pill(lambda a, b: stand(w * m + i * 3.2 + a, 0, t / 2 + b), 1.6) for m in (.16, .84) for i in range(-4, 5) if m < .5 or i < 3)      # the speakers
+    fine += "".join(pill(lambda a, b: stand(w, y + a, t / 2 + b), 11) for y in (32, 46))                                   # louder, quieter
     box = lambda x0, y0, x1, y1: ring([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], at)
     fine += "".join(line(478, 1540, y) for y in (267, 353, 408)) + box(522, 431, 1131, 772) + box(522, 899, 1131, 1065) + box(544, 982, 846, 1014) + box(856, 982, 917, 1014)
     fine += "".join(line(522, 543, y) for y in (302, 309, 316)) + ring([(657 + 7 * math.cos(u * math.pi / 12), 308 + 7 * math.sin(u * math.pi / 12)) for u in range(24)], at) + path([at(662, 313), at(668, 319)])

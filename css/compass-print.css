@@ -38,3 +38,11 @@
   .cp-spread .stack-frame { display: block; justify-items: start; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
   .cp-spread:not(.cp-book) .stack-frame img { max-width: none; max-height: none; width: 190vw; height: auto; display: block; }
 }
+/* the neighborhood sheet 15% larger, the listing ads 30% smaller, on one axis */
+.cp .cp-book:has(img[src*="/neighborhood"]) img { width: min(100%, calc(85.1svh * .7727)); height: auto; max-height: none; }
+@media (min-width: 901px) {
+  .cp .stack-row:has(img[src*="/ads-"]) { width: 70%; margin-inline: auto; }
+  /* upright pairs stand whole in the window, clear of the menu and with their captions; --r: width to height of one piece */
+  .cp .cp-pair:has(img[src*="/sale-new"]) { --r: .748; } .cp .cp-pair:has(img[src*="/ad-"]) { --r: .714; } .cp .cp-pair:has(img[src*="/brochure"]) { --r: .7727; }
+  .cp .cp-pair:is(:has(img[src*="/sale-new"]), :has(img[src*="/ad-"]), :has(img[src*="/brochure"])) { width: min(100%, calc((100svh - 150px) * var(--r) * 2 + 40px)); margin-inline: auto; }
+}
