@@ -72,12 +72,13 @@ def iphone_wall(r):  # i011, 3600 x 1050; the phone and Apple's own lettering ar
     return sheet(3600, 1050, "Better gets better. New iPhone 13 Pro on Verizon 5G Ultra Wideband.",
         f'<image href="{r}assets/verizon/print/iphone.webp" x="2030" y="320" width="1570" height="560"/>' + T(71, 176, 132, "Better|gets better.", True, .97) + T(77, 510, 66.3, "New iPhone 13 Pro|on Verizon 5G Ultra Wideband.", True, .96), "is-wide")
 
-def prepaid():  # drop01, 3600 x 285
+def prepaid():  # drop01, 3600 x 285, as its two faces of 1800: the name, and the prices behind it
     o = T(53, 199, 196.500, "Verizon Prepaid", True) + T(26, 257, 10, "Most reliable based on rankings from the RootMetrics® U.S. National RootScore® Report 2H 2020 of 3 mobile networks. Results may vary. Award is not endorsement.", True)
     cols = [(2381, "5 GB|15 GB|Unlimited", ""), (2671, "$40|$50|$65", "/mo to start"), (2962, "$30|$40|$55", "/mo after 3 months"), (3252, "$25|$30|$40", "/mo after 9 months")]
     for x, v, s in cols:
         o += rule(x, x + 273, 45, 2) + "".join(f'<text class="b" x="{x - 1}" y="{y}" font-size="49">{t}{f"<tspan font-size={chr(34)}14.200{chr(34)} dx={chr(34)}2{chr(34)}>{s}</tspan>" if s else ""}</text>' for t, y in zip(v.split("|"), (95, 157, 221)))
-    return sheet(3600, 285, "Verizon Prepaid. 5 GB, 15 GB and Unlimited, priced to start, after 3 months and after 9 months", o, "is-black")
+    face = lambda x, label: sheet(1800, 285, label, o, "is-black").replace('viewBox="0 0', f'viewBox="{x} 0')
+    return face(0, "Verizon Prepaid") + face(1800, "5 GB, 15 GB and Unlimited, priced to start, after 3 months and after 9 months")
 def plans_head():  # drop02
     return sheet(3600, 285, "Unlimited plans. Our best premium Unlimited plans ever", T(46, 199, 196, "Unlimited plans", True) + T(2959, 91, 49, "Our best premium|Unlimited plans ever", True, .96), "is-black")
 def plans_tiers():  # drop03
@@ -99,10 +100,10 @@ def html(r, ver):
 <link rel="stylesheet" href="{r}css/verizon-print.css?v={ver}">
 <h2 class="sec-h">Retail banners and pricing</h2>
 <div class="vg-site">
-<div class="vp-red"><p>Built<br>right<br>for<br>gamers</p>{logo()}</div>
+<div class="vp-pair"><div class="vp-red"><p>Built<br>right<br>for<br>gamers</p>{logo()}</div>{pic("gaming", 760, 813, "The Home wall in the store, its gaming bay headed Gaming. On the network built for gamers.")}</div>
 <div class="vg-band vp-ground"><div class="vp-two">{fig(price_sheet(), "The price sheet")}{fig(plans_sheet(r), "Unlimited plans, the pricing grid")}</div></div>
 <div class="vg-band vp-ground is-next">{fig(slide(iphone_wall(r), "The iPhone 13 Pro wall"), "The iPhone 13 Pro wall", "is-wall")}</div>
-<div class="vg-band"><div class="vp-strips">{fig(slide(plans_head() + plans_tiers(), "Unlimited plans strips"), "Unlimited plans, headline and plan tiers")}{fig(slide(prepaid(), "Prepaid strip"), "The Prepaid price grid")}</div></div>
+<div class="vg-band"><div class="vp-strips">{fig(slide(plans_head() + plans_tiers(), "Unlimited plans strips"), "Unlimited plans, headline and plan tiers")}{fig(prepaid(), "The Prepaid price grid", "is-faces")}</div></div>
 <div class="vg-band is-next">{verizon_lockers_axo.html(r, ver)}<div class="vp-lockers">{fig(pic("lockers", 1086, 1448, "Wood pickup lockers in the store, headed Express Pickup Lockers for online orders"), "Express Pickup Lockers, for online orders")}{fig(pic("pickup-day", 775, 966, "Wood and white pickup lockers at the store entrance"), "Express Pickup, ready when you are")}{fig(pic("pickup-night", 846, 966, "Black pickup lockers outside the store at night"), "Express Pickup, outside")}</div>
 <div class="vp-places">{fig(place("ng-front", 2400, 1151, "The storefront, a pickup locker at its right end"), "The storefront")}{fig(place("lockers", 2400, 1350, "Express Pickup Lockers in the Business wall"), "Three types of wayfinding living together. Flush forward and set back signage creates a rhythmic experience.")}</div></div>
 </div>
@@ -144,19 +145,19 @@ def dashboard():  # drop67, the charcoal half at 1414 x 1020
     card = lambda x, y, h: f'<rect x="{x}" y="{y}" width="353" height="{h}" rx="5" fill="#1b1d1f"/>'
     t = lambda x, y, s, l, b=False, lead=1.1, more="": T(x, y, s, l, b, lead, "#fff", more)
     arc = lambda cx, cy, q, a, b: "M{:.1f} {:.1f}A{} {} 0 {} 1 {:.1f} {:.1f}".format(cx + q*math.cos(math.radians(a)), cy + q*math.sin(math.radians(a)), q, q, int(b - a > 180), cx + q*math.cos(math.radians(b)), cy + q*math.sin(math.radians(b)))
-    bars = "".join(f'<rect x="{233 + i*34.4:.1f}" y="{980 - h}" width="29" height="{h}" fill="{"#fff" if i == 6 else "#333436"}"/>' for i, h in enumerate((52, 83, 40, 114, 98, 11, 120, 52, 148)))
+    bars = "".join(f'<rect class="d-up" style="--i:{i}" x="{233 + i*34.4:.1f}" y="{980 - h}" width="29" height="{h}" fill="{"#fff" if i == 6 else "#333436"}"/>' for i, h in enumerate((52, 83, 40, 114, 98, 11, 120, 52, 148)))
     red = "".join(f"M{614 + i*11.65:.1f} 1040V{1038 - h}" for i, h in enumerate((2, 12, 9, 17, 36, 29, 30, 40, 29, 13, 17, 5, 4, 7, 3, 4, 2, 5, 4, 21, 104, 97, 85, 46, 35, 30)))
     o = '<rect x="166" y="18" width="1414" height="1020" fill="#000"/>' + card(209, 5, 261) + t(232, 65, 18, "Devices", True) + t(231, 103, 29, "Manage your plan.") + '<rect x="232" y="157" width="51" height="84" rx="8" fill="#fff"/><rect x="239" y="168" width="37" height="54" fill="#1b1d1f"/><circle cx="257.500" cy="231" r="6" fill="#1b1d1f"/>'
-    o += card(209, 290, 326) + t(232, 336, 18, "Bill", True) + t(232, 427, 28, "$", True) + t(253, 468, 88, "220", True) + t(232, 494, 18, "Current balance") + '<path d="M236 515H535" stroke="#333436" stroke-width="5" stroke-linecap="round"/><path d="M236 515H359" stroke="#ee3124" stroke-width="5" stroke-linecap="round"/>' + t(232, 559, 28.5, "Your mobile bill is due|in 10 days.", lead=1.12)
-    o += card(209, 662, 361) + t(232, 712, 18, "Data", True) + t(229, 793, 88, "56") + t(333, 749, 20, "%") + bars
-    o += card(588, 5, 408) + t(611, 59, 18, "Data usage") + t(609, 140, 88, "89", True) + t(722, 101, 20, "%", True) + '<path fill="none" stroke="#ee3124" stroke-width="5" stroke-linecap="round" d="M615 337C715 335 715 280 766 280S812 307 838 307C880 307 878 242 916 239"/><path d="M612 388H916" stroke="#3c3e40"/>'
+    o += card(209, 290, 326) + t(232, 336, 18, "Bill", True) + t(232, 427, 28, "$", True) + t(253, 468, 88, "220", True, more="data-n") + t(232, 494, 18, "Current balance") + '<path d="M236 515H535" stroke="#333436" stroke-width="5" stroke-linecap="round"/><path class="d-line" pathLength="1" d="M236 515H359" stroke="#ee3124" stroke-width="5" stroke-linecap="round"/>' + t(232, 559, 28.5, "Your mobile bill is due|in 10 days.", lead=1.12)
+    o += card(209, 662, 361) + t(232, 712, 18, "Data", True) + t(229, 793, 88, "56", more="data-n") + t(333, 749, 20, "%") + bars
+    o += card(588, 5, 408) + t(611, 59, 18, "Data usage") + t(609, 140, 88, "89", True, more="data-n") + t(722, 101, 20, "%", True) + '<path class="d-line" pathLength="1" fill="none" stroke="#ee3124" stroke-width="5" stroke-linecap="round" d="M615 337C715 335 715 280 766 280S812 307 838 307C880 307 878 242 916 239"/><path d="M612 388H916" stroke="#3c3e40"/>'
     o += card(588, 433, 288) + t(612, 475, 18, "Bill") + t(611, 528, 38, "Take a peek at|next month’s bill.") + '<path d="M612 672H916" stroke="#333436"/>' + t(612, 702, 18, "Estimate", True) + t(907, 701, 18, "Feb 5 - Mar 4", more='text-anchor="end"')
-    o += card(588, 744, 330) + t(611, 794, 18, "Data") + t(609, 875, 88, "96") + t(722, 836, 20, "%", True) + f'<path d="{red}" stroke="#ee3124" stroke-width="3.500"/>'
-    o += card(972, 5, 315) + t(993, 124, 88, "3", True) + t(996, 160, 28.5, "Total Devices") + '<path d="M996 212H1301M996 264H1301" stroke="#333436"/>' + t(1027, 245, 18, "Phones") + t(1301, 245, 18, "2", True, more='text-anchor="end"') + t(1027, 293, 18, "Other") + t(1301, 293, 18, "1", True, more='text-anchor="end"')
-    o += card(972, 345, 507) + t(996, 387, 18, "Home", True) + f'<g fill="none" stroke-width="6" stroke-linecap="round"><path d="{arc(1148, 598, 108, 146, 394)}" stroke="#2c2e30"/><path d="{arc(1148, 598, 108, 147, 194)}" stroke="#ee3124"/></g>' + t(1146, 638, 116, "18", more='text-anchor="middle"') + t(1148, 678, 18, "Done", more='text-anchor="middle"') + t(996, 795, 28.5, "Complete your|5G self-setup.", lead=1.12)
-    o += card(972, 879, 200) + t(996, 917, 18, "Device", True) + t(994, 1040, 76, "03", True)
-    o += card(1355, 5, 493) + f'<g fill="none" stroke-linecap="round"><circle cx="1532" cy="203" r="93" stroke="#27292b" stroke-width="35"/><path d="{arc(1532, 203, 105.5, -115, 188)}" stroke="#ee3124" stroke-width="11"/></g>' + t(1500, 217, 45, "89", True) + t(1556, 203, 20, "%", True) + t(1380, 474, 28.5, "Apple Music")
-    o += card(1355, 520, 332) + t(1382, 561, 18, "Data") + t(1381, 617, 42, "You’re good|on data.", lead=1.04) + '<path fill="none" stroke="#77797b" stroke-width="3" d="M1384 774C1410 772 1424 797 1456 797C1500 797 1500 755 1536 755C1556 755 1564 762 1590 770"/><circle cx="1548" cy="756" r="7" fill="#fff"/>'
+    o += card(588, 744, 330) + t(611, 794, 18, "Data") + t(609, 875, 88, "96", more="data-n") + t(722, 836, 20, "%", True) + f'<path class="d-up" d="{red}" stroke="#ee3124" stroke-width="3.500"/>'
+    o += card(972, 5, 315) + t(993, 124, 88, "3", True, more="data-n") + t(996, 160, 28.5, "Total Devices") + '<path d="M996 212H1301M996 264H1301" stroke="#333436"/>' + t(1027, 245, 18, "Phones") + t(1301, 245, 18, "2", True, more='text-anchor="end"') + t(1027, 293, 18, "Other") + t(1301, 293, 18, "1", True, more='text-anchor="end"')
+    o += card(972, 345, 507) + t(996, 387, 18, "Home", True) + f'<g fill="none" stroke-width="6" stroke-linecap="round"><path d="{arc(1148, 598, 108, 146, 394)}" stroke="#2c2e30"/><path class="d-line" pathLength="1" d="{arc(1148, 598, 108, 147, 194)}" stroke="#ee3124"/></g>' + t(1146, 638, 116, "18", more='text-anchor="middle" data-n') + t(1148, 678, 18, "Done", more='text-anchor="middle"') + t(996, 795, 28.5, "Complete your|5G self-setup.", lead=1.12)
+    o += card(972, 879, 200) + t(996, 917, 18, "Device", True) + t(994, 1040, 76, "03", True, more="data-n")
+    o += card(1355, 5, 493) + f'<g fill="none" stroke-linecap="round"><circle cx="1532" cy="203" r="93" stroke="#27292b" stroke-width="35"/><path class="d-line" pathLength="1" d="{arc(1532, 203, 105.5, -115, 188)}" stroke="#ee3124" stroke-width="11"/></g>' + t(1500, 217, 45, "89", True, more="data-n") + t(1556, 203, 20, "%", True) + t(1380, 474, 28.5, "Apple Music")
+    o += card(1355, 520, 332) + t(1382, 561, 18, "Data") + t(1381, 617, 42, "You’re good|on data.", lead=1.04) + '<path class="d-line" pathLength="1" fill="none" stroke="#77797b" stroke-width="3" d="M1384 774C1410 772 1424 797 1456 797C1500 797 1500 755 1536 755C1556 755 1564 762 1590 770"/><circle class="d-dot" cx="1548" cy="756" r="7" fill="#fff"/>'
     o += card(1355, 875, 200) + t(1380, 923, 18, "Home", True) + t(1380, 995, 28.5, "Complete your|5G self-setup.", lead=1.12)
     return f'<svg class="vp-dash" viewBox="166 18 1414 1020" role="img" aria-label="Dashboard cards on charcoal: devices, bill, data usage, home">{o}</svg>'
 
@@ -174,4 +175,4 @@ def digital(r, ver):
 <div class="vp-gray"><div class="is-cool"><p><b>Cool Gray 1</b>#F6F6F6</p><div>{card("5G Nationwide", "Power workforce mobility, connectivity and collaboration in and away from the office.")}{card("5G Ultra Wideband", "Enable transformative business use cases from autonomous machines to augmented and virtual reality experiences to massive IoT.")}</div></div>
 <div class="is-char"><p><b>Charcoal</b>#1B1D1F</p>{dashboard()}</div></div></div>
 </div>
-</section>"""
+<script src="{r}js/verizon-print.js?v={ver}" defer></script></section>"""

@@ -243,11 +243,8 @@ def html(r, ver):
     """The printed pieces and the pins, for the Young Alumni section."""
     N = json.load(open(os.path.join(HERE, OUT, "ya.json")))
     fig = lambda n, alt: f'<figure class="ya-fig"><img src="{r}{OUT}ya-{n}.svg?v={ver}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{alt}" loading="lazy" decoding="async"></figure>'
-    return ('<div class="ya-cards">'+fig("invite", "Young Alumni poster, yellow: the name in the turned letters of the T-shirt, across the full width")
-        +fig("nyc", "Invitation to the first Young Alumni Meetup Series event, October 24, One World Observatory, New York City")
-        +fig("mixer", "Invitation to the Pratt Alumni Boston Network Mixer, Thursday, February 28, 2019, 6:30 to 9:30 PM, The Ginger Man, 148 State Street, Boston")
-        +fig("bay", "Invitation to the Pratt Alumni Bay Area Network Holiday Party, Thursday, December 6, 2018, 6 to 9 PM, Parallel 37, San Francisco")
-        +'</div><div class="ya-wide">'+fig("calendar", "Alumni Day calendar, September 2018: the month in large figures, a hairline between the weeks, the 29th, Alumni Day, in orange and blue with its programme below it, and the 20th, when registration closes, in blue")
+    import young_alumni_posters      # the cover and the three invitations, live; cover() and event() above are their earlier, still versions
+    return (young_alumni_posters.html(r, ver)+'<div class="ya-wide">'+fig("calendar", "Alumni Day calendar, September 2018: the month in large figures, a hairline between the weeks, the 29th, Alumni Day, in orange and blue with its programme below it, and the 20th, when registration closes, in blue")
         +'</div><div class="ya-wide ya-card">'+fig("cards", "Young Alumni Mentorship Program card, black front with the turned letters and white back")
         +'</div><div class="ya-wide">'+fig("pins", "Line drawing of Young Alumni pins on a table, seen from above: the name in its turned letters on white, blue and yellow, small Pratt pins, and one lying on its face with the wire pin across its back")+'</div>')
 

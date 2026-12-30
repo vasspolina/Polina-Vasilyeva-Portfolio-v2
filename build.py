@@ -388,7 +388,7 @@ SECTIONS = {
         "A poster series for the show that takes part in the exhibition itself, out on the city streets. "
         "The citizens on the posters are the participants of the show, in the pictures that hang in it, "
         "so the campaign works as a preview of the exhibition.")],
-    "sarah-crowner": [("Brand guidelines", "ident")],
+    "sarah-crowner": [("Monograph", R(0, 3), "scroll")],
     "isaac-howell": [("Audiovisual", [0, 1], "duo"), ("Malign Influence", [2, 3], "duo"),
                      ("A rabid dog has no choice but to bite", [6, 7], "duo"),
                      ("By order from above", [8, 9], "duo"),
@@ -692,6 +692,9 @@ def swipe(media, slug, k):
     return (f'<span class="poster">{media}<span class="swipe" aria-hidden="true" style="--x:{x}%;--w:{w}%;--y:{y}%;--d:{100 * d / w:.3f}%;'
             f'--step:{(100 - 100 * d / w) / 5:.3f}%;--at:{at};--grey:{grey}">' + "<i></i>" * 6 + "<b></b></span></span>")
 
+# Posters hung on a ground of colour, edge to edge: .flow-ground in site.css.
+GROUND = {"sasha-sedelnikov"}
+
 def flow_html(title, figs, idx, slug, r, kind, note):
     if kind == "duo":
         rows, plain, by, k = DUO.get(slug, {}), [], dict(zip(idx, figs)), 0
@@ -720,6 +723,7 @@ def flow_html(title, figs, idx, slug, r, kind, note):
              "pair": "(max-width: 900px) 100vw, 48vw", "pair-small": "(max-width: 900px) 100vw, 48vw", "strip": "30vw"}[kind]
     items = "".join(f'<figure class="piece{" is-small" if (slug, k) in SMALL else ""}">' + swipe(media_tag(f, r, 2, sizes), slug, k)
                     + f'<figcaption>{esc(f["cap"])}</figcaption></figure>' for k, f in zip(idx, figs))
+    if slug in GROUND: cls += " flow-ground"
     return (f'<section class="sec flow {cls}"><h2 class="sec-h">{esc(title)}</h2>'
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + f'<div class="flow-items">{items}</div></section>')
 

@@ -8,7 +8,9 @@
 .vp-fig figcaption{margin-top:12px;font-size:16px;line-height:1.25}
 .vp-fig img{display:block;width:100%;height:auto}
 
-.vp-red{width:fit-content;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(480px,88vh,900px);padding:clamp(20px,2.6vw,40px) var(--vp) clamp(24px,3vw,44px);background:#e00;color:#fff}
+.vp-pair{display:flex;gap:10px;margin-bottom:clamp(64px,8vw,128px)}
+.vp-pair img{flex:1 1 0;min-width:0;width:0;object-fit:cover;object-position:30% 0}
+.vp-red{flex:none;width:fit-content;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(480px,88vh,900px);padding:clamp(20px,2.6vw,40px) var(--vp) clamp(24px,3vw,44px);background:#e00;color:#fff}
 .vp .vp-red p{font-weight:700;font-size:clamp(76px,min(16vw,19vh),220px);line-height:.79;letter-spacing:-.035em;margin:.06em 0 .4em -.05em}
 .vp-red .vp-logo{width:clamp(130px,17vw,240px)}
 
@@ -18,6 +20,8 @@
 .vp-strips{display:grid;gap:clamp(32px,4vw,56px);margin-right:calc(var(--vp)*-1)}
 .vp-strips .vp-sheet{width:max(240%,2500px)}
 .vp-strips .vp-sheet+.vp-sheet{margin-top:8px}
+.vp-strips .is-faces{padding-right:var(--vp)}
+.vp-strips .is-faces .vp-sheet{width:100%}
 .vp-lockers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .vp-lockers img{aspect-ratio:3/4;object-fit:cover}
 .vp-places{display:grid;gap:clamp(32px,4vw,56px);margin-top:clamp(32px,4vw,56px)}
@@ -41,6 +45,13 @@
   .vp-states .is-listening path{stroke-dasharray:1 2;animation:vp-hear .7s ease-in-out calc(var(--i)*-.19s) infinite alternate}
   .vp-states .is-thinking path{stroke-dasharray:1 2;animation:vp-think 2.4s linear calc(var(--i)*.2s) infinite}
 }
+/* the charcoal cards, once, when they are reached: lines draw, bars stand up (js/verizon-print.js counts the figures) */
+.vp-dash.is-wait .d-line{stroke-dasharray:1 1.1;stroke-dashoffset:1.05;opacity:0}
+.vp-dash.is-wait .d-up{transform:scaleY(0)}
+.vp-dash.is-wait .d-dot{opacity:0}
+.vp-dash .d-line{stroke-dasharray:1 1.1;transition:stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1),opacity .1s}
+.vp-dash .d-up{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.16,1,.3,1) calc(var(--i,0)*60ms)}
+.vp-dash .d-dot{transition:opacity .3s 1.3s}
 @keyframes vp-breathe{to{transform:scale(1.08)}}
 @keyframes vp-hear{to{stroke-dashoffset:.24}}
 @keyframes vp-think{0%,100%{stroke-dashoffset:0}12%{stroke-dashoffset:.85}26%{stroke-dashoffset:0}}
@@ -63,7 +74,10 @@
   .vp-axo{overflow-x:auto;margin-inline:calc(var(--vp)*-1);padding-inline:var(--vp)}
   .vp-axo .axo-row{display:flex;gap:40px;width:max-content}
   .vp-axo .axo{flex:none;width:calc(var(--w)*.8px)}
-  .vp-red{min-height:480px}
+  .vp-pair{flex-direction:column}
+  .vp-pair img{width:100%;height:auto;flex:none;aspect-ratio:760/813}
   .vp-strips .vp-sheet{width:2300px}
+  .vp-red{min-height:480px;width:auto}
+  .vp-strips .is-faces .vp-sheet{width:100%}
   .is-cool>div{grid-template-columns:minmax(0,1fr)}
 }

@@ -110,7 +110,7 @@ def html(r, ver, shots=""):
     apps = band("", head("Applications") + f'<div class="vu-apps">{benefits}{strip1}{strip2}{wide}</div>')
 
     note = "Designed for the retail store for the Ultra campaign. I made sure every piece is accessible and follows the brand guidelines."
-    art_ = band("is-next", head("Art direction").replace("</div>", f'<div class="vg-intro"><p>{note}</p></div></div>') + f'<div class="vu-shots">{shots}</div>')
+    art_ = band("is-next", head("Visual design for store").replace("</div>", f'<div class="vg-intro"><p>{note}</p></div></div>') + f'<div class="vu-shots">{shots}</div>')
 
     return f"""<section class="sec vg vu" aria-label="Verizon Ultra campaign guidelines">
 <link rel="stylesheet" href="{r}css/verizon-guide.css?v={ver}">
