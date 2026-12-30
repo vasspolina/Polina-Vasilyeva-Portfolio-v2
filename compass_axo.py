@@ -6,7 +6,7 @@ up on it: the gap between the boards, the bands and windows behind and the turn 
 the boards is an estimate. The mesh behind the boards is drawn as a plain wall, and the storeys and shops below it, which the photograph
 does not show, are added in the bands of the tower. The second board is cut off
 by the photograph and is drawn whole. The boards are black in the photograph, white here (the guide has both);
-only they are filled, the buildings are lines on whatever the page is.
+the ad on the bus is black. Only the ads are filled, the buildings are lines on whatever the page is.
 
     python3 compass_axo.py       writes assets/compass/guide/axo-billboard.svg, axo-bus.svg and axo.json
 """
@@ -98,9 +98,9 @@ def coach():
     return o
 AD = (113.5, 311.5)
 def bus():
-    tmp = D+"/bus-lines.svg"; open(tmp, "w").write(compass_print.original("bus", False, ground=False)); V = below(2.7, math.radians(27), math.radians(-14))
+    tmp = D+"/bus-lines.svg"; open(tmp, "w").write(compass_print.original("bus", True, ground=False)); V = below(2.7, math.radians(27), math.radians(-14))
     q = compass_print.json.load(open(os.path.join(HERE, "compass_outlines.json")))["ads"]["bus"]; a, b = AD; h = (b-a)*q["h"]/q["w"]; top = FLOOR+h
-    ad = box(a, FLOOR, 0, b, top, .4, name="ad"); ad.logo(tmp, (a, top, .4), (b-a, 0, 0), (0, -1, 0), (0, 0, 1)); o = coach()
+    ad = box(a, FLOOR, 0, b, top, .4, style("ink", "#000"), name="ad"); ad.logo(tmp, (a, top, .4), (b-a, 0, 0), (0, -1, 0), (0, 0, 1)); o = coach()
     ring = lambda x, r, z, t0=0, t1=2*PI, n=48: [(x+r*math.cos(t0+(t1-t0)*i/n), WHEEL+r*math.sin(t0+(t1-t0)*i/n), z) for i in range(n+1)]
     low = -math.asin((WHEEL-FLOOR)/ARCH); under = ""; wheels, holes, arcs = [], [], ""
     for x in AXLES:

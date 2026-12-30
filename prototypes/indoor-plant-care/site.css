@@ -40,11 +40,13 @@ a.blue:hover,a.or:hover{color:var(--g)}
 .ticker:hover .track{animation-play-state:paused}
 @keyframes tick{to{transform:translateX(-50%)}}
 
-/* plants: they stand on one line and hang from another */
-.floor{display:flex;align-items:flex-end;justify-content:space-around;margin:40px var(--pad) 0}
-.floor{gap:2%;justify-content:space-between;padding-right:2%}
-.floor .square{display:block;width:50%;height:auto;border-radius:40px;margin-bottom:40px;flex:none}
-.floor svg{display:block;flex:0 1 calc(var(--w)*.056vw);min-width:0;height:auto;overflow:visible}
+/* plants: one to a screen, text before and after; they stand on a line or hang from one */
+.floor{margin:0 var(--pad)}
+.floor svg{display:block;width:min(100%,calc((100svh - 150px)*var(--r,1)),calc(var(--w)*.13vw));height:auto;overflow:visible}
+.floor.is-square{padding:24px 0 72px}
+.floor .square{display:block;width:min(100%,calc(100svh - 122px));height:auto;border-radius:40px}
+.p-staghorn svg{margin-left:auto}
+.services,.how{min-height:calc(100svh - 74px);box-sizing:border-box}
 .ig-cut{fill:none;stroke:var(--ground);stroke-width:6px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .floor,.hang{--ground:var(--bg)}
 .include{position:relative}
@@ -55,6 +57,8 @@ a.blue:hover,a.or:hover{color:var(--g)}
 .ig-lean{transform:rotate(var(--lean,0deg));transition:transform .9s cubic-bezier(.2,.7,.1,1)}
 .js .grow .ig-grow{transform:scale(0);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
 .js .grow.in .ig-grow{transform:none}
+.js .grow .ig-cut{opacity:0;transition:opacity .6s .3s}
+.js .grow.in .ig-cut{opacity:1}
 
 /* labels */
 .label{font-size:26px;line-height:1.2}
@@ -135,10 +139,9 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .giant{margin-top:38px;font-size:42px;line-height:1.1;letter-spacing:-.01em;margin-left:-.05em}
   .ticker{margin-top:28px;padding-bottom:20px}
   .track span{font-size:26px;margin-right:22px}
-  .floor{margin-top:20px}
-  .floor{flex-wrap:wrap;justify-content:center;padding-right:0}
-  .floor .square{width:100%;border-radius:20px;margin-bottom:28px}
-  .floor svg{flex:0 1 calc(var(--w)*.125vw)}
+  .floor.is-square{padding:8px 0 32px}
+  .floor .square{border-radius:20px}
+  .floor svg{width:calc(var(--w)*.2vw)}
   .list{max-width:none}
   .hang{right:0;width:130px;padding-top:26px}
   .hang .ig-cut{stroke-width:2.6px}

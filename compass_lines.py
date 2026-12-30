@@ -1,4 +1,4 @@
-"""The Compass ads where they ran, line drawings in place of the photographs: the full page in an open newspaper, the tall banner on an iPad.
+"""The Compass ads where they ran, line drawings in place of the photographs: the full page in an open newspaper, the tall banner on an iPhone.
 
 The newspaper is after assets/compass/guide/newspapers-2000.webp.
 
@@ -7,12 +7,11 @@ proportions of the ad (1500 x 2100); the columns, pictures and rules of the left
 paper at the fold and the thickness of the stack are estimates. The ad is the vector of the 2018 guide, bent with the paper;
 only it is white, everything else is lines on the black page. The masthead has no exact vector, so its place stays empty.
 
-The iPad is the 13 inch iPad Pro of 2024 in place of the older one in the photograph (banners-2000.webp), with Apple's sizes: 281.6 x 215.5 x 5.1 mm,
-the screen 2752 x 2064 pixels at 264 to an inch. It stands upright, seen from a little above and the right, so its top and right edges show.
-The radii, the buttons and the holes in the upper edge are estimates. The news site is placed
-after the photograph and goes on below where that was cut off.
+The iPhone is a mockup seen straight on, not a line drawing: Apple's sizes for the 6.3 inch iPhone 17 Pro, body 71.9 x 150 mm, screen 402 x 874 points. The
+radii and the places of the buttons are estimates. The ad is the black version of the 2018 guide, as in the photograph (banners-2000.webp), at its own
+300 x 600 points; the news page round it is bars, not words.
 
-    python3 compass_lines.py      writes assets/compass/guide/axo-newspaper.svg, axo-ipad.svg and their sizes to axo.json
+    python3 compass_lines.py      writes assets/compass/guide/axo-newspaper.svg, axo-iphone.svg and their sizes to axo.json
 """
 import json, math, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(HERE, "assets/compass/guide")
@@ -91,7 +90,7 @@ def front():
     return (stroke(j(text), .45) + stroke(j(rules) + "".join(path(frame(left, X(a), Y(b), X(c), Y(d)), True) for a, b, c, d in pics), FINE)
             + stroke(j(bold), 1.3) + f'<path fill="{PAPER}" d="{type_}"/>')
 
-def advert(AD=AD, right=right, K=K):
+def advert(AD=AD, right=right, K=K, INK=INK, PAPER=PAPER):
     W, H, L = AD["w"], AD["h"], AD["L"] / 2; d = ""
     for x, y, t in AD["segs"]:
         c, s = L * math.cos(math.radians(t)), L * math.sin(math.radians(t)); d += path(run(right, (max(x - c, 0), y - s), (min(x + c, W), y + s), 8))
@@ -112,40 +111,38 @@ def newspaper():
     body = stroke(stack + path([a, b]), FINE) + stroke(path(frame(left, 0, 0, W, H), True), LINE) + front() + advert()
     save("newspaper", body, K)
 
-def rounded(x0, y0, x1, y1, r, n=14):
-    return [(cx + r * math.cos(t), cy + r * math.sin(t)) for cx, cy, a in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 1), (x0 + r, y0 + r, 2), (x1 - r, y0 + r, 3)) for t in [(a + i / n) * math.pi / 2 for i in range(n + 1)]]
-def ipad():
-    w, h, t, k = 215.5, 281.6, 5.1, 3.3; sw, sh = 2064 / 264 * 25.4, 2752 / 264 * 25.4; bx, by = (w - sw) / 2, (h - sh) / 2
-    s, c, se, ce = math.sin(AZ), math.cos(AZ), math.sin(math.radians(20)), math.cos(math.radians(20))
-    stand = lambda x, y, z=0: ((x * c + z * s) * k, ((x * s - z * c) * se - (h - y) * ce) * k)     # x across, y down the glass, z back from it
-    top = stand; q = sw / 1062; at = lambda x, y: top(bx + (x - 478) * q, by + (y - 222) * q)     # the screen, in the pixels of the photograph
-    ring = lambda P, f=top: path([f(*p) for p in P], True); line = lambda x0, x1, y: path([at(x0, y), at(x1, y)])
-    body = rounded(0, 0, w, h, 17); N = len(body)
-    seen = [(i, (x - min(max(x, 17), w - 17)) * s * ce - (y - min(max(y, 17), h - 17)) * se > 0) for i, (x, y) in enumerate(body)]
-    a = next(i for i, v in seen if v and not seen[i - 1][1]); run_ = []
-    while seen[a % N][1]: run_.append(body[a % N]); a += 1
-    foot = lambda x, y: stand(x, y, t)
-    out = ring(body) + path([top(*run_[0])] + [foot(*p) for p in run_] + [top(*run_[-1])])
-    fine = ring(rounded(1.3, 1.3, w - 1.3, h - 1.3, 15.7)) + ring(rounded(bx, by, bx + sw, by + sh, 5.5)) + ring([(w - by / 2 + 1.3 * math.cos(u * math.pi / 12), h / 2 + 1.3 * math.sin(u * math.pi / 12)) for u in range(24)])
-    pill = lambda at, l: path([at(e * (l / 2 - .8) + .8 * math.cos(u), .8 * math.sin(u)) for e, b in ((1, -.5), (-1, .5)) for u in [(b + i / 8) * math.pi for i in range(9)]], True)
-    fine += "".join(pill(lambda a, b: stand(w * m + i * 3.2 + a, 0, t / 2 + b), 1.6) for m in (.16, .84) for i in range(-4, 5) if m < .5 or i < 3)      # the speakers
-    fine += "".join(pill(lambda a, b: stand(w, y + a, t / 2 + b), 11) for y in (32, 46))                                   # louder, quieter
-    box = lambda x0, y0, x1, y1: ring([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], at)
-    fine += "".join(line(478, 1540, y) for y in (267, 353, 408)) + box(522, 431, 1131, 772) + box(522, 899, 1131, 1065) + box(544, 982, 846, 1014) + box(856, 982, 917, 1014)
-    fine += "".join(line(522, 543, y) for y in (302, 309, 316)) + ring([(657 + 7 * math.cos(u * math.pi / 12), 308 + 7 * math.sin(u * math.pi / 12)) for u in range(24)], at) + path([at(662, 313), at(668, 319)])
-    text = "".join(line(x0, x1, 381) for x0, x1 in ((522, 668), (712, 761), (781, 843), (864, 958), (979, 1029), (1050, 1108), (1128, 1229), (1250, 1310), (1482, 1514)))
-    text += line(522, 1077, 792) + line(522, 1021, 811) + line(522, 615, 864) + line(552, 647, 998) + line(866, 908, 998) + line(545, 613, 1039) + line(522, 688, 1104) + line(1174, 1266, 1096)
-    y = 1140
-    for row in ((1127, 1122), (1055, 1051, 878), (1118, 1096, 1124, 960), (1088, 1120, 1012), (1110, 1074)):
-        for x in row: text += line(575 if y < 1175 else 522, x, y); y += 29
-        y += 20
-    bold = line(522, 666, 845) + line(544, 1075, 932) + line(544, 787, 955)
-    f = 330 / 300; ad = J["ads"]["b600"]
-    from fontTools.ttLib import TTFont; from fontTools.pens.svgPathPen import SVGPathPen
-    g = TTFont("/System/Library/Fonts/Supplemental/Georgia Bold.ttf"); p = SVGPathPen(g.getGlyphSet()); g.getGlyphSet()["F"].draw(p); u = 46 / (g["OS/2"].sCapHeight or 1419)
-    cap = "".join(ring([(522 + x * u, 1177 - y * u) for x, y in r], at) for r in flat(p.getCommands()))
-    save("ipad", stroke(out, LINE) + stroke(fine, FINE) + stroke(text, FINE) + stroke(bold, 1.3) + f'<path fill="{PAPER}" d="{cap}"/>'
-         + advert(ad, lambda x, y: at(1174 + x * f, 428 + y * f), q * f * k), k)
+def iphone():
+    """In points of the screen, whose corner is 0, 0."""
+    w, h, m = 402, 874, 16; R = lambda x, y, w, h, r, c, more="": f'<rect x="{f2(x)}" y="{f2(y)}" width="{f2(w)}" height="{f2(h)}" rx="{r}" fill="{c}"{more}/>'
+    metal = '<linearGradient id="rim"><stop offset="0" stop-color="#5d5b58"/><stop offset=".006" stop-color="#d9d6d1"/><stop offset=".014" stop-color="#8d8a85"/><stop offset=".5" stop-color="#a5a29d"/><stop offset=".986" stop-color="#8d8a85"/><stop offset=".994" stop-color="#d9d6d1"/><stop offset="1" stop-color="#5d5b58"/></linearGradient><linearGradient id="key"><stop offset="0" stop-color="#6b6965"/><stop offset=".5" stop-color="#bbb8b3"/><stop offset="1" stop-color="#6b6965"/></linearGradient>'
+    o = f'<defs>{metal}<clipPath id="glass"><rect width="{w}" height="{h}" rx="62"/></clipPath></defs>'
+    o += "".join(R(x, y, 5, l, 1.6, "url(#key)") for x, y, l in ((-m - 3, 150, 32), (-m - 3, 212, 62), (-m - 3, 290, 62), (w + m - 2, 236, 100)))
+    o += R(-m, -m, w + 2 * m, h + 2 * m, 78, "url(#rim)") + R(4 - m, 4 - m, w + 2 * m - 8, h + 2 * m - 8, 74.5, "#0b0b0b") + R(5.5 - m, 5.5 - m, w + 2 * m - 11, h + 2 * m - 11, 73, "#000")
+    g = '<rect width="402" height="874" fill="#fff"/>'
+    bar = lambda x, y, l, t=5, c="#d5d5d5": R(x, y, l, t, t / 2, c)
+    # the head of the site: menu, search
+    line = lambda d, c="#111", s=1.8: f'<path fill="none" stroke="{c}" stroke-width="{s}" stroke-linecap="round" d="{d}"/>'
+    g += line("M20 80H40M20 86.5H40M20 93H40M376 91L381.5 96.5") + '<circle cx="370.5" cy="85.5" r="7" fill="none" stroke="#111" stroke-width="1.8"/>' + line("M0 112H402", "#d9d9d9", 1)
+    y = 131
+    for l in (362, 340, 214): g += bar(20, y, l); y += 15
+    ad = J["ads"]["b600"]; ax, ay = 51, 190
+    g += advert(ad, lambda x, y: (ax + x, ay + y), 1, "#fff", "#000") + bar(ax, ay + 607, 74, 3, "#dcdcdc")
+    y = 826
+    for l in (356, 362, 330, 350): g += bar(20, y, l); y += 15
+    # the time, signal, wireless, battery
+    from fontTools.ttLib import TTFont; from fontTools.pens.svgPathPen import SVGPathPen; from fontTools.varLib.instancer import instantiateVariableFont
+    F = TTFont("/System/Library/Fonts/SFNS.ttf"); F = instantiateVariableFont(F, {a.axisTag: 590 if a.axisTag == "wght" else 17 if a.axisTag == "opsz" else a.defaultValue for a in F["fvar"].axes})
+    gs, cm = F.getGlyphSet(), F.getBestCmap(); u = 17 / F["head"].unitsPerEm; s = "4:21"; x = 68 - sum(gs[cm[ord(c)]].width for c in s) * u / 2; d = ""
+    for c in s:
+        q = SVGPathPen(gs); gs[cm[ord(c)]].draw(q); d += "".join(path([(x + a * u, 39.5 - b * u) for a, b in r], True) for r in flat(q.getCommands())); x += gs[cm[ord(c)]].width * u
+    g += f'<path fill="#000" d="{d}"/>' + "".join(R(302 + i * 5, 39 - t, 3.2, t, 1, "#000") for i, t in enumerate((4, 6.2, 8.6, 11.2)))
+    arc = lambda r: f"M{f2(335 - r * .72)} {f2(39 - r * .72)}A{r} {r} 0 0 1 {f2(335 + r * .72)} {f2(39 - r * .72)}"
+    g += "".join(f'<path fill="none" stroke="#000" stroke-width="2.3" d="{arc(r)}"/>' for r in (12, 8)) + '<path fill="#000" d="M335 39.4L331.9 36.2A4.4 4.4 0 0 1 338.1 36.2Z"/>'
+    g += R(350.5, 27.5, 24, 12, 3.8, "none", ' stroke="#000" stroke-opacity=".4"') + R(352.3, 29.3, 20.4, 8.4, 2.3, "#000") + '<path fill="#000" fill-opacity=".45" d="M376 31.4A2.3 2.3 0 0 1 376 35.6Z"/>'
+    o += f'<g clip-path="url(#glass)">{g}</g>' + R(138, 14, 126, 37, 18.5, "#000") + '<circle cx="245" cy="32.5" r="5.4" fill="#10131c"/><circle cx="245" cy="32.5" r="2.4" fill="#1e2a4a"/>' + R(132, 861, 138, 5, 2.5, "#000")
+    W, H, e = w + 2 * m + 8, h + 2 * m + 2, 4; p = D + "/axo-iphone.svg"
+    open(p, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-m - e} {-m - 1} {W} {H}">{o}</svg>'); n = json.load(open(D + "/axo.json")); n.pop("ipad", 0); n["iphone"] = {"w": W * 2, "h": H * 2, "k": 1, "marks": []}
+    json.dump(n, open(D + "/axo.json", "w"), indent=1); print(p, os.path.getsize(p) // 1024, "KB")
 
 def save(name, body, K):
     v = [float(q) for d in re.findall(r' d="([^"]*)"', body) for q in re.findall(r"-?\d+\.?\d*", d)]; xs, ys = v[::2], v[1::2]
@@ -154,4 +151,4 @@ def save(name, body, K):
     open(p, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{f2(x0)} {f2(y0)} {f2(w)} {f2(h)}" stroke-linejoin="round" stroke-linecap="butt">{body}</svg>')
     n = json.load(open(D + "/axo.json")); n[name] = {"w": round(w), "h": round(h), "k": round(K / w * 100, 4), "marks": []}; json.dump(n, open(D + "/axo.json", "w"), indent=1)
     print(p, round(w), "x", round(h), os.path.getsize(p) // 1024, "KB")
-if __name__ == "__main__": newspaper(); ipad()
+if __name__ == "__main__": newspaper(); iphone()

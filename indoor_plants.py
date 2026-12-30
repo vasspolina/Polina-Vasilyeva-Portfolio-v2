@@ -7,6 +7,7 @@ another a line of the ground, 3 px at every size, keeps them apart. The floor is
     python3 indoor_plants.py                       # the website prototype
 """
 import math, os
+from indoor_pots import clay, fluted, coiled, faceted, dipped
 FERN, LEAF, MOSS, BLOOM, WATER = "#027725", "#009C1F", "#837A02", "#F37702", "#0589CA"
 
 # right-hand outlines, from the stalk to the tip, in lengths of the leaf: across, along; a third value marks a corner
@@ -40,7 +41,7 @@ def bez(p, t):
 class Leaf:
     """A leaf hung at base and ending at tip; bend bows the midrib to its right, in lengths. right and left widen or fold away each side."""
     def __init__(s, shape, base, tip, bend=.08, right=1, left=1):
-        s.base, s.shape, s.k = base, shape, {1: right, -1: left}; dx, dy = tip[0] - base[0], tip[1] - base[1]; s.L = math.hypot(dx, dy) / shape[-1][1]
+        s.base, s.shape, s.k = base, shape, {1: right, -1: left}; dx, dy = tip[0] - base[0], tip[1] - base[1]; s.L = math.hypot(dx, dy) / shape[-1][1]; s.tip_x = dx
         nx, ny = -dy, dx; end = shape[-1][1]
         s.rib = [(0, 0), (dx * .33 - nx * bend, dy * .33 - ny * bend), (dx * .72 - nx * bend * .9, dy * .72 - ny * bend * .9), (dx, dy)]; s.end = end
     def at(s, x, y):
@@ -202,12 +203,6 @@ def frond(base, tip, bend, across, c):
     l = Leaf([(0, 0), (0, 1)], base, tip, bend); d = curve([(*l.at(across * q[0], q[1]), *q[2:]) for q in FROND]) + "Z"
     return hang(l, cut(d) + fill(d, c) + line("".join(curve([l.at(across * (x + e), y) for x, y in g]) for g in GRAIN[:2] for e in (-.011, .011)) + "".join(curve([l.at(across * x, y) for x, y in g]) for g in GRAIN), LEAF if c == FERN else FERN, .8))
 
-def pot(top, foot, h, c, lip=20, x=0):
-    """The clay flowerpot: a rim, and a body that narrows to the foot."""
-    t = -h; r = top + 7; k = top - (top - foot) * lip / h
-    d = f"M{x - foot} 0L{x - k:.1f} {t + lip}H{x - r}L{x - r - 1.5} {t}H{x + r + 1.5}L{x + r} {t + lip}H{x + k:.1f}L{x + foot} 0Z"
-    return cut(d.replace(" 0L", " -4L", 1).replace(" 0Z", " -4")) + fill(d, c) + line(f"M{x - k + 1:.1f} {t + lip}H{x + k - 1:.1f}", "var(--ground)", 1.6)
-
 def stalk(node, over, base, w=5, c=MOSS): return limb([node, over, (base[0], base[1] - abs(base[1] - over[1]) * .5), base], w, w * .68, c, free=.14)
 
 def ficus():
@@ -220,7 +215,7 @@ def ficus():
     drop((-2, -392), (18, -424), (32, -396), (42, -206), bend=-.05, left=1.05, right=1.2, c=(LEAF, FERN))
     drop((-15, -262), (-28, -292), (-42, -268), (-34, -112), bend=.07, right=.85, left=1.2, c=(FERN, LEAF))
     def tip(x, y, k, q): l = Leaf([(0, 0), (.06, .04), (.09, .2), (.06, .5), (.02, .8), (0, 1)], (x, y), (x + q * 12 * k, y - 60 * k), q * .06); return hang(l, cut(l.whole()) + fill(l.whole(), BLOOM))
-    return o + L + [tip(-8, -518, 1, 1), pot(52, 38, 104, BLOOM)], 310, 600
+    p = clay(52, 38, 104, BLOOM); return [p.back] + o + [p.front] + L + [tip(-8, -518, 1, 1)], 310, 600
 
 def monstera():
     from indoor_square import Swiss, crown, stem, press
@@ -231,7 +226,7 @@ def monstera():
     for P, w, e in (([(12, -196), (16, -270), (112, -380), (104, -520)], 16, 1), ([(12, -196), (10, -300), (32, -420), (22, -556)], 16, 1), ([(12, -196), (0, -290), (-54, -380), (-66, -520)], 16, -1),
                     ([(8, -170), (20, -240), (88, -230), (92, -330)], 16, 1), ([(4, -150), (-6, -220), (-90, -220), (-104, -330)], 16, -1)): o += stem(P, w, 4.6, side=e)
     o += stem([(0, -92), (-4, -130), (14, -150), (12, -200)], 26, 17)
-    return [f'<g class="ig-grow" style="transform-origin:0 -100px">{o}</g>', pot(58, 42, 100, BLOOM)], 370, 610
+    p = fluted(58, 42, 100, BLOOM); return [p.back, f'<g class="ig-grow" style="transform-origin:0 -100px">{o}</g>', p.front], 370, 610
 
 def philodendron():
     t = -96; o = [limb([(-6, t + 8), (-34, -200), (46, -320), (6, -470)], 9, 6, MOSS, [(.22, 1.6), (.42, 1.6), (.6, 1.5), (.78, 1.3)]), limb([(6, -466), (2, -496), (-6, -520), (-20, -546)], 6, 1.5, FERN)]; L = []
@@ -242,7 +237,7 @@ def philodendron():
     leaf((8, -290), (44, -310), (66, -296), (120, -196), bend=-.12, left=1, right=.55, c=(FERN, LEAF))
     leaf((-4, -236), (-34, -262), (-58, -244), (-104, -122), bend=.1, right=1, left=1, c=(LEAF, FERN))
     leaf((-10, -190), (14, -214), (32, -204), (58, -108), bend=-.08, right=.9, left=.9, c=(LEAF, LEAF), vein=FERN)
-    return o + L + [pot(48, 35, 96, BLOOM)], 280, 560
+    p = coiled(48, 35, 96, BLOOM); return [p.back] + o + [p.front] + L, 280, 560
 
 def ivy():
     """Hangs from the top of the card. The vines run unbroken, a leaf to each side by turns, smaller towards the end."""
@@ -262,7 +257,7 @@ def ivy():
     for tone, b, z, c in (("d", (-34, -92), (-70, -134), .06), ("d", (34, -92), (72, -132), -.06), ("d", (-12, -98), (-30, -150), .05), ("d", (12, -98), (28, -152), -.05), ("l", (0, -92), (-2, -142), .05),
                           ("d", (-14, -80), (-18, -26), .05), ("l", (-36, -84), (-50, -36), .05), ("l", (10, -86), (16, -34), -.05), ("d", (36, -84), (46, -40), -.06)):
         F.append((tone, lobed(b, z, c)))
-    return [cords, f'<g class="ig-grow" style="transform-origin:0 -72px">{o}</g>', pot(44, 33, 72, BLOOM, 15).split("/>", 1)[1], f'<g class="ig-grow" style="transform-origin:0 -72px">{shade(L + F, "iv")}</g>'], 330, 200
+    p = clay(44, 33, 72, BLOOM, cut=False, saucer=False); return [p.back, cords, f'<g class="ig-grow" style="transform-origin:0 -72px">{o}</g>', p.front, f'<g class="ig-grow" style="transform-origin:0 -72px">{shade(L + F, "iv")}</g>'], 330, 200
 
 def peacock():
     """Calathea makoyana: every leaf on its own stalk from the soil."""
@@ -279,7 +274,7 @@ def peacock():
     leaf(-20, (-34, -130), (-60, -138), (-160, -92), bend=.17, right=.8)
     leaf(22, (38, -120), (62, -130), (154, -74), bend=-.17, left=.8)
     leaf(-3, (-4, -170), (-2, -226), (-14, -92), bend=.05, front=1)
-    return o + [pot(50, 37, 84, WATER, 17)], 340, 410
+    p = faceted(50, 37, 84, WATER); return [p.back] + o + [p.front], 340, 410
 
 def staghorn():
     t = -90; o = []
@@ -287,9 +282,8 @@ def staghorn():
                                (-20, -150, -196, .2, 1, FERN), (22, 158, -164, -.22, -1, LEAF), (-26, -148, -92, .3, .95, LEAF), (28, 142, -66, -.32, -.95, FERN)): o.append(frond((x, t + 6), (tx, ty), b, k, c))
     def shield(base, tip, bend, c, v): l = Leaf([(0, 0), (.12, -.05), (.34, .02), (.46, .25), (.44, .5), (.33, .74), (.24, .82), (.16, .97), (.05, .93), (0, 1)], base, tip, bend); w = l.whole(); return hang(l, cut(w) + fill(w, c) + "".join(fill(ribs(l, q, 7, .02, .56, .3, .84, .008, .07), v) for q in (1, -1)) + line(curve(l.mid(0, .9)), v, 1.4))
     o += [shield((-14, t - 2), (-50, -196), .12, MOSS, "var(--ground)"), shield((16, t - 2), (44, -178), -.12, FERN, LEAF)]
-    return o + [pot(54, 39, 90, WATER)], 416, 430
+    p = dipped(54, 39, 90, WATER); return [p.back] + o + [p.front], 416, 430
 PLANTS = [("Rubber plant", ficus), ("Staghorn fern", staghorn), ("Monstera", monstera), (("Ivy", ivy), ("Peacock plant", peacock)), ("Philodendron", philodendron)]
-SITE = (staghorn, philodendron)   # on the website, next to the square
 
 def _svg(name, f):
     parts, w, h = f(); low = 206 if f is ivy else 0
@@ -304,13 +298,12 @@ def html():
     return "".join(out)
 
 def site():
-    """Put the plants on the website prototype: the square and two more stand on the line over the services, one hangs from the line over the list."""
-    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prototypes", "indoor-plant-care", "index.html")
-    sq = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/indoor-plant-care/guide/plants-square.svg"); s = open(root).read()
-    flat = [q for p in PLANTS for q in ([p] if callable(p[1]) else p)]
-    row = "".join(_svg(n, f)[0].replace("<svg ", f'<svg class="p-{f.__name__}" ', 1) for n, f in flat if f in SITE)
-    hang = _svg("Ivy", ivy)[0]
-    for key, block in (("floor", f'<div class="floor grow"><img class="square" src="../../assets/indoor-plant-care/guide/plants-square.svg?v={int(os.path.getmtime(sq))}" width="1000" height="1000" alt="A monstera in a blue pot fills the square to its edges, a rubber plant in a white pot stands before it">{row}</div>'), ("hang", f'<div class="hang grow">{hang}</div>')):
+    """Put the plants on the website prototype, one to a screen with text between: the square, then the staghorn on the line over How it works,
+    the ivy beside the list, the philodendron on the line over the footer."""
+    here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "prototypes", "indoor-plant-care", "index.html"); sq = os.path.join(here, "assets/indoor-plant-care/guide/plants-square.svg"); s = open(root).read()
+    def one(n, f): _, w, h = f(); return f'<div class="floor grow p-{f.__name__}" style="--r:{w / h:.3f}">{_svg(n, f)[0]}</div>'
+    for key, block in (("square", f'<div class="floor is-square"><img class="square" src="../../assets/indoor-plant-care/guide/plants-square.svg?v={int(os.path.getmtime(sq))}" width="1000" height="1000" alt="A monstera in a blue pot fills the square to its edges, a rubber plant in a white pot stands before it"></div>'),
+                       ("staghorn", one("Staghorn fern", staghorn)), ("philodendron", one("Philodendron", philodendron)), ("hang", f'<div class="hang grow">{_svg("Ivy", ivy)[0]}</div>')):
         a, b = f"<!-- {key} -->", f"<!-- /{key} -->"
         i, j = s.index(a), s.index(b); s = s[:i] + a + block + s[j:]
     open(root, "w").write(s)

@@ -61,8 +61,8 @@ FORMATS = [("billboards", ["billboards"], "", 0), ("newspapers", ["print"], "", 
 
 DRAWN = {"billboards": ("billboard", "Line drawing of the billboard seen from below: two square boards with the dash pattern on the plain wall of a building with windows and shops below, a tower behind"),
          "newspapers": ("newspaper", "Line drawing of an open newspaper seen from the front and the right: columns and pictures on the left page, the full page ad with its dash pattern on the right"),
-         "banners": ("ipad", "Line drawing of an iPad standing upright, a news site on its screen with the tall banner and its dash pattern at the right"),
-         "bus": ("bus", "Line drawing of a city bus seen from the front and the side, the ad with its dash pattern between the wheels")}
+         "banners": ("iphone", "An iPhone seen straight on, a news page on its screen with the tall black Compass banner and its dash pattern"),
+         "bus": ("bus", "Line drawing of a city bus seen from the front and the side, the black ad with its dash pattern between the wheels")}
 def drawing(r, k, ver):  # line drawings in place of photographs (compass_axo.py, compass_lines.py)
     f, alt = DRAWN[k]; d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))[f]
     return f'<div class="cg-axo is-{f}"><img src="{r}assets/compass/guide/axo-{f}.svg?v={ver}" width="{d["w"]}" height="{d["h"]}" alt="{alt}" loading="lazy" decoding="async"></div>'
