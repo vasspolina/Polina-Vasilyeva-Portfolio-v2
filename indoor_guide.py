@@ -1,4 +1,4 @@
-"""Indoor Plant Care brand book: a live section on the project page.
+"""Indoor Plant Care brand guidelines: a live section on the project page.
 
 The logo is the vector from the identity file (indoor_outlines.json), text is live PP Radio Grotesk, and the
 print is drawn over blank shirts, a bag and an apron, so every piece can move or change colour.
@@ -9,6 +9,7 @@ import json, os, re
 import indoor_plants
 OL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indoor_outlines.json")))
 GREEN = "#027725"
+SILK = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/indoor-plant-care/guide/silk.json")))   # sizes, from indoor_silk.py
 COLORS = [("Fern", GREEN), ("Leaf", "#009C1F"), ("Moss", "#837A02"), ("Bloom", "#F37702"), ("Water", "#0589CA")]
 # the four drops: colour, then the tip measured from the centre of the mark
 DROPS = [("#837A02", 0, -6.13), ("#F37702", 0, 88.6), ("#0589CA", -47.38, 41.22), ("#009C1F", 47.38, 41.24)]
@@ -47,8 +48,8 @@ def html(r, ver):
         return (f'<svg class="is-{name}" style="flex-grow:{w}" viewBox="{x} 0 {w} 875.8" role="img" aria-label="{label}"><image href="{a}{name}.webp" width="742.4" height="875.8"/>'
                 f'<g class="ig-ink">{ink}</g></svg>')
     front = ink_mark(591.15, 498.1, 1.8962)
-    return f"""<section class="sec ig" aria-label="Indoor Plant Care brand book"><link rel="stylesheet" href="{r}css/indoor-guide.css?v={ver}">
-<h2 class="sec-h">Brand book</h2>
+    return f"""<section class="sec ig" aria-label="Indoor Plant Care brand guidelines"><link rel="stylesheet" href="{r}css/indoor-guide.css?v={ver}">
+<h2 class="sec-h">Brand guidelines</h2>
 <div class="ig-book">
 <div class="ig-ch ig-logo"><h3>Logo</h3>
   <button type="button" class="ig-stage" data-s="mark" aria-label="Indoor Plant Care mark, switch between one drop and four"><svg viewBox="-504.5 -270 1009 540" aria-hidden="true"><g class="ig-all">{drops}</g><g class="ig-word">{words}</g></svg></button>
@@ -61,6 +62,16 @@ def html(r, ver):
 <div class="ig-ch"><h3>Business cards</h3><div class="ig-cards">
   <div class="ig-card"><p class="ig-say1">We are an Indoor Plant Care,<br>a service that maintains and<br>styles your business office<br>and residential interior space<br>with plants.</p></div>
   <div class="ig-card">{mark("ig-m")}<p class="ig-who"><span class="n">Anna Wang</span><br>Managing Director<br><span class="e">info@IndoorPlantCare.de</span><br>+49 (0) 176 371 46 271</p></div></div></div>
+<div class="ig-ch ig-inv"><h3>Invoice</h3><div class="ig-sheets">
+  <div class="ig-a4">{mark("ig-im")}<p class="iv-t">Invoice</p>
+    <p class="iv-from">Indoor Plant Care<br>Berlin<br>New York</p><p class="iv-no">No.<br>Date</p>
+    <div class="iv-rows"><p><span>Services</span><span>Amount</span></p><p>Maintenance</p><p>Design</p><p>Installation</p><p>Total</p></div>
+    <p class="iv-who"><span class="n">Anna Wang</span><br>Managing Director</p><p class="iv-at"><span class="e">info@IndoorPlantCare.de</span><br>+49 (0) 176 371 46 271</p></div>
+  <div class="ig-a4 is-back"><p>Weekly service for office and home plants.</p>{mark("ig-ib", "#fff")}</div></div></div>
+<div class="ig-ch ig-pos"><h3>Poster</h3><img src="{a}plants-poster.svg?v={ver}" width="1000" height="1414" alt="Orange poster: a monstera in a blue pot fills the sheet to its edges, a rubber plant in a white pot stands before it, Indoor Plant Care in white across the foot" loading="lazy" decoding="async"></div>
+<div class="ig-ch ig-silk"><h3>Silk scarf</h3><div class="ig-silks">
+  <img src="{a}silk-plant.svg?v={ver}" width="{SILK["plant"][0]}" height="{SILK["plant"][1]}" alt="Axonometric drawing of a square silk scarf spread flat, one corner turned back: a monstera inside a blue border, Indoor Plant Care along the hem" loading="lazy" decoding="async">
+  <img src="{a}silk-drops.svg?v={ver}" width="{SILK["drops"][0]}" height="{SILK["drops"][1]}" alt="Axonometric drawing of a very large silk scarf hanging from a rail, the four drops of the mark across it, a flowerpot on the floor for size" loading="lazy" decoding="async"></div></div>
 <div class="ig-ch ig-shirt" style="--ink:{GREEN}"><h3>Merchandise</h3><div class="ig-shirts">
   <svg viewBox="223 100.6 742.4 875.8" role="img" aria-label="White shirt, the mark on the front"><image href="{a}shirt-front.webp" x="223" y="100.6" width="742.4" height="875.8"/><g class="ig-ink">{front}</g></svg>
   <svg viewBox="965.4 100.6 742.4 875.8" role="img" aria-label="White shirt, service and contact details on the back"><image href="{a}shirt-back.webp" x="965.4" y="100.6" width="742.4" height="875.8"/><g class="ig-ink">{ink_text(1120, 272)}</g></svg>

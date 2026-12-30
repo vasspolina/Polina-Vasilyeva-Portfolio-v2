@@ -1,4 +1,4 @@
-/* Indoor Plant Care brand book: the logo grows from a drop, colours copy, the type plays, the shirt reprints. */
+/* Indoor Plant Care brand guidelines: the logo grows from a drop, colours copy, the type plays, the shirt reprints. */
 (() => {
   const book = document.querySelector(".ig-book");
   if (!book) return;

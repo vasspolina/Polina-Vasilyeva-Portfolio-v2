@@ -1,4 +1,4 @@
-/* Indoor Plant Care brand book: white page, one typeface, the logo's own colours. Complete without JS. */
+/* Indoor Plant Care brand guidelines: white page, one typeface, the logo's own colours. Complete without JS. */
 @font-face { font-family: "PP Radio Grotesk"; src: url("../fonts/PPRadioGrotesk-Regular.woff2") format("woff2"); font-display: swap; }
 body:has(.ig) { background: #fff; }
 .ig-book { color: #027725; font: 400 20px/1.25 "PP Radio Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; }
@@ -82,6 +82,26 @@ body:has(.ig) { background: #fff; }
 .ig-who .n { color: #6d6d6d; }
 .ig-who .e { color: #0589ca; box-shadow: 0 .3cqw 0 #0589ca; display: inline-block; line-height: 1.02; }
 
+/* invoice, front and back; sizes in hundredths of the sheet's width */
+.ig-sheets { display: flex; justify-content: center; gap: 3%; padding-bottom: 12px; }
+.ig-a4 { container-type: inline-size; position: relative; flex: 0 1 calc((100svh - 190px) * .7071); min-width: 0; aspect-ratio: 210 / 297; overflow: hidden; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.05); }
+.ig-book .ig-a4 p { position: absolute; font-size: 2.5cqw; line-height: 1.3; }
+.ig-im { position: absolute; left: 5cqw; top: 5cqw; width: 11cqw; }
+.ig-book .ig-a4 .iv-t { left: 4.4cqw; top: 27cqw; font-size: 15cqw; line-height: 1; letter-spacing: -.03em; }
+.ig-book .ig-a4 .iv-from { left: 50%; top: 4.4cqw; } .ig-book .ig-a4 .iv-no { left: 50%; top: 50cqw; } .ig-book .ig-a4 .iv-who { left: 5cqw; bottom: 4.6cqw; } .ig-book .ig-a4 .iv-at { left: 50%; bottom: 4.6cqw; }
+.iv-rows { position: absolute; inset: 64cqw 5cqw auto; }
+.ig-book .iv-rows p { position: static; display: flex; border-top: 1px solid; padding: 1.5cqw 0; min-height: 8.6cqw; box-sizing: border-box; } .iv-rows p:last-child { border-bottom: 1px solid; }
+.iv-rows span { flex: 0 0 50%; } .iv-rows span + span { text-align: right; }
+.ig-a4 .n { color: #6d6d6d; } .ig-a4 .iv-who { color: #000; } .ig-a4 .e { color: #0589ca; text-decoration: underline; text-underline-offset: .14em; }
+.ig-a4.is-back { background: #027725; color: #fff; box-shadow: none; }
+.ig-book .ig-a4.is-back p { left: 4.6cqw; right: 5cqw; top: 4cqw; font-size: 9.2cqw; line-height: 1.08; letter-spacing: -.02em; }
+.ig-ib { position: absolute; left: 5cqw; bottom: 5cqw; width: 58cqw; }
+
+/* poster and silk scarves: each fits the screen */
+.ig-pos img { display: block; width: min(100%, (100svh - 170px) * .7072); height: auto; margin: 0 auto; }
+.ig-silks { display: flex; align-items: center; justify-content: space-between; gap: 4%; }
+.ig-silks img { display: block; min-width: 0; height: auto; } .ig-silks img:first-child { width: 56%; } .ig-silks img:last-child { width: min(40%, (100svh - 170px) * .75); }
+
 /* merchandise: five in a row, two by two on phones */
 .ig-shirts { display: flex; gap: 16px; }
 .ig-shirts svg { display: block; flex: 742.4 1 0; min-width: 0; height: auto; }
@@ -107,6 +127,8 @@ body:has(.ig) { background: #fff; }
   .ig-row { flex: none; flex-wrap: wrap; gap: 32px 0; }
   .ig-row > * { flex: 0 0 calc(var(--w) / 7.4 * 1%); max-width: none; }
   .ig-pair { align-self: auto; gap: 24px; } .ig-pair svg:first-child { margin-top: 0; } .ig-cord { display: none; }
+  .ig-sheets, .ig-silks { flex-direction: column; gap: 24px; } .ig-a4 { flex: none; width: 100%; }
+  .ig-pos img { width: 100%; } .ig-silks img:first-child { width: 100%; } .ig-silks img:last-child { width: 82%; }
   .ig-shirts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 4px; margin: 0 -10px; }
   .ig-shirts svg { width: 100%; }
   .ig-shirts :is(.is-bag-front, .is-bag-back) { width: 82%; justify-self: center; }

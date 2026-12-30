@@ -21,7 +21,7 @@ import aw_gallery  # the bodywear store photographs under them
 import aw_guide  # the bodywear packaging and art direction guidelines on the Alexander Wang page
 import clinique_guide  # the clinique iD brand guidelines on the Clinique page
 import chobani_library  # the design library, straight on the Chobani page
-import indoor_guide  # the interactive brand book on the Indoor Plant Care page
+import indoor_guide  # the interactive brand guidelines on the Indoor Plant Care page
 import verizon_guide  # the digitised, animated design guidelines on the Verizon page
 import verizon_print  # the retail prints and digital pieces, live, on the same page
 import verizon_retail  # the retail design system board on the same page
@@ -383,7 +383,7 @@ SECTIONS = {
               ("Young Alumni", "yalumni")],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
-    "indoor-plant-care": [("Website", "site"), ("Brand book", "iguide")],
+    "indoor-plant-care": [("Website", "site"), ("Brand guidelines", "iguide")],
     "sasha-sedelnikov": [("Poster series", R(0, 5), "row-70",
         "A poster series for the show that takes part in the exhibition itself, out on the city streets. "
         "The citizens on the posters are the participants of the show, in the pictures that hang in it, "

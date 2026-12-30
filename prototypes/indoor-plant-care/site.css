@@ -42,6 +42,8 @@ a.blue:hover,a.or:hover{color:var(--g)}
 
 /* plants: they stand on one line and hang from another */
 .floor{display:flex;align-items:flex-end;justify-content:space-around;margin:40px var(--pad) 0}
+.floor{gap:2%;justify-content:space-between;padding-right:2%}
+.floor .square{display:block;width:50%;height:auto;border-radius:40px;margin-bottom:40px;flex:none}
 .floor svg{display:block;flex:0 1 calc(var(--w)*.056vw);min-width:0;height:auto;overflow:visible}
 .ig-cut{fill:none;stroke:var(--ground);stroke-width:6px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .floor,.hang{--ground:var(--bg)}
@@ -134,7 +136,9 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .ticker{margin-top:28px;padding-bottom:20px}
   .track span{font-size:26px;margin-right:22px}
   .floor{margin-top:20px}
-  .floor svg{flex:var(--w) 1 0}
+  .floor{flex-wrap:wrap;justify-content:center;padding-right:0}
+  .floor .square{width:100%;border-radius:20px;margin-bottom:28px}
+  .floor svg{flex:0 1 calc(var(--w)*.125vw)}
   .list{max-width:none}
   .hang{right:0;width:130px;padding-top:26px}
   .hang .ig-cut{stroke-width:2.6px}
