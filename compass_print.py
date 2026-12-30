@@ -156,18 +156,18 @@ ASKED = [("Why should I choose<br>Compass over another<br>brokerage?", ["Compass
            "Created by our product and design teams, our Marketing Center tool helps me efficiently create dynamic, modern, and elegant marketing pieces to best showcase any property.",
            "Our personalized analytics dashboard, Insights, empowers me to make data-driven decisions based on how your listing is performing online."])]
 def brochure_inside():
-    """After an architecture book in two tiers: a line set large with a deep first indent opens a tier, the text hangs under it in two narrow ragged
-    columns at the right, and the wide column at the left holds one picture or nothing. Everything stands flush left; both pages share the two heights."""
-    M, A, W, G = 44, 270, 232, 14; X = [M, M + A + G, M + A + G + W + G]; T, B = 158, 756
-    set_ = lambda x, y, inner, c="": f'<div class="abs tx bk b14 rg {c}" style="left:{x}px;top:{y}px;width:{W}px">{inner}</div>'
-    topic = lambda x, y, t, n=9: set_(x, y, f"<h6>{t[0]}</h6>{P(*(t[1] + t[2])[:n])}".replace(" – ", "&nbsp;– "))
-    title = lambda p, a, b: big(p + X[1], 36, 43.3, a, 1.06) + big(p + X[0], 36 + 46, 43.3, b, 1.06)
-    R = 850; q = ASKED[2]
-    return ("brochure-inside", 1700, 1100, False, f"""{title(0, "The Compass Advantage,", "Defined")}<img class="abs" src="{pic('5-plate')}" style="left:{X[0]}px;top:{T + 4}px;width:{A}px;height:393px;object-fit:cover">
-{topic(X[1], T, INSIDE[0])}{topic(X[2], T, INSIDE[1])}{topic(X[1], B, INSIDE[2])}{topic(X[2], B, INSIDE[3])}{vhair(850, 0, 1100)}
-{title(R, "Your Questions,", "Answered")}{topic(R + X[1], T, ASKED[0])}{topic(R + X[2], T, ASKED[1])}
-<div class="abs" style="left:{R + M}px;top:638px;width:{850 - 2 * M}px;font-size:26px;line-height:30px;text-indent:{A + G}px;text-wrap:pretty">Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</div>
-{topic(R + X[1], B, q, 2)}{set_(R + X[2], B, P(*q[2]), "go")}""")
+    """After an architecture book: a line set large with a deep first indent opens each page, the text stands under it in two narrow ragged columns at
+    the right, and the wide column at the left holds one picture or nothing. A topic has its title on one line across both columns, then an empty
+    line, then the text; the topics of both pages start on the same three heights. The line that sums it up closes the right page."""
+    M, A, W, G = 44, 226, 254, 14; X = [M, M + A + G, M + A + G + W + G]; ROWS_ = [158, 400, 642, 884]; R = 850
+    col_ = lambda x, y, t, c="": f'<div class="abs tx bk b14 rg {c}" style="left:{x}px;top:{y}px;width:{W}px">{P(*t).replace(" – ", "&nbsp;– ")}</div>'
+    def topic(p, y, t):
+        return (f'<div class="abs" style="left:{p + X[1]}px;top:{y}px;font-size:19px;line-height:24px;white-space:nowrap" data-s>{t[0].replace("<br>", " ")}</div>'
+                + col_(p + X[1], y + 42, t[1]) + col_(p + X[2], y + 42, t[2], "go"))
+    title = lambda p, a, b: big(p + X[1], 34, 47.4, a, 1.06) + big(p + X[0], 34 + 50, 47.4, b, 1.06)
+    return ("brochure-inside", 1700, 1100, False, f"""{title(0, "The Compass Advantage,", "Defined")}<img class="abs" src="{pic('5-plate')}" style="left:{X[0]}px;top:{ROWS_[0] + 5}px;width:{A}px;height:346px;object-fit:cover">
+{"".join(topic(0, y, t) for y, t in zip(ROWS_, INSIDE))}{vhair(850, 0, 1100)}{title(R, "Your Questions,", "Answered")}{"".join(topic(R, y, t) for y, t in zip(ROWS_, ASKED))}
+<div class="abs" style="left:{R + M}px;bottom:44px;width:{850 - 2 * M}px;font-size:26px;line-height:30px;text-indent:{A + G}px;text-wrap:pretty">Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</div>""")
 SALES = [("West 22nd Street", "", "$2,660,000"), ("520 W 23rd St, Unit 3B", "2 BD 2 BA", "$1,195,000"), ("West 22nd Street", "1 BD 1 BA", "$1,100,000"), ("West 20th Street", "1 BD 1 BA", "$1,095,000"),
          ("444 W 19th St, Unit 302", "1 BD 1 BA", "$1,080,000"), ("520 W 23rd St, Unit 6F", "1 BD 1 BA", "$800,000"), ("West 22nd Street", "1 BD 1 BA", "$775,000")]
 def erez_back():  # the sales as a table of contents, the life in two columns, the second one starting higher
@@ -572,7 +572,7 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .lg{{font-family:R;font-size:8.2px;line-height:10.4px;text-wrap:pretty}}
 .pp{{font-family:R;font-size:10.6px;line-height:12.6px}}.ph{{font-family:B;margin:12.6px 0 5px 34px}}.ph:first-child{{margin-top:0}}.pl{{position:relative;padding-left:34px}}.pl b{{position:absolute;left:0;top:0;width:15px;text-align:right;font-family:R;font-weight:400}}.pl i{{display:block;font-style:normal;padding-left:14px}}
 .tx,.cap,.fo,.ft,.key,.mk,.mc,.ml{{font-family:R}}.fo span+span,.cap b,.ph{{font-family:S}}
-.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.rg h6{{text-align:left}}.tx.rg p+p,.tx.rg.go p{{text-indent:42px}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
+.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.rg p+p,.tx.rg.go p{{text-indent:42px}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
 .sr text{{font-family:R;font-size:7px;fill:{INK}}}
 """
 def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), broker_logo(), broker_title(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]
