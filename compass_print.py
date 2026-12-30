@@ -112,7 +112,7 @@ def billboard():
 <div class="abs" style="right:60px;top:64px">{logo(170)}</div>
 <div class="abs" style="right:60px;top:207px;font-size:22px;line-height:28px" data-r>compass.com</div>
 {field("billboard", "arrived.", "L", 90, .004, 60, 940, 400, 9, 6, 1000, 1000)}""")
-# The brochure and the agent introduction, set like the pages of an architecture book: small justified columns with narrow gutters, columns that
+# The brochure and the agent introduction, set like the pages of an architecture book: small columns with narrow gutters, columns that
 # start at different heights, the fold drawn as a hairline, one quiet title. Each sheet takes a different idea, so that no two are laid out alike.
 def line(x, y, t, w=233, c=""): return f'<div class="abs rv {c}" style="left:{x}px;top:{y}px;width:{w}px">{t}</div>'
 def hair(x, y, w, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;width:{w}px;height:.75px;background:{c}"></i>'
@@ -155,15 +155,19 @@ ASKED = [("Why should I choose<br>Compass over another<br>brokerage?", ["Compass
           ["Our most collaborative tool, Collections, is a digital space where we can compare comparable listings and track status changes in real time.",
            "Created by our product and design teams, our Marketing Center tool helps me efficiently create dynamic, modern, and elegant marketing pieces to best showcase any property.",
            "Our personalized analytics dashboard, Insights, empowers me to make data-driven decisions based on how your listing is performing online."])]
-def brochure_inside():  # one page climbs from the foot, the facing one hangs from the top, and the two titles stand in the corners left open
-    W, G = 239, 14.5; topic = lambda h, *t: f'<h6>{h}</h6>{P(*t)}'
-    L = [36 + i * (W + G) for i in range(3)]; R = [850 + 68 + i * (W + G) for i in range(3)]
-    foot = lambda x, inner: f'<div class="abs tx bk b14" style="left:{x}px;bottom:46px;width:{W}px">{inner}</div>'
-    top = lambda x, inner: f'<div class="abs tx bk b14" style="left:{x}px;top:46px;width:{W}px">{inner}</div>'
-    t = [topic(h, *a, *b) for h, a, b in INSIDE]; q = [topic(h, *a, *b) for h, a, b in ASKED]
-    return ("brochure-inside", 1700, 1100, False, f"""{big(L[0], 30, 68, "The Compass<br>Advantage,<br>Defined", .98)}{foot(L[0], t[0])}{foot(L[1], t[1])}{foot(L[2], t[2] + "<p class=l>&nbsp;</p>" + t[3])}
-{vhair(850, 0, 1100)}{top(R[0], q[0])}{top(R[1], q[1])}{top(R[2], q[2])}{big(R[0], 914, 68, "Your Questions,<br>Answered", .98)}
-<div class="abs tx bk b14 sb" style="left:{R[2]}px;bottom:46px;width:{W}px">{P("Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.")}</div>""")
+def brochure_inside():
+    """After an architecture book in two tiers: a line set large with a deep first indent opens a tier, the text hangs under it in two narrow ragged
+    columns at the right, and the wide column at the left holds one picture or nothing. Everything stands flush left; both pages share the two heights."""
+    M, A, W, G = 44, 270, 232, 14; X = [M, M + A + G, M + A + G + W + G]; T, B = 158, 756
+    set_ = lambda x, y, inner, c="": f'<div class="abs tx bk b14 rg {c}" style="left:{x}px;top:{y}px;width:{W}px">{inner}</div>'
+    topic = lambda x, y, t, n=9: set_(x, y, f"<h6>{t[0]}</h6>{P(*(t[1] + t[2])[:n])}".replace(" – ", "&nbsp;– "))
+    title = lambda p, a, b: big(p + X[1], 36, 43.3, a, 1.06) + big(p + X[0], 36 + 46, 43.3, b, 1.06)
+    R = 850; q = ASKED[2]
+    return ("brochure-inside", 1700, 1100, False, f"""{title(0, "The Compass Advantage,", "Defined")}<img class="abs" src="{pic('5-plate')}" style="left:{X[0]}px;top:{T + 4}px;width:{A}px;height:393px;object-fit:cover">
+{topic(X[1], T, INSIDE[0])}{topic(X[2], T, INSIDE[1])}{topic(X[1], B, INSIDE[2])}{topic(X[2], B, INSIDE[3])}{vhair(850, 0, 1100)}
+{title(R, "Your Questions,", "Answered")}{topic(R + X[1], T, ASKED[0])}{topic(R + X[2], T, ASKED[1])}
+<div class="abs" style="left:{R + M}px;top:638px;width:{850 - 2 * M}px;font-size:26px;line-height:30px;text-indent:{A + G}px;text-wrap:pretty">Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</div>
+{topic(R + X[1], B, q, 2)}{set_(R + X[2], B, P(*q[2]), "go")}""")
 SALES = [("West 22nd Street", "", "$2,660,000"), ("520 W 23rd St, Unit 3B", "2 BD 2 BA", "$1,195,000"), ("West 22nd Street", "1 BD 1 BA", "$1,100,000"), ("West 20th Street", "1 BD 1 BA", "$1,095,000"),
          ("444 W 19th St, Unit 302", "1 BD 1 BA", "$1,080,000"), ("520 W 23rd St, Unit 6F", "1 BD 1 BA", "$800,000"), ("West 22nd Street", "1 BD 1 BA", "$775,000")]
 def erez_back():  # the sales as a table of contents, the life in two columns, the second one starting higher
@@ -568,7 +572,7 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .lg{{font-family:R;font-size:8.2px;line-height:10.4px;text-wrap:pretty}}
 .pp{{font-family:R;font-size:10.6px;line-height:12.6px}}.ph{{font-family:B;margin:12.6px 0 5px 34px}}.ph:first-child{{margin-top:0}}.pl{{position:relative;padding-left:34px}}.pl b{{position:absolute;left:0;top:0;width:15px;text-align:right;font-family:R;font-weight:400}}.pl i{{display:block;font-style:normal;padding-left:14px}}
 .tx,.cap,.fo,.ft,.key,.mk,.mc,.ml{{font-family:R}}.fo span+span,.cap b,.ph{{font-family:S}}
-.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
+.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.rg h6{{text-align:left}}.tx.rg p+p,.tx.rg.go p{{text-indent:42px}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
 .sr text{{font-family:R;font-size:7px;fill:{INK}}}
 """
 def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), broker_logo(), broker_title(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]
@@ -593,7 +597,7 @@ e.style.letterSpacing=k.toFixed(4)+'em';e.style.wordSpacing=w+'em';}}"""
 # points, and what is left over on a line is shared between word gaps and, by a hair, the letters, so no line tears open.
 JUST = "const HY=" + json.dumps(DATA["hyphens"]) + r""";
 for(const e of document.querySelectorAll('.mo p')){const a=document.createRange();a.selectNodeContents(e);const d=a.getBoundingClientRect().width-e.parentElement.clientWidth;if(d>0&&d<8)e.style.letterSpacing=parseFloat(getComputedStyle(e).letterSpacing)-(d+.5)/e.textContent.length+'px';}
-for(const p of document.querySelectorAll('.tx p:not(.l)')){const c=getComputedStyle(p),fs=parseFloat(c.fontSize),W=p.clientWidth,ls=parseFloat(c.letterSpacing),ws=parseFloat(c.wordSpacing),ind=parseFloat(c.textIndent)||0,rag=!!p.closest('.mp,.ml,.mf');
+for(const p of document.querySelectorAll('.tx p:not(.l)')){const c=getComputedStyle(p),fs=parseFloat(c.fontSize),W=p.clientWidth,ls=parseFloat(c.letterSpacing),ws=parseFloat(c.wordSpacing),ind=parseFloat(c.textIndent)||0,rag=!!p.closest('.mp,.ml,.mf,.rg');
 const x=document.createElement('canvas').getContext('2d');x.font=c.fontSize+' '+c.fontFamily;x.fontKerning='normal';const M=t=>x.measureText(t).width+t.length*ls+(t.split(/[ \u00a0]/).length-1)*ws;
 const t=p.textContent.replace(/[ \n]+/g,' ').replace(/ \| /g,'\u00a0| ').trim(),B=[[0,0]];
 for(const m of t.matchAll(/ |[a-z]-(?=[a-z])|[a-z]{5,}/g)){if(m[0]==' ')B.push([m.index,1]);else if(m[0][1]=='-')B.push([m.index+2,2]);else for(const h of rag&&/[A-Z]/.test(t[m.index-1]||'')?[]:HY[m[0]]||[])if(m[0].length-h>2)B.push([m.index+h,3]);}
