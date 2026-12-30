@@ -1,12 +1,12 @@
-/* Compass marks: the logo sheet, and the three coordinate marks together on one screen.
+/* Compass marks: an agent's logo in its three forms, and the three coordinate marks together on one screen.
    A dial turns once and comes to rest; its needle swings past the bearing and settles, as a compass does. */
 /* the same black ground as the print pieces, edge to edge */
 .cms { background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); padding-bottom: 80px; }
 .cms figure { margin: 0; min-width: 0; }
-/* the logo sheet is drawn in white, straight on the black, its rules on the page margins */
-.cm-sheet img { display: block; width: 100%; height: auto; border-radius: 0; }
 .cms figcaption { margin-top: 12px; font-size: 14px; line-height: 1.15; color: var(--muted); }
 .cm-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; margin-top: 60px; }
+/* the logos stand in white, straight on the black, in the columns of the marks under them */
+.cm-logos { margin-top: 0; }
 .cm { display: block; width: 100%; height: auto; fill: #fff; }
 .cm-dial { transform-origin: var(--o); animation: cm-dial 12s infinite; }
 .cm-needle { transform-origin: var(--n); animation: cm-needle 12s infinite; }
@@ -20,6 +20,7 @@
 .cm-needle { animation-timing-function: ease-in-out; }
 @media (max-width: 767px) {
   .cm-row { grid-template-columns: 1fr; justify-items: center; gap: 14px; margin-top: 40px; }
+  .cm-row.cm-logos { justify-items: stretch; margin-top: 0; }
   .cms .cm-item { width: min(72vw, calc((100svh - 190px) / 3)); }
   .cms .cm-item figcaption { margin-top: 6px; white-space: nowrap; }
 }

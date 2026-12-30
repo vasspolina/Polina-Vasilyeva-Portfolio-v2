@@ -156,18 +156,16 @@ ASKED = [("Why should I choose<br>Compass over another<br>brokerage?", ["Compass
            "Created by our product and design teams, our Marketing Center tool helps me efficiently create dynamic, modern, and elegant marketing pieces to best showcase any property.",
            "Our personalized analytics dashboard, Insights, empowers me to make data-driven decisions based on how your listing is performing online."])]
 def brochure_inside():
-    """After an architecture book: a line set large with a deep first indent opens each page, the text stands under it in two narrow ragged columns at
-    the right, and the wide column at the left holds one picture or nothing. A topic has its title on one line across both columns, then an empty
-    line, then the text; the topics of both pages start on the same three heights. The line that sums it up closes the right page."""
-    M, A, W, G = 44, 226, 254, 14; X = [M, M + A + G, M + A + G + W + G]; ROWS_ = [158, 400, 642, 884]; R = 850
-    col_ = lambda x, y, t, c="": f'<div class="abs tx bk b14 rg {c}" style="left:{x}px;top:{y}px;width:{W}px">{P(*t).replace(" – ", "&nbsp;– ")}</div>'
+    """After OFFICE Vol. 2 (Joris Kritis): each topic hangs from a rule across the page, its title large in the left column and its text in one wide
+    column beside it, 60 to 70 characters a line and never a divided word. Both pages share the same four rules; under the last one on the
+    right, the line that sums it up stands large on the text column."""
+    M, A, W, R = 44, 254, 508, 850; ROWS_ = [138, 368, 598, 886]
     def topic(p, y, t):
-        return (f'<div class="abs" style="left:{p + X[1]}px;top:{y}px;font-size:19px;line-height:24px;white-space:nowrap" data-s>{t[0].replace("<br>", " ")}</div>'
-                + col_(p + X[1], y + 42, t[1]) + col_(p + X[2], y + 42, t[2], "go"))
-    title = lambda p, a, b: big(p + X[1], 34, 47.4, a, 1.06) + big(p + X[0], 34 + 50, 47.4, b, 1.06)
-    return ("brochure-inside", 1700, 1100, False, f"""{title(0, "The Compass Advantage,", "Defined")}<img class="abs" src="{pic('5-plate')}" style="left:{X[0]}px;top:{ROWS_[0] + 5}px;width:{A}px;height:346px;object-fit:cover">
-{"".join(topic(0, y, t) for y, t in zip(ROWS_, INSIDE))}{vhair(850, 0, 1100)}{title(R, "Your Questions,", "Answered")}{"".join(topic(R, y, t) for y, t in zip(ROWS_, ASKED))}
-<div class="abs" style="left:{R + M}px;bottom:44px;width:{850 - 2 * M}px;font-size:26px;line-height:30px;text-indent:{A + G}px;text-wrap:pretty">Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</div>""")
+        return (hair(p + M, y, A + W) + f'<div class="abs" style="left:{p + M}px;top:{y + 11}px;font-size:22px;line-height:26px;white-space:nowrap" data-r>{t[0]}</div>'
+                + f'<div class="abs tx bk rg nh" style="left:{p + M + A}px;top:{y + 15}px;width:{W}px">{P(*t[1], *t[2]).replace(" – ", "&nbsp;– ")}</div>')
+    page = lambda p, h, T: big(p + M, 34, 47.4, h, 1.06) + "".join(topic(p, y, t) for y, t in zip(ROWS_, T))
+    return ("brochure-inside", 1700, 1100, False, f"""{page(0, "The Compass Advantage, Defined", INSIDE)}{vhair(R, 0, 1100)}{page(R, "Your Questions, Answered", ASKED)}{hair(R + M, ROWS_[3], A + W)}
+<div class="abs tx nh rg" style="left:{R + M + A}px;top:{ROWS_[3] + 10}px;width:{W}px;font-family:L;font-size:28px;line-height:33px"><p>Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</p></div>""")
 SALES = [("West 22nd Street", "", "$2,660,000"), ("520 W 23rd St, Unit 3B", "2 BD 2 BA", "$1,195,000"), ("West 22nd Street", "1 BD 1 BA", "$1,100,000"), ("West 20th Street", "1 BD 1 BA", "$1,095,000"),
          ("444 W 19th St, Unit 302", "1 BD 1 BA", "$1,080,000"), ("520 W 23rd St, Unit 6F", "1 BD 1 BA", "$800,000"), ("West 22nd Street", "1 BD 1 BA", "$775,000")]
 def erez_back():  # the sales as a table of contents, the life in two columns, the second one starting higher
@@ -586,21 +584,24 @@ MOCK = os.path.join(HERE, "_mockup")
 # tighter; capitals always opened; word gaps kept small; narrow columns ragged, since justifying them tears holes. The amounts are ours,
 # set by eye from the printed size in points (PT is points per layout pixel on each sheet).
 PT = {"card-name": .271, "card-news": .271, "billboard": 2.88, "sale-black": .52, "sale-white": .52, "sale-new-black": .68, "sale-new-white": .68, "ad": .72, "numbers-plan": .72, "brochure": .72, "erez": .72, "brochure-back": .72, "brochure-inside": .72, "erez-back": .72, "neighborhood": .72} | {k: .72 for k in ("ads-catalog", "ads-josh", "ads-anja", "ads-commonwealth", "ads-barn", "ads-east-end", "ads-dc", "ads-reservoir", "ads-glen-oak")}
+# The brochure inside follows Hochuli, Detail in Typography, to the letter: at reading size the face keeps the fit it was drawn with, larger type
+# closes gradually, and a word space is a quarter of the body, a little less when large.
 # a telephone number is opened a little, as the font draws its figures and points close together
 TRACK = r"""for(const b of document.querySelectorAll('.sheet')){{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),T=[];let n;while(n=w.nextNode())if(/\d{3}\.\d{3}\.\d{4}/.test(n.data)&&!n.parentElement.closest('svg,.tx'))T.push(n);
 for(const n of T){const f=document.createDocumentFragment();for(const t of n.data.split(/(\d{3}\.\d{3}\.\d{4})/))if(/^\d{3}\./.test(t)){const e=document.createElement('span');e.dataset.tel='';e.textContent=t;f.append(e);}else f.append(t);n.replaceWith(f);}}
 const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),E=new Set();let n;while(n=w.nextNode())if(n.data.trim())E.add(n.parentElement);
 for(const e of E){const c=getComputedStyle(e),f=c.fontFamily[0],p=parseFloat(c.fontSize)*b.dataset.pt,t=e.textContent;let k,w;
 {k=p<14?.026*Math.min(1,Math.log2(14/p)):-.011*Math.log2(p/14);k=Math.max(k,-.028);if('LB'.includes(f)&&p<14)k+=.008;if('tel' in e.dataset)k+=.035;w=p<14?-.02:-.01;}
+if(b.id=='brochure-inside'){k=p<=12?0:-.012*Math.log2(p/12);w=(p<=16?.25:.225)-{R:.3,M:.281,S:.268,L:.225}[f]-k;}
 e.style.letterSpacing=k.toFixed(4)+'em';e.style.wordSpacing=w+'em';}}"""
 # Columns set as a compositor would (justified in the report, ragged in the mailer, whose measure is too narrow to justify): every way of breaking the paragraph is weighed at once, words divide at dictionary
 # points, and what is left over on a line is shared between word gaps and, by a hair, the letters, so no line tears open.
 JUST = "const HY=" + json.dumps(DATA["hyphens"]) + r""";
 for(const e of document.querySelectorAll('.mo p')){const a=document.createRange();a.selectNodeContents(e);const d=a.getBoundingClientRect().width-e.parentElement.clientWidth;if(d>0&&d<8)e.style.letterSpacing=parseFloat(getComputedStyle(e).letterSpacing)-(d+.5)/e.textContent.length+'px';}
-for(const p of document.querySelectorAll('.tx p:not(.l)')){const c=getComputedStyle(p),fs=parseFloat(c.fontSize),W=p.clientWidth,ls=parseFloat(c.letterSpacing),ws=parseFloat(c.wordSpacing),ind=parseFloat(c.textIndent)||0,rag=!!p.closest('.mp,.ml,.mf,.rg');
+for(const p of document.querySelectorAll('.tx p:not(.l)')){const c=getComputedStyle(p),fs=parseFloat(c.fontSize),W=p.clientWidth,ls=parseFloat(c.letterSpacing)||0,ws=parseFloat(c.wordSpacing)||0,ind=parseFloat(c.textIndent)||0,rag=!!p.closest('.mp,.ml,.mf,.rg'),nh=!!p.closest('.nh');
 const x=document.createElement('canvas').getContext('2d');x.font=c.fontSize+' '+c.fontFamily;x.fontKerning='normal';const M=t=>x.measureText(t).width+t.length*ls+(t.split(/[ \u00a0]/).length-1)*ws;
 const t=p.textContent.replace(/[ \n]+/g,' ').replace(/ \| /g,'\u00a0| ').trim(),B=[[0,0]];
-for(const m of t.matchAll(/ |[a-z]-(?=[a-z])|[a-z]{5,}/g)){if(m[0]==' ')B.push([m.index,1]);else if(m[0][1]=='-')B.push([m.index+2,2]);else for(const h of rag&&/[A-Z]/.test(t[m.index-1]||'')?[]:HY[m[0]]||[])if(m[0].length-h>2)B.push([m.index+h,3]);}
+for(const m of t.matchAll(/ |[a-z]-(?=[a-z])|[a-z]{5,}/g)){if(m[0]==' ')B.push([m.index,1]);else if(nh)continue;else if(m[0][1]=='-')B.push([m.index+2,2]);else for(const h of rag&&/[A-Z]/.test(t[m.index-1]||'')?[]:HY[m[0]]||[])if(m[0].length-h>2)B.push([m.index+h,3]);}
 B.push([t.length,4]);B.sort((a,b)=>a[0]-b[0]);const best=[{k:0,from:-1}];
 for(let j=1;j<B.length;j++){best[j]={k:1e18};for(let i=j-1;i>=0;i--){if(best[i].k>=1e18)continue;
 const s=t.slice(B[i][0]+(B[i][1]==1?1:0),B[j][0])+(B[j][1]==3?'-':''),w=M(s)-ls+(i?0:ind),sl=W-w,n=s.split(/[ \u00a0]/).length-1,g=s.length-1;if(w>W*(rag?1.0005:1.06))break;

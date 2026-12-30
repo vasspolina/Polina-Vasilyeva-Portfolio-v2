@@ -68,5 +68,3 @@ def one(p):
 if __name__ == "__main__":
     os.makedirs(f"{SRC}/graded", exist_ok=True); cv2.setNumThreads(1)
     with ThreadPoolExecutor(4) as ex: print("\n".join(ex.map(one, sorted(glob.glob(f"{SRC}/pic/{sys.argv[1] if len(sys.argv) > 1 else str()}*.jpg")))))
-    im = cv2.imread(f"{SRC}/graded/5.jpg", 0); h, w = im.shape; c = round(h * 270 / 393); x = round((w - c) * .6)   # the plate inside the brochure: black and white, upright
-    cv2.imwrite(f"{SRC}/graded/5-plate.jpg", (255 * (im[:, x:x + c] / 255) ** .74).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 96])
