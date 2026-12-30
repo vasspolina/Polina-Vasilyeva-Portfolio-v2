@@ -4,31 +4,37 @@
 /* the logo concepts follow on the same ground, with no white between */
 .project .cp:has(+ .cms) { margin-bottom: 0; }
 .cp .stack-frame img, .cp .stack-frame video { border-radius: 0; box-shadow: none; }
-.cp .cp-small { width: 80%; margin-inline: auto; }
 .cp .stack-row { margin-bottom: 40px; }
 .cp .stack-pair { gap: 40px; }
 .cp figcaption { display: flex; justify-content: space-between; gap: 20px; margin-top: 12px; font-size: 14px; line-height: 1.15; letter-spacing: 0; color: var(--muted); }
-.cp-book figcaption, .cp-spread figcaption { margin-top: 28px; }
+.cp figcaption span + span { white-space: nowrap; }
 .cp .cp-book { margin: 90px 0 110px; }
 .cp .cp-book .stack-item { width: 100%; }
 .cp .cp-book img { width: auto; height: min(74svh, 96vw); }
 .cp .cp-spread .stack-item { width: 100%; }
 .cp .cp-spread { margin-bottom: 90px; }
 .cp-pair .stack-frame img { width: 100%; height: auto; border-radius: 0; }
-.cp-pair:not(.cp-free) > .stack-item { width: 100%; }
-.cp-pair.is-tall > .stack-item { width: min(100%, calc(var(--fit-h) * .7485)); }
-.cp-free { align-items: end; }
-.cp-free .stack-frame img { width: auto; }
+/* every pair stands on the same two columns, each piece as wide as its column */
+.cp-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.cp-pair > .stack-item { width: 100%; align-self: start; }
+.cp-pair .stack-frame img { max-height: none; }
 .cp .stack-full img { border-radius: 0; }
-.cp-spread { --fit-h: calc(100svh - 56px); }
-.cp-spread .stack-frame img { width: auto; height: min(calc(var(--fit-h) - 40px), 62vw); max-height: none; }
+/* the brochure is one card turning over, in the middle, as high as the window allows */
+.cp .cp-turn { margin: 90px 0; }
+.cp-turn .stack-item { width: min(100%, calc((100svh - 190px) * .7727)); justify-self: center; margin-inline: auto; }
+.cp-turn .stack-frame, .cp-turn .turn-sheet { display: block; width: 100%; }
+.cp-turn .stack-frame { overflow: visible; }
+.cp .cp-turn figcaption { margin-top: 46px; } /* clear of the near edge as it swings */
+.cp-turn .stack-frame img { display: block; width: 100%; height: auto; max-height: none; }
+/* a spread runs across both columns */
+.cp-spread:not(.cp-book) .stack-frame img { width: 100%; height: auto; max-height: none; }
 @media (max-width: 900px) {
   .cp .stack-pair { gap: 20px; }
-  .cp .cp-small { width: 100%; }
-  .cp-pair.is-tall { grid-template-columns: 1fr 1fr; }
+  .cp-pair:not(.is-tall) { grid-template-columns: minmax(0, 1fr); }
+  .cp-pair > .stack-item:empty { display: none; }
   .cp-spread { grid-template-columns: minmax(0, 1fr); }
   /* a spread is read page by page, scrolled by hand */
   .cp-spread .stack-item { width: 100%; }
   .cp-spread .stack-frame { display: block; justify-items: start; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
-  .cp-spread .stack-frame img { max-width: none; max-height: none; width: 190vw; height: auto; display: block; }
+  .cp-spread:not(.cp-book) .stack-frame img { max-width: none; max-height: none; width: 190vw; height: auto; display: block; }
 }

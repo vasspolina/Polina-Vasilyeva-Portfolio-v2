@@ -12,7 +12,7 @@ picture is captioned like a catalogue entry: bold number, bold name, plain facts
     import compass_print; compass_print.html("../", VER, figs)
 """
 import html as _h, json, math, os, sys
-import compass_type
+import compass_type, compass_versions
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC, DST = os.path.join(HERE, "_incoming/compass-print"), os.path.join(HERE, "assets/compass/print")
 esc = _h.escape
@@ -120,7 +120,7 @@ def vhair(x, y, h, c=INK): return f'<i class="abs" style="left:{x}px;top:{y}px;w
 def bk(x, y, w, *t): return f'<div class="abs tx bk" style="left:{x}px;top:{y}px;width:{w}px">{P(*t)}</div>'  # a justified book column
 def big(x, y, size, t, lh=.96): return f'<div class="abs" style="left:{x - ink("L", t[0], size):.2f}px;top:{y}px;font-size:{size}px;line-height:{lh};white-space:nowrap">{t}</div>'
 def brochure():  # the skeleton of the back: the title stands on the same line, and the picture is a square plate in the place of the cities
-    return ("brochure", 850, 1100, True, f"""{line(650, 32, "compass.com", 170)}{big(224, 196, 104, "Compass<br>and you", .98)}{hair(224, 446, 626, PAPER)}
+    return ("brochure", 850, 1100, True, f"""{line(224 - ink("R", "c", 17), 32, "compass.com", 170)}{big(224, 196, 104, "Compass<br>and you", .98)}{hair(224, 446, 626, PAPER)}
 <img class="abs" src="{pic('brochure')}" style="left:224px;top:474px;width:590px;height:590px;object-fit:cover;object-position:50% 60%"><div class="abs" style="left:36px;top:1048px">{logo(134)}</div>""")
 def erez():  # a chapter opening: the line in the middle of a white page, the portrait on the facing one
     return ("erez", 1100, 850, False, f"""<img class="abs" src="{pic('erez')}" style="left:550px;top:0;width:550px;height:850px;object-fit:cover">
@@ -130,10 +130,10 @@ def erez():  # a chapter opening: the line in the middle of a white page, the po
 # introduction had none on file: its words and sales are from the agent's own Compass page, June 2018, the Chelsea sales only.
 # The twelve cities as a plan of squares. Each needle lies on the true bearing of its city from New York, which is the dot
 CITIES = ("New York City", "Washington, DC", "Miami", "Boston &amp; Cambridge", "The Hamptons", "Los Angeles &amp; Orange County", "Santa Barbara &amp; Montecito", "Aspen", "San Francisco Bay Area", "Chicago", "Dallas", "San Diego")
-def brochure_back():  # one column, one size: the mission, a line, and the places it has reached
-    return ("brochure-back", 850, 1100, True, f"""{big(36, 30, 24, "Our Vision,<br>Realized", 1.12)}{bk(224, 32, 400, "Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation, our agents, business strategists, marketers, and software developers are motivated by a single mission:")}
-{line(650, 32, "<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson", 170)}{big(224, 300, 44, "To help everyone find<br>their place in the world.", 1.08)}{hair(224, 446, 626, PAPER)}
-{big(224, 464, 44, "<br>".join(CITIES), 1.13)}<div class="abs" style="left:36px;top:1048px">{logo(134)}</div>""")
+def brochure_back():  # the opening runs the width of the page as in OFFICE: its name at the margin, a deep space, then the text back to the margin
+    return ("brochure-back", 850, 1100, True, f"""<div class="abs" style="left:36px;top:30px;width:778px;font-family:R;font-size:20px;line-height:26px"><span style="display:inline-block;width:240px;font-family:L">Our Vision, Realized</span>Launched in 2012, Compass is building the first modern real estate platform, pairing the industry’s top talent with technology to make the search and sell experience intelligent and seamless. Having expanded into major markets across the nation, our agents, business strategists, marketers, and software developers are motivated by a single mission:</div>
+{big(224, 300, 44, "To help everyone find<br>their place in the world.", 1.08)}{hair(224, 446, 626, PAPER)}
+{big(224, 464, 44, "<br>".join(CITIES), 1.13)}{line(36, 990, "<span data-s>Leonard Steinberg</span><br>Licensed Real Estate<br>Salesperson", 170)}""")
 INSIDE = [("The Country’s Leading<br>Agent Community", ["Compass has not only attracted the top 10% of agents in the country, but retained us, with an industry-leading 98% of signed agents still with the company."],
            ["The average non-Compass agent spends just 11% of their time with clients, but thanks to our stellar technology and full-time, in-house support staff, I’m 4x more efficient and can focus that attention back on you."]),
           ("The Most Sophisticated<br>Technology", ["Developed in partnership with Compass agents, our proprietary tools help me complete every facet of my job better: search for homes, price and market properties, communicate with clients, and track the local real estate market."],
@@ -379,7 +379,7 @@ def chelsea(w):
     P = J["places"]
     spot = {t: P[t][:2] for t in ("8", "11", "21", "17", "6")}
     spot |= {"7": (737, 709), "19": (655, 801), "22": door("22", 10, 23, 4), "H": door("H", 10), "3": door("3", 10), "1": door("1", 10, 23, -3), "20": door("20", 10, 23, -5), "2": door("2", 10), "4": door("4", 9, 24), "5": at(P["5"], 0, -105), "13": at(P["5"], 0, 105),
-             "10": at(P["10"], 0, -105), "12": (1230, 1111), "14": (872, 806), "15": (335, 903), "16": (469, 1228), "18": (96, 1308), "9": (112, 842)}
+             "10": at(P["10"], 0, -105), "12": (1230, 1111), "14": (872, 806), "15": (304, 877), "16": (469, 1228), "18": (96, 1308), "9": (112, 842)}
     solid = {"8", "11", "21", "17", "6", "5", "13", "10"}; white = {"19", "16"}
     def mark(t, p, font, size, ground, ink_, track=0, turn=0, halo=7):
         f, l = word(t, font, size, track); g = f'<g transform="translate({p[0]:.1f} {p[1]:.1f}) rotate({turn})">'; e = f'<path transform="translate(0 {size * .09 if font == "X" else 0:.1f})" d="{f}"'
@@ -395,6 +395,9 @@ def chelsea(w):
     o = f'<path d="{J["shore"]}" stroke="{PAPER}" stroke-width="3.6" stroke-linejoin="round"/><path d="{J["piers"]}" fill="{INK}" stroke="{PAPER}" stroke-width="1.6" stroke-linejoin="round"/><g color="{PAPER}">{net}</g>{paint(INK, PAPER)}'
     o += f'<clipPath id="galleries"><path d="{zone}"/></clipPath><path d="{zone}" fill="{PAPER}"/><g clip-path="url(#galleries)"><use href="#net" color="{INK}"/>{paint(PAPER, INK)}</g>'
     o += "".join(mark(t, p, "S", 21, INK, PAPER, .02, r, 6) for t, p, r in names) + mark("Chelsea", (1108, 985), "L", 74, INK, PAPER, -.005, 0, 12)
+    # the places the 2018 sheet names on the map itself, in the serif; Fashion Institute of Technology, cut by its edge there, lies outside this one
+    sites = [((748, 46), "Jacob K. Javits", "Convention Center"), ((580, 264), "West Side Yard"), ((300, 916), "Chelsea", "Waterside", "Park"), ((1256, 612), "James Farley", "Post Office"), ((183, 2134), "Whitney Museum", "of American Art")]
+    o += "".join(mark(t, (x, y + 30 * i), "L", 28, INK, PAPER, .005, 0, 7) for (x, y), *ls in sites for i, t in enumerate(ls))
     o += f'<path d="M138 842H446" stroke="{INK}" stroke-width="9"/><path d="M138 842H446" stroke="{PAPER}" stroke-width="1.8"/>'
     o += "".join(mark(t, p, "X", 33, *((PAPER, INK) if t in solid | white else (INK, PAPER)), halo=0 if t in solid or t == "7" else 4) for t, p in spot.items())
     return f'<svg class="abs" style="left:0;top:{1100 - 2196 * k:.2f}px" width="{w}" height="{2196 * k:.2f}" viewBox="0 0 1354 2196"><clipPath id="sheet"><path d="M0 0H1354V2196H0z"/></clipPath><g clip-path="url(#sheet)">{o}</g></svg>'
@@ -691,28 +694,33 @@ def originals():
 # Rows of (piece, caption, note at the right); a number is an original figure. Captions: client, dash, title, in
 # plain black at the left. No years: the project is dated once at the top. The Market Report is shown flat, page by page (compass_capture.py makes it as a printed thing).
 ROWS = [("is-tall", ("sale-new-black", "The For Sale card"), ("sale-new-white", "The For Sale card")),
-        ("cp-small", ("card-name", "Business card"), ("card-news", "Announcement card")), ("", ("broker-logo", "Broker cover"), ("broker-title", "Broker cover")),
-        ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("", ("brochure", "Brochure, Compass and you"), ("brochure-back", "Brochure, the back")), ("cp-spread", ("brochure-inside", "Brochure, inside")), ("cp-book", ("neighborhood", "245 10th Avenue", "Neighborhood Points of Interest")),
+        ("", ("card-name", "Business card"), ("card-news", "Announcement card")), ("", ("broker-logo", "Broker cover"), ("broker-title", "Broker cover")),
+        ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("cp-turn", ("brochure", "Brochure, Compass and you")), ("cp-spread", ("brochure-inside", "Brochure, inside")), ("cp-book", ("neighborhood", "245 10th Avenue", "Neighborhood Points of Interest")),
         ("cp-spread", ("ads-catalog", "Listing Advertising")), ("", ("ads-josh", "Listing ad", "Josh Goldstein"), ("ads-anja", "Listing ad", "Anja Breden")), ("", ("ads-commonwealth", "Listing ad", "25 Commonwealth Avenue"), ("ads-barn", "Listing ad", "10700 Red Barn Lane")),
         ("", ("ads-east-end", "Listing ad", "The East End"), ("ads-dc", "Listing ad", "DC’s Finest Homes")), ("", ("ads-reservoir", "Listing ad", "57 Reservoir Street"), ("ads-glen-oak", "Listing ad", "7 Glen Oak Court"))]
 def mailer_fig(r, ver):  # both sides, first in the Print Design chapter of the guide, in place of the originals (drop09, drop10)
     return (f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer.svg?v={ver}" width="1836" height="792" alt="Brooklyn Market Report, the mailer: a black panel on eating, drinking and doing in Brooklyn, the letter from Lior Barak and Christine Blackburn, and the cover with the Brooklyn Bridge" loading="lazy" decoding="async"></div>'
             '<figcaption>Brooklyn Market Report, the mailer</figcaption></figure>'
             f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer-reverse.svg?v={ver}" width="1836" height="792" alt="The back of the mailer: nine current listings, the market report for the second quarter of 2017 with its charts on black, and nine homes recently sold" loading="lazy" decoding="async"></div>'
-            '</figure>')
+            '</figure>' + compass_versions.figures(r, ver, "mailer"))
 def erez_figs(r, ver):  # both sides, in the Art Direction chapter
     f = lambda k, alt, cap="": f'<figure><img src="{r}assets/compass/print/{k}.svg?v={ver}" width="1100" height="850" alt="{alt}" loading="lazy" decoding="async">{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>'
     return (f("erez", "Agent introduction, Hey, it’s Erez, Your Chelsea Real Estate Expert, with his portrait at a green door", "Agent introduction, Hey, it’s Erez")
-            + f("erez-back", "The back of the agent introduction: About Erez, with his recent sales in Chelsea"))
+            + f("erez-back", "The back of the agent introduction: About Erez, with his recent sales in Chelsea") + compass_versions.figures(r, ver, "erez"))
 def html(r, ver, figs, media):
     from PIL import Image
     size = {n: (w, h) for n, w, h, *_ in sheets()} | {"ad-original": (1500, 2100), "billboard-original": (1556, 1556)}
+    def turning(cap):  # one card, front and back, turned over by js/turn.js; a click stops it
+        img = lambda k, cls, alt: f'<img{cls} src="{r}assets/compass/print/{k}.svg?v={ver}" width="850" height="1100" alt="{alt}" loading="lazy" decoding="async">'
+        return ('<figure class="stack-item turn" data-panels="1"><div class="stack-frame"><span class="turn-sheet">' + img("brochure", "", "Compass, Brochure, Compass and you")
+                + img("brochure-back", ' class="turn-back"', "The back of the brochure: Our Vision, Realized, the mission of Compass and its cities") + f'</span></div>{cap}</figure>')
     def cell(c):
         k, t, *note = c; cap = f'<figcaption><span>Compass – {esc(t)}</span>{"".join(f"<span>{n}</span>" for n in note)}</figcaption>'
+        if k == "brochure": return turning(cap)
         if isinstance(k, int): return f'<figure class="stack-item"><div class="stack-frame">{media(figs[k], r, 2, "(max-width: 900px) 94vw, 48vw")}</div>{cap}</figure>'
         f = f"{k}.webp" if k.endswith("-photo") else f"{k}.svg"; w, h = size.get(k) or Image.open(f"{DST}/{f}").size
         return f'<figure class="stack-item"><div class="stack-frame"><img src="{r}assets/compass/print/{f}?v={ver}" width="{w}" height="{h}" alt="{esc(" ".join(["Compass,", t, *note]))}" loading="lazy" decoding="async"></div>{cap}</figure>'
-    o = "".join(f'<div class="stack-row {"stack-pair cp-pair" if len(cells) > 1 else "stack-full"} {cls}">' + "".join(map(cell, cells)) + "</div>" for cls, *cells in ROWS)
+    o = "".join(f'<div class="stack-row {"stack-pair cp-pair" if len(cells) > 1 else "stack-full"} {cls}">' + "".join(map(cell, cells)) + "</div>" + compass_versions.rows(r, ver, cells[0][0]) for cls, *cells in ROWS)
     return (f'<section class="sec stack cp" aria-label="Print and collateral"><link rel="stylesheet" href="{r}css/compass-print.css?v={ver}">'
-            f'<h2 class="sec-h">Print and collateral</h2>{o}</section>')
+            f'<h2 class="sec-h">Print and collateral</h2>{o}<script src="{r}js/turn.js?v={ver}" defer></script></section>')
 if __name__ == "__main__": {"layout": layout, "outline": outline, "originals": originals}[sys.argv[1]](*sys.argv[2:])

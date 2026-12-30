@@ -248,6 +248,10 @@ def brand():
 def printed(shots):
     return f'<div class="cg-chap"><h3 aria-label="Print Design">{T(set_line("Print Design"))}</h3></div><div class="cg-art">{shots}</div>'
 
+def versions(r, ver):  # the stats sheet, while Polina is choosing (compass_versions.py)
+    import compass_versions
+    v = compass_versions.figures(r, ver, "stats-list"); return f'<div class="cg-art is-versions">{v}</div>' if v else ""
+
 def html(r, ver, shots=""):
     defs = "".join(f'<path id="cg-{k}" d="{d}"/>' for k, d in J["glyphs"].items()) + "".join(f'<path id="cg-p-{k}" d="{p["d"]}" fill-rule="evenodd"/>' for k, p in PC.items())
     links = lambda ks: "".join(f'<li><a href="#cg-{k}" aria-label="{esc(say(k))}">{T(k)}</a></li>' for k in ks)
@@ -265,7 +269,7 @@ def html(r, ver, shots=""):
 {chapter("d1", "d2")}
 <div class="cg-flat" tabindex="0" role="group" aria-label="Compass DC, By the Numbers"><img src="{r}assets/compass/print/by-the-numbers.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers. Washington, DC market share by volume: Compass 12.2%, L&amp;F 12%, TTR 11.7%, WFP 11%, Keller Williams 6.5%, Coldwell Banker 5.5%. January to September 2017 against 2016: Compass 41.8%, WFP 17.8%, Redfin 15.3%, TTR 13%, Keller Williams −3.7%, Coldwell Banker −5%, L&amp;F −5.1%. Days on market for homes priced $1.5 million and above: Compass 22, L&amp;F 47, Coldwell Banker 50, WFP 56, TTR 57." loading="lazy" decoding="async"></div>
 <figure class="cg-sheet"><div class="cg-fold"><img src="{r}assets/compass/print/numbers-plan.svg?v={ver}" width="1224" height="792" alt="Compass DC, By the Numbers, drawn as a building: market share as a floor plan with Compass the solid black room, days on market as an elevation, growth as a section through the ground" loading="lazy" decoding="async"></div></figure>
-{band("stats", stats())}{band("multi", multi())}<figure class="cg-sheet"><div class="cg-fold"><img src="{r}assets/compass/print/stats-list.svg?v={ver}" width="1224" height="792" alt="Local Expertise with National Reach: 3 Compass offices in Back Bay, Cambridge, and Chestnut Hill; 30 locations nationwide; 90 top-producing local agents; 1,400+ agents coast to coast; $900M+ yearly sales volume in Greater Boston; $4.5B value of Compass exclusives. $7B, Our Growth. 58K, Our Homes" loading="lazy" decoding="async"></div></figure>{band("tables", tables())}{band("maps", maps())}
+{band("stats", stats())}{band("multi", multi())}<figure class="cg-sheet"><div class="cg-fold"><img src="{r}assets/compass/print/stats-list.svg?v={ver}" width="1224" height="792" alt="Local Expertise with National Reach: 3 Compass offices in Back Bay, Cambridge, and Chestnut Hill; 30 locations nationwide; 90 top-producing local agents; 1,400+ agents coast to coast; $900M+ yearly sales volume in Greater Boston; $4.5B value of Compass exclusives. $7B, Our Growth. 58K, Our Homes" loading="lazy" decoding="async"></div></figure>{versions(r, ver)}{band("tables", tables())}{band("maps", maps())}
 {printed(shots)}
 </div>
 <script src="{r}js/compass-guide.js?v={ver}" defer></script>
