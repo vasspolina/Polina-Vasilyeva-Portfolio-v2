@@ -2984,12 +2984,6 @@
     "cap": "Pratt Shows Spring 2018, banner on the Brooklyn campus"
    },
    {
-    "src": "pratt/shows-design-ad.svg",
-    "w": 1000,
-    "h": 1400,
-    "cap": "Pratt Shows: Design 2017, full-page ad for the Metropolis design guide, redesigned"
-   },
-   {
     "src": "pratt/museum-outside.svg",
     "w": 2920,
     "h": 1080,
@@ -3002,9 +2996,9 @@
     "cap": "Toward a Pratt Museum of Design, exhibition brochure, inside"
    },
    {
-    "src": "pratt/billboard-1034.webp",
-    "w": 1034,
-    "h": 516,
+    "src": "pratt/billboard-2018-3102.webp",
+    "w": 3102,
+    "h": 1548,
     "cap": "Pratt Shows 2018, billboard"
    },
    {
@@ -3012,6 +3006,24 @@
     "w": 1000,
     "h": 750,
     "cap": "Artists & Leaders, inside: general information, important dates and how to register"
+   },
+   {
+    "src": "pratt/banner-pink-1191.webp",
+    "w": 1191,
+    "h": 992,
+    "cap": "Pratt Shows 2018, identity, campus signage"
+   },
+   {
+    "src": "pratt/newspaper-text-1340.webp",
+    "w": 1340,
+    "h": 926,
+    "cap": "Pratt Shows 2018, newspaper, self-initiated project"
+   },
+   {
+    "src": "pratt/newspaper-drawings-1479.webp",
+    "w": 1479,
+    "h": 1028,
+    "cap": "Pratt Shows 2018, newspaper, self-initiated project"
    }
   ]
  },

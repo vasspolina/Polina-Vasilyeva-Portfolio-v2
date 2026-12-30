@@ -46,22 +46,24 @@ def grp(k, ts, ss, tag=' tabindex="0" role="img"'):
     return f'<g class="cg-g" data-k="{k}"{tag} aria-label="{esc(" ".join(t["t"] for t in ts))}">' + "".join(map(draw, ss)) + "".join(map(put, ts)) + "</g>"
 
 # ---------- chapter 1: the ads ----------
-def ad(k, label):
+def ad(k, label, tone=""):
     a = ADS[k]; L = a["L"] / 2
     d = "".join(f'M{n(x - L * math.cos(math.radians(t)))} {n(y - L * math.sin(math.radians(t)))}L{n(x + L * math.cos(math.radians(t)))} {n(y + L * math.sin(math.radians(t)))}' for x, y, t in a["segs"])
     art = ""
     for nm, b in a["place"].items():
         o = PC[nm]["o"]; s = (b[2] - b[0]) / (o[2] - o[0])
         art += f'<use href="#cg-p-{nm}" transform="translate({b[0] - o[0] * s:.2f} {b[1] - o[1] * s:.2f}) scale({s:.4f})"/>'
-    return (f'<svg class="cg-ad is-{k}" viewBox="0 0 {a["w"]} {a["h"]}" style="--r:{a["w"] / a["h"]:.4f}" role="img" aria-label="{esc(label)}">'
+    return (f'<svg class="cg-ad is-{k}{tone}" viewBox="0 0 {a["w"]} {a["h"]}" style="--r:{a["w"] / a["h"]:.4f}" role="img" aria-label="{esc(label)}">'
             f'<path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/>{art}</svg>')
 LINE = "Compass. America’s most innovative real estate company has arrived."
-FORMATS = [("billboards", ["billboards"], "", 0), ("newspapers", ["print"], "Full page ad in the Chicago Tribune", 2000),
-           ("banners", ["b300", "b600", "b728", "b970"], "Banner on a news site, on a tablet", 2000), ("bus", ["bus"], "", 0)]
+FORMATS = [("billboards", ["billboards"], "", 0), ("newspapers", ["print"], "", 0),
+           ("banners", ["b300", "b600", "b728", "b970"], "", 0), ("bus", ["bus"], "", 0)]
 
 DRAWN = {"billboards": ("billboard", "Line drawing of the billboard seen from below: two square boards with the dash pattern on the plain wall of a building with windows and shops below, a tower behind"),
+         "newspapers": ("newspaper", "Line drawing of an open newspaper seen from the front and the right: columns and pictures on the left page, the full page ad with its dash pattern on the right"),
+         "banners": ("ipad", "Line drawing of an iPad lying flat, a news site on its screen with the tall banner and its dash pattern at the right"),
          "bus": ("bus", "Line drawing of a city bus seen from the front and the side, the ad with its dash pattern between the wheels")}
-def drawing(r, k, ver):  # line drawings in place of photographs (compass_axo.py)
+def drawing(r, k, ver):  # line drawings in place of photographs (compass_axo.py, compass_lines.py)
     f, alt = DRAWN[k]; d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))[f]
     return f'<div class="cg-axo is-{f}"><img src="{r}assets/compass/guide/axo-{f}.svg?v={ver}" width="{d["w"]}" height="{d["h"]}" alt="{alt}" loading="lazy" decoding="async"></div>'
 
@@ -75,9 +77,12 @@ def formats(r, ver):
             p = f"{r}assets/compass/guide/{k}"
             ss = f'{p}-1080.webp 1080w' + (f', {p}-2000.webp 2000w' if big == 2000 else "")
             pic = f'<img class="cg-photo" src="{p}-1080.webp" srcset="{ss}" sizes="(max-width: 1500px) 96vw, 1440px" width="1080" height="700" alt="{esc(alt)}" loading="lazy" decoding="async">'
+        if k == "banners":  # as on page 14 of the guide: every size in black and in white, the squares one over the other, the towers side by side, the strips at the right
+            pair = lambda a: ad(a, LINE + " Black version", " is-dark") + ad(a, LINE + " White version")
+            out += band(k, ('<div class="cg-banners">' + "".join(f'<div class="is-{a}s">{pair(a)}</div>' for a in ads) + f"</div>{pic}", "", ""), "ga"); continue
         arts = "".join(ad(a, LINE) for a in ads)
         tones = tone(k)
-        out += band(k, (f'{tones}<div class="cg-stage{" is-set" if len(ads) > 1 else ""}">{arts}</div>{pic}', "", ""), "ga", ' data-tone="white"')
+        out += band(k, (f'{tones}<div class="cg-stage">{arts}</div>{pic}', "", ""), "ga", ' data-tone="white"')
     return out
 
 # ---------- chapter 2: the data pages ----------
@@ -205,7 +210,7 @@ HD.update({k: set_line(t) for k, t in NEW.items()})
 def wordmark():
     """The needle inside the O is a piece of its own and turns to the pointer."""
     p = PC["logo"]; x0, y0, x1, y1 = p["o"]; parts = re.findall(r"M[^M]*", p["d"]); nd = next(s for s in parts if s.startswith("M741.37"))
-    return (tone("word") + f'<div class="cg-ground"><svg class="cg-word" viewBox="{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}" role="img" aria-label="Compass"><path fill-rule="evenodd" d="{"".join(s for s in parts if s is not nd)}"/>'
+    return (f'<div class="cg-ground"><svg class="cg-word" viewBox="{x0:.1f} {y0:.1f} {x1 - x0:.1f} {y1 - y0:.1f}" role="img" aria-label="Compass"><path fill-rule="evenodd" d="{"".join(s for s in parts if s is not nd)}"/>'
             f'<path class="cg-turns" d="{nd}"/></svg></div>', "", "")
 def turning(b, still, needle, c, label):
     return (f'<div class="cg-ground"><svg class="cg-word" data-c="{c[0]:.2f} {c[1]:.2f}" viewBox="{b[0]:.1f} {b[1]:.1f} {b[2] - b[0]:.1f} {b[3] - b[1]:.1f}" role="img" aria-label="{esc(label)}">'
@@ -219,7 +224,7 @@ def field():
     mid = lambda d: ((min(xy(d)[::2]) + max(xy(d)[::2])) / 2, (min(xy(d)[1::2]) + max(xy(d)[1::2])) / 2)
     x0, y0, x1, y1 = PC["mark"]["o"]; c = ((x0 + x1) / 2, (y0 + y1) / 2); nd = min(mark, key=lambda d: math.dist(mid(d), c))
     pair = '<div class="cg-pair">' + turning((658.6, 482.1, 774.4, 597.9), logo[:2], logo[8], (716.52, 540), "The O of the wordmark, a needle in a ring") + turning((x0, y0, x1, y1), [d for d in mark if d is not nd], nd, mid(nd), "The needle in a ring of type, Dallas, TX, with its coordinates") + "</div>"
-    return tone("needle") + pair + f'<div class="cg-stage is-wide"><svg class="cg-ad is-field" viewBox="0 0 {w} {h}" role="img" aria-label="A field of needles, each turned a little from the next"><path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/></svg></div>', "", ""
+    return pair + f'<div class="cg-stage is-wide"><svg class="cg-ad is-field" viewBox="0 0 {w} {h}" role="img" aria-label="A field of needles, each turned a little from the next"><path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/></svg></div>', "", ""
 def typography():
     def face(f, first):
         rows = "".join("<p>" + "".join(f'<svg data-c="{esc(c)}" viewBox="0 -960 {TY[f][c][0]} 1260" style="width:{TY[f][c][0] / 1000}em"><path d="{TY[f][c][1]}"/></svg>' for c in r if c in TY[f]) + "</p>" for r in compass_type.SET)
@@ -236,13 +241,12 @@ def typography():
     a, count, arrows = picker("type", [view("Compass Sans", [("m", "Medium"), ("b", "Bold"), ("r", "Regular")], "C"), view("Compass Serif", [("s", "Regular"), ("e", "SemiBold")], "a"), view("GT Pressura Mono", [("g", "")], "5")])
     return a + table, count, arrows
 def color():
-    return '<div class="cg-color">' + "".join(f'<div style="background:{c};color:{t}" role="img" aria-label="{c}">{sans(c)}</div>' for c, t in (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))) + "</div>", "", ""
+    return '<div class="cg-color">' + "".join(f'<div style="background:{c};color:{t}{";box-shadow:inset 0 0 0 1px #4a4847" if t == "#fff" else ""}" role="img" aria-label="{c}">{sans(c)}</div>' for c, t in (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))) + "</div>", "", ""
 def brand():
-    return band("word", wordmark(), "ga", ' data-tone="white"') + band("needle", field(), "ga", ' data-tone="white"') + band("type", typography(), "ga") + band("color", color(), "ga")
+    return band("word", wordmark(), "ga") + band("needle", field(), "ga") + band("type", typography(), "ga") + band("color", color(), "ga")
 
 def printed(shots):
-    ls = [set_line("Print"), set_line("Design")]
-    return f'<div class="cg-chap"><h3 aria-label="Print Design">{"".join(T(l) for l in ls)}</h3></div><div class="cg-art">{shots}</div>'
+    return f'<div class="cg-chap"><h3 aria-label="Print Design">{T(set_line("Print Design"))}</h3></div><div class="cg-art">{shots}</div>'
 
 def html(r, ver, shots=""):
     defs = "".join(f'<path id="cg-{k}" d="{d}"/>' for k, d in J["glyphs"].items()) + "".join(f'<path id="cg-p-{k}" d="{p["d"]}" fill-rule="evenodd"/>' for k, p in PC.items())

@@ -1,104 +1,237 @@
-"""Indoor Plant Care illustrations: six potted plants drawn with the logo's drop.
+"""Indoor Plant Care illustrations: house plants as flat silhouettes with fine veins, in the brand colours.
 
-Every leaf, pad and bud is the drop from indoor_outlines.json, turned about its tip and scaled; every pot is the
-same drop with its ends cut flat. Flat brand colours, white gaps in place of outlines. Units are the drop's own,
-the floor is y = 0.
+Each leaf is an outline set by hand, bent along its own midrib and folded there into a light and a dark side. Where one leaf passes over
+another a line of the ground, 3 px at every size, keeps them apart. The floor is y = 0, y runs down.
 
-    import indoor_plants; indoor_plants.html()
+    import indoor_plants; indoor_plants.html()     # the brand book
+    python3 indoor_plants.py                       # the website prototype
 """
-import json, math, os
-DROP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "indoor_outlines.json")))["drop"]
+import math, os
 FERN, LEAF, MOSS, BLOOM, WATER = "#027725", "#009C1F", "#837A02", "#F37702", "#0589CA"
-LONG = 82.48   # tip to crown
 
-def leaf(x, y, turn, k, fill, thin=1, up=False):
-    """A drop held at x, y and turned from upright. thin narrows it; up holds it by the round end, tip in the air."""
-    sx = k * thin
-    t = f"translate(0 {-LONG * k:.2f}) scale({sx:.3f} {-k:.3f})" if up else (f"scale({k:.3f})" if thin == 1 else f"scale({sx:.3f} {k:.3f})")
-    return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({turn:.1f})"><g class="ig-grow"><g class="ig-lean">'
-            f'<path fill="{fill}" transform="{t}" d="{DROP}"/></g></g></g>')
+# right-hand outlines, from the stalk to the tip, in lengths of the leaf: across, along; a third value marks a corner
+FICUS = [(0, 0), (.045, .015), (.135, .11), (.21, .28), (.235, .48), (.205, .69), (.12, .86), (.045, .945), (.014, .985), (0, 1.06)]
+HEART = [(0, 0), (.05, -.09), (.16, -.15), (.29, -.11), (.385, .04), (.4, .25), (.335, .49), (.205, .72), (.085, .89), (.022, .985), (0, 1.09)]
+CADIEREI = [(0, 0), (.085, .05), (.19, .2), (.245, .41), (.225, .62), (.14, .82), (.055, .94), (.014, .995), (0, 1.07)]
+IVY = [(0, 0), (.08, -.11), (.22, -.15), (.33, -.05), (.4, .07), (.52, .17, 1), (.38, .27), (.3, .4), (.255, .55), (.16, .75), (.055, .92), (0, 1.03)]
+MONSTERA = [(0, 0), (.05, -.13), (.17, -.22), (.33, -.2), (.46, -.06), (.52, .14), (.49, .36), (.395, .58), (.25, .78), (.1, .93), (0, 1.07)]
 
-def stem(d, fill, w=5):
-    return f'<path class="ig-stem" d="{d}" fill="none" stroke="{fill}" stroke-width="{w}" stroke-linecap="round"/>'
+def curve(P, first=True):
+    """A smooth line through the points, broken at the corners."""
+    n = len(P); o = f"M{P[0][0]:.1f} {P[0][1]:.1f}" if first else ""
+    def tan(i):
+        if i in (0, n - 1) or len(P[i]) > 2: return None
+        (ax, ay), (bx, by), (cx, cy) = P[i - 1][:2], P[i][:2], P[i + 1][:2]
+        d1, d2 = math.hypot(bx - ax, by - ay) or 1, math.hypot(cx - bx, cy - by) or 1
+        x, y = (bx - ax) / d1 * d2 + (cx - bx) / d2 * d1, (by - ay) / d1 * d2 + (cy - by) / d2 * d1; m = math.hypot(x, y) or 1
+        return x / m, y / m
+    for i in range(n - 1):
+        a, b = P[i], P[i + 1]; L = math.hypot(b[0] - a[0], b[1] - a[1]) * .36; u, v = tan(i), tan(i + 1)
+        c = (a[0] + u[0] * L, a[1] + u[1] * L) if u else None; d = (b[0] - v[0] * L, b[1] - v[1] * L) if v else None
+        c, d = c or (d and ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2)) or a, d or (c and ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2)) or b
+        o += f"C{c[0]:.1f} {c[1]:.1f} {d[0]:.1f} {d[1]:.1f} {b[0]:.1f} {b[1]:.1f}"
+    return o
 
-def _cut(p, a, b):
-    """The part of a cubic between a and b."""
-    def split(q, t):
-        m = lambda u, v: (u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t)
-        ab, bc, cd = m(q[0], q[1]), m(q[1], q[2]), m(q[2], q[3]); e, f = m(ab, bc), m(bc, cd); g = m(e, f)
-        return [q[0], ab, e, g], [g, f, cd, q[3]]
-    return split(split(p, b)[0], a / b)[1]
+def bez(p, t):
+    q = [tuple(v) for v in p]
+    while len(q) > 1: q = [tuple(a + (b - a) * t for a, b in zip(u, v)) for u, v in zip(q, q[1:])]
+    return q[0]
 
-def pot(k, fill, foot=.35, lip=0, tall=1):
-    """The drop cut flat at the foot and, for a rounder pot, above the shoulder (lip). Returns the drawing and its height."""
-    side = _cut([(0, 0), (11.77, -23.2), (29.43, -35.35), (29.43, -53.02)], foot, 1)
-    head = _cut([(29.43, -53.02), (29.43, -69.29), (16.25, -82.48), (0, -82.48)], 0, lip) if lip else None
-    y0 = side[0][1]; P = lambda q, s=1: f"{q[0] * k * s:.2f} {(q[1] - y0) * k * tall:.2f}"
-    right = [side] + ([head] if head else [])
-    d = f"M{P(side[0])}" + "".join(f"C{P(c[1])} {P(c[2])} {P(c[3])}" for c in right)
-    end = right[-1][3]
-    d += f"L{P(end, -1)}" + "".join(f"C{P(c[2], -1)} {P(c[1], -1)} {P(c[0], -1)}" for c in reversed(right)) + "Z"
-    return f'<path fill="{fill}" d="{d}"/>', (end[1] - y0) * k * tall
+class Leaf:
+    """A leaf hung at base and ending at tip; bend bows the midrib to its right, in lengths. right and left widen or fold away each side."""
+    def __init__(s, shape, base, tip, bend=.08, right=1, left=1):
+        s.base, s.shape, s.k = base, shape, {1: right, -1: left}; dx, dy = tip[0] - base[0], tip[1] - base[1]; s.L = math.hypot(dx, dy) / shape[-1][1]
+        nx, ny = -dy, dx; end = shape[-1][1]
+        s.rib = [(0, 0), (dx * .33 - nx * bend, dy * .33 - ny * bend), (dx * .72 - nx * bend * .9, dy * .72 - ny * bend * .9), (dx, dy)]; s.end = end
+    def at(s, x, y):
+        t = y / s.end; u = min(max(t, 0), 1); p, a, b = bez(s.rib, u), bez(s.rib, max(u - .02, 0)), bez(s.rib, min(u + .02, 1))
+        dx, dy = b[0] - a[0], b[1] - a[1]; m = math.hypot(dx, dy); dx, dy = dx / m, dy / m
+        e = (t - u) * s.L * s.end; return p[0] + dx * e - dy * x * s.L, p[1] + dy * e + dx * x * s.L
+    def side(s, q): return [(*s.at(q * s.k[q] * p[0], p[1]), *p[2:]) for p in s.shape]
+    def mid(s, a=0, b=1): return [s.at(0, s.end * (a + (b - a) * i / 8)) for i in range(9)]
+    def edge(s, y):
+        """Half the width at y, below the shoulders."""
+        P = [p for p in s.shape if p[1] >= 0]
+        for a, b in zip(P, P[1:]):
+            if a[1] <= y <= b[1]: return a[0] + (b[0] - a[0]) * (y - a[1]) / ((b[1] - a[1]) or 1)
+        return max(p[0] for p in P) if y < .3 else 0
+    def halves(s):
+        m = s.mid(); return {q: curve(s.side(q)) + curve(m[::-1], False) + "Z" for q in (1, -1)}
+    def whole(s): return curve(s.side(1)) + curve(s.side(-1)[::-1], False) + "Z"
+    def veins(s, n, sides=(1, -1), y0=.06, y1=.8, lift=.13, reach=.9):
+        o = ""
+        for q in sides:
+            for i in range(n):
+                y = y0 + (y1 - y0) * i / (n - 1); x = q * s.k[q] * s.edge(min(y + lift, .97)) * reach
+                o += curve([s.at(0, y), s.at(x * .5, y + lift * .36), s.at(x, y + lift)])
+        return o
 
-def at(x, y, turn, r):
-    a = math.radians(turn); return x + r * math.sin(a), y - r * math.cos(a)
+def line(d, c, w=1.3): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
+def fill(d, c): return f'<path fill="{c}" fill-rule="evenodd" d="{d}"/>'
+def cut(d): return f'<path class="ig-cut" d="{d}"/>'   # the line of the ground round a shape
+def hang(leaf, body):
+    return f'<g transform="translate({leaf.base[0]:.1f} {leaf.base[1]:.1f})"><g class="ig-grow"><g class="ig-lean">{body}</g></g></g>'
 
-def rubber():
-    p, t = pot(2, BLOOM); o = [stem(f"M0 {t}V{t - 452}", FERN, 6)]
-    for i, (h, a, k) in enumerate(((62, 60, 1.12), (142, 57, 1.1), (220, 54, 1.04), (295, 50, .96), (366, 45, .86))):
-        o += [leaf(6, t - h, a, k, FERN), leaf(-6, t - h - 34, -a, k, LEAF)]
-    return o + [leaf(0, t - 456, 0, .84, FERN), p], 240, 600
+def plain(shape, base, tip, bend=.08, right=1, left=1, c=(LEAF, FERN), rib=None, veins=0, vein=None, **v):
+    """c: the right side, the left side."""
+    l = Leaf(shape, base, tip, bend, right, left); h = l.halves(); w = l.whole(); b = cut(w) + fill(w, c[1]) + fill(h[1], c[0])
+    if veins: b += line(l.veins(veins, **v), vein or (FERN if c[0] == LEAF else LEAF), 1.1)
+    return hang(l, b + line(curve(l.mid(0, .93)), rib or "var(--ground)", 2))
 
-def prickly():
-    p, t = pot(1.9, WATER, lip=.4); o = [leaf(0, t + 6, 0, 2.05, LEAF)]
-    c = (0, t + 6 - 53 * 2.05); r = 29.43 * 2.05 + 4      # centre of the big pad's round end
-    for a, k in ((-58, 1.15), (0, 1.35), (56, 1.05)):
-        x, y = at(*c, a, r); o.append(leaf(x, y, a * .72, k, LEAF))
-        cx, cy = at(x, y, a * .72, 53 * k)
-        for b in ((-34, 34) if a == 0 else (a * .5,)):
-            fx, fy = at(cx, cy, a * .72 + b, 29.43 * k + 1.5); o.append(leaf(fx, fy, a * .72 + b, .42, BLOOM))
-    return o + [p], 290, 460
+def taper(P, w0, w1, knees=(), a=0):
+    """The outline of a stem along the points from a on, going from w0 to w1; knees swell it at the joints."""
+    n = 14; ts = [a + (1 - a) * i / n for i in range(n + 1)]; pts = [bez(P, t) for t in ts]; L, R = [], []
+    for i, p in enumerate(pts):
+        u, v = pts[max(i - 1, 0)], pts[min(i + 1, n)]; dx, dy = v[0] - u[0], v[1] - u[1]; m = math.hypot(dx, dy) or 1; w = (w0 + (w1 - w0) * ts[i]) / 2
+        w += sum(k * math.exp(-((ts[i] - t) / .05) ** 2) for t, k in knees)
+        L.append((p[0] - dy / m * w, p[1] + dx / m * w)); R.append((p[0] + dy / m * w, p[1] - dx / m * w))
+    return curve(L) + f"L{R[-1][0]:.1f} {R[-1][1]:.1f}" + curve(R[::-1], False) + "Z"
 
-def snake():
-    p, t = pot(2.1, MOSS, foot=.3); o = []
-    for x, a, k, c in ((-49, -11, 2.7, LEAF), (-24.5, -5, 4.2, FERN), (0, 0, 5.5, LEAF), (24.5, 5, 4.6, FERN), (49, 11, 3.1, LEAF)):
-        o.append(leaf(x, t + 30, a, k, c, .38 / k, True))
-    return o + [p], 190, 560
+def limb(P, w0, w1, c, knees=(), free=0):
+    """A stem. free: where along it the line of the ground starts, so that a stalk grows out of its stem without a break."""
+    return f'<g class="ig-stem">{cut(taper(P, w0, w1, knees, free))}{fill(taper(P, w0, w1, knees), c)}</g>'
 
-def pilea():
-    p, t = pot(1.75, FERN, lip=.45); o = []
-    for a, r, k, c in ((-84, 78, .78, LEAF), (-56, 104, .86, LEAF), (-28, 116, .92, LEAF), (0, 124, .96, LEAF), (28, 116, .92, LEAF), (56, 104, .86, LEAF), (84, 78, .78, LEAF),
-                       (-42, 60, .4, MOSS), (-14, 66, .4, MOSS), (14, 66, .4, MOSS), (42, 60, .4, MOSS)):
-        x, y = at(0, t - 12, a, r); o.append(leaf(x, y, a, k, c))
-        if c == LEAF: o.insert(0, stem(f"M0 {t}L{x:.1f} {y:.1f}", LEAF, 3.5))
-    return o + [p], 310, 320
+def slotted(base, tip, bend=.08, right=1, left=1, c=(LEAF, FERN), slots=((.3, .42), (.46, .36), (.61, .4), (.75, .5)), holes=(.46, .61)):
+    """The monstera leaf. slots: where along the margin each opens and how near the midrib it comes."""
+    l = Leaf(MONSTERA, base, tip, bend, right, left); body = {}; ribs = ""
+    P = MONSTERA; D = [0]
+    for a, b in zip(P, P[1:]): D.append(D[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    def margin(q):
+        d = q * D[-1]
+        for i in range(len(P) - 1):
+            if d <= D[i + 1] or i == len(P) - 2:
+                t = (d - D[i]) / (D[i + 1] - D[i]); p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+                return tuple(.5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t ** 3) for k in (0, 1))
+    def pt(s, q, u):   # u runs from the midrib to the margin along a vein that sweeps towards the tip
+        x, y = margin(q); m = max(.02, 1.02 * q ** 1.35 - .1); return l.at(s * l.k[s] * bez([(0, m), (x * .5, m + (y - m) * .2), (x, y)], u)[0], bez([(0, m), (x * .5, m + (y - m) * .2), (x, y)], u)[1])
+    for s in (1, -1):
+        o, q0 = [(0, 0)], .06
+        for n, (q, f) in enumerate(slots):
+            q += .012 * s; h = .026
+            while q0 < q - h - .03: o.append(pt(s, q0, 1)); q0 += .055
+            o += [pt(s, q - h, .985), pt(s, q - h * .95, .86), pt(s, q - h * .9, f + .2), pt(s, q - h * .75, f + .05), pt(s, q, f), pt(s, q + h * .75, f + .05), pt(s, q + h * .8, f + .2), pt(s, q + h * .7, .84), (*pt(s, q + h * .7, 1), 1)]
+            q0 = q + h + .045
+        while q0 < .97: o.append(pt(s, q0, 1)); q0 += .055
+        o.append(l.at(0, l.end)); d = curve(o) + curve(l.mid()[::-1], False) + "Z"
+        for q in holes:
+            r = [pt(s, q + .012 * s + .03 * math.sin(a), .165 + .07 * math.cos(a)) for a in (i * math.pi / 4 for i in range(8))]; d += closed(r)
+        body[s] = d
+        for q in [.12, .22] + [(a[0] + b[0]) / 2 for a, b in zip(slots, slots[1:])] + [.86]: ribs += curve([pt(s, q, u) for u in (0, .3, .6, .86)])
+    w = body[1] + body[-1]
+    return hang(l, cut(w) + fill(l.whole(), "var(--ground)") + fill(body[-1], c[1]) + fill(body[1], c[0]) + line(ribs, FERN if c[0] == c[1] == LEAF else LEAF if c[0] == c[1] else "var(--ground)", .9) + line(curve(l.mid(0, .95)), "var(--ground)", 2.2))
 
-def palm():
-    p, t = pot(2.05, WATER, foot=.4); top = t - 380; o = [stem(f"M0 {t}V{top}", MOSS, 9)]
-    for i in range(11):
-        a = -125 + 25 * i; x, y = at(0, top, a, 24)
-        o.append(leaf(x, y, a, 1.75, FERN if i % 2 else LEAF, .43))
-    return o + [p], 364, 620
+def closed(P):
+    """A smooth ring."""
+    n = len(P); o = f"M{P[0][0]:.1f} {P[0][1]:.1f}"
+    for i in range(n):
+        a, b, c, d = P[i - 1], P[i], P[(i + 1) % n], P[(i + 2) % n]
+        o += f"C{b[0] + (c[0] - a[0]) / 6:.1f} {b[1] + (c[1] - a[1]) / 6:.1f} {c[0] - (d[0] - b[0]) / 6:.1f} {c[1] - (d[1] - b[1]) / 6:.1f} {c[0]:.1f} {c[1]:.1f}"
+    return o + "Z"
 
-def trailing():
-    """Hangs from the top of the card, water drops at the ends."""
-    p, t = pot(1.5, BLOOM, lip=.4); o = [stem(f"M-13 {t + 4}L0 {t - 110}L13 {t + 4}", FERN, 2.5), f'<g class="ig-cord">{stem(f"M0 {t - 110}V-900", FERN, 2.5)}</g>']
-    for x, end in ((-74, 92), (74, 40), (-118, 30), (118, 108)):
-        s = 1 if x > 0 else -1; a, up = (24, 62) if abs(x) > 100 else (34, 34)   # the long strands start inside and arch over the short ones
-        o.append(stem(f"M{s * a} {t + 3}C{s * (a + 4)} {t - up} {x} {t - up} {x} {t + 6}V{end}", LEAF, 3))
-        y, i = t + 14, 0
-        while y < end - 6:
-            q = 1 if i % 2 else -1; o.append(leaf(x + q * 2.5, y, 180 - q * 46, .3, LEAF)); y += 17; i += 1
-        o.append(leaf(x, end, 180, .46, WATER))
-    return o + [p], 296, 200
+def patched(base, tip, bend=.06, right=1, left=1, c=(LEAF, FERN)):
+    """The Canary ivy: a pale margin and a dark, ragged heart. c: margin, heart."""
+    l = Leaf(IVY, base, tip, bend, right, left); w = l.whole()
+    R = [(0, .03), (.09, -.05), (.17, .03), (.13, .14), (.29, .2), (.17, .28), (.2, .41), (.1, .47), (.1, .63), (.03, .7), (0, .84)]
+    G = [(0, .03), (.12, -.06), (.2, .06), (.3, .14), (.16, .22), (.2, .33), (.12, .4), (.15, .54), (.05, .6), (.04, .74), (0, .84)]
+    d = curve([l.at(l.k[1] * x, y) for x, y in R]) + curve([l.at(-l.k[-1] * x, y) for x, y in G][::-1], False) + "Z"
+    v = "".join(curve([l.at(0, y), l.at(s * l.k[s] * x * .5, y + dy * .4), l.at(s * l.k[s] * x, y + dy)]) for s in (1, -1) for y, x, dy in ((.02, .4, .12), (.2, .2, .18), (.4, .13, .16)))
+    return hang(l, cut(w) + fill(w, c[0]) + fill(d, c[1]) + line(v + curve(l.mid(0, .93)), "var(--ground)", 1.1))
 
-PLANTS = [("Rubber plant", rubber), ("Prickly pear", prickly), ("Snake plant", snake), (("Trailing plant", trailing), ("Chinese money plant", pilea)),
-          ("Fan palm", palm)]
-SITE = (rubber, prickly, palm)   # the three on the website
+def silvered(base, tip, bend=.06, right=1, left=1, c=(FERN, LEAF)):
+    """Pilea cadierei: pale patches lifted between the veins. c: leaf, patches."""
+    l = Leaf(CADIEREI, base, tip, bend, right, left); w = l.whole(); d = ""
+    for s in (1, -1):
+        for i, y in enumerate((.07, .2, .33, .46, .59, .71)):
+            r = []
+            for f, dy in ((.17, .005), (.45, .02), (.72, .065), (.88, .13), (.7, .15), (.5, .118), (.34, .125), (.17, .09)): r.append(l.at(s * l.k[s] * l.edge(y + dy) * f, y + dy + .008 * ((i * 7 + int(f * 100)) % 3 - 1)))
+            d += closed(r)
+    return hang(l, cut(w) + fill(w, c[0]) + fill(d, c[1]) + line(curve(l.mid(0, .93)), "var(--ground)", 1.8))
+
+FROND = [(.018, 0), (.036, .2), (.066, .4), (.125, .53), (.22, .62), (.33, .7), (.47, .84, 1), (.335, .775), (.258, .752), (.252, .85), (.29, 1.02, 1), (.195, .87), (.16, .725), (.095, .61), (.03, .565),
+         (-.02, .62), (-.042, .73), (-.036, .86), (-.005, .99), (.05, 1.13, 1), (-.055, 1.01), (-.105, .9), (-.155, .94), (-.215, 1.01), (-.31, 1.12, 1), (-.205, .9), (-.15, .76), (-.105, .58), (-.06, .4), (-.034, .2), (-.018, 0)]
+GRAIN = (((.004, .08), (.012, .3), (.06, .5), (.15, .61), (.27, .7), (.38, .77)), ((0, .08), (-.002, .3), (-.03, .5), (-.075, .68), (-.075, .84), (-.02, 1)), ((.1, .56), (.19, .67), (.215, .8), (.25, .92)), ((-.06, .56), (-.115, .76), (-.17, .9), (-.23, 1)))
+def frond(base, tip, bend, across, c):
+    """The staghorn: a strap that widens, forks and forks again. across: its width, negative to turn it over."""
+    l = Leaf([(0, 0), (0, 1)], base, tip, bend); d = curve([(*l.at(across * q[0], q[1]), *q[2:]) for q in FROND]) + "Z"
+    return hang(l, cut(d) + fill(d, c) + line("".join(curve([l.at(across * x, y) for x, y in g]) for g in GRAIN), LEAF if c == FERN else FERN, 1.1))
+
+def pot(top, foot, h, c, lip=20, x=0):
+    """The clay flowerpot: a rim, and a body that narrows to the foot."""
+    t = -h; r = top + 7; k = top - (top - foot) * lip / h
+    d = f"M{x - foot} 0L{x - k:.1f} {t + lip}H{x - r}L{x - r - 1.5} {t}H{x + r + 1.5}L{x + r} {t + lip}H{x + k:.1f}L{x + foot} 0Z"
+    return cut(d.replace(" 0L", " -4L", 1).replace(" 0Z", " -4")) + fill(d, c) + line(f"M{x - k + 1:.1f} {t + lip}H{x + k - 1:.1f}", "var(--ground)", 1.6)
+
+def stalk(node, over, base, w=5, c=MOSS): return limb([node, over, (base[0], base[1] - abs(base[1] - over[1]) * .5), base], w, w * .68, c, free=.14)
+
+def ficus():
+    t = -104; o = [limb([(16, t + 8), (42, -190), (62, -260), (68, -352)], 10, 6, MOSS), limb([(-4, t + 8), (-24, -250), (6, -400), (-8, -522)], 13, 7, MOSS)]; L = []
+    def drop(node, over, base, tip, **k): L.append(stalk(node, over, base)); L.append(plain(FICUS, base, tip, veins=10, **k))
+    drop((-5, -470), (24, -508), (56, -478), (96, -318), bend=-.1, right=1, left=1.05, c=(FERN, FERN), vein=LEAF)
+    drop((-6, -462), (-34, -506), (-62, -474), (-108, -306), bend=.1, left=1.15, right=1.05, c=(FERN, LEAF))
+    drop((64, -292), (84, -326), (102, -300), (130, -150), bend=-.12, left=.55, right=1.2)
+    drop((-13, -330), (-44, -366), (-78, -330), (-118, -168), bend=.12, right=.6, left=1.25, c=(FERN, LEAF))
+    drop((-2, -392), (18, -424), (32, -396), (42, -206), bend=-.05, left=1.05, right=1.2, c=(LEAF, FERN))
+    drop((-15, -262), (-28, -292), (-42, -268), (-34, -112), bend=.07, right=.85, left=1.2, c=(FERN, LEAF))
+    def tip(x, y, k, q): l = Leaf([(0, 0), (.06, .04), (.09, .2), (.06, .5), (.02, .8), (0, 1)], (x, y), (x + q * 12 * k, y - 60 * k), q * .06); return hang(l, cut(l.whole()) + fill(l.whole(), BLOOM))
+    return o + L + [tip(-8, -518, 1, 1), pot(52, 38, 104, BLOOM)], 310, 600
+
+def monstera():
+    t = -100; k = [(.5, 2.5)]; o = [limb([(-2, t + 8), (-10, -170), (14, -200), (22, -250)], 17, 12, MOSS, k)]; L = []
+    def leaf(node, over, base, tip, w=8, **a): L.append(stalk(node, over, base, w)); L.append(slotted(base, tip, **a))
+    leaf((20, -240), (22, -400), (26, -500), (-20, -590), bend=.06, c=(FERN, FERN))
+    leaf((14, -222), (66, -320), (74, -420), (166, -306), bend=-.12, c=(LEAF, LEAF))
+    leaf((12, -214), (-40, -300), (-56, -396), (-164, -306), bend=.12, c=(FERN, LEAF))
+    leaf((2, -190), (60, -200), (70, -262), (152, -146), 7, bend=-.1, right=.95, left=.9, c=(LEAF, FERN))
+    leaf((-3, -170), (-40, -190), (-54, -240), (-146, -150), 7, bend=.1, right=.8, left=.85, c=(FERN, FERN))
+    return o + L + [pot(58, 42, 100, MOSS)], 370, 610
+
+def philodendron():
+    t = -96; o = [limb([(-6, t + 8), (-34, -200), (46, -320), (6, -470)], 9, 6, MOSS, [(.22, 1.6), (.42, 1.6), (.6, 1.5), (.78, 1.3)]), limb([(6, -466), (2, -496), (-6, -520), (-20, -546)], 6, 1.5, FERN)]; L = []
+    def leaf(node, over, base, tip, **a): L.append(stalk(node, over, base, 4.4)); L.append(plain(HEART, base, tip, veins=5, y0=.02, y1=.55, lift=.2, **a))
+    leaf((8, -452), (-8, -476), (-24, -468), (-82, -390), bend=.1, right=.5, left=.95, c=(FERN, LEAF))
+    leaf((15, -400), (36, -432), (54, -424), (104, -318), bend=-.12, left=.75, c=(FERN, FERN), vein=LEAF)
+    leaf((14, -340), (-10, -372), (-34, -366), (-112, -290), bend=.12, right=.9, left=.85, c=(LEAF, LEAF), vein=FERN)
+    leaf((8, -290), (44, -310), (66, -296), (120, -196), bend=-.12, left=1, right=.55, c=(FERN, LEAF))
+    leaf((-4, -236), (-34, -262), (-58, -244), (-104, -122), bend=.1, right=1, left=1, c=(LEAF, FERN))
+    leaf((-10, -190), (14, -214), (32, -204), (58, -108), bend=-.08, right=.9, left=.9, c=(LEAF, LEAF), vein=FERN)
+    return o + L + [pot(48, 35, 96, BLOOM)], 280, 560
+
+def ivy():
+    """Hangs from the top of the card."""
+    p = 40; t = -72; o = ['<g class="ig-cord">' + limb([(0, -148), (0, -300), (0, -600), (0, -900)], 2.4, 2.4, FERN) + "</g>", limb([(-44, t + 4), (-30, -96), (-8, -128), (0, -150)], 2.4, 2.4, FERN), limb([(44, t + 4), (30, -96), (8, -128), (0, -150)], 2.4, 2.4, FERN)]; L = []
+    def vine(P, spots):
+        o.append(limb(P, 4, 2, MOSS))
+        for u, dx, dy, tx, ty, a in spots:
+            n = bez(P, u); b = (n[0] + dx, n[1] + dy); L.append(limb([n, (n[0] + dx * .4, n[1] + dy * .1 - 6), (b[0], b[1] - 8), b], 2.6, 2, MOSS, free=.2)); L.append(patched(b, (b[0] + tx, b[1] + ty), **a))
+    W = dict(c=(LEAF, FERN)); D = dict(c=(FERN, LEAF))
+    vine([(-20, t + 6), (-60, -150), (-116, -80), (-104, 96)], [(.98, 0, 4, 6, 46, W), (.8, 10, 4, 34, 34, D), (.72, -10, 2, -38, 34, W), (.55, 12, 2, 38, 36, W), (.42, -8, 4, -44, 34, D), (.26, -2, -4, -34, -30, W)])
+    vine([(22, t + 6), (56, -160), (126, -90), (108, 60)], [(.98, 0, 4, -8, 44, D), (.8, -10, 4, -36, 34, W), (.68, 10, 2, 40, 34, W), (.5, -10, 6, -34, 40, D), (.36, 8, 0, 44, 22, W), (.2, 2, -4, 26, -36, D)])
+    vine([(-8, t + 6), (-34, -110), (-52, -40), (-40, 28)], [(.98, 0, 3, 4, 42, W), (.66, 8, 2, 38, 30, D)])
+    vine([(10, t + 6), (30, -112), (56, -40), (38, 10)], [(.98, 0, 3, -2, 44, W)])
+    return o + [pot(44, 33, 72, BLOOM, 15)] + L, 330, 200
+
+def cadierei():
+    t = -84; o = []; L = []
+    def twig(P, leaves):
+        o.append(limb(P, 6, 4, MOSS))
+        for tip, a in leaves: L.append(silvered(P[3], (P[3][0] + tip[0], P[3][1] + tip[1]), **a))
+    A, B = dict(c=(FERN, LEAF)), dict(c=(LEAF, FERN))
+    twig([(4, t + 6), (10, -130), (8, -180), (4, -226)], [((-46, -84), dict(bend=-.08, **B)), ((52, -78), dict(bend=.08, **A)), ((-92, 14), dict(bend=.12, **A)), ((94, 8), dict(bend=-.12, **B)), ((2, 96), dict(bend=.02, **A))])
+    twig([(-14, t + 6), (-30, -110), (-50, -130), (-62, -150)], [((-84, -28), dict(bend=.1, **B)), ((-78, 48), dict(bend=.1, **A)), ((8, 60), dict(bend=-.06, **B))])
+    twig([(16, t + 6), (30, -110), (52, -124), (66, -142)], [((82, -34), dict(bend=-.1, **A)), ((80, 42), dict(bend=-.1, **B)), ((-6, 54), dict(bend=.06, **A))])
+    return o + [pot(50, 37, 84, WATER, 17)] + L, 310, 330
+
+def staghorn():
+    t = -90; o = []
+    for x, tx, ty, b, k, c in ((-4, -34, -372, .05, 1.05, FERN), (8, 62, -350, -.07, -1.05, LEAF), (-12, -112, -292, .12, 1, LEAF), (16, 128, -262, -.14, -1, FERN),
+                               (-20, -150, -196, .2, 1, FERN), (22, 158, -164, -.22, -1, LEAF), (-26, -148, -92, .3, .95, LEAF), (28, 142, -66, -.32, -.95, FERN)): o.append(frond((x, t + 6), (tx, ty), b, k, c))
+    return o + [pot(54, 39, 90, WATER)], 416, 430
+PLANTS = [("Rubber plant", ficus), ("Staghorn fern", staghorn), ("Monstera", monstera), (("Ivy", ivy), ("Aluminium plant", cadierei)), ("Philodendron", philodendron)]
+SITE = (ficus, monstera, staghorn)   # the three on the website
 
 def _svg(name, f):
-    parts, w, h = f(); low = 170 if f is trailing else 0
-    return f'<svg style="--w:{w}" viewBox="{-w / 2:g} {-h} {w} {h + low}" role="img" aria-label="{name}, drawn with the drop from the logo">{"".join(parts)}</svg>', w
+    parts, w, h = f(); low = 170 if f is ivy else 0
+    return f'<svg style="--w:{w}" viewBox="{-w / 2:g} {-h} {w} {h + low}" role="img" aria-label="{name}">{"".join(parts)}</svg>', w
 
 def html():
     out = []
@@ -114,7 +247,7 @@ def site():
     s = open(root).read()
     flat = [q for p in PLANTS for q in ([p] if callable(p[1]) else p)]
     row = "".join(_svg(n, f)[0].replace("<svg ", f'<svg class="p-{f.__name__}" ', 1) for n, f in flat if f in SITE)
-    hang = _svg("Trailing plant", trailing)[0]
+    hang = _svg("Ivy", ivy)[0]
     for key, block in (("floor", f'<div class="floor grow">{row}</div>'), ("hang", f'<div class="hang grow">{hang}</div>')):
         a, b = f"<!-- {key} -->", f"<!-- /{key} -->"
         i, j = s.index(a), s.index(b); s = s[:i] + a + block + s[j:]

@@ -225,3 +225,21 @@
   .li-p0 { --x: 27; --y: 127.2; --w: 46; --r: 6deg; } .li-p1 { --x: 3; --y: 6; --w: 91; --r: -5deg; } .li-p2 { --x: 5; --y: 66; --w: 91; --r: 4deg; } .li-p3 { --x: 5; --y: 189.8; --w: 91; --r: 4deg; } .li-p4 { --x: 4; --y: 254; --w: 91; --r: -5deg; }
   .ip-posters img { height: auto; width: 100%; } .ip-posters .li-poster { height: auto; width: 100%; }
 }
+
+/* Pratt Young Alumni: the name, the pattern, the colours (js/young-alumni.js) */
+.idg-ya { --yel: #FFCE33; --org: #F15A30; --blu: #29ABE2; --nav: #312E8C; --wht: #fff; --blk: #111; }
+.idg-ya :is(.c-yel, .c-org, .c-blu, .c-nav, .c-wht, .c-blk) { fill: var(--c); stroke: var(--c); } .idg-ya rect { stroke: none; } .idg-ya path[stroke-width="0"], .idg-ya .yl path:not([stroke-width]) { stroke: none; }
+.idg-ya .c-yel { --c: var(--yel); } .idg-ya .c-org { --c: var(--org); } .idg-ya .c-blu { --c: var(--blu); } .idg-ya .c-nav { --c: var(--nav); } .idg-ya .c-wht { --c: var(--wht); } .idg-ya .c-blk { --c: var(--blk); }
+.g-yel .c-yel, .g-blu .c-blu, .g-wht .c-wht { --c: var(--blk) !important; } /* as on the pins: the letter that would vanish turns black */
+.idg-ya .yl { fill: var(--c); stroke: var(--c); cursor: grab; } .idg-ya .yl:active { cursor: grabbing; }
+.idg-ya .ya-name { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 24px; padding-bottom: 34px; transition: background .5s var(--ease), color .5s var(--ease); }
+.ya-art { width: 100%; height: 100%; min-height: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .ya-art .yl { touch-action: none; }
+.ya-tools { display: grid; grid-template-columns: 1fr minmax(0, 2fr) 1fr; align-items: center; gap: 20px; font-family: "Pratt Shows", sans-serif; letter-spacing: .04em; text-transform: uppercase; font-size: 15px; }
+.ya-grounds { display: flex; gap: 12px; } .ip .ya-grounds button { width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 0 0 1px currentColor; } .ip .ya-grounds [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--b), 0 0 0 5px currentColor; }
+.ya-type { width: 100%; min-width: 0; background: none; border: 0; border-bottom: 1.5px solid currentColor; border-radius: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: center; font-size: 20px; padding: 6px 0; outline-offset: 6px; }
+.ya-save { justify-self: end; color: inherit; text-decoration: none; padding: 10px 0; } .ya-save:hover { text-decoration: underline; text-underline-offset: 4px; }
+.idg-ya .ya-field, .idg-ya .ya-cols { padding: 0; display: block; overflow: hidden; } .ip.ya-field button { display: block; width: 100%; height: 100%; cursor: pointer; } .ya-field svg { width: 100%; height: 100%; } .ip.ya-field button:focus-visible { outline: 3px solid #111; outline-offset: -6px; }
+.yb { transition: transform .9s var(--ease); } .ya-cols .ip-cols { height: 100%; } .ya-cols .ip-col { font-family: "Pratt Shows", sans-serif; font-size: 15px; letter-spacing: .04em; padding-bottom: 34px; }
+.idg-ya .ya-cap { margin: 14px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
+@media (max-width: 700px) { .ya-tools { grid-template-columns: 1fr auto; } .ya-type { grid-column: 1 / -1; grid-row: 1; } .ya-cols .ip-cols { flex-direction: column; } .ip.ya-cols .ip-col { align-items: flex-end; padding-bottom: 14px; } }
+@media (prefers-reduced-motion: reduce) { .yb, .idg-ya .ya-name { transition: none; } }

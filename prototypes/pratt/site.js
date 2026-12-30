@@ -3,6 +3,18 @@
   root.classList.add('js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* outlines stay 1.2px on screen when the portfolio shows this page scaled down in a frame */
+  try {
+    var frame = window.frameElement, view = frame && frame.closest('.site-view');
+    if (view) {
+      var weigh = function () {
+        if (view.clientWidth && frame.clientWidth) root.style.setProperty('--n', 1.2 * frame.clientWidth / view.clientWidth);
+      };
+      weigh();
+      new ResizeObserver(weigh).observe(view);
+    }
+  } catch (e) {}
+
   /* mobile menu */
   var btn = document.querySelector('.menu-btn');
   var menu = document.getElementById('menu');

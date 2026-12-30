@@ -113,4 +113,4 @@ def bus():
     arms = [pipe([(14, 100, z), (-7, 96, z+d), (-7, 76, z+d)], .5, name="arm") for z, d in ((-2, 9), (-WIDE+2, -9))]
     under = behind(V, o, holes+wheels+[bumper, *mirrors, ad])+"".join(behind(V, w, [ad]) for w in wheels)+arcs+behind(V, bumper, mirrors[:1])+draw(V, arms+mirrors)
     S.save("bus", V, [ad], under=under); os.remove(tmp)
-if __name__ == "__main__": billboard(); bus()
+if __name__ == "__main__": billboard(); bus(); import compass_black; compass_black.main()

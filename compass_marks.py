@@ -79,4 +79,4 @@ def html(r, ver):
             f'<figure class="cm-sheet"><img src="{r}assets/compass/print/gernandt.svg?v={ver}" width="3240" height="2040" alt="Benjamin Gernandt logo concepts: the monogram, the primary lock-up and the white logo" loading="lazy" decoding="async">'
             f'<figcaption>Benjamin Gernandt logo concepts</figcaption></figure><div class="cm-row">{o}</div></section>')
 
-if __name__ == "__main__": trace()
+if __name__ == "__main__": trace(); import compass_black; compass_black.main()

@@ -136,11 +136,16 @@ CAT_COVER = {"all": "verizon", "web": "haworth", "mobile": "chobani", "ecommerce
              "strategy": "furniture", "social": "wsj"}
 
 # pages on a coloured ground: white posters and white print need it to show their edges
-PAGE_BG = {"isaac-howell": ("#dcdcdc", "#666"), "compass": ("#d8d8d8", "#555")}
+PAGE_BG = {"isaac-howell": ("#dcdcdc", "#666"), "compass": ("#1f1e1d", "#a5a4a3")}
+ON_BLACK = {"compass"}  # black from top to bottom, white type
 
 def page_bg(slug):
     if slug not in PAGE_BG: return ""
     bg, muted = PAGE_BG[slug]
+    if slug in ON_BLACK:
+        return (f"\n<style>:root {{ --bg: {bg}; --fg: #fff; --muted: {muted}; --chip: #393837; --pill: rgba(57, 56, 55, .82); color-scheme: dark; }}\n"
+                ".nav-pill a:hover, .nav-pill a[aria-current=page], .nav.open .has-menu a, .contact-pill:hover span { background: #555352; }\n"
+                ".menu { background: var(--bg); }\n.case-meta, .overview, .footer-touch, .sec-h { border-color: #fff; }\n:focus-visible { outline-color: #fff; }</style>")
     return f"\n<style>:root {{ --bg: {bg}; --muted: {muted}; }}</style>"
 
 def head(title, root, desc="", extra=""):
@@ -374,7 +379,7 @@ SECTIONS = {
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 15, 16, 12, 18, 14, 17]),
+    "pratt": [("Website", "site"), ("Campus signage", [16, 13, 18], "banners"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 14, 15, 12, 17, 19, 20]),
               ("Young Alumni", "yalumni")],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
@@ -439,7 +444,7 @@ for p in P:
 
 # Pictures that belong to a guideline's own Art direction chapter, by figure index.
 ART = {"alexander-wang": [27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 12, 1, 10, 13, 14],
-       "pratt": [13, 9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(6, 12) + [17, 18] + R(20, 25),
+       "pratt": [9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(6, 12) + [17, 18] + R(20, 25),
        "sarah-crowner": R(0, 3), "literature-paper": [5] + R(0, 3)}  # the cover, then the spreads
 POSTERS = {"literature-paper": [4],  # shown on their own under the chapter
            "lenka-ilic": [4, 5, 19]}  # the engraving on the metal, shown with the mark
@@ -642,6 +647,13 @@ def deck_html(title, figs, r, first, idx=(), slug="", note=""):
     return (f'<section class="sec stack" aria-label="{esc(title)}"><h2 class="sec-h">{esc(title)}</h2>'
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + "".join(out) + "</section>")
 
+def banners_html(title, figs, r):
+    """Photographs of the banners straight under the website: the first at full width, the others in one row of equal height."""
+    fig = lambda f, s, st="": f'<figure{st}>{media_tag(f, r, 3, s)}<figcaption>{esc(f["cap"])}</figcaption></figure>'
+    ar = [f["w"] / f["h"] for f in figs[1:]]
+    return (f'<section class="sec banners" aria-label="{esc(title)}">{fig(figs[0], "100vw")}<div class="banners-row">'
+            + "".join(fig(f, f"(max-width: 700px) 100vw, {round(100 * a / sum(ar))}vw", f' style="flex:{a:.4f} 1 0"') for f, a in zip(figs[1:], ar)) + "</div></section>")
+
 def duo_html(figs, row, scale, r):
     """One grey ground holding the row's pieces at a shared height that fits the screen."""
     ar = sum((f["w"] / f["h"]) if f.get("h") else 1 for f in figs)
@@ -796,6 +808,8 @@ for i, p in enumerate(P):
         if idx == "site":
             out.append(site_html(p["slug"], p["name"], r)); continue
         if kind == "hide": continue
+        if kind == "banners":
+            out.append(banners_html(title, [figs[k] for k in idx], r)); continue
         if kind == "live":
             out.append(site_html(p["slug"], p["name"], r, note, f"{title}, live prototype", f"{title.lower()} prototype")); continue
         if idx == "guide":
@@ -859,8 +873,8 @@ for i, p in enumerate(P):
     overview = (f'<section class="sec overview"><div class="overview-head"><h2 class="sec-h">Overview</h2>'
                 f'<p class="overview-sub">{esc(sub)}</p></div><ul class="overview-body{" is-one" if len(p["desc"]) == 1 else ""}">{items}</ul></section>') if p["desc"] and p["slug"] not in NO_OVERVIEW else ""
     # Overview sits after the first piece of work, so the page opens on the work itself.
-    # (a site prototype followed by its business cards counts as that first piece)
-    lead = 2 if len(secs) > 1 and secs[0][1] == "site" and secs[1][1] == "cards" else 1
+    # (a site prototype followed by its business cards or its banners counts as that first piece)
+    lead = 2 if len(secs) > 1 and secs[0][1] == "site" and (secs[1][1] == "cards" or secs[1][-1] == "banners") else 1
     body = out[:lead] + [overview] + out[lead:]
     if p["slug"] in NO_CAPTIONS:
         body = [re.sub(r"<figcaption>.*?</figcaption>", "", o) for o in body]

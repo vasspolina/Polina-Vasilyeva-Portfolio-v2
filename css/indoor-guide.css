@@ -65,6 +65,8 @@ body:has(.ig) { background: #fff; }
 .ig-row svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ig-pair { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
 .ig-pair svg:first-child { width: calc(var(--top) * 100%); margin: -30px auto 0; }
+.ig-row { --ground: #fff; }
+.ig-cut { fill: none; stroke: var(--ground); stroke-width: 6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .ig-stem { transition: opacity .5s; }
 .ig-row.is-seed .ig-grow { transform: scale(0); }
 .ig-row.is-seed .ig-stem { opacity: 0; }
@@ -103,7 +105,7 @@ body:has(.ig) { background: #fff; }
   .ig-v { text-align: right; }
   .ig-plants { height: auto; min-height: 0; max-height: none; }
   .ig-row { flex: none; flex-wrap: wrap; gap: 32px 0; }
-  .ig-row > * { flex: 0 0 calc(var(--w) / 6.4 * 1%); max-width: none; }
+  .ig-row > * { flex: 0 0 calc(var(--w) / 7.4 * 1%); max-width: none; }
   .ig-pair { align-self: auto; gap: 24px; } .ig-pair svg:first-child { margin-top: 0; } .ig-cord { display: none; }
   .ig-shirts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 4px; margin: 0 -10px; }
   .ig-shirts svg { width: 100%; }

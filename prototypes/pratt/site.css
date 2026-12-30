@@ -7,7 +7,10 @@
   --bg: #cddeD9;
   --ink: #000;
   --paper: #fff;
-  --rule: calc(3 * var(--u));
+  /* every outline is 1.2px on screen; site.js raises --n where the page is shown scaled down.
+     Browsers round border widths to whole pixels, so rules are 1px boxes scaled by --n. */
+  --n: 1.2;
+  --rule: calc(1px * var(--n));
   --side: calc(396 * var(--u));
   --t-nav: calc(22.5 * var(--u));
   --t-sub: calc(16 * var(--u));
@@ -35,8 +38,15 @@ p, h1, h2, figure { margin: 0; }
 
 .wrap { display: grid; grid-template-columns: var(--side) 1fr; align-items: start; min-height: 100%; }
 
+/* ---------- outlines */
+.side::after, .shows::before, .row::after, .title::before, .title::after { content: ""; position: absolute; background: var(--ink); pointer-events: none; }
+.shows::before, .row::after, .title::before, .title::after { left: 0; right: 0; height: 1px; transform: scaleY(var(--n)); }
+.shows::before, .title::before { top: 0; transform-origin: 50% 0; }
+.row::after, .title::after { bottom: 0; transform-origin: 50% 100%; }
+.side::after { top: 0; bottom: 0; right: 0; width: 1px; transform: scaleX(var(--n)); transform-origin: 100% 50%; }
+
 /* ---------- sidebar */
-.side { border-right: var(--rule) solid var(--ink); min-height: 100vh; position: relative; z-index: 2; background: var(--bg); }
+.side { padding-right: var(--rule); min-height: 100vh; position: relative; z-index: 2; background: var(--bg); }
 .top { display: flex; justify-content: center; padding: calc(14.1 * var(--u)) 0 0; }
 .logo img { width: calc(116.8 * var(--u)); height: auto; }
 .menu-btn { display: none; }
@@ -52,11 +62,15 @@ p, h1, h2, figure { margin: 0; }
 .sort { position: relative; display: flex; padding: calc(25 * var(--u)) var(--pad) calc(28 * var(--u)); }
 .sort button { display: flex; align-items: center; letter-spacing: -.013em; }
 .sort button + button { margin-left: calc(28.5 * var(--u)); }
-.sort i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); margin-right: calc(5.6 * var(--u)); border-radius: 50%; border: calc(3.2 * var(--u)) solid var(--ink); display: block; transition: background .2s; }
-.sort [aria-checked="true"] i { background: var(--ink); }
+.sort i { width: calc(14 * var(--u)); height: calc(14 * var(--u)); margin-right: calc(5.6 * var(--u)); position: relative; display: block; }
+.sort i::before {
+  content: ""; position: absolute; top: 0; left: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n));
+  border: 1px solid var(--ink); border-radius: 50%; transform: scale(var(--n)); transform-origin: 0 0; transition: background .2s;
+}
+.sort [aria-checked="true"] i::before { background: var(--ink); }
 
-.shows { border-top: var(--rule) solid var(--ink); }
-.row { border-bottom: var(--rule) solid var(--ink); }
+.shows { position: relative; padding-top: var(--rule); }
+.row { position: relative; padding-bottom: var(--rule); }
 .row a {
   display: grid; grid-template-columns: calc(268 * var(--u)) 1fr;
   padding: calc(8.9 * var(--u)) 0 calc(9.5 * var(--u)) var(--pad);
@@ -76,7 +90,7 @@ p, h1, h2, figure { margin: 0; }
 }
 .blob > .layer, .blob > .scroll { clip-path: url(#blob); -webkit-clip-path: url(#blob); }
 .outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.outline path { fill: none; stroke: var(--ink); stroke-width: calc(2.2 * var(--u)); }
+.outline path { fill: none; stroke: var(--ink); stroke-width: var(--rule); }
 .outline .tall { display: none; }
 
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; transition: opacity .45s var(--ease); }
@@ -98,8 +112,8 @@ p, h1, h2, figure { margin: 0; }
 .hl span { background: var(--bg); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .heads { margin-bottom: calc(21.7 * var(--u)); }
 .title {
-  border-top: var(--rule) solid var(--ink); border-bottom: var(--rule) solid var(--ink);
-  padding: calc(4.4 * var(--u)) 0 calc(5.1 * var(--u)); font-weight: 500;
+  position: relative;
+  padding: calc(4.4 * var(--u) + var(--rule)) 0 calc(5.1 * var(--u) + var(--rule)); font-weight: 500;
   font-size: var(--t-nav); letter-spacing: .0525em; line-height: 1;
   margin-bottom: calc(23.3 * var(--u));
 }
@@ -126,11 +140,12 @@ p, h1, h2, figure { margin: 0; }
   :root { --u: 1px; --t-nav: 19px; --t-sub: 13.5px; --t-body: 16px; --pad: 16px; --bar: 59px; }
   .wrap { display: flex; flex-direction: column; align-items: stretch; }
   .side { display: contents; }
+  .side::after { display: none; }
   .top {
     order: 1; position: sticky; top: 0; z-index: 5; background: var(--bg);
     justify-content: space-between; align-items: center; padding: 0 var(--pad); height: var(--bar);
-    border-bottom: var(--rule) solid var(--ink);
   }
+  .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); transform: scaleY(var(--n)); transform-origin: 50% 100%; }
   .logo img { width: 84px; }
   .menu-btn { display: block; font-size: 15px; letter-spacing: .078em; padding: 8px 0 8px 12px; }
   /* links, sorting and the show list all live behind MENU */
@@ -171,7 +186,12 @@ p, h1, h2, figure { margin: 0; }
   .photo { height: auto; aspect-ratio: 553 / 829; background: none; overflow: visible; }
   .photo img { clip-path: url(#blob-tall); -webkit-clip-path: url(#blob-tall); }
   .photo .outline { display: block; }
-  .info { background: var(--paper); border: var(--rule) solid var(--ink); border-radius: 22px 4px 30px 8px; margin-top: 14px; padding: 18px 16px 20px; }
+  .info { background: var(--paper); position: relative; border-radius: 22px 4px 30px 8px; margin-top: 14px; padding: 20px 18px 22px; }
+  .info::before {
+    content: ""; position: absolute; top: 0; left: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n)); pointer-events: none;
+    border: 1px solid var(--ink); border-radius: calc(22px / var(--n)) calc(4px / var(--n)) calc(30px / var(--n)) calc(8px / var(--n));
+    transform: scale(var(--n)); transform-origin: 0 0;
+  }
   .hl { font-size: 17px; line-height: 24px; }
   .title { font-size: 17px; }
   .venue p { line-height: 22px; }

@@ -200,16 +200,14 @@ def backdrop():
 
 def html(r, ver):
     """The Young Alumni section of the Pratt page."""
-    import young_alumni_print      # it draws with the letters of this file
-    N = json.load(open(OUT+"ya.json")); src = lambda n: f"{r}{OUT}ya-{n}.svg?v={ver}"; _, _, w, h = A["pattern"]
+    import young_alumni_print, young_alumni_guide      # they draw with the letters of this file
+    N = json.load(open(OUT+"ya.json")); src = lambda n: f"{r}{OUT}ya-{n}.svg?v={ver}"
     alt = {"backdrop": "Line drawing of the Young Alumni backdrop, a yellow sheet scattered with black, white and orange bars, hung on a black telescopic stand and seen from the front left",
            "shirt": "The black T-shirt, laid flat, Young Alumni across the chest in overlapping, turned coloured letters",
            "tote": "The black tote bag, laid flat, Young Alumni among coloured bars scattered over the whole bag and its handles",
            "pens": "Two ball pens, one black and one yellow, scattered with the coloured bars"}
     fig = lambda n, c: f'<figure class="{c}"><img src="{src(n)}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{alt[n]}" loading="lazy" decoding="async"></figure>'
-    return (f'<section class="sec flow flow-row flow-set"><h2 class="sec-h">Young Alumni</h2><div class="flow-items"><figure class="piece"><img src="{src("pattern")}" width="{w}" height="{h}" '
-            'alt="Young Alumni pattern: the name repeated in black, white and orange on yellow, with bars scattered across it" loading="lazy" decoding="async">'
-            f'<figcaption>Pratt Young Alumni, identity and pattern for a global network of young professionals who graduated from Pratt</figcaption></figure></div>{young_alumni_print.html(r, ver)}<div class="ya-wide ya-stand">{fig("backdrop", "ya-fig")}</div><div class="ya-things">{"".join(fig(n, "ya-fig") for n in ("shirt", "tote", "pens"))}</div></section>')
+    return (young_alumni_guide.html(r, ver)+f'<section class="sec flow flow-row flow-set" aria-label="Young Alumni, pieces">{young_alumni_print.html(r, ver)}<div class="ya-wide ya-stand">{fig("backdrop", "ya-fig")}</div><div class="ya-things">{"".join(fig(n, "ya-fig") for n in ("shirt", "tote", "pens"))}</div></section>')
 
 if __name__ == "__main__":
     print(pattern()); backdrop(); print(shirt(), tote(), pens())
