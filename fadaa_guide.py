@@ -1,5 +1,5 @@
 """Fadaa brand guidelines: a live section on the project page. The marks are the original vectors (fadaa_shapes.py), the
-type is Roboto, and every line of text comes from the portfolio slides. Interaction: js/fadaa-guide.js.
+type is Agipo, and every line of text comes from the portfolio slides. Interaction: js/fadaa-guide.js.
 
     import fadaa_guide; fadaa_guide.html("../", VER)
 """
@@ -28,8 +28,8 @@ def html(r, ver):
 <div class="fd-stage">{mark("word", "Fadaa wordmark")}</div>
 <div class="fd-sw" role="group" aria-label="Ground">{sw}</div>
 <div class="fd-signs"><p>Contemporary logogram inspired by Arabic script</p><div class="fd-disc">{mark("script", "Fadaa in Arabic script")}</div><div class="fd-disc">{mark("mark", "The Fadaa logogram")}</div></div>
-<div class="fd-type"><p class="fd-bold" {ed} aria-label="Roboto Medium, type to try it">Spaces activated</p>
-<p class="fd-reg" {ed} aria-label="Roboto Regular, type to try it">Fadaa facilitates access to free spaces for art creation.</p>
-<div class="fd-gl" aria-hidden="true"><p>{gl}</p><p>{gl}</p></div><p class="fd-n"><span>Roboto Medium</span><span>Roboto Regular</span></p></div>
+<div class="fd-type"><p class="fd-bold" {ed} aria-label="Agipo Bold, type to try it">Spaces activated</p>
+<p class="fd-reg" {ed} aria-label="Agipo Regular, type to try it">Fadaa facilitates access to free spaces for art creation.</p>
+<div class="fd-gl" aria-hidden="true"><p>{gl}</p><p>{gl}</p></div><p class="fd-n"><span>Agipo Bold</span><span>Agipo Regular</span></p></div>
 <div class="fd-strat">{st}</div>
 </div><script src="{r}js/fadaa-guide.js?v={ver}" defer></script></section>"""
