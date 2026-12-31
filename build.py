@@ -37,7 +37,7 @@ import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sar
 import prattfolio_shapes  # the shapes of the Prattfolio cover, floating under it
 import campus_banners  # the campus banners with the seal, under the photographs on the Pratt page
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
-import sedelnikov_book  # See you later, the photobook, to leaf through on the Sasha Sedelnikov page
+import sedelnikov_book  # the two stripes and the photobook on the Sasha Sedelnikov page
 import logos  # logo tiles for the front page, the hero and the Work page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
@@ -393,10 +393,7 @@ SECTIONS = {
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
     "fadaa": [("Website", "site"), ("Brand guidelines", "fadaa")],
     "indoor-plant-care": [("Website", "site"), ("Brand guidelines", "iguide")],
-    "sasha-sedelnikov": [("Poster series", R(0, 5), "row-70",
-        "A poster series for the show that takes part in the exhibition itself, out on the city streets. "
-        "The citizens on the posters are the participants of the show, in the pictures that hang in it, "
-        "so the campaign works as a preview of the exhibition."),
+    "sasha-sedelnikov": [("Poster series", R(0, 5), "row-70"),
         ("See you later", "sbook")],
     "sarah-crowner": [("Monograph", R(0, 3), "scroll")],
     "isaac-howell": [("Audiovisual", [0, 1], "duo"), ("Malign Influence", [2, 3], "duo"),
@@ -895,6 +892,8 @@ for i, p in enumerate(P):
     # (a site prototype followed by its business cards or its banners counts as that first piece)
     lead = 2 if len(secs) > 1 and secs[0][1] == "site" and (secs[1][1] == "cards" or secs[1][-1] == "banners") else 1
     body = out[:lead] + [overview] + out[lead:]
+    if p["slug"] == "sasha-sedelnikov":  # a show and a book: each opens with its own stripe in place of one Overview
+        body = [sedelnikov_book.show(r, VER), out[0].replace('<h2 class="sec-h">Poster series</h2>', "")] + out[1:]
     if p["slug"] in NO_CAPTIONS:
         body = [re.sub(r"<figcaption>.*?</figcaption>", "", o) for o in body]
     services = "".join(f"<li>{esc(TAGNAME.get(t, t))}</li>" for t in p["tags"])

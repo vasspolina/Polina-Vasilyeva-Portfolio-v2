@@ -234,11 +234,18 @@
     const n = sh.querySelector(".show-n"), cap = sh.querySelector(".show-cap");
     const plain = sh.classList.contains("is-plain");
     let i = 0;
+    // a long book names its pictures in data-src: the open one and its neighbours are fetched, the rest wait
+    const fetchNear = () => [0, 1, -1, 2].forEach(d => {
+      const im = slides[(i + d + total) % total].querySelector("img[data-src]");
+      if (im) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute("data-src"); }
+    });
+    if (sh.querySelector("img[data-src]")) new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fetchNear(); } }, { rootMargin: "600px" }).observe(sh);
     // the outgoing slide drifts out one way while the next comes in from the other
     const go = d => {
       const out = slides[i];
       i = (i + d + total) % total;
       const inn = slides[i];
+      fetchNear();
       if (!reduced) {
         inn.style.transition = "none"; inn.style.transform = `translateX(${d * 4}%)`;
         void inn.offsetWidth; inn.style.transition = "";
@@ -259,6 +266,7 @@
     sh.querySelector(".show-prev").onclick = sh.querySelector(".hit-prev").onclick = () => step(-1);
     // a sideways swipe steps the plain carousel by hand
     if (plain) {
+      sh.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && !e.metaKey && !e.altKey && !e.ctrlKey) { e.preventDefault(); step(d); } });
       const fr = sh.querySelector(".show-frame"); let x = 0, y = 0;
       fr.addEventListener("touchstart", e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
       fr.addEventListener("touchend", e => {
