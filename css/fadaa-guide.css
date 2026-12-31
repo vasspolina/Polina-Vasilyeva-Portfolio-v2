@@ -1,7 +1,7 @@
-/* Fadaa brand guidelines: sand, yellow, black, Agipo. Panels touch. Complete without JS. */
-@font-face { font-family: "FD Agipo"; src: url("../prototypes/fadaa/fonts/Agipo-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "FD Agipo"; src: url("../prototypes/fadaa/fonts/Agipo-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-.fd-book { --sand: #ebe3ce; --yellow: #feea51; --ink: #231f20; --pad: clamp(18px, 2.9vw, 42px); font: 400 clamp(17px, 1.42vw, 21px)/1.29 "FD Agipo", "Helvetica Neue", Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+/* Fadaa brand guidelines: sand, yellow, black, Roboto. Panels touch. Complete without JS. */
+@font-face { font-family: "FD Roboto"; src: url("../prototypes/fadaa/fonts/Roboto-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "FD Roboto"; src: url("../prototypes/fadaa/fonts/Roboto-Medium.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+.fd-book { --sand: #ebe3ce; --yellow: #feea51; --ink: #231f20; --pad: clamp(18px, 2.9vw, 42px); font: 400 clamp(17px, 1.42vw, 21px)/1.29 "FD Roboto", "Helvetica Neue", Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
 .fd-book :where(p, h3) { margin: 0; font-size: inherit; font-weight: 400; } .fd-book svg { display: block; }
 .fd-book :focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .fd-stage { display: grid; place-items: center; height: min(calc(100vh - 210px), 56vw); min-height: 260px; background: var(--g, var(--sand)); color: var(--i, var(--ink)); transition: background .4s, color .4s; }

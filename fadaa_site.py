@@ -20,7 +20,7 @@ def page(name, title, main, cls="", extra=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<link rel="preload" href="fonts/Agipo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Roboto-Regular.woff2" as="font" type="font/woff2" crossorigin>
 {extra}<link rel="stylesheet" href="site.css?v={V}">
 </head>
 <body class="{cls}">
