@@ -1,17 +1,17 @@
 """The NAV T-shirt and the 5G Lab badge of the Verizon guidelines, drawn flat.
 
-The shirt: the mockup shows it on a body and cut at the chest (assets/verizon/guide/tee.webp), so the shirt itself is drawn as a garment
-flat, laid out straight, 40 units to the inch. Chest and neckline are the mockup's; shoulder, sleeve and length are those of a regular
-men's medium and so an estimate. The lettering is built from edges measured on the mockup, the two lines under it are Verizon NHG DS
-Bold, outlined and kerned from the font.
+The shirt: traced from Uniqlo's flat product photo of the U crew neck T-shirt in black (E422992), in that photo's pixels: the outline
+fitted as curves to its edge, half a pixel off on average, the rib, seams, cuffs and stitching through measured points, the folds
+from its light (verizon_tee_shape.json). The lettering is built from edges measured on the mockup (assets/verizon/guide/tee.webp);
+the two lines under it are Verizon NHG DS Bold, outlined and kerned from the font.
 The badge: in the pixels of cust4.webp. Every letter stands on its measured left edge; the A without a bar is built from its measured
 strokes. The ring above the hook is cut off in the picture and completed here.
 
     python3 verizon_tee.py        # writes assets/verizon/guide/tee.svg and badge.svg
 """
-import os
-from aw_garments import HERE, bez, beside, both, mir, whole
-BOX, MID, HEM = (235, 28, 1400, 1234), 935, 1230
+import json, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+BOX = (-104, 10, 1316, 1160)
 INK, RED, YEL = "#111", "#e00", "#faf000"
 
 def nav():
@@ -42,31 +42,17 @@ def words(text, x, base, width):
     B = BoundsPen(gs); draw(B); k = width/(B.bounds[2]-B.bounds[0]); P = SVGPathPen(gs, lambda v: f"{v:.2f}".rstrip("0").rstrip(".")); draw(P, k, x-B.bounds[0]*k, base)
     print(f"{text}: {k*ft['head'].unitsPerEm:.2f}"); return f'<path fill="#fff" d="{P.getCommands()}"/>'
 
-D = lambda L: "M"+"L".join(f"{x:.2f} {y:.2f}" for x, y in L)
-def back_from(L, d):
-    """The point d along L from its end."""
-    import math
-    for a, b in zip(L[::-1], L[-2::-1]):
-        h = math.dist(a, b)
-        if h >= d: return a[0]+(b[0]-a[0])*d/h, a[1]+(b[1]-a[1])*d/h
-        d -= h
-
 def tee():
-    hps, rib0, tip, cuff, inn, pit = (168, 82), (212, 100), (374, 163), (640, 392), (474, 596), (398, 462)
-    neck, rib = bez(hps, ((154, 168), (88, 209), (0, 209))), bez(rib0, ((198, 200), (112, 254), (0, 254)))
-    back, inside = bez(rib0, hps, ((124, 95), (60, 99), (0, 99))), bez((160.5, 116), ((118, 134), (60, 140), (0, 140)))
-    top = bez(rib0, tip, ((424, 184), (530, 270), cuff)); foot = bez(cuff, ((588, 463), (532, 532), inn)); under = bez(pit, ((418, 506), (446, 554), inn))
-    seam = bez(tip, ((346, 236), (332, 376), pit)); side = bez(pit, ((392, 640), (392, 960), (396, HEM-3))); end = bez((396, HEM-3), ((264, HEM+1), (130, HEM+2), (0, HEM+2)))
-    body = back[::-1]+top[1:]+foot[1:]+under[::-1][1:]+side[1:]+end[1:]; body = body+mir(body)[::-1]
-    def hem(d):                                              # a line round the sleeve, d in from its edge
-        a, b = back_from(top, d), back_from(under, d); return bez(a, ((a[0]-52, a[1]+71), (b[0]+58, b[1]-64), b))
-    up = lambda d: whole([(x-.003*d if x else 0, y-d) for x, y in end])
-    pen = lambda w, *L, dash="": f'<path fill="none" stroke="#fff" stroke-width="{w}"{dash} d="{"".join(map(D, L))}"/>'
-    st = ' stroke-dasharray="6 3.5"'                         # two rows of stitching, as a twin needle leaves them
-    s = (f'<g transform="translate({MID} 0)" stroke-linejoin="round" stroke-linecap="butt"><path fill="{INK}" d="{D(body)}z"/>'
-         + pen(2.4, whole(neck), whole(inside), whole(rib), *both(seam))
-         + pen(1.5, whole([(x, y) for x, y in beside(rib, -7)][2:]), whole([(x, y) for x, y in beside(rib, 7)][2:]), *both(hem(34), hem(41)), up(34), up(41), dash=st) + "</g>")
-    s += nav()+words("Native Americans of Verizon", 702, 628.4, 323)+words("Protect the Sacred", 702, 652.9, 216)
+    """The traced shirt, its folds as even steps of black, the seams as fine lines, the lettering on the chest."""
+    K = json.load(open(os.path.join(HERE, "verizon_tee_shape.json")))
+    line = lambda w, *d, c="#8c8c8c", x="": f'<path fill="none" stroke="{c}" stroke-width="{w}"{x} d="{"".join(d)}"/>'
+    s = (f'<defs><clipPath id="b"><path d="{K["body"]}"/></clipPath></defs><path fill="#0b0b0b" d="{K["body"]}"/><g clip-path="url(#b)" stroke-linecap="round" stroke-linejoin="round">'
+         + "".join(f'<path fill="{c}" fill-rule="evenodd" d="{d}"/>' for c, d in zip(("#0f0f0f", "#131313", "#171717", "#1b1b1b"), K["light"]))
+         + f'<path fill="#070707" d="{"".join(K["ins"][:2])}"/><path fill="#101010" d="{K["ins"][2]}"/>'
+         + line(1.3, *(K[k] for k in ("neck", "rib", "tape", "join", "seaml", "seamr", "cuffl", "cuffr"))) + line(1.1, K["foldl"], K["foldr"], c="#4a4a4a")
+         + line(.9, K["ribst"], *K["st"], x=' stroke-dasharray="3.6 2.2"') + "</g>")
+    k = .71; x0, y0 = 557-934.6*k, 342-427*k                 # on the mockup the lettering is .58 of the chest wide and starts .22 of it under the rib
+    s += f'<g transform="translate({x0:.2f} {y0:.2f}) scale({k})">' + nav()+words("Native Americans of Verizon", 702, 628.4, 323)+words("Protect the Sacred", 702, 652.9, 216) + "</g>"
     f = os.path.join(HERE, "assets/verizon/guide/tee.svg"); open(f, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str, BOX))}">{s}</svg>'); return f
 
 def badge():
@@ -98,6 +84,6 @@ def badge():
     s += ((words("Hans", 779, 246, 101)+words("Vestberg", 884, 246, 181)).replace('"#fff"', f'"{INK}"') + letters([("C", 778.5), ("E", 811), ("O", 836)], 291.5, 45, INK, "Regular")
           + letters([("5", 765), ("G", 824)], 745.8, 99, "#fff") + letters([("P", 766), ("^", 823), ("L", 891), ("O", 940), ("^", 1021), ("L", 1089), ("T", 1128.5), ("O", 1187)], 832.6, 97, RED)
           + letters([("L", 766), ("^", 817), ("B", 881)], 915.6, 95.5, "#fff") + f'<path fill="{RED}" transform="translate(881.5 650) scale(.0829)" d="{LCK}"/>')
-    h = 1078; w = h*BOX[2]/BOX[3]
+    h = 1078; w = h*1400/1234
     f = os.path.join(HERE, "assets/verizon/guide/badge.svg"); open(f, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{1012-w/2:.1f} -104 {w:.1f} {h}">{s}</svg>'); return f
 if __name__ == "__main__": print(tee(), badge())

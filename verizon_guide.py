@@ -11,7 +11,7 @@ line out of a mask, dotted rules that draw across, cards that arrive once.
 """
 import html as _h, json, os
 from verizon_type import kept
-import verizon_axo, verizon_packs
+import verizon_axo, verizon_color, verizon_packs
 esc = _h.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 OL = json.load(open(os.path.join(HERE, "verizon_outlines.json")))
@@ -200,7 +200,7 @@ def html(r, ver):
         "Vertical typography allows us to use text at a larger sizes and acts as a clearer wayfinding tool within the store.".replace("at a larger", "at larger")])
         + figs(2, fig("vert1", "Store front with vertical signage"), fig("vert2", "In-store screen with vertical menu names"), art(packs_phone().replace('<svg x="314" y="38" width="184" height="41.3" viewBox="0 0 2081 467">@LOGO@</svg>', f'<svg x="314" y="36" width="184" height="{184*H/W:.1f}" viewBox="0 0 {W} {H}"><g transform="translate(0 49.8)">{logo()}</g><g fill="#e00">{g2(cx, 0)}</g></svg>')), art(packs_family())) + verizon_axo.html(r, ver))
     custom = band("", head("NHG Customized", text="We’ll continue to create customized display versions of NHG for special campaigns, programs, and shorter-lived applications: season campaigns, keynote presentations, special events, internal campaigns.")
-        + figs(2, fig("cust1", "Holiday, in outlined letters with stars and trees"), fig("cust2", "NHG Super Italic"), art(f'<img src="{g}tee.svg?v={ver}" width="1400" height="1234" alt="Flat drawing of a black T-shirt with white seams, NAV across the chest in white, red and yellow, over Native Americans of Verizon, Protect the Sacred" loading="lazy" decoding="async">'), art(f'<img src="{g}badge.svg?v={ver}" width="1223" height="1078" alt="Flat drawing of a badge on a black hook: Hans Vestberg, CEO, above, and 5G Palo Alto Lab in white and red on black below" loading="lazy" decoding="async">')))
+        + figs(2, fig("cust1", "Holiday, in outlined letters with stars and trees"), fig("cust2", "NHG Super Italic"), art(f'<img src="{g}tee.svg?v={ver}" width="1400" height="1234" alt="Black crew neck T-shirt laid flat, NAV across the chest in white, red and yellow, over Native Americans of Verizon, Protect the Sacred" loading="lazy" decoding="async">'), art(f'<img src="{g}badge.svg?v={ver}" width="1223" height="1078" alt="Flat drawing of a badge on a black hook: Hans Vestberg, CEO, above, and 5G Palo Alto Lab in white and red on black below" loading="lazy" decoding="async">')))
 
     # ---- diagrid
     import math
@@ -279,7 +279,7 @@ def html(r, ver):
         sl = 132/283.5; ln = ["M0 830H1543"]+[f"M{b-830*s*sl:.1f} 0L{b+105*s*sl:.1f} 935" for b in (564, 1230) for s in (1, -1)]
         grid_ = "".join(f'<path pathLength="1" style="--i:{i*6}" d="{d}"/>' for i, d in enumerate(ln))
         return (f'<figure class="vg-card"><div class="vg-web vg-draw"><div><svg class="vg-web-grid vg-ink is-grid" viewBox="0 0 1543 935" preserveAspectRatio="none" aria-hidden="true">{grid_}</svg>'
-                f'<i class="is-a" style="{P(650, 147, 463, 603)}">{I("dotcom-1", 797, 1041, "Woman leaning into the wind, the skyline behind her")}</i><i class="is-b" style="{P(1113, 393, 341, 446)}">{I("dotcom-2", 586, 766, "Woman in a yellow sweater smiling at her phone")}</i>'
+                f'<i class="is-a" style="{P(650, 147, 463, 603)}">{I("dotcom-1", 1028, 1340, "Woman in green with headphones, laughing against the sky")}</i><i class="is-b" style="{P(1113, 393, 341, 446)}">{I("dotcom-2", 646, 845, "Man in glasses smiling on the phone")}</i>'
                 f'<i class="is-ck" style="{P(21, 25, 39.3, 46)}">{ck("vg-r")}</i><svg class="is-menu" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 1.500H36M0 14H36M0 26.500H36" fill="none" stroke="#000" stroke-width="2"/></svg>'
                 '<div class="is-txt"><p class="is-t">Connecting<br>you with what<br>matters.</p><p>Now with the coverage of 5G Nationwide<br>and the unprecedented performance of<br>5G. ultrawide band</p><button type="button">Get started</button></div></div></div></figure>')
     com = band("is-gray is-next", head(".com", "Network graphic", "The diagrid can be used as an interactive element online. For example, upon clicking a button, a subtle diagrid can animate in the background to indicate an action has been made. In every case, the treatment should be active and animated, never static.")
@@ -299,11 +299,11 @@ def html(r, ver):
                 f'<h4><b>{t}</b></h4><p data-split>{esc(p)}</p><p class="vg-use"><b>Where to use:</b> {esc(use)}</p>{a}{b}</div>')
     rat = band("", head("", "New color ratios with more red") + '<div class="vg-grid is-3">'
         + ratio(60, 20, 20, "Black dominant (Bold/Confident)", "Continuing the legacy of bold, powerful graphics but infusing more red for emphasis. This color ratio can feel sophisticated and tech-forward but can look dark and ominous in other instances. Always consider context.",
-                "Some digital, advertising, swag", fig("ratio1", "Dark 5G Nationwide web page"), fig("ratio4", "Black Lead Forward bottle"))
+                "Some digital, advertising, swag", art(verizon_color.dark(g, ver)), art(f'<img src="{g}bottle.svg?v={ver}" width="1306" height="877" alt="Black Lead Forward bottle" loading="lazy" decoding="async">'))
         + ratio(20, 60, 20, "White dominant (Light/Open)", "Using white as the dominant color makes a design feel warm and inviting. Ample use of negative space is encouraged. To avoid a generic-looking design, use red to dramatize a layout or to call out information.",
-                "Digital, in-store, packaging, comms", fig("ratio2", "White web page with three portraits"), fig("ratio5", "Framed Beyond award poster"))
+                "Digital, in-store, packaging, comms", art(verizon_color.light(g, ver)), art(f'<img src="{g}beyond.svg?v={ver}" width="1306" height="877" alt="Framed Beyond award poster" loading="lazy" decoding="async">'))
         + ratio(20, 20, 60, "Red dominant (Vibrant/Celebratory)", "Red is no longer reserved for just the checkmark! For temporary and celebratory applications, a red dominant scheme is appropriate.",
-                "Seasonal promotions, keynote presentations, animations", fig("ratio3", "Red mobile screens"), fig("ratio6", "Store wall in red for Valentine’s Day")) + '</div>')
+                "Seasonal promotions, keynote presentations, animations", art(verizon_color.phones()), art(f'<img src="{g}love.svg?v={ver}" width="1306" height="877" alt="Store wall in red for Valentine’s Day" loading="lazy" decoding="async">')) + '</div>')
     spec = [("#e00", "2035", "0 / 100 / 100 / 0", "238 / 0 / 0"), ("#0f0", "375", "0 / 40 / 98 / 0", "0 / 255 / 0"), ("#00f", "Blue 072", "100 / 90 / 0 / 7", "0 / 0 / 255"),
             ("#ff0", "Yellow 012", "0 / 0 / 100 / 0", "255 / 255 / 0"), ("#0ff", "306", "76 / 0 / 0 / 0", "0 / 255 / 255"), ("#f0f", "807", "12 / 76 / 0 / 0", "255 / 0 / 255")]
     spc = band("is-black", head("", "Unlocking a spectrum of color", [
