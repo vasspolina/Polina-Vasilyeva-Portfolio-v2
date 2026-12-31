@@ -53,12 +53,16 @@ def pratt():
 def T(k, h=None): o = S[k] if h is None else S[k][h]; return V(f'0 0 {o["w"]} {o["h"]}', P(o["d"], "lg-up"))
 def willow(): return V("60 0 880 1000" if 0 else f'0 0 {S["willow"]["w"]} {S["willow"]["h"]}', "".join(f'<g transform="translate({q["x"]} {q["y"]})">{P(q["d"], "lg-l", chr(115)+"tyle="+chr(34)+"--i:"+str(i)+chr(34))}</g>' for i, q in enumerate(S["willow"]["p"])))
 
+def fadaa():
+    w = J("fadaa_shapes.json")["word"]; return V(f'0 0 {w["w"]} {w["h"]}', f'<path class="lg-wipe" fill="currentColor" d="{w["d"]}"/>')
+
 # slug: (ground, ink, width of the logo in % of the tile, drawing)
 L = {
     "verizon": ("#FFFFFF", "#000000", 62, verizon), "haworth": ("#2B313E", "#F5F0DF", 66, haworth), "alexander-wang": ("#E0271D", "#FFFFFF", 70, aw),
     "furniture": ("#6B59FF", "#FFFFFF", 66, furniture), "koerber": ("#0060FF", "#FFFFFF", 46, koerber), "bts-advocaten": ("#D8F1FA", "#5A000F", 52, bts),
     "clinique": ("#11852D", "#FFFFFF", 27, clinique), "indoor-plant-care": ("#FFFFFF", "#1A3C34", 70, indoor),
     "pratt": ("#CCDFDB", "#000000", 66, pratt), "chobani": ("#1A3C34", "#EAE8E1", 58, lambda: T("chobani")), "wsj": ("#16A076", "#FFFFFF", 74, lambda: T("wsj", "word")),
+    "fadaa": ("#FEEA51", "#231F20", 60, fadaa),
     "compass": ("#1F1E1D", "#FFFFFF", 60, compass),
     "willow-and-wu": ("#000000", "#FFFFFF", 52, willow),
     "applecare-one": ("#000000", "#FFFFFF", 0, lambda: f'<b class="lg-t is-apple">{letters("AppleCare One")}</b>'),

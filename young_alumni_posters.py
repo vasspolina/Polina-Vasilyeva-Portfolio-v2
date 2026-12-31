@@ -2,7 +2,7 @@
 young_alumni_print.html() calls html(); js/young-alumni-posters.js moves them. Without the script, or with motion reduced, they are still posters.
 
 The cover: the name stands in two straight rows, then falls into the turned letters of the T-shirt, which is where it rests.
-October 24: the second figure counts 0 to 4 and comes nearer at every count, until the two meet. February 28, a mixer: the 2 and the 8 change places.
+October 24: the second figure counts 0 to 4 and comes nearer at every count, until the two meet. February 28, a mixer: the 2 and the 8 trade colours where they meet, part, and meet again to give them back. It always reads 28.
 December 6, 6 to 9 PM: the 6 turns an hour at a time until it is a 9.
 """
 import math
@@ -46,8 +46,10 @@ def pair(n, ground, ink, a, b, both, k, xa, xb, yy, title, rest, alt, count="", 
     at = lambda x: f'transform="translate({f(x)} {f(yy)}) scale({k})"'
     B = "".join(fig(c, f' data-n="{i}"'+("" if c == b[0] else ' display="none"')) for i, c in enumerate(count)) if count else fig(b[0])
     p = f"yp-{n}-"; mask = lambda i, *r: f'<mask id="{p}{i}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">{"".join(paint(p+q, "#fff") for q in r)}</mask>'
+    # flip: each figure again in the other's colour, seen through a circle that opens from where they meet
+    trade = f'<clipPath id="{p}c"><circle cx="{f((xb+xa+ABC[a[0]][0]*k)/2)}" cy="{f(yy+k*330)}" r="0"/></clipPath><g clip-path="url(#{p}c)">{paint(p+"a", COL[b[1]])}{paint(p+"b", COL[a[1]])}</g>' if flip else ""
     art = (f'<defs><g id="{p}a" {at(xa)}>{fig(a[0])}</g><g id="{p}b" {at(xb)}>{B}</g><g id="{p}t">{lines(title, first=M)}{lines(rest, last=H-M)}</g>{mask("m", "a")}{mask("u", "a", "b") if flip else ""}</defs>'
-           +paint(p+"a", COL[a[1]])+paint(p+"b", COL[b[1]])+f'<g mask="url(#{p}m)">{paint(p+"b", COL[both])}</g>'
+           +paint(p+"a", COL[a[1]])+paint(p+"b", COL[b[1]])+trade+f'<g mask="url(#{p}m)">{paint(p+"b", COL[both])}</g>'
            +f'<use href="#{p}t" fill="{COL[ink]}"/>'+(f'<g mask="url(#{p}u)"><use href="#{p}t" fill="{COL["blk"]}"/></g>' if flip else ""))
     return sheet(n, ground, ink, art, alt, f' data-k="{k}" data-a="{xa}" data-b="{xb}" data-y="{yy}" data-w="{ABC[a[0]][0]}"')
 

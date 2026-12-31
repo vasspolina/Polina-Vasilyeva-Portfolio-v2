@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fadaa, Explore</title>
+<link rel="preload" href="fonts/Agipo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="modulepreload" href="lib/maplibre-gl.mjs">
+<link rel="stylesheet" href="site.css?v=1798638601">
+</head>
+<body class="is-map">
+<header class="top">
+  <nav class="nav" id="nav" aria-label="Main"><a href="home.html#how">How it works</a><a href="host.html">Host</a><a href="index.html" aria-current=page>Explore</a><a href="about.html">About</a></nav>
+  <a class="logo" href="home.html"><svg class="" viewBox="0 0 305.64 175.29" role="img" aria-label="Fadaa"><path fill="currentColor" d="M105.56 111.78L99.56 111.78L84.24 64.69L68.32 64.69L53.07 111.78L13.76 111.78L13.76 77.56L47.79 77.56L47.79 64.69L0 64.69L0 175.29L13.76 175.29L13.76 124.2L305.64 124.2L305.64 111.78L283.61 111.78L267.3 61.66L251.38 61.66L235.15 111.78L224.66 111.78L208.69 62.67L192.77 62.67L176.86 111.78L166.42 111.78L166.42 72.75L166.42 61.14L166.42 0L153.28 0L153.28 111.78ZM259.54 76.41L269.29 111.78L248.16 111.78L259.54 76.41ZM200.93 77.42L210.35 111.78L189.87 111.78L200.93 77.42ZM153.28 111.78L119.68 111.78ZM76.48 79.45L85.26 111.78L66.08 111.78L76.48 79.45ZM163.36 75.98L163.36 62.97C133.64 62.97 109.55 87.06 109.55 116.78L122.83 116.78C122.83 93.36 139.93 75.98 163.36 75.98Z"/></svg></a>
+  <div class="tools"><form class="find" role="search" action="index.html"><button type="button" class="find-b">Search</button><input name="q" type="search" aria-label="Search" autocomplete="off" hidden></form><a href="profile.html">Log in</a></div>
+  <button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+</header>
+<main class="explore" data-mark='<svg class="" viewBox="0 0 199.38 60.68" aria-hidden="true"><path fill="currentColor" d="M122.98 48.63L107.16 0L91.72 0L75.97 48.63L0 48.63L0 60.68L199.38 60.68L199.38 48.63L122.98 48.63ZM88.6 48.63L99.64 14.32L109.09 48.63L88.6 48.63Z"/></svg>'>
+  <div class="stage">
+    <div id="map" aria-label="Map of spaces"></div>
+    <div class="list" id="list" hidden></div>
+    <div class="none" id="none" hidden><p>No results found for this location.</p><a class="btn" href="host.html">Post Fadaa</a></div>
+    <p class="by">View by <button type="button" data-by="list" aria-pressed="false">List</button> or <button type="button" data-by="map" aria-pressed="true">Map</button></p>
+    <div class="zoom"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">–</button></div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite">
+    <button type="button" class="close">Close</button>
+    <p class="p-date">1.9.2018–9.10.2019</p>
+    <h1>Clean Gallery Space with wood flooring</h1>
+    <p class="p-where">New York City, United States</p>
+    <p class="p-text">My apartment is available from start on 112018. It's on the 6th floor, has large windows and wood flooring. The space is ideal for a small performance and can hold about 100 people. <small>Posted by Jacob 7 hours ago</small></p>
+    <button type="button" class="shot" aria-label="Next picture"><img src="img/space-1.webp" width="837" height="528" alt="Empty room with wood flooring and tall windows"></button>
+    <p class="p-n">1 of 5</p>
+    <a class="btn" href="post.html">View Post</a>
+  </aside>
+</main>
+<script src="site.js?v=1798638601" defer></script>
+<script type="module" src="map.js?v=1798638601"></script>
+</body>
+</html>

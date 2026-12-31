@@ -12,6 +12,7 @@ import compass_marks  # the logo sheet and the coordinate marks, in vector
 import compass_print  # the print pieces, originals and new settings
 YEARS = {"compass": "2017–2018"}  # the only date on the page
 import bts_guide  # the live brand book on the BTS Advocaten page
+import fadaa_guide  # the live brand guidelines on the Fadaa page
 import van_guide  # the live brand book on the Van Meekren page
 import aw_emails  # the emails on the same page, set live
 import vault_guide  # the 72-hour archive sale, black and white, under its website
@@ -34,7 +35,9 @@ import spiritual_page  # the Spiritual Labour page, whole
 import dada_page  # the Dada specimen, posters, wallpapers and neon
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
 import prattfolio_shapes  # the shapes of the Prattfolio cover, floating under it
+import campus_banners  # the campus banners with the seal, under the photographs on the Pratt page
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
+import sedelnikov_book  # See you later, the photobook, to leaf through on the Sasha Sedelnikov page
 import logos  # logo tiles for the front page, the hero and the Work page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
@@ -136,7 +139,8 @@ CAT_COVER = {"all": "verizon", "web": "haworth", "mobile": "chobani", "ecommerce
              "strategy": "furniture", "social": "wsj"}
 
 # pages on a coloured ground: white posters and white print need it to show their edges
-PAGE_BG = {"isaac-howell": ("#dcdcdc", "#666"), "compass": ("#1f1e1d", "#a5a4a3"),
+PAGE_BG = {"sasha-sedelnikov": ("#ffe500", "#5c5415"),  # the yellow behind the posters, top to bottom
+           "isaac-howell": ("#dcdcdc", "#666"), "compass": ("#1f1e1d", "#a5a4a3"),
            "sarah-crowner": ("#1f1e1d", "#a5a4a3")}
 ON_BLACK = {"compass", "sarah-crowner"}  # black from top to bottom, white type
 
@@ -147,6 +151,9 @@ def page_bg(slug):
         return (f"\n<style>:root {{ --bg: {bg}; --fg: #fff; --muted: {muted}; --chip: #393837; --pill: rgba(57, 56, 55, .82); color-scheme: dark; }}\n"
                 ".nav-pill a:hover, .nav-pill a[aria-current=page], .nav.open .has-menu a, .contact-pill:hover span { background: #555352; }\n"
                 ".menu { background: var(--bg); }\n.case-meta, .overview, .footer-touch, .sec-h { border-color: #fff; }\n:focus-visible { outline-color: #fff; }</style>")
+    if slug == "sasha-sedelnikov":  # the header's grey glass turns muddy on yellow: white glass, black rules
+        return (f"\n<style>:root {{ --bg: {bg}; --muted: {muted}; --chip: rgba(255, 255, 255, .6); --pill: rgba(255, 255, 255, .6); }}\n"
+                ".menu { background: rgba(255, 249, 200, .88); }\n.sec-h { border-color: #000; }\n.case-h { max-width: none; }\n.flow .sec-h { text-align: left; margin: 0; padding-bottom: 20px; }\n.sec-note { margin-top: 0; }</style>")
     return f"\n<style>:root {{ --bg: {bg}; --muted: {muted}; }}</style>"
 
 def head(title, root, desc="", extra=""):
@@ -384,11 +391,13 @@ SECTIONS = {
               ("Young Alumni", "yalumni")],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
+    "fadaa": [("Website", "site"), ("Brand guidelines", "fadaa")],
     "indoor-plant-care": [("Website", "site"), ("Brand guidelines", "iguide")],
     "sasha-sedelnikov": [("Poster series", R(0, 5), "row-70",
         "A poster series for the show that takes part in the exhibition itself, out on the city streets. "
         "The citizens on the posters are the participants of the show, in the pictures that hang in it, "
-        "so the campaign works as a preview of the exhibition.")],
+        "so the campaign works as a preview of the exhibition."),
+        ("See you later", "sbook")],
     "sarah-crowner": [("Monograph", R(0, 3), "scroll")],
     "isaac-howell": [("Audiovisual", [0, 1], "duo"), ("Malign Influence", [2, 3], "duo"),
                      ("A rabid dog has no choice but to bite", [6, 7], "duo"),
@@ -418,7 +427,7 @@ DROP = {"verizon": set(VZ_RETAIL_DECK) | set(R(0, 14)) | {34, 60, 65, 67, 95} | 
         # and the website screens are all in the live prototype
         "lenka-ilic": set(R(0, 25)),
         # the website screens are the live prototype
-        "pratt": set(R(0, 4)) | set(R(6, 11)) | {13}, "sarah-crowner": set(R(0, 3)), "literature-paper": set(R(0, 5)), "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": set(R(0, 2)), "van-meekren": set(R(0, 7)), "indoor-plant-care": set(R(0, 5)),
+        "pratt": set(R(0, 4)) | set(R(6, 11)) | {13}, "sarah-crowner": set(R(0, 3)), "literature-paper": set(R(0, 5)), "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": set(R(0, 2)), "van-meekren": set(R(0, 7)), "fadaa": {0}, "indoor-plant-care": set(R(0, 5)),
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
         "furniture": set(R(0, 36)),
@@ -653,7 +662,7 @@ def banners_html(title, figs, r):
     fig = lambda f, s, st="": f'<figure{st}>{media_tag(f, r, 3, s)}<figcaption>{esc(f["cap"])}</figcaption></figure>'
     ar = [f["w"] / f["h"] for f in figs[1:]]
     return (f'<section class="sec banners" aria-label="{esc(title)}">{fig(figs[0], "100vw")}<div class="banners-row">'
-            + "".join(fig(f, f"(max-width: 700px) 100vw, {round(100 * a / sum(ar))}vw", f' style="flex:{a:.4f} 1 0"') for f, a in zip(figs[1:], ar)) + "</div></section>")
+            + "".join(fig(f, f"(max-width: 700px) 100vw, {round(100 * a / sum(ar))}vw", f' style="flex:{a:.4f} 1 0"') for f, a in zip(figs[1:], ar)) + "</div>" + campus_banners.html(r) + "</section>")
 
 def duo_html(figs, row, scale, r):
     """One grey ground holding the row's pieces at a shared height that fits the screen."""
@@ -732,7 +741,7 @@ def flow_html(title, figs, idx, slug, r, kind, note):
 # desktop window height at 1440 wide, where the original screens are not 1440x900
 SITE_H = {"pratt": 811}
 # prototypes whose phone opens on another page than the browser, so the two never show the same pictures
-SITE_PHONE = {"furniture": "sofa.html", "alexander-wang": "newsletter.html"}
+SITE_PHONE = {"fadaa": "home.html", "furniture": "sofa.html", "alexander-wang": "newsletter.html"}
 # a second page of the prototype that the browser can switch to: (page, button label)
 SITE_PAGE = {"alexander-wang": ("newsletter.html", "Newsletter")}
 
@@ -803,7 +812,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "fadaa", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault", "sbook") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: secs = secs + [("More", rest)]
     out, first = [], True
@@ -857,6 +866,8 @@ for i, p in enumerate(P):
             out.append(aw_gallery.html(r, VER)); continue
         if idx == "bguide":
             out.append(bts_guide.html(r, VER)); continue
+        if idx == "fadaa":
+            out.append(fadaa_guide.html(r, VER)); continue
         if idx == "mguide":
             out.append(van_guide.html(r, VER)); continue
         if idx == "qguide":
@@ -865,6 +876,8 @@ for i, p in enumerate(P):
             out.append(indoor_guide.html(r, VER)); continue
         if idx == "fguide":
             out.append(furniture_guide.html(r, VER)); continue
+        if idx == "sbook":
+            out.append(sedelnikov_book.html(r, VER)); continue
         if idx == "cards":
             out.append(cards_html(p["slug"], title, r)); continue
         fs = [figs[k] for k in idx if k < len(figs)]

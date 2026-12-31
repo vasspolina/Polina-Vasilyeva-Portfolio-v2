@@ -24,15 +24,24 @@
     m.put(m.b, m.B + FAR * v);
   };
 
-  /* the 2 and the 8 change places, and back */
-  const x = pair("mix"), wa = p("mix").dataset.w * p("mix").dataset.k;
-  const mix = t => { const v = go(t, 0, 1.3) - go(t, 1.9, 1.3); x.put(x.a, x.A + (508 - wa - x.A) * v); x.put(x.b, x.B + (-8 - x.B) * v); };
+  /* a mixer: the 2 and the 8 trade colours from where they meet, part with them, meet again and give them back. Always 28. */
+  const x = pair("mix"), svg = p("mix"), dot = svg.querySelector("clipPath circle"), base = [...svg.querySelectorAll(":scope > use")].slice(0, 2), over = [...svg.querySelectorAll("[clip-path] > use")];
+  const C = base.map(u => u.getAttribute("fill")), APART = (x.A + svg.dataset.w * svg.dataset.k - x.B) / 2 + 6, FULL = 560;   // apart: just no longer touching
+  const ink = (u, c) => { u.setAttribute("fill", c); u.setAttribute("stroke", c); };
+  const open = v => (1 - Math.cos(Math.PI * clamp(v))) / 2;   // slow enough to see the colour travel
+  let traded = false;
+  const mix = t => {
+    const half = t >= 1.5 && t < 4.7, r = open((t < 1.5 ? t : t - 3.3) / 1.4), v = go(t, 1.6, .8) - go(t, 2.5, .8);
+    if (half !== traded) { traded = half; base.forEach((u, i) => ink(u, C[half ? 1 - i : i])); over.forEach((u, i) => ink(u, C[half ? i : 1 - i])); }
+    dot.setAttribute("r", t >= 4.7 ? 0 : (FULL * r).toFixed(1));
+    x.put(x.a, x.A - APART * v); x.put(x.b, x.B + APART * v);
+  };
 
   /* six, seven, eight, nine o'clock; then round to six again */
   const s = p("six").querySelector(".yp-6");
   const six = t => { const v = go(t, 0, .5) + go(t, .8, .5) + go(t, 1.6, .5) + 3 * go(t, 3, 1.1); s.setAttribute("transform", `translate(250 350) rotate(${(60 * v % 360).toFixed(2)})`); };
 
-  const play = [[name, 3.4], [meet, 3.5], [mix, 3.3], [six, 4.2]], GAP = .15, REST = 1;
+  const play = [[name, 3.4], [meet, 3.5], [mix, 4.8], [six, 4.2]], GAP = .15, REST = 1;
   let at = 0; for (const q of play) { q.push(at); at += q[1] + GAP; }
   const LOOP = at + REST; let time = 0, last = 0, raf = 0, now = -1;
   const frame = ms => {

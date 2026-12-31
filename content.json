@@ -2105,6 +2105,33 @@
   ]
  },
  {
+  "slug": "fadaa",
+  "name": "Fadaa",
+  "tags": [
+   "web",
+   "brand",
+   "product"
+  ],
+  "work": "Web, Brand, UX and product",
+  "year": "2018",
+  "group": "Brand and campaign",
+  "cover": "fadaa/wordmark-1600.webp",
+  "desc": [
+   "FADAA envisions a new economy based on sharing spaces and creates transformative possibilities for creatives by connecting them to individual supporters of art through its website platform.",
+   "Art direction and design of a secure app and website enabling artists to locate public and private spaces, construction sites, walls, parks, schools, offices, where they can produce and stage work. Exhibited at Eyebeam and the Open Society Foundation.",
+   "Fadaa is a project initiated by Soros Arts Fellow Khalid Albaih, Educator and Developer Pierre Depaz, Graphic Designer and Educator Jon Lucas, Strategist and Entrepreneur Elkhair Balla, Communications Specialist Matisse Bustos-Hawkes and I."
+  ],
+  "meta": "Fadaa, Communications Designer and Art Director, Identity and Website Design",
+  "figs": [
+   {
+    "src": "fadaa/wordmark-1600.webp",
+    "w": 1600,
+    "h": 900,
+    "cap": "Fadaa, the wordmark"
+   }
+  ]
+ },
+ {
   "slug": "van-meekren",
   "name": "Van Meekren Advocatuur",
   "tags": [
