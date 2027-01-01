@@ -88,7 +88,7 @@ def window():
 
 def wall():
     """A New York poster wall: a plywood hoarding, 8 ft high, under a sidewalk shed, the poster pasted edge to edge along it in two rows.
-    The shed stands on posts 8 ft apart, knee braced at the kerb, with a deck and a plywood parapet above."""
+    The shed stands on posts 8 ft apart, with a deck and a plywood parapet above."""
     s = Scene(eye(2.25, 34, -12)); n, w, f = 9, 32, (0, 0, 1); h = w*PH/PW; L, Z, Y = n*w+32, 72, 114
     s.add(walk(-30, L+44, -26, Z+30), box(0, 0, -4, L, 96, 0, name="hoarding"))
     for r in range(2):
@@ -99,9 +99,6 @@ def wall():
         s.over(box(x-1.5, Y, 0, x+1.5, Y+4, Z, name=f"beam{i}"))
     s.over(box(8, Y+4, 0, L-8, Y+6, Z, name="deck"), box(8, Y+6, 0, L-8, Y+48, 1.5, name="back"), box(8, Y+6, 1.5, 9.5, Y+48, Z-1.5, name="end0"), box(L-9.5, Y+6, 1.5, L-8, Y+48, Z-1.5, name="end1"))
     p = s.over(box(8, Y+6, Z-1.5, L-8, Y+48, Z, name="parapet")); p.line(*[[(x, Y+6, Z), (x, Y+48, Z)] for x in X[1:3]], n=f)
-    for i, x in enumerate(X):                                            # knee braces under the deck, along the kerb
-        for d in (-1, 1):
-            if 0 <= i+d < len(X): s.over(pipe([(x+d*1.5, Y-18, Z-3.5), (x+d*19.5, Y, Z-3.5)], .35, name="brace"))
     return s.svg("New York poster wall: a plywood hoarding under a sidewalk shed, the Willow and Wu poster pasted edge to edge along it in two rows. Line drawing seen from the left")
 
 BW, BH = 272, 125                                                       # a 30-sheet board
