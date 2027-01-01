@@ -29,7 +29,7 @@
    hairlines only between groups, starting after the labels */
 .is-wide { grid-template-columns: minmax(0, 1fr); gap: 26px; }
 .bg-sheets { --paper: #f5f6f0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 38px); }
-.bg-sheet { container-type: inline-size; position: relative; aspect-ratio: 210 / 297; background: var(--paper); width: min(100%, calc((100vh - 90px) / 1.414)); justify-self: end; }
+.bg-sheet { container-type: inline-size; position: relative; aspect-ratio: 210 / 297; background: var(--paper); width: min(100%, calc((var(--svh) - 90px) / 1.414)); justify-self: end; }
 .bg-sheet + .bg-sheet { justify-self: start; }
 .bg-sheet > * { position: relative; margin: 0 6cqw; font-size: 1.95cqw; line-height: 1.32; font-variant-numeric: lining-nums tabular-nums; }
 .bg-sheet > .bg-mark { padding-top: 6cqw; margin-bottom: 11cqw; font-size: 2.9cqw; line-height: 1; }
@@ -70,11 +70,6 @@
 .bg-try { display: inline-block; min-width: .2em; outline: 0; cursor: text; } .bg-tile .bg-try:focus-visible { outline: 0; }
 .is-serif { font-family: var(--serif); } .is-sans { font-family: var(--sans); } .bg-name { font-family: var(--sans); }
 /* every letter in both faces */
-.bg-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.bg-pair > div { background: #d8f1fa; } .bg-pair .is-serif { color: var(--red); } .bg-pair .bg-name { padding: 12px clamp(12px, 1.4vw, 20px); font-size: 16px; }
-.bg-big { font-size: clamp(180px, 31vw, 460px); line-height: 1.1; text-align: center; padding-bottom: .2em; }
-.bg-gl { display: grid; grid-template-columns: repeat(24, 1fr); font-size: clamp(18px, 1.9vw, 28px); margin-top: 20px; }
-.bg-gl button { padding: .3em 0; text-align: center; transition: color .2s; } .bg-gl button:is(:hover, [aria-pressed="true"]) { color: var(--red); }
 
 /* business card, front and back: 15% over the portfolio's card size (--bcard, css/site.css), 100px apart, off-white paper on the white page, flat.
    Each block hangs from the baseline of its first line (--y, in pixels of the 1004 wide artwork). */
@@ -92,13 +87,10 @@
   .bg-c { aspect-ratio: 4 / 3; }
   .bg-desk { gap: 40px; }
   .bg-sheets { grid-template-columns: minmax(0, 1fr); } .bg-sheet, .bg-sheet + .bg-sheet { width: 100%; justify-self: center; }
-  .bg-gl { grid-template-columns: repeat(12, 1fr); font-size: 22px; }
-  .bg-gl button { min-height: 42px; }
 }
 @media (max-width: 600px) {
   .bg-tile { --n: 6 !important; }
   .bg-sheet > * { margin: 0 5cqw; font-size: 2.35cqw; } .bg-sheet > .bg-mark { font-size: 3.4cqw; margin-bottom: 8cqw; }
-  .bg-gl { grid-template-columns: repeat(8, 1fr); font-size: 24px; }
   .bg-rules > div { grid-template-columns: minmax(0, 1fr); gap: 0; } .bg-rules { gap: .8em; }
 }
 @media (prefers-reduced-motion: reduce) { .bg-book * { transition: none !important; } }

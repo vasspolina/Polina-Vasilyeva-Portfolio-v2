@@ -20,7 +20,7 @@
 .fl-idea :is(p, blockquote) { margin: 0; padding: 0; font-size: inherit; text-wrap: pretty; } .fl-idea footer { padding-top: 16px; font-size: 17px; font-weight: 400; } .fl-idea a { color: inherit; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .fl-ph { position: relative; width: 100%; overflow: hidden; border-radius: 0; }
 .fl-open .fl-ph { border-radius: 0; }
-.fl-ph img { max-height: calc(100svh - 40px); object-fit: cover; }
+.fl-ph img { max-height: calc(var(--svh) - 40px); object-fit: cover; }
 .fl-ph canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s; }   /* the same photo with its light running */
 .fl-ph.is-run canvas { opacity: 1; }
 .fl-row { display: flex; gap: 10px; }

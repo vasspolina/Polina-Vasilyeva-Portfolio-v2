@@ -8,9 +8,9 @@ the website's. The wordmark moves with the website's own mark.js; the type tiles
 """
 import os
 from fontTools.ttLib import TTFont
+import specimen
 
 COLORS = ["#5A000F", "#EC180E", "#D8F1FA", "#0808FF"]
-GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&@().,:;!?"
 FACES = {"sans": ("PP Mori Regular", "PPMori-Regular"), "serif": ("PP Eiko Regular", "PPEiko-Regular")}
 # type tiles: columns of six, typeface, ground, words from the website
 TILES = [(6, "serif", "sky", "the citizen stands alone"), (3, "sans", "wine", "realism"), (3, "serif", "red", "ambition"),
@@ -28,10 +28,13 @@ def width(face, text):
 def tile(span, face, ground, text):
     return (f'<div class="bg-tile is-{face}" data-g="{ground}" style="--n:{span};--w:{width(face, text):.3f}"><button type="button" class="bg-name" aria-label="Change the typeface">{FACES[face][0]}</button>'
             f'<p><span class="bg-try" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Type to try it">{text}</span></p></div>')
-def glyphs():
-    gl = "".join(f'<button type="button">{g.replace("&", "&amp;")}</button>' for g in GLYPHS)
-    return ('<div class="bg-pair">' + "".join(f'<div class="is-{k}"><p class="bg-name">{v[0]}</p><p class="bg-big" aria-hidden="true">g</p></div>' for k, v in FACES.items())
-            + f'</div><div class="bg-gl">{gl}</div>')
+# specimen: the website's own sentences, in both faces
+SPEC_FACES = {k: (v[0], f"var(--{k})", f"prototypes/bts-advocaten/assets/fonts/{v[1]}.woff2", 400) for k, v in FACES.items()}
+SPEC = [{"kind": "para", "face": "serif", "text": "There is no body of law in which the stakes are as high as in criminal law.", "ink": "var(--red)"},
+        [{"kind": "text", "face": "sans", "text": "A government can profoundly infringe on the life of a citizen, and often, the citizen stands alone."},
+         {"kind": "text", "face": "serif", "text": "In every case, we seek creative solutions and formulate innovative legal arguments aimed at achieving the best possible outcome."},
+         {"kind": "text", "face": "sans", "text": "Our team combines realism with ambition. Each case receives the greatest possible care, and every day we continue deepening and broadening our legal knowledge."}],
+        {"kind": "stack", "face": "sans", "text": ["the greatest", "possible care"], "ink": "#0808ff"}]
 
 MARK = '<p class="bg-mark"><span>BEKTESEVIC</span><span>TER STEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p>'
 CONTACT = """<div class="bg-row bg-foot"><p>Contact</p><p>info@btsadvocaten.nl<br>+31 (0)20 215 15 03</p><p>Keizersgracht 332<br>1016 EZ Amsterdam</p><p>btsadvocaten.nl</p></div>"""
@@ -61,14 +64,14 @@ PHOTO = [("Light", "One soft light from the side. Part of the face falls into sh
 def html(r, ver):
     cols = "".join(f'<button type="button" class="bg-c" style="background:{h}" data-hex="{h}" aria-label="Copy {h}"><span>{h}</span><span>{rgb(h)}</span></button>' for h in COLORS)
     grounds = "".join(f'<button type="button" data-g="{g}" aria-pressed="{"true" if g == "white" else "false"}">{t}</button>' for g, t in (("white", "#FFFFFF"), ("sky", "#D8F1FA")))
-    return f"""<section class="sec bg" aria-label="BTS Advocaten brand book"><link rel="stylesheet" href="{r}css/bts-guide.css?v={ver}">
+    return f"""<section class="sec bg" aria-label="BTS Advocaten brand book"><link rel="stylesheet" href="{r}css/bts-guide.css?v={ver}">{specimen.links(r, ver)}
 <h2 class="sec-h">Brand book</h2>
 <div class="bg-book">
 <div class="bg-ch"><h3>Logo</h3><div class="bg-body"><div class="bg-stage" data-g="white" role="img" aria-label="Bektesevic Ter Steeg Advocaten wordmark">
   <p class="bg-word"><span>BEKTESEVIC</span><span>TER STEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p></div>
   <div class="bg-pick"><div role="group" aria-label="Ground">{grounds}</div><button type="button" class="bg-play" hidden>Pause</button></div></div></div>
 <div class="bg-ch"><h3>Color</h3><div class="bg-body"><div class="bg-cols">{cols}</div><p class="bg-say" role="status">Select a color to copy it</p></div></div>
-<div class="bg-ch is-wide"><h3>Type</h3><div class="bg-body"><div class="bg-tiles">{"".join(tile(*t) for t in TILES)}</div>{glyphs()}</div></div>
+<div class="bg-ch is-wide"><h3>Type</h3><div class="bg-body"><div class="bg-tiles">{"".join(tile(*t) for t in TILES)}</div>{specimen.html(SPEC_FACES, SPEC)}</div></div>
 <div class="bg-ch is-wide"><h3>Stationery</h3><div class="bg-body bg-sheets">{LETTER}{invoice()}</div></div>
 <div class="bg-ch"><h3>Art direction</h3><div class="bg-body"><p class="bg-lead">Our lawyers look <span class="bg-e">straight at you</span>.</p>
   <div class="bg-shots">{"".join(f'<img src="{r}assets/bts-advocaten/portrait-{n}.webp" width="1067" height="1334" alt="{t}" loading="lazy" decoding="async">' for n, t in (("laura", "Portrait of Laura ter Steeg in black and white"), ("dino", "Portrait of Dino Bektesevic in black and white")))}</div>

@@ -237,7 +237,7 @@ def cover_tile(p, root, sizes, want=1600, lazy=True):
 def card(p, root, size, want=1600):
     return f"""<article class="card card-{size}" data-tags="{' '.join(p['tags'])}">
   <a href="{root}projects/{p['slug']}.html">
-    <div class="card-media">{cover_tile(p, root, "(max-width: 900px) 80vw, 25vw", want)}</div>
+    <div class="card-media">{cover_tile(p, root, "(max-width: 640px) 80vw, 45vw", want)}</div>
     <h3 class="card-title">{esc(p['name'])}</h3>
   </a>
   <ul class="chips">{chips(p['tags'])}</ul>
@@ -274,7 +274,7 @@ def intro_html(text):
         out = re.sub(r"\b" + re.escape(esc(word)) + r"\b", f'<a class="intro-link" href="{href}">{esc(word)}</a>', out, count=1)
     return out
 
-write("index.html", head(f"{D.NAME}, {D.ROLE}", "", extra=LOGO_CSS) + header("", "home") + f"""<main id="main">
+write("index.html", head(f"{D.NAME}, {D.ROLE}", "", extra=LOGO_CSS + '\n<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ty")</script>') + header("", "home") + f"""<main id="main">
 <section class="hero">
   <h1 class="display hero-h">{intro_html(D.INTRO)}</h1>
   <div class="hero-stage" data-autoplay>
@@ -383,7 +383,7 @@ SECTIONS = {
     "wsj": [("Brand guidelines", "ident")],  # the rest play live in the guidelines
     "koerber": [("Website", "site"), ("Design library", "ident")],
     "willow-and-wu": [("Film identity", "ident")],
-    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("Lenka Ilic mark", "ident")],
+    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("Brand guidelines", "ident")],
     # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
     "clinique": [("Website", "site"), ("Brand guidelines", "qguide")],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");

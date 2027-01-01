@@ -11,7 +11,11 @@ STRATEGY = [("Problem", "Resources are not the problem–access is the problem."
             ("Mission", "FADAA creates transformative possibilities for creatives by connecting them to individual supporters of art."),
             ("Vision", "We envision a new economy based on sharing spaces. By connecting artists and FADAA patrons we increase connections, freedom and open societies. "
              "We cultivate environments where creativity thrives. Through FADAA, empty spaces around the world are reanimated by art and those who support them.")]
-GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+import specimen
+FACES = {"b": ("Agipo Bold", '"FD Agipo", sans-serif', "prototypes/fadaa/fonts/Agipo-Bold.woff2", 700), "r": ("Agipo Regular", '"FD Agipo", sans-serif', "prototypes/fadaa/fonts/Agipo-Regular.woff2", 400)}
+TYPE = [{"kind": "fit", "face": "b", "text": "Spaces activated"},
+        {"kind": "para", "face": "r", "text": "Fadaa facilitates access to free spaces for art creation."},
+        {"kind": "stack", "face": "b", "text": ["offered,", "traded and", "animated."], "half": True}]
 
 def mark(k, label=""):
     a = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
@@ -20,16 +24,12 @@ def mark(k, label=""):
 def html(r, ver):
     sw = "".join(f'<button type="button" style="--g:{g};--i:{i}" data-g="{g}" data-i="{i}" aria-pressed="{"true" if n == 0 else "false"}">{g}</button>' for n, (g, i) in enumerate(GROUNDS))
     st = "".join(f"<div><h3>{a}</h3><p>{b}</p></div>" for a, b in STRATEGY)
-    gl = "".join(f"<span>{g}</span>" for g in GLYPHS)
-    ed = 'contenteditable="plaintext-only" spellcheck="false" role="textbox"'
-    return f"""<section class="sec fd" aria-label="Fadaa brand guidelines"><link rel="stylesheet" href="{r}css/fadaa-guide.css?v={ver}">
+    return f"""<section class="sec fd" aria-label="Fadaa brand guidelines"><link rel="stylesheet" href="{r}css/fadaa-guide.css?v={ver}">{specimen.links(r, ver)}
 <h2 class="sec-h">Brand guidelines</h2>
 <div class="fd-book">
 <div class="fd-stage">{mark("word", "Fadaa wordmark")}</div>
 <div class="fd-sw" role="group" aria-label="Ground">{sw}</div>
 <div class="fd-signs"><p>Contemporary logogram inspired by Arabic script</p><div class="fd-disc">{mark("script", "Fadaa in Arabic script")}</div><div class="fd-disc">{mark("mark", "The Fadaa logogram")}</div></div>
-<div class="fd-type"><p class="fd-bold" {ed} aria-label="Agipo Bold, type to try it">Spaces activated</p>
-<p class="fd-reg" {ed} aria-label="Agipo Regular, type to try it">Fadaa facilitates access to free spaces for art creation.</p>
-<div class="fd-gl" aria-hidden="true"><p>{gl}</p><p>{gl}</p></div><p class="fd-n"><span>Agipo Bold</span><span>Agipo Regular</span></p></div>
+<div class="fd-type">{specimen.html(FACES, TYPE)}</div>
 <div class="fd-strat">{st}</div>
 </div><script src="{r}js/fadaa-guide.js?v={ver}" defer></script></section>"""

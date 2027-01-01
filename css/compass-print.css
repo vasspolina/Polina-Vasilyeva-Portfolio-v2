@@ -10,7 +10,7 @@
 .cp figcaption span + span { white-space: nowrap; }
 .cp .cp-book { margin: 90px 0 110px; }
 .cp .cp-book .stack-item { width: 100%; }
-.cp .cp-book img { width: auto; height: min(74svh, 96vw); }
+.cp .cp-book img { width: auto; height: min(calc(var(--svh) * 0.74), 96vw); }
 .cp .cp-spread .stack-item { width: 100%; }
 .cp .cp-spread { margin-bottom: 90px; }
 .cp-pair .stack-frame img { width: 100%; height: auto; border-radius: 0; }
@@ -21,7 +21,7 @@
 .cp .stack-full img { border-radius: 0; }
 /* the brochure is one card turning over, in the middle, as high as the window allows */
 .cp .cp-turn { margin: 90px 0; }
-.cp-turn .stack-item { width: min(100%, calc((100svh - 190px) * .7727)); justify-self: center; margin-inline: auto; }
+.cp-turn .stack-item { width: min(100%, calc((var(--svh) - 190px) * .7727)); justify-self: center; margin-inline: auto; }
 .cp-turn .stack-frame, .cp-turn .turn-sheet { display: block; width: 100%; }
 .cp-turn .stack-frame { overflow: visible; }
 .cp .cp-turn figcaption { margin-top: 46px; } /* clear of the near edge as it swings */
@@ -39,10 +39,10 @@
   .cp-spread:not(.cp-book) .stack-frame img { max-width: none; max-height: none; width: 190vw; height: auto; display: block; }
 }
 /* the neighborhood sheet 15% larger, the listing ads 30% smaller, on one axis */
-.cp .cp-book:has(img[src*="/neighborhood"]) img { width: min(100%, calc(85.1svh * .7727)); height: auto; max-height: none; }
+.cp .cp-book:has(img[src*="/neighborhood"]) img { width: min(100%, calc(calc(var(--svh) * 0.851) * .7727)); height: auto; max-height: none; }
 @media (min-width: 901px) {
   .cp .stack-row:has(img[src*="/ads-"]) { width: 70%; margin-inline: auto; }
   /* upright pairs stand whole in the window, clear of the menu and with their captions; --r: width to height of one piece */
   .cp .cp-pair:has(img[src*="/sale-new"]) { --r: .748; } .cp .cp-pair:has(img[src*="/ad-"]) { --r: .714; } .cp .cp-pair:has(img[src*="/brochure"]) { --r: .7727; }
-  .cp .cp-pair:is(:has(img[src*="/sale-new"]), :has(img[src*="/ad-"]), :has(img[src*="/brochure"])) { width: min(100%, calc((100svh - 150px) * var(--r) * 2 + 40px)); margin-inline: auto; }
+  .cp .cp-pair:is(:has(img[src*="/sale-new"]), :has(img[src*="/ad-"]), :has(img[src*="/brochure"])) { width: min(100%, calc((var(--svh) - 150px) * var(--r) * 2 + 40px)); margin-inline: auto; }
 }

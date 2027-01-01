@@ -36,15 +36,6 @@
     ["pointermove", "pointerdown"].forEach(t => g.addEventListener(t, move));
     ["pointerleave", "pointercancel"].forEach(t => g.addEventListener(t, () => turn(0)));
   });
-  /* the letters: the one under the pointer stands large at the left */
-  $$(".cg-letters").forEach(l => {
-    const big = l.querySelector(".cg-big"), show = e => {
-      const c = e.target.closest("[data-c]"); if (!c) return;
-      big.firstElementChild.setAttribute("d", c.firstElementChild.getAttribute("d")); big.setAttribute("viewBox", `${c.viewBox.baseVal.width / 2 - 520} -800 1040 1060`);
-    };
-    ["pointerover", "click"].forEach(t => l.addEventListener(t, show));
-  });
-
   /* needles: at rest every dash keeps the angle it has in the book; close to the pointer it turns to point at it */
   $$(".cg-ad").forEach(ad => {
     const path = ad.querySelector(".cg-dash"), d0 = path.getAttribute("d"), w = ad.viewBox.baseVal.width, h = ad.viewBox.baseVal.height;

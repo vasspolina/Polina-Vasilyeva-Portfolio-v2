@@ -11,7 +11,7 @@ body:has(.ig) { background: #fff; }
 .ig-ch > h3 { font-size: 40px; line-height: 1.1; padding-bottom: 36px; }
 
 /* logo, first screen: one drop or four, the name arriving underneath word by word. Second screen: the full logo */
-.ig-logo, .ig-full { box-sizing: border-box; height: calc(100svh - 16px); min-height: 480px; display: flex; flex-direction: column; }
+.ig-logo, .ig-full { box-sizing: border-box; height: calc(var(--svh) - 16px); min-height: 480px; display: flex; flex-direction: column; }
 .ig-stage { display: block; flex: 1 1 0; min-height: 0; width: 100%; -webkit-tap-highlight-color: transparent; }
 .ig-stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ig-all, .ig-d, .ig-grow, .ig-lean, .ig-word { transform-origin: 0 0; transform-box: view-box; }
@@ -24,7 +24,7 @@ body:has(.ig) { background: #fff; }
 .ig-word path { transition: opacity .7s calc(var(--i) * .45s); }
 .ig-stage.is-bare .ig-word path { opacity: 0; }
 .ig-full { align-items: center; justify-content: center; }
-.ig-full svg { display: block; width: min(100%, 159svh); height: auto; }
+.ig-full svg { display: block; width: min(100%, calc(var(--svh) * 1.59)); height: auto; }
 .ig-stage.is-seed .ig-grow { transform: scale(0); }
 .ig-stage.is-up .ig-grow { transition: transform 1s cubic-bezier(.2, .8, .2, 1); }
 .ig-steps { display: flex; justify-content: center; gap: 28px; }
@@ -40,16 +40,16 @@ body:has(.ig) { background: #fff; }
 .ig-say { padding-top: 16px; }
 
 /* type: one screen, the label on top, large letters at the bottom left that cut from one setting to the next */
-.ig-type { box-sizing: border-box; height: calc(100svh - 16px); min-height: 480px; display: flex; flex-direction: column; }
+.ig-type { box-sizing: border-box; height: calc(var(--svh) - 16px); min-height: 480px; display: flex; flex-direction: column; }
 .ig-type > h3 { padding-bottom: 12px; }
 .ig-book .ig-film { flex: 1 1 0; min-height: 0; display: grid; align-items: end; justify-items: start; -webkit-tap-highlight-color: transparent; }
 .ig-film > span { grid-area: 1 / 1; visibility: hidden; white-space: nowrap; letter-spacing: -.03em; }
 .ig-film i { font-style: normal; }
 [data-f="aa"] .f-aa, [data-f="apart"] .f-aa, [data-f="name"] .f-name, [data-f="line"] .f-line { visibility: visible; }
-.f-aa { font-size: min(62svh, 44vw); line-height: .8; margin: 0 0 -.03em -.015em; }
+.f-aa { font-size: min(calc(var(--svh) * 0.62), 44vw); line-height: .8; margin: 0 0 -.03em -.015em; }
 .f-aa i { display: inline-block; transform-origin: 0 92%; }
-.f-name { font-size: min(27svh, 17.5vw); line-height: .9; margin: 0 0 -.06em -.045em; }
-.f-line { font-size: min(14.5svh, 7.6vw); line-height: 1; margin: 0 0 -.06em -.02em; }
+.f-name { font-size: min(calc(var(--svh) * 0.27), 17.5vw); line-height: .9; margin: 0 0 -.06em -.045em; }
+.f-line { font-size: min(calc(var(--svh) * 0.145), 7.6vw); line-height: 1; margin: 0 0 -.06em -.02em; }
 [data-f="apart"] .f-aa i:first-child { animation: ig-A 1.3s cubic-bezier(.6, 0, .1, 1) both; }
 [data-f="apart"] .f-aa i:last-child { animation: ig-a 1.3s cubic-bezier(.6, 0, .1, 1) both; }
 @keyframes ig-A { 45%, 100% { transform: translate(0, -.43em) scale(.5); } }
@@ -59,9 +59,9 @@ body:has(.ig) { background: #fff; }
 .ig-film.is-held i { animation-play-state: paused !important; }
 
 /* illustration: plants grown from the drop, all to one scale on one floor */
-.ig-plants { box-sizing: border-box; height: calc(100svh - 16px); min-height: 480px; max-height: 60vw; overflow: hidden; display: flex; flex-direction: column; }
+.ig-plants { box-sizing: border-box; height: calc(var(--svh) - 16px); min-height: 480px; max-height: 60vw; overflow: hidden; display: flex; flex-direction: column; }
 .ig-row { flex: 1 1 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
-.ig-row > * { flex: var(--w) 1 0; min-width: 0; max-width: calc(var(--w) * .115svh); }
+.ig-row > * { flex: var(--w) 1 0; min-width: 0; max-width: calc(var(--w) * calc(var(--svh) * 0.00115)); }
 .ig-row svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ig-pair { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
 .ig-pair svg:first-child { width: calc(var(--top) * 100%); margin: 0 auto; }
@@ -86,7 +86,7 @@ body:has(.ig) { background: #fff; }
 
 /* invoice, front and back; sizes in hundredths of the sheet's width */
 .ig-sheets { display: flex; justify-content: center; gap: 3%; padding-bottom: 12px; }
-.ig-a4 { container-type: inline-size; position: relative; flex: 0 1 calc((100svh - 190px) * .7071); min-width: 0; aspect-ratio: 210 / 297; overflow: hidden; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.05); }
+.ig-a4 { container-type: inline-size; position: relative; flex: 0 1 calc((var(--svh) - 190px) * .7071); min-width: 0; aspect-ratio: 210 / 297; overflow: hidden; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.05); }
 .ig-book .ig-a4 p { position: absolute; font-size: 2.5cqw; line-height: 1.3; }
 .ig-im { position: absolute; left: 5cqw; top: 5cqw; width: 11cqw; }
 .ig-book .ig-a4 .iv-t { left: 4.4cqw; top: 27cqw; font-size: 15cqw; line-height: 1; letter-spacing: -.03em; }
@@ -101,9 +101,9 @@ body:has(.ig) { background: #fff; }
 .ig-ib { position: absolute; left: 5cqw; bottom: 5cqw; width: 90cqw; height: auto; }
 
 /* poster and silk scarves: each fits the screen */
-.ig-pos img { display: block; width: min(100%, (100svh - 170px) * .7072); height: auto; margin: 0 auto; }
+.ig-pos img { display: block; width: min(100%, (var(--svh) - 170px) * .7072); height: auto; margin: 0 auto; }
 .ig-silks { display: flex; align-items: center; justify-content: space-between; gap: 4%; }
-.ig-silks img { display: block; min-width: 0; height: auto; } .ig-silks img:first-child { width: 56%; } .ig-silks img:last-child { width: min(40%, (100svh - 170px) * .75); }
+.ig-silks img { display: block; min-width: 0; height: auto; } .ig-silks img:first-child { width: 56%; } .ig-silks img:last-child { width: min(40%, (var(--svh) - 170px) * .75); }
 
 /* merchandise: five in a row, two by two on phones */
 .ig-shirts { display: flex; gap: 16px; }

@@ -30,20 +30,11 @@
 .vg-c:first-child { color: var(--navy); box-shadow: inset 0 0 0 1px rgba(0, 46, 109, .14); }
 .vg-say { padding-top: 14px; }
 
-/* type: a line to retype, then every glyph */
-.vg-face + .vg-face { margin-top: clamp(48px, 6vw, 90px); }
-.is-serif { font-family: var(--serif); } .vg-face .vg-name { font-family: var(--sans); }
-.vg-try { font-size: clamp(56px, 12.4vw, 190px); line-height: 1.02; letter-spacing: -.01em; padding: .12em 0 .16em; overflow-wrap: anywhere; outline: 0; cursor: text; }
-.is-sans .vg-try { color: var(--red); }
-.vg-try:focus-visible { outline: 0; box-shadow: 0 1.5px 0 #0e1adf; }
-.vg-spec { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: center; margin-top: 26px; }
-.vg-big { font-size: clamp(120px, 19vw, 300px); line-height: 1; text-align: center; }
-.vg-gl { display: grid; grid-template-columns: repeat(13, 1fr); font-size: clamp(20px, 2.3vw, 34px); }
-.vg-gl button { padding: .26em 0; text-align: center; transition: opacity .2s; }
-.vg-gl:hover button:not(:hover) { opacity: .3; }
+/* type: css/specimen.css */
+.vg-book .ts-l { font-family: var(--sans); }
 
 /* business card: the portfolio's one card size (--bcard, css/site.css) */
-.vg-desk { display: grid; place-items: center; padding: clamp(36px, 6vw, 90px) 0; border-radius: 0; background: #dbe5f8; }
+.vg-desk { display: grid; justify-items: start; }   /* paper straight on the page, no ground behind it */
 .vg-card { container-type: inline-size; position: relative; width: var(--bcard, 340px); aspect-ratio: 992 / 650; background: #fff; border-radius: 0;
   box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 1px 1px rgba(0,0,0,.07), 0 6px 14px -8px rgba(0,0,0,.22); }
 .vg-card p { position: absolute; }
@@ -55,15 +46,25 @@
 .vg-who .vg-s { font-size: 5.8cqw; }
 .vg-r { color: #cf3f2e; }
 
+/* invoice: an A4 sheet, the card's margins and sizes, the website's red rule between the parts */
+.vg-sheet { container-type: inline-size; position: relative; width: min(100%, 620px); aspect-ratio: 210 / 297; background: #fff; line-height: 1.24;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 1px 1px rgba(0,0,0,.07), 0 6px 14px -8px rgba(0,0,0,.22); }
+.vg-sheet > * { position: absolute; left: 7.26cqw; right: 7.26cqw; font-size: 2.3cqw; } .vg-rows span { white-space: nowrap; }
+.vg-sheet .vg-logo { top: 7.7cqw; right: auto; }
+.vg-sheet .vg-logo .vg-s { font-size: 4.6cqw; line-height: 4.6cqw; } .vg-sheet .vg-logo .vg-a { font-size: 4.4cqw; line-height: 4.6cqw; }
+.vg-no { top: 7.7cqw; left: auto; text-align: right; } .vg-no span { display: block; white-space: nowrap; } .vg-no .vg-s { font-size: 4.6cqw; line-height: 4.6cqw; }
+.vg-rows { top: 46cqw; border-top: 1.5px solid var(--red); }
+.vg-rows p { display: grid; grid-template-columns: 22fr 44fr 12fr 14fr; gap: 0 2cqw; padding: 1.5cqw 0 1.2cqw; border-bottom: 1px solid rgba(0, 46, 109, .2); }
+.vg-rows span:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; } .vg-rows .vg-s { font-size: 2.6cqw; line-height: 1.1; }
+.vg-sums { top: 84cqw; border-top: 0; } .vg-sums p { border-bottom: 0; padding: .5cqw 0; } .vg-sums .vg-total { margin-top: 1cqw; padding-top: 1.5cqw; border-top: 1.5px solid var(--red); color: var(--red); }
+.vg-foot { bottom: 6cqw; display: grid; grid-template-columns: 22fr 44fr 26fr; gap: 0 2cqw; padding-top: 1.5cqw; border-top: 1.5px solid var(--red); font-size: 1.95cqw; }
+.vg-foot > span:last-child { text-align: right; }
+
 @media (max-width: 900px) {
   .vg-book { font-size: 18px; }
   .vg-ch { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .vg-ch > h3 { font-size: 26px; }
   .vg-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vg-c { aspect-ratio: 4 / 3; }
-  .vg-spec { grid-template-columns: minmax(0, 1fr); }
-  .vg-big { font-size: 50vw; }
-  .vg-gl { grid-template-columns: repeat(8, 1fr); font-size: 24px; }
-  .vg-gl button { min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { .vg-book * { transition: none !important; } }

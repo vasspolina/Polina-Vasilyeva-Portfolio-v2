@@ -18,7 +18,7 @@
 .vp-red .vp-logo{width:clamp(130px,17vw,240px)}
 
 /* each sheet is seen whole: its height is the screen less the menu above and the caption below */
-.vp-two{--h:max(420px,100svh - 190px);display:grid;grid-template-columns:minmax(0,calc(var(--h)*.7727)) minmax(0,calc(var(--h)*.7857));justify-content:center;gap:clamp(20px,3vw,48px);align-items:start}
+.vp-two{--h:max(420px,var(--svh) - 190px);display:grid;grid-template-columns:minmax(0,calc(var(--h)*.7727)) minmax(0,calc(var(--h)*.7857));justify-content:center;gap:clamp(20px,3vw,48px);align-items:start}
 .vp-slide{overflow-x:auto;scrollbar-width:none;outline-offset:3px}
 .vp-slide::-webkit-scrollbar{display:none}
 .vp-strips{display:grid;gap:clamp(32px,4vw,56px);margin-right:calc(var(--vp)*-1)}
@@ -29,7 +29,7 @@
 .vp-lockers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .vp-lockers img,.vp-pick{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
 .vp-pick text{letter-spacing:0}
-.vp-places figure>*{max-height:max(320px,100svh - 160px)}
+.vp-places figure>*{max-height:max(320px,var(--svh) - 160px)}
 .vp-places :is(img,svg){display:block;width:auto;height:auto;max-width:100%}
 .vp-places{display:grid;gap:clamp(32px,4vw,56px);margin-top:clamp(32px,4vw,56px)}
 /* line drawings of the lockers (verizon_lockers_axo.py, css/axo.css), three at one scale */

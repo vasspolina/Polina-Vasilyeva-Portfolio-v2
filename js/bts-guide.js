@@ -36,8 +36,4 @@
       t.classList.toggle("is-sans", to === "sans"); t.classList.toggle("is-serif", to === "serif"); name.textContent = NAMES[to]; fit();
     });
   });
-
-  const bigs = $$(".bg-big"), keys = $$(".bg-gl button");
-  const show = b => { bigs.forEach(x => { x.textContent = b.textContent; }); keys.forEach(k => k.setAttribute("aria-pressed", k === b)); };
-  keys.forEach(b => ["pointerenter", "focus", "click"].forEach(ev => b.addEventListener(ev, () => show(b))));
 })();

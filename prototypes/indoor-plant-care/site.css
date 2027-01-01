@@ -44,8 +44,10 @@ a.blue:hover,a.or:hover{color:var(--g)}
 .floor{margin:0 var(--pad)}
 .floor svg{display:block;width:min(100%,calc((100svh - 150px)*var(--r,1)),calc(var(--w)*.13vw));height:auto;overflow:visible}
 .floor.is-square{padding:24px 0 72px}
-.floor .square{display:block;width:min(100%,calc(100svh - 122px));height:auto;border-radius:40px}
+.floor.is-square{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:46px;align-items:start}
+.floor .square{display:block;width:min(56vw,calc(100svh - 122px));height:auto;border-radius:40px}
 .p-staghorn svg{margin-left:auto;clip-path:inset(-100vh -100vw 0)}
+.p-staghorn{padding-bottom:50px}
 .foot .floor{margin:0}
 .foot .floor svg{width:min(100%,270px)}
 .services,.how{min-height:calc(100svh - 74px);box-sizing:border-box}
@@ -53,7 +55,7 @@ a.blue:hover,a.or:hover{color:var(--g)}
 .floor,.shelf{--ground:var(--bg)}
 .include{position:relative}
 .list{max-width:70%}
-.shelf{position:absolute;top:80px;right:0;width:min(26vw,400px);pointer-events:none}
+.shelf{position:absolute;top:96px;right:0;width:min(20vw,300px);pointer-events:none}
 .shelf svg{display:block;width:100%;height:auto;overflow:visible}
 .ig-grow,.ig-lean{transform-origin:0 0;transform-box:view-box}
 .ig-lean{transform:rotate(var(--lean,0deg));transition:transform .9s cubic-bezier(.2,.7,.1,1)}
@@ -79,7 +81,7 @@ a.blue:hover,a.or:hover{color:var(--g)}
 /* how */
 .how{padding-top:70px}
 .statement{font-size:46px;line-height:1.2;max-width:1330px}
-.how .label{margin-top:96px}
+.how .label{margin-top:0}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:46px;margin:84px 0 0;padding-bottom:160px}
 .steps h3{font-size:44px;line-height:1.1}
 .steps p{margin-top:52px;color:var(--ink);font-size:24px;line-height:1.37}
@@ -147,10 +149,12 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .ticker{margin-top:28px;padding-bottom:20px}
   .track span{font-size:26px;margin-right:22px}
   .floor.is-square{padding:8px 0 32px}
-  .floor .square{border-radius:20px}
+  .floor.is-square{display:block}
+  .floor .square{width:100%;border-radius:20px}
   .floor svg{width:calc(var(--w)*.2vw)}
+  .p-staghorn{padding-bottom:24px}
   .list{max-width:none}
-  .shelf{top:30px;width:136px}
+  .shelf{top:30px;width:84px}
   .include .label{max-width:60%;min-height:150px}
   .services{padding-top:34px}
   .label{font-size:24px}

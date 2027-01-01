@@ -26,14 +26,14 @@ SETS = {
     "c004-1-1384": [
         dict(id="a", plate=(400, 170, 980, 385), band=((412, 182), (966, 313), (966, 374), (760, 343), (412, 290)), up=118, k=41, t=34, delay=0,
              parts=[("w1", "w", 0, 412, 583), ("w2", "w", 1, 583, 731), ("w3", "w", 2, 731, 864.5), ("w4", "w", 3, 864.5, 966)]),
-        dict(id="b", plate=(1068, 326, 1222, 410), band=((1073, 333), (1203, 367), (1203, 398), (1168, 401.5), (1158, 393), (1073, 384)), up=58, k=17, t=17, delay=.45,
+        dict(id="b", plate=(1068, 326, 1222, 410), band=((1073, 333), (1203, 367), (1203, 398), (1168, 401.5), (1158, 393), (1073, 384)), up=58, k=17, t=9, all=1, delay=.45,
              parts=[("w1", "w", 0, 1073, 1116.5), ("w2", "w", 1, 1116.5, 1164), ("w3", "w", 2, 1164, 1203)]),
-        dict(id="c", plate=(1284, 376, 1360, 422), band=((1288, 382), (1352, 400), (1352, 415), (1322, 418), (1288, 411)), up=36, k=11, t=13, delay=.9,
+        dict(id="c", plate=(1284, 376, 1360, 422), band=((1288, 382), (1352, 400), (1352, 415), (1322, 418), (1288, 411)), up=36, k=11, t=7, all=1, delay=.9,
              parts=[("w1", "w", 0, 1288, 1309), ("w2", "w", 1, 1309, 1330), ("w3", "w", 2, 1330, 1352)])],
     # printed boards: the word stands on their lower edge, so it sinks behind it and comes back up
     "c004-2-2292": [
-        dict(id="ult", plate=(430, 862, 850, 1126), board=((457, 867), (845.5, 875), (836.5, 1121.5), (434.5, 1121.5)), skip=(438, 1110, 468, 1120), up=262, dx=-21, delay=0, parts=[("w1", "w", 0, 430, 850)]),
-        dict(id="ra", plate=(868, 780, 1456, 1076), board=((873, 672), (1453, 688), (1424.5, 1072), (870.5, 1068.5)), up=160, dx=-2, delay=.1,
+        dict(id="ult", plate=(430, 862, 850, 1126), board=((457, 865), (845.5, 873), (836.5, 1121.5), (434.5, 1121.5)), skip=(438, 1110, 468, 1120), up=262, dx=-21, delay=0, parts=[("w1", "w", 0, 430, 850)]),
+        dict(id="ra", plate=(868, 780, 1456, 1076), board=((873, 672), (1453, 688), (1426, 1072.5), (870.5, 1067.5)), up=160, dx=-2, delay=.1,
              parts=[("w1", "w", 0, 868, 1143), ("m1", "m", 0), ("m2", "m", 1), ("m3", "m", 2), ("m4", "m", 3)], marks=(1145, 1456))],
 }
 
@@ -66,6 +66,7 @@ def cut(only=()):
             z = 15 if "board" in s else max(5, s["k"] // 3 | 1) if "band" in s else 7 if small else 23 if "marks" in s else 13
             k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (z, z))
             hole = (cv2.dilate(core.astype(np.uint8), k) > 0) & (glass > 0)
+            if s.get("all"): hole = area > 0   # letters fade into a reflection: clear the whole strip
             # fill the hole from its rim: relax towards the average of the neighbours, coarse to fine
             fill = a.copy(); fill[hole] = np.median(a[~hole & (glass > 0)], 0)
             for sz in (41, 21, 11, 5, 3):
@@ -83,6 +84,7 @@ def cut(only=()):
             own = {}
             if "marks" in s:
                 m0, m1 = s["marks"]; zone = (core & (xx >= m0)).astype(np.uint8)
+                if "board" in s: zone = cv2.morphologyEx(zone, cv2.MORPH_OPEN, np.ones((7, 7)))   # not the board's lit edge
                 n, lab, st, cen = cv2.connectedComponentsWithStats(zone)
                 if small: cutx = [163.4, 171.0, 178.8]; idx = sum((xx >= c).astype(int) for c in cutx)
                 else:

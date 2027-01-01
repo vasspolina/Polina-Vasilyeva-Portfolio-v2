@@ -195,13 +195,52 @@ def feathered(base, tip, bend=.06, right=1, left=1, back=False, n=8):
         o += fill(d, FERN)
     return hang(l, o + line(hair, FERN, .7) + fill(wedge(l.mid(0, .97), 4.6), "var(--ground)"))
 
-FROND = [(.018, 0), (.036, .2), (.066, .4), (.125, .53), (.22, .62), (.33, .7), (.47, .84, 1), (.335, .775), (.258, .752), (.252, .85), (.29, 1.02, 1), (.195, .87), (.16, .725), (.095, .61), (.03, .565),
-         (-.02, .62), (-.042, .73), (-.036, .86), (-.005, .99), (.05, 1.13, 1), (-.055, 1.01), (-.105, .9), (-.155, .94), (-.215, 1.01), (-.31, 1.12, 1), (-.205, .9), (-.15, .76), (-.105, .58), (-.06, .4), (-.034, .2), (-.018, 0)]
-GRAIN = (((.004, .08), (.012, .3), (.06, .5), (.15, .61), (.27, .7), (.38, .77)), ((0, .08), (-.002, .3), (-.03, .5), (-.075, .68), (-.075, .84), (-.02, 1)), ((.1, .56), (.19, .67), (.215, .8), (.25, .92)), ((-.06, .56), (-.115, .76), (-.17, .9), (-.23, 1)))
-def frond(base, tip, bend, across, c):
-    """The staghorn: a strap that widens, forks and forks again. across: its width, negative to turn it over."""
-    l = Leaf([(0, 0), (0, 1)], base, tip, bend); d = curve([(*l.at(across * q[0], q[1]), *q[2:]) for q in FROND]) + "Z"
-    return hang(l, cut(d) + fill(d, c) + line("".join(curve([l.at(across * (x + e), y) for x, y in g]) for g in GRAIN[:2] for e in (-.011, .011)) + "".join(curve([l.at(across * x, y) for x, y in g]) for g in GRAIN), LEAF if c == FERN else FERN, .8))
+# Platycerium bifurcatum. A fertile frond is a strap that widens from a narrow foot and forks in two, and each arm forks again into blunt lobes.
+# An arm: where it ends (across, along), half its width there, its arms. Two fronds, so that no two neighbours are alike.
+ANTLERS = (((0, .5), .074, [((.17, .74), .05, [((.37, .9), .013, []), ((.2, 1.03), .013, [])]), ((-.1, .77), .052, [((-.03, 1.08), .013, []), ((-.27, 1.0), .013, [])])]),
+           ((0, .46), .07, [((.13, .7), .05, [((.3, .83), .04, [((.46, .93), .012, []), ((.34, 1.04), .012, [])]), ((.1, .99), .013, [])]), ((-.12, .72), .05, [((-.08, 1.04), .013, []), ((-.3, .95), .013, [])])]))
+def _arm(a, w0, arm):
+    """An arm as its axis, its half width along it, and its arms, each starting six tenths as wide as it ends."""
+    b, w1, kids = arm; dx, dy = b[0] - a[0], b[1] - a[1]; m = math.hypot(dx, dy); d = (dx / m, dy / m); belly = 0 if kids else .16
+    at = lambda t, k=0: (a[0] + dx * t + d[1] * k, a[1] + dy * t - d[0] * k); hw = lambda t: (w0 + (w1 - w0) * t) * (1 + belly * math.sin(math.pi * t))
+    return at, hw, d, m, sorted((_arm(b, w1 * .6, k) for k in kids), key=lambda k: -k[2][0])
+def _rim(arm, root=False):
+    """Round an arm from its right side to its left: up into each of its arms in turn, through the rounded bay between two."""
+    at, hw, d, m, kids = arm; o = [at(0, hw(0))] if root else []; o.append(at(.5, hw(.5)))
+    if not kids: o += [at(.84, hw(.84)), at(.96, hw(.96) * .8), at(1), at(.96, -hw(.96) * .8), at(.84, -hw(.84))]
+    for i, k in enumerate(kids):
+        o += _rim(k)
+        if i < len(kids) - 1:
+            n = kids[i + 1]; bx, by = k[2][0] + n[2][0], k[2][1] + n[2][1]; q = math.hypot(bx, by); half = math.acos(max(-1, min(1, k[2][0] * n[2][0] + k[2][1] * n[2][1]))) / 2
+            r = min(k[1](0) / max(math.sin(half), .2) * .9, min(k[3], n[3]) * .5); z = at(1); o.append((z[0] + bx / q * r, z[1] + by / q * r))
+    o.append(at(.5, -hw(.5)))
+    if root: o.append(at(0, -hw(0)))
+    return o
+def _nerves(arm, path=(), root=True):
+    """A vein to every lobe: they run side by side up the strap and part where it forks."""
+    at, hw, d, m, kids = arm
+    def tips(a): return 1 if not a[4] else sum(tips(k) for k in a[4])
+    if not kids: return [list(path) + [at(t) for t in (.28, .58, .86)]]
+    o = []; N = tips(arm); j = 0
+    for k in kids:
+        n = tips(k); f = (1 - (2 * j + n) / N) * .64; j += n
+        o += _nerves(k, list(path) + [at(t, f * hw(t)) for t in ((.05, .3, .6, .9) if root else (.3, .72))], False)
+    return o
+def frond(base, tip, bend, across, c, kind=0):
+    """The staghorn's fertile frond. across: its width, negative to turn it over."""
+    l = Leaf([(0, 0), (0, 1)], base, tip, bend); a = _arm((0, 0), .017, ANTLERS[kind]); d = curve([l.at(across * x, y) for x, y in _rim(a, True)]) + "Z"
+    return hang(l, cut(d) + fill(d, c) + line("".join(curve([l.at(across * x, y) for x, y in v]) for v in _nerves(a)), LEAF if c == FERN else FERN, .8))
+
+SHIELD = [(0, 0), (.16, -.045), (.34, -.01), (.47, .12), (.53, .32), (.52, .53), (.45, .71), (.39, .79), (.36, .87), (.29, .85), (.23, .9), (.18, .985), (.11, .95), (.05, .97), (0, 1.02)]
+def shield(base, tip, bend, c, v):
+    """The sterile frond that clasps the root ball: a round plate with a wavy, lobed upper edge, its veins fanning from the foot and forking, no midrib."""
+    l = Leaf(SHIELD, base, tip, bend); w = l.whole(); d = ""; P = SHIELD
+    for q in (1, -1):
+        for i in range(2, len(P) - (1 if q < 0 else 0), 1):
+            x, y = P[i]; n = P[min(i + 1, len(P) - 1)]; u = lambda k, X=x, Y=y: l.at(q * X * k * (1 + .22 * math.sin(math.pi * k)), .03 + (Y - .03) * k ** 1.15)
+            d += wedge([u(k) for k in (0, .3, .6, .9)], .012 * l.L)
+            fx, fy = (x + n[0]) / 2, (y + n[1]) / 2; d += wedge([u(.5), l.at(q * (x * .68 + fx * .06), .03 + (y - .03) * .7 + (fy - y) * .2), l.at(q * fx * .9, .03 + (fy - .03) * .9)], .009 * l.L)
+    return hang(l, cut(w) + fill(w, c) + fill(d, v))
 
 def stalk(node, over, base, w=5, c=MOSS): return limb([node, over, (base[0], base[1] - abs(base[1] - over[1]) * .5), base], w, w * .68, c, free=.14)
 
@@ -284,11 +323,31 @@ def peacock():
 
 def staghorn():
     t = -90; o = []
-    for x, tx, ty, b, k, c in ((-4, -34, -372, .05, 1.05, FERN), (8, 62, -350, -.07, -1.05, LEAF), (-12, -112, -292, .12, 1, LEAF), (16, 128, -262, -.14, -1, FERN),
-                               (-20, -150, -196, .2, 1, FERN), (22, 158, -164, -.22, -1, LEAF), (-26, -148, -92, .3, .95, LEAF), (28, 142, -66, -.32, -.95, FERN)): o.append(frond((x, t + 6), (tx, ty), b, k, c))
-    def shield(base, tip, bend, c, v): l = Leaf([(0, 0), (.12, -.05), (.34, .02), (.46, .25), (.44, .5), (.33, .74), (.24, .82), (.16, .97), (.05, .93), (0, 1)], base, tip, bend); w = l.whole(); return hang(l, cut(w) + fill(w, c) + "".join(fill(ribs(l, q, 7, .02, .56, .3, .84, .008, .07), v) for q in (1, -1)) + line(curve(l.mid(0, .9)), v, 1.4))
+    for n, (x, tx, ty, b, k, c) in enumerate(((-4, -34, -372, .05, 1.05, FERN), (8, 62, -350, -.07, -1.05, LEAF), (-12, -112, -292, .12, 1, LEAF), (16, 128, -262, -.14, -1, FERN),
+                                              (-20, -150, -196, .2, 1, FERN), (22, 158, -164, -.22, -1, LEAF), (-26, -148, -92, .3, .95, LEAF), (28, 142, -66, -.32, -.95, FERN))): o.append(frond((x, t + 6), (tx, ty), b, k, c, (n + n // 2) % 2))
     o += [shield((-14, t - 2), (-50, -196), .12, MOSS, "var(--ground)"), shield((16, t - 2), (44, -178), -.12, FERN, LEAF)]
     p = dipped(54, 39, 90, WATER); return [p.back] + o + [p.front], 416, 430
+SWORD = [(0, 0), (.034, .02), (.06, .17), (.074, .4), (.071, .64), (.05, .84), (.02, .965), (0, 1.03)]
+def blade(base, tip, bend, c, right=1, left=1):
+    """Dracaena trifasciata: a stiff sword with a pale hem, folded along its middle, banded across in ragged stripes."""
+    l = Leaf(SWORD, base, tip, bend, right, left); w = l.whole(); m = Leaf([(x * .74, y * .985) for x, y in SWORD], base, tip, bend, right, left); m.end = l.end; h = m.halves(); o = cut(w) + fill(w, MOSS) + fill(m.whole(), c[1]) + fill(h[1], c[0])
+    for q, tone in ((1, c[0]), (-1, c[1])):
+        d = ""
+        for i in range(15):
+            y = .07 + .84 * i / 15 + .012 * ((i * 7) % 3 - 1); e = q * m.k[q] * m.edge(min(y, .97)); z = .011 * (1 + (i * 5) % 3) / 2
+            d += curve([m.at(0, y + .012), m.at(e * .3, y - z), m.at(e * .62, y + z * .8), m.at(e * .97, y - z * .5)])
+            if i % 3 == 1: d += curve([m.at(e * .1, y + .03), m.at(e * .45, y + .022 + z), m.at(e * .9, y + .026)])
+        o += line(d, FERN if tone == LEAF else LEAF, .9)
+    return hang(l, o)
+
+def snake():
+    """Snake plant: swords straight from the soil, the tall ones behind."""
+    t = -78; o = []
+    for x, tx, ty, b, c, r, f in ((-6, -18, -452, .03, (FERN, LEAF), 1, 1), (10, 36, -418, -.04, (LEAF, FERN), 1, .8), (-18, -64, -372, .05, (LEAF, FERN), .85, 1), (22, 84, -330, -.07, (FERN, LEAF), 1, .7),
+                                  (2, 6, -340, -.02, (LEAF, LEAF), .9, .9), (-26, -104, -268, .08, (FERN, FERN), .7, 1), (28, 112, -230, -.09, (LEAF, FERN), 1, .9), (-10, -38, -250, .04, (FERN, LEAF), 1, .8), (14, 44, -196, -.05, (LEAF, FERN), .9, 1)):
+        o.append(blade((x, t + 6), (tx, ty), b, c, r, f))
+    p = clay(46, 34, 78, BLOOM); return [p.back] + o + [p.front], 260, 470
+
 PLANTS = [("Rubber plant", ficus), ("Staghorn fern", staghorn), ("Monstera", monstera), (("Ivy", ivy), ("Peacock plant", peacock)), ("Philodendron", philodendron)]
 
 def _svg(name, f):
@@ -304,12 +363,12 @@ def html():
     return "".join(out)
 
 def site():
-    """Put the plants on the website prototype, one to a screen with text between: the square, then the staghorn on the line over How it works,
-    the ivy on its shelf beside the list, the philodendron in the footer, to the right of the text."""
+    """Put the plants on the website prototype, one to a screen with text between: the square with the statement beside it, then the staghorn on the line over How it works,
+    the snake plant beside the list, the philodendron in the footer, to the right of the text."""
     here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "prototypes", "indoor-plant-care", "index.html"); sq = os.path.join(here, "assets/indoor-plant-care/guide/plants-square.svg"); s = open(root).read()
     def one(n, f): _, w, h = f(); return f'<div class="floor grow p-{f.__name__}" style="--r:{w / h:.3f}">{_svg(n, f)[0]}</div>'
-    for key, block in (("square", f'<div class="floor is-square"><img class="square" src="../../assets/indoor-plant-care/guide/plants-square.svg?v={int(os.path.getmtime(sq))}" width="1000" height="1000" alt="A monstera in a blue pot fills the square to its edges, a rubber plant in a white pot stands before it"></div>'),
-                       ("staghorn", one("Staghorn fern", staghorn)), ("philodendron", one("Philodendron", philodendron)), ("shelf", f'<div class="shelf grow">{_svg("Ivy", ivy)[0]}</div>')):
+    for key, block in (("square", f'<div class="floor is-square"><img class="square" src="../../assets/indoor-plant-care/guide/plants-square.svg?v={int(os.path.getmtime(sq))}" width="1000" height="1000" alt="A monstera in a blue pot fills the square to its edges, a rubber plant in a white pot stands before it"><p class="statement d rv">We care for office plants with a simple, process tailored to your office, or residential space and budget</p></div>'),
+                       ("staghorn", one("Staghorn fern", staghorn)), ("philodendron", one("Philodendron", philodendron)), ("shelf", f'<div class="shelf grow">{_svg("Snake plant", snake)[0]}</div>')):
         a, b = f"<!-- {key} -->", f"<!-- /{key} -->"
         i, j = s.index(a), s.index(b); s = s[:i] + a + block + s[j:]
     open(root, "w").write(s)

@@ -1,7 +1,7 @@
 /* AppleCare One: three working prototypes, each on its own phone */
 .acp { border-top: 0; }
 /* the same height for every phone: what the window leaves for it, or less in a narrow column */
-.acp-row { --ph: min(780px, calc(100svh - 170px), calc((100vw - 2 * var(--pad)) / 3 * 1.9)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap); padding-top: 50px; }
+.acp-row { --ph: min(780px, calc(var(--svh) - 170px), calc((100vw - 2 * var(--pad)) / 3 * 1.9)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap); padding-top: 50px; }
 .acp-item { display: grid; grid-template-rows: subgrid; grid-row: span 3; justify-items: center; }
 .acp-phone { position: relative; align-self: start;
   height: var(--ph); width: calc(var(--ph) * var(--w) / var(--h)); }
@@ -16,7 +16,7 @@
 .acp-opts button[aria-pressed="true"] { font-weight: 600; }
 .acp-opts button[aria-pressed="true"]::after { content: ""; flex: none; width: 6px; height: 12px; margin: -4px 4px 0 0; border: solid #0071e3; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 @media (max-width: 900px) {
-  .acp-row { --ph: min(740px, calc(100svh - 120px), calc((100vw - 2 * var(--pad)) * 2)); grid-template-columns: 1fr; gap: 80px 0; padding-top: 30px; }
+  .acp-row { --ph: min(740px, calc(var(--svh) - 120px), calc((100vw - 2 * var(--pad)) * 2)); grid-template-columns: 1fr; gap: 80px 0; padding-top: 30px; }
   .acp-item { display: flex; flex-direction: column; align-items: center; }
   .acp-phone, .acp-opts { align-self: center; }
 }

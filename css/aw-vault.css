@@ -11,12 +11,12 @@
 .va-mark span + span { margin-left: .1em; }
 
 /* the logo, and the only two colors */
-.va-logo > div { position: relative; display: grid; place-items: center; height: min(44svh, 40cqw); }
+.va-logo > div { position: relative; display: grid; place-items: center; height: min(calc(var(--svh) * 0.44), 40cqw); }
 .va-logo .va-mark { font-size: 6.4cqw; line-height: 1; letter-spacing: 0; }
 .va-c { position: absolute; left: var(--in); bottom: calc(var(--in) - 12px); padding: 12px 0 !important; }
 
 /* before, during and near the end */
-.va-event { position: relative; display: flex; flex-direction: column; height: min(88svh, 62cqw); min-height: 440px; padding: var(--in); background: #000; color: #fff; transition: background .5s var(--ease), color .5s var(--ease); }
+.va-event { position: relative; display: flex; flex-direction: column; height: min(calc(var(--svh) * 0.88), 62cqw); min-height: 440px; padding: var(--in); background: #000; color: #fff; transition: background .5s var(--ease), color .5s var(--ease); }
 .va-event[data-s="open"] { background: #fff; color: #000; }
 .va-logo + .va-event::before { content: ""; position: absolute; inset: 0 var(--in) auto; height: 1px; background: currentColor; }
 .va-stage { flex: 1; display: grid; place-items: center; }
@@ -48,7 +48,7 @@
 /* story and post, each on the opposite ground */
 .va-fmt { display: grid; grid-template-columns: 1fr 1fr; }
 .va-price + .va-fmt > .is-w { box-shadow: inset 0 1px 0 #000; }
-.va-fmt > div { --h: min(37cqw, 78svh); display: flex; align-items: center; justify-content: center; gap: 2.4cqw; padding: clamp(40px, 5cqw, 80px) var(--in); }
+.va-fmt > div { --h: min(37cqw, calc(var(--svh) * 0.78)); display: flex; align-items: center; justify-content: center; gap: 2.4cqw; padding: clamp(40px, 5cqw, 80px) var(--in); }
 .va-story, .va-post { flex: none; container-type: inline-size; position: relative; display: grid; place-items: center; text-align: center; height: var(--h); aspect-ratio: 9 / 16; }
 .va-post { height: auto; width: calc(var(--h) * .5625); aspect-ratio: 1; }
 :is(.va-story, .va-post) > .va-mark { position: absolute; left: 0; right: 0; bottom: 6cqw; font-size: 5cqw; }

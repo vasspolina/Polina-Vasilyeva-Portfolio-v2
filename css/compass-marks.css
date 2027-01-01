@@ -21,7 +21,7 @@
 @media (max-width: 767px) {
   .cm-row { grid-template-columns: 1fr; justify-items: center; gap: 14px; margin-top: 40px; }
   .cm-row.cm-logos { justify-items: stretch; margin-top: 0; }
-  .cms .cm-item { width: min(72vw, calc((100svh - 190px) / 3)); }
+  .cms .cm-item { width: min(72vw, calc((var(--svh) - 190px) / 3)); }
   .cms .cm-item figcaption { margin-top: 6px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .cm path { animation: none; } }
