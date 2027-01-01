@@ -269,7 +269,11 @@ def art(slug, r, shots, posters=""):
         return panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="li-table" data-table>{shots}</div>{below}')
     if slug == "willow-and-wu":  # the poster, and under it the movie titles: the two cards of one picture, each framed on its own lettering
         shots = re.sub(r'(<figure>)(<img[^>]*?alt=")(Movie titles)("[^>]*>)', r'<figure class="wi-titles"><div class="wi-cards"><div>\2\3\4</div><div>\2\4</div></div>', shots)
-        return panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="wi-stack">{shots}</div>')
+        st = json.load(open(os.path.join(HERE, "willow_street.json")))  # willow_street.py: the poster in the street, white line drawings straight on the black page
+        fig = lambda k, cap: f'<figure style="--w:{st[k]["w"]};--h:{st[k]["h"]}">{st[k]["svg"].replace("{r}", r)}<figcaption>{cap}</figcaption></figure>'
+        street = f'<div class="wi-pair">{fig("shelter", "Bus shelter")}{fig("window", "Window")}</div>{fig("wall", "Poster wall")}{fig("billboard", "Billboard")}'
+        return (panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="wi-stack">{shots}</div>')
+                + panel("ip-art", tone, ink, f'<h3 class="ip-h">Street posters</h3><div class="wi-street">{street}</div>'))
     return panel("ip-art", tone, ink, f'{mast}<h3 class="ip-h"{lab}>{word}</h3><div class="ip-row" tabindex="0" role="group" aria-label="{name}, pictures">{shots}</div>{below}')
 
 def html(slug, r, ver, shots="", posters=""):
