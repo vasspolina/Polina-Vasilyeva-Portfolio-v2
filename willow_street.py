@@ -33,7 +33,7 @@ class Scene:
     def svg(s, label, margin=4):
         V = s.V; P = [V(p) for it in s.items for p in it.V]
         x0, y0 = min(p[0] for p in P)-margin, min(p[1] for p in P)-margin; w, h = max(p[0] for p in P)+margin-x0, max(p[1] for p in P)+margin-y0
-        body = draw(V, s.items).replace("#fff", "#000").replace(INK, "#fff")          # black faces hide what is behind them, white lines
+        body = draw(V, s.items).replace('fill="#fff" fill-rule="evenodd" stroke="#fff"', 'class="wf" fill-rule="evenodd"').replace(INK, "currentColor")   # faces take the colour of the page (css .wf) and hide what is behind them; lines take its ink
         return {"w": round(w), "h": round(h), "svg": f'<svg viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" role="img" aria-label="{label}" stroke-linejoin="round" stroke-linecap="round">{body}{"".join(s.pics)}</svg>'}
 
 def rect(x0, y0, x1, y1, z=0): return [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), (x0, y0, z)]
@@ -75,7 +75,7 @@ BW, BH = 272, 125                                                       # a 30-s
 def billboard():
     """The board on the roof of a low building, seen from the street."""
     s = Scene(eye(2.1, 32, 15)); W, H, Dp, f, e = 340, 204, 220, (0, 0, 1), (-1, 0, 0)
-    o = s.add(box(0, 0, -Dp, W, H, 0, name="building")); o.F = [q for q in o.F if newell(q[0])[1] > -.9]
+    o = s.add(box(0, 0, -Dp, W, H, 0, name="building")); o.F = [q for q in o.F if newell(q[0])[1] > -.9]; o.V = [q for q in o.V if q != (W, 0, -Dp)]       # it stands on the street: no underside, and its hidden far corner takes no room
     for at, run, m, n in ((lambda a, y: (a, y, 0), W, 5, f), (lambda a, y: (0, y, -a), Dp, 3, e)):
         c = run/m; R = lambda a, b, y, t: [at(a, y), at(b, y), at(b, t), at(a, t), at(a, y)]
         o.line([at(0, H-10), at(run, H-10)], [at(0, 118), at(run, 118)], *[R(j*c+c/2-17, j*c+c/2+17, y, y+62) for j in range(m) for y in (132,)], n=n)

@@ -252,8 +252,8 @@ def write(path, s):
 # ---------- home ----------
 HERO = ["verizon", "alexander-wang", "haworth", "clinique", "chobani", "furniture"]
 # Home grid opens with the same lead as the Work page, then the other picks.
-SELECTED = LEAD + [s for s in ["wsj", "furniture", "compass", "haworth", "clinique", "chobani",
-                               "bts-advocaten", "pratt"] if s not in LEAD]
+SELECTED = LEAD + [s for s in ["furniture", "compass", "willow-and-wu", "wsj", "fadaa", "van-meekren", "haworth", "clinique", "chobani",
+                               "bts-advocaten", "pratt"] if s not in LEAD]   # under Compass: Willow and Wu beside WSJ, then Fadaa beside Van Meekren
 LAYOUT = ["half"] * len(SELECTED)
 
 slides = "".join(
