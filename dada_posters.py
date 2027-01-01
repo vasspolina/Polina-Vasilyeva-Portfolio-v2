@@ -2,14 +2,16 @@
 Three sheets for Everything Is Dada are set here in Polina's typeface; the nine Dada Ball sheets come from her own file."""
 import sys, os, site, io
 sys.path.append(site.getusersitepackages()); sys.path += [p for p in os.environ.get("DADA_LIBS", "").split(":") if p]
-import fitz, uharfbuzz as hb
+import fitz
+try: import uharfbuzz as hb
+except ImportError: hb = None  # only the Dada sheets need it; the PP Mori ones kern from the font's own pair table
 from PIL import Image
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
 OUT = "assets/dada/"; TT = TTFont("fonts/Dada-Regular.woff2"); GS = TT.getGlyphSet(); ORD = TT.getGlyphOrder()
-TT.flavor = None; _b = io.BytesIO(); TT.save(_b); FONT = hb.Font(hb.Face(_b.getvalue()))
+TT.flavor = None; _b = io.BytesIO(); TT.save(_b); FONT = hb and hb.Font(hb.Face(_b.getvalue()))
 def shape(t):
     b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); hb.shape(FONT, b); x, out = 0, []
     for i, p in zip(b.glyph_infos, b.glyph_positions): out.append((ORD[i.codepoint], x + p.x_offset)); x += p.x_advance
@@ -63,3 +65,63 @@ def lounge(src=OUT + "lounge-1035.webp"):
     out = low + (a - low) * (1 - m * (.93 - .2 * tube))
     Image.fromarray(out.round().clip(0, 255).astype("uint8")).save(OUT + "lounge-off.webp", quality=95, method=6)
     print("patch", x0 / big.width, y0 / big.height, (x1 - x0) / big.width, (y1 - y0) / big.height)
+
+MORI = os.path.expanduser("~/Library/Fonts/PPMori-%s.otf")
+BALL_TYPE = {  # the three all-type Dada Ball sheets, reset in PP Mori SemiBold; *…* is italic, as on the originals
+    1: ["THERE’S", "NO TELLING", "WHAT’S", "GOING ON.", "*DADA BALL*", "AND", "THAT’S ALL."],
+    2: ["SO WHY", "AREN’T YOU", "GOING?", "WELL, WHY", "AREN’T YOU", "GOING?", "*DADA* BALL"],
+    3: ["TO GO TO...", "TO GO TO...", "WHERE", "WAS", "I GOING?", "*DADA BALL*"]}
+BALL_FOOT = ["YALE UNIVERSITY ART GALLERY", "THURSDAY FEBRUARY 25 5:30PM"]
+def ball_type():
+    """Centred lines of one size, the widest as wide as the sheet allows. Sheet 3 keeps its six lines in the six belts js/dada.js moves."""
+    def kerns(t):
+        """(left, right) -> units, read from the kern feature's pair lookups."""
+        g = t["GPOS"].table; K = {}; cache = {}
+        for fr in g.FeatureList.FeatureRecord:
+            if fr.FeatureTag != "kern": continue
+            for li in fr.Feature.LookupListIndex:
+                for st in g.LookupList.Lookup[li].SubTable:
+                    st = getattr(st, "ExtSubTable", st)
+                    if getattr(st, "LookupType", 2) != 2 and not hasattr(st, "Coverage"): continue
+                    cov = st.Coverage.glyphs
+                    if st.Format == 1:
+                        for l, ps in zip(cov, st.PairSet):
+                            for r in ps.PairValueRecord:
+                                if r.Value1 and (l, r.SecondGlyph) not in K: K[(l, r.SecondGlyph)] = r.Value1.XAdvance or 0
+                    else: cache.setdefault(id(st), st)
+        subs = list(cache.values())
+        def k(l, r):
+            if (l, r) in K: return K[(l, r)]
+            for st in subs:
+                if l in st.Coverage.glyphs:
+                    v = st.Class1Record[st.ClassDef1.classDefs.get(l, 0)].Class2Record[st.ClassDef2.classDefs.get(r, 0)].Value1
+                    return (v.XAdvance or 0) if v else 0
+            return 0
+        return k
+    F = {}
+    for k, n in ((0, "SemiBold"), (1, "SemiBoldItalic")):
+        t = TTFont(MORI % n); F[k] = (t.getBestCmap(), t.getGlyphSet(), t["hmtx"].metrics, kerns(t))
+    def runs(s):  # [(text, italic)]
+        return [(x, i % 2) for i, x in enumerate(s.split("*")) if x]
+    def shape(s, tr=-12):
+        out, x = [], 0
+        for txt, it in runs(s):
+            cm, gs, adv, kern = F[it]; names = [cm[ord(c)] for c in txt]
+            for i, n in enumerate(names):
+                out.append((gs, n, x)); x += adv[n][0] + tr + (kern(n, names[i + 1]) if i + 1 < len(names) else 0)
+        return out, x - tr
+    def draw(s, cx, base, size):
+        g, w = shape(s); k = size / 1000; x0 = cx - w * k / 2; d = ""
+        for gs, n, dx in g:
+            p = SVGPathPen(gs, lambda v: f"{v:.1f}"); gs[n].draw(TransformPen(p, (k, 0, 0, -k, x0 + dx * k, base))); d += p.getCommands()
+        return d
+    for n, L in BALL_TYPE.items():
+        size = 1116 / max(shape(s)[1] for s in L) * 1000; cap = .7 * size
+        if n == 3: mids = [21.6 + 252.9 * (i + .5) for i in range(len(L))]
+        else: top, bot = 64, 1548; pitch = (bot - top - cap) / (len(L) - 1); mids = [top + cap / 2 + pitch * i for i in range(len(L))]
+        d = "".join(draw(s, 600, m + cap / 2, size) for s, m in zip(L, mids))
+        fs = 1000 / max(shape(s)[1] for s in BALL_FOOT) * 1000
+        d += "".join(draw(s, 600, y, fs) for s, y in zip(BALL_FOOT, (1664, 1746)))
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1800" width="1200" height="1800"><rect width="1200" height="1800" fill="#fff"/><path fill="#000" d="{d}"/></svg>'
+        q = fitz.open(stream=svg.encode(), filetype="svg")[0]; m = q.get_pixmap(matrix=fitz.Matrix(1200 / q.rect.width, 1200 / q.rect.width))
+        Image.frombytes("RGB", (m.width, m.height), m.samples).save(f"{OUT}ball-{n}-1200.webp", quality=88, method=6); print("ball", n, round(size))
