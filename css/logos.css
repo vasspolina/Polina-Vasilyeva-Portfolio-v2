@@ -1,7 +1,7 @@
 /* Logo tiles: the brand's ground, its logo, one motion each. A tile plays when it arrives and again under the pointer. */
 @font-face { font-family: "LG Roobert"; src: url("../prototypes/lenka-ilic/fonts/Roobert-Regular.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "LG Editorial"; src: url("../prototypes/van-meekren/fonts/PPEditorialNew-Ultralight.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "LG Telegraf"; src: url("../prototypes/van-meekren/fonts/PPTelegraf-Light.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "LG Mori"; src: url("../prototypes/van-meekren/fonts/PPMori-Extralight.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "LG Dada"; src: url("../fonts/Dada-Regular.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "LG Spirit"; src: url("../fonts/SpiritualLabour-Regular.woff2") format("woff2"); font-display: swap; }
 .lg { container-type: size; display: grid; place-items: center; width: 100%; height: 100%; background: var(--g); color: var(--k); overflow: hidden; transition: background .6s var(--ease), color .6s var(--ease); }
@@ -9,7 +9,7 @@
 .lg-t { font-weight: 400; line-height: 1; white-space: nowrap; display: block; } .lg-t span { display: inline-block; } .lg-t i { font-style: normal; }
 .is-apple { font: 600 11cqw/1 -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; letter-spacing: -.035em; }
 .is-lenka { font: 400 18cqw/1 "LG Roobert", sans-serif; letter-spacing: -.04em; }
-.is-van { font: 200 13cqw/.95 "LG Editorial", serif; letter-spacing: -.02em; display: grid; } .is-van i { font: 300 6.4cqw/1 "LG Telegraf", sans-serif; justify-self: end; }
+.is-van { font: 200 13cqw/.95 "LG Editorial", serif; letter-spacing: -.02em; display: grid; } .is-van i { font: 300 6.22cqw/1 "LG Mori", sans-serif; justify-self: end; }
 .is-dada { font: 400 34cqw/1 "LG Dada", sans-serif; } .is-spirit { font: 400 17cqw/.95 "LG Spirit", sans-serif; text-align: center; } .is-spirit span { display: block; }
 .lg-poster { position: relative; display: block; width: 100%; height: 100%; } .lg-poster svg { position: absolute; inset: 0; margin: auto; height: 100%; width: auto; max-width: 100%; aspect-ratio: 1839 / 2600; background: #fff; overflow: visible; }
 /* a poster cover stands on gray, with room around the sheet; a moving one uses the whole tile */

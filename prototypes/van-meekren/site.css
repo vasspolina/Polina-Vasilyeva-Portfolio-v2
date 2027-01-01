@@ -1,6 +1,6 @@
 /* Van Meekren Advocatuur, website prototype rebuilt from Polina Vasilyeva's design screens */
 @font-face{font-family:"VM Serif";src:url(fonts/PPEditorialNew-Ultralight.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"VM Sans";src:url(fonts/PPTelegraf-Light.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"VM Sans";src:url(fonts/PPMori-Extralight.woff2) format("woff2");font-weight:400;font-display:swap}
 
 :root{
   --bg:#e8f0fe; --navy:#002e6d; --red:#b32a1c; --link:#0e1adf;
