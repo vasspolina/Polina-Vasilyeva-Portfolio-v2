@@ -1,4 +1,5 @@
-"""The Spiritual Labour page: the typeface from 300 px down to 24, every character on one grid, then the facts and the file.
+"""The Spiritual Labour page: a specimen as a type foundry sets one, the typeface from 300 px down to 24, each size under a hairline
+with its name and size; then the facts and the file.
 build.py calls html(). On its own, python3 spiritual_page.py rewrites just this page in place."""
 import html as H, json, os, re, time
 from fontTools.ttLib import TTFont
@@ -6,27 +7,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); esc = lambda s: H.escape(str(
 # size, spacing in em (tight when large, open when small), words
 LINES = [(300, -.022, "Spiritual"), (300, -.022, "Labour"), (200, -.014, "Bowls swell"), (140, -.006, "and close"), (96, .004, "Terminals turn back"),
          (64, .014, "Capitals and figures"), (40, .028, "0123456789"), (24, .05, "I cut the letters on a curve rather than a stem.")]
-SETS = ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789", ".,:;…!¡?¿·•*'\"‘’“”‚„‹›«»-–—_()[]{}/\\|¦", "&@©#%‰$¢€£¥+−×÷=<>~^°⁄"]
 def font(): return TTFont(os.path.join(HERE, "fonts/SpiritualLabour-Regular.woff2"))
 def html(r, ver, p, prv, nxt):
     f = font(); cm = f.getBestCmap(); n = len(f.getGlyphOrder()) - 1             # the empty box is not counted
-    first = "".join(SETS); shown = {cm[ord(c)] for c in first}
-    rest = "".join(chr(c) for c in sorted(cm) if c > 0xBF and chr(c).isupper() and cm[c] not in shown and c != 0xD0)   # eth and the crossed D look the same
     left = lambda ch: f"--l:{-f['hmtx'][cm[ord(ch)]][1] / 1000}em"                 # the ink of every first letter stands on the margin
-    line = lambda i, s, sp, w: f'<span class="sl-line" style="--s:{s};--t:{sp}em;--i:{i};{left(w[0])}"><span contenteditable spellcheck="false">{esc(w)}</span></span>'
+    line = lambda i, s, sp, w: f'<span class="sl-line{" is-low" if s <= 40 else ""}{" is-wrap" if s <= 24 else ""}" style="--s:{s};--t:{sp}em;--i:{i};{left(w[0])}"><span contenteditable spellcheck="false">{esc(w)}</span></span>'
+    lab = lambda s: f'<div class="sl-lab" aria-hidden="true"><span>Spiritual Labour Regular</span><span class="sl-px">{s}px</span></div>'
     rows = [line(i, *l) for i, l in enumerate(LINES)]
-    rows = f'<h1>{rows[0]} {rows[1]}</h1>' + "".join(f"<p>{x}</p>" for x in rows[2:])
-    cells = "".join(f'<button type="button" style="{left(c)}">{esc(c)}</button>' for c in first + rest)
+    rows = f'{lab(LINES[0][0])}<h1>{rows[0]} {rows[1]}</h1>' + "".join(f"{lab(l[0])}<p>{x}</p>" for l, x in zip(LINES[2:], rows[2:]))
     facts = [("Year", p["year"]), ("Role", "Typeface"), ("Styles", "Regular"), ("Glyphs", n), ("Formats", "OTF, WOFF2"), ("Design", "Polina Vasilyeva")]
     return f"""<main id="main" class="page project sl">
 <link rel="preload" href="{r}fonts/SpiritualLabour-Regular.woff2?v={ver}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}css/spiritual.css?v={ver}">
 <style>@font-face {{ font-family: "Spiritual Labour"; src: url("{r}fonts/SpiritualLabour-Regular.woff2?v={ver}") format("woff2"); font-display: block; }}</style>
 <section class="sl-open">{rows}</section>
-<section class="sl-set" aria-label="Glyphs">
-  <div class="sl-one" aria-live="off"><span style="{left("A")}">A</span></div>
-  <div class="sl-all">{cells}</div>
-</section>
 <section class="sl-info">
   <h2>{esc(p["name"])},<br><span>{esc(p["meta"].split(", ")[-1])}</span></h2>
   <div>

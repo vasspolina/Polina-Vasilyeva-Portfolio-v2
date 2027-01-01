@@ -113,8 +113,9 @@
 .ip .pr-tabs [aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #000; }
 .idg-pratt .ip-n { font-family: "Pratt Shows", sans-serif; letter-spacing: .04em; text-transform: uppercase; font-size: 15px; }
 .pr-win image { opacity: 0; transition: opacity .8s; } .pr-win .is-on { opacity: 1; }
-.pr-lines { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
-.pr-lines p { --h: min(calc((var(--svh) - 192px) / 5.2), 8.2vw); display: flex; justify-content: space-between; margin: 0; } .pr-sp { width: calc(var(--h) * .5); }
+.pr-lines { container-type: inline-size; width: min(100%, calc((var(--svh) - 410px) / var(--sum))); align-self: center; }   /* five lines and their labels fit the screen */
+.pr-lines p { --h: calc(100cqw / var(--u)); display: flex; justify-content: space-between; margin: 0 0 clamp(8px, 1.2vw, 18px); } .pr-sp { width: calc(var(--h) * .5); }
+.pr-lab { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0 10px; border-top: 1px solid rgba(0, 0, 0, .28); font-size: 12px; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .pr-lines svg, .idg-pratt .ip-h svg { flex: none; display: block; height: var(--h); width: calc(var(--h) * var(--w) / 748); overflow: visible; color: #FFFF00; stroke-linejoin: miter; stroke-miterlimit: 10; transition: color .3s; } .pr-lines svg:hover { color: #CCDFDB; transition: none; }
 .on .pr-lines svg { animation: pr-tint 6s calc(var(--i) * -.32s) infinite; } @keyframes pr-tint { 0%, 40%, 100% { color: #FFFF00; } 55%, 70% { color: #fff; } 80%, 90% { color: #B2B3B7; } }
 
@@ -182,7 +183,7 @@
   .ko-kit { grid-template-columns: 1fr 1fr 1fr; gap: 0 6px; } .ko-kit > span:nth-child(6n+4), .ko-kit > span:nth-child(6n+5), .ko-kit > span:nth-child(6n) { display: none; } .kb { padding: 0 14px !important; font-size: 13px !important; height: 38px; gap: 6px; }
   .ko-fnd { grid-template: 1.3fr 1fr 1fr .9fr / 1fr !important; gap: 18px; } .ko-f { gap: 8px; } .ko-cols i { margin-right: 5px; }
   .li-forms { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; } .li-forms svg { height: 17vh; max-width: 100%; } .cr-name { top: 34%; } .cr-name svg { width: 100%; }
-  .idg-pratt .ip { padding-bottom: 96px; } .pr-lines p { --h: 7.6vw; } .pr-lines { justify-content: center; gap: 4vh; } .idg-pratt .ip-n { bottom: 80px; }
+  .idg-pratt .ip { padding-bottom: 96px; } .pr-lines { width: 100%; } .idg-pratt .ip-n { bottom: 80px; }
 }
 @media (prefers-reduced-motion: reduce) { .ip *, .ip *::before, .ip *::after { transition: none !important; animation: none !important; } }
 
@@ -217,9 +218,8 @@
 .wi-stack figcaption { padding-top: 12px; font-size: 14px; line-height: 1.25; }
 .wi-stack .wi-titles { width: auto; margin-top: clamp(28px, 6vh, 72px); }
 .wi-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.wi-cards div { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
-.wi-cards img { position: absolute; left: 50%; top: 50%; width: 330%; max-width: none; height: auto; transform: translate(-27.54%, -49.7%); }
-.wi-cards div + div img { transform: translate(-72.54%, -49.7%); }
+.wi-cards div { display: grid; place-items: center; aspect-ratio: 16 / 9; background: #000; }
+.wi-cards svg { width: 55.2%; height: auto; } .wi-cards img { width: 77.5%; height: auto; max-width: none; margin-top: -3.2%; }
 /* the poster in the street (willow_street.py): white lines on the black page, each drawing inside one screen, lines one weight at every size */
 .wi-street { display: grid; gap: clamp(64px, 14vh, 150px); }
 .wi-street figure { margin: 0 auto; width: min(100%, calc((var(--svh) - 170px) * var(--w) / var(--h))); }
@@ -240,7 +240,7 @@
   :is(.idg-koerber, .idg-pratt, .idg-lenka-ilic, .idg-sarah-crowner) .ip-row img { height: 56vw; max-height: none; max-width: none; } /* one height, so wide and tall pictures leave no hole */
   .idg-wsj .ip-row { grid-template-columns: repeat(6, 72vw); overflow-x: auto; } .idg-wsj .ip-row img { width: 100%; max-width: none; max-height: none; }
   .wi-street { gap: 72px; } .wi-pair { grid-template-columns: minmax(0, 1fr); gap: 72px; }
-  .wi-stack figure { width: auto; } .wi-stack > figure > img { height: auto; width: 100%; } .wi-cards { grid-template-columns: minmax(0, 1fr); } .wi-cards img { width: 380%; }
+  .wi-stack figure { width: auto; } .wi-stack > figure > img { height: auto; width: 100%; } .wi-cards { grid-template-columns: minmax(0, 1fr); } .wi-cards svg { width: 63.6%; } .wi-cards img { width: 89.2%; }
   .li-table { --u: 1vw; height: calc(318 * var(--u)); }
   .li-p0 { --x: 27; --y: 127.2; --w: 46; --r: 6deg; } .li-p1 { --x: 3; --y: 6; --w: 91; --r: -5deg; } .li-p2 { --x: 5; --y: 66; --w: 91; --r: 4deg; } .li-p3 { --x: 5; --y: 189.8; --w: 91; --r: 4deg; } .li-p4 { --x: 4; --y: 254; --w: 91; --r: -5deg; }
   .ip-posters img { height: auto; width: 100%; } .ip-posters .li-poster { height: auto; width: 100%; }
