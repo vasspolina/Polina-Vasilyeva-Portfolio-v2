@@ -42,7 +42,7 @@
 /* neon */
 /* neon: the lit tube and its drawing as two equal tiles, the gallery photo across both below; the tube flickers on the tile and on the wall in the photo together */
 .dd-neon { --h: min(calc(var(--svh) * 0.8), 780px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; } .dd-lit { display: grid; place-items: center; height: var(--h); background: #07090d; border-radius: 4px; } .dd-lit svg { height: 86%; max-width: 92%; }
-.dd-axo { display: grid; place-items: center; height: var(--h); } .dd-axo img { width: 100%; height: 100%; object-fit: contain; }
+.dd-axo { height: var(--h); min-height: 0; overflow: hidden; } .dd-axo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .dd-tube path { fill: none; stroke-linejoin: round; stroke-linecap: round; } .g0 { stroke: #4bb4ff; stroke-width: 26; opacity: .85; } .g1 { stroke: #bfe6ff; stroke-width: 12; } .g2 { stroke: #fff; stroke-width: 6.4; }
 .dd-photo { position: relative; margin: 12px 0 0; } .dd-photo img { display: block; width: 100%; height: auto; } .dd-photo .dd-off { position: absolute; left: 69.5652%; top: 28.9855%; width: 14.9758%; height: 24.6377%; opacity: 0; }
 /* posters and wallpapers: the still picture, the moving one over it */
