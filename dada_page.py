@@ -40,7 +40,7 @@ def html(r, ver, p):
   <div class="dd-big" aria-hidden="true">{cover}</div>
   <p class="dd-line">Dada Regular, {n} glyphs<br>Capitals and figures only</p>
 </section>
-<section class="dd sec" id="titles">
+<section class="dd sec" id="titles" data-tone="rgb(0, 0, 255)" data-ink="#fff">
   <h2 class="dd-h">Titles</h2>
   <div class="dd-frame dd-titles">{titles}</div>
 </section>
@@ -67,7 +67,7 @@ def html(r, ver, p):
     <div class="dd-lit" role="img" aria-label="The neon, lit: a jellyfish after Jean Arp, one line of white light"><svg viewBox="{-w/2-70:.0f} {-h-210:.0f} {w+140:.0f} {h+140:.0f}" aria-hidden="true"><defs><filter id="dd-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter><filter id="dd-near" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter></defs><g class="dd-tube"><path class="g0" filter="url(#dd-glow)" d="{N['d']}"/><path class="g1" filter="url(#dd-near)" d="{N['d']}"/><path class="g2" d="{N['d']}"/></g></svg></div>
     <div class="dd-axo"><img src="{r}assets/dada/axo-neon.svg?v={ver}" alt="Axonometric line drawing of the neon seen from the left: one bent glass tube clipped to seven stand-offs on the wall, its two ends turned back inside the cap, two leads hanging from them" loading="lazy"></div>
   </div>
-  <figure class="dd-photo"><img src="{r}assets/dada/lounge-1035.webp" width="1035" height="690" loading="lazy" alt="The Dada Lounge at the Yale University Art Gallery: the jellyfish neon glows on the right wall, the DADA neon at the far end"></figure>
+  <figure class="dd-photo"><img src="{r}assets/dada/lounge-2070.webp?v={ver}" srcset="{r}assets/dada/lounge-1035.webp?v={ver} 1035w, {r}assets/dada/lounge-2070.webp?v={ver} 2070w" sizes="100vw" width="2070" height="1380" loading="lazy" alt="The Dada Lounge at the Yale University Art Gallery: the jellyfish neon glows on the right wall, the DADA neon at the far end"><img class="dd-off" src="{r}assets/dada/lounge-off.webp?v={ver}" alt="" aria-hidden="true" loading="lazy"></figure>
 </section>
 <section class="dd sec" id="posters">
   <h2 class="dd-h">Posters</h2>

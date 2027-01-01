@@ -73,7 +73,7 @@ L = {
 }
 # projects that are posters are shown by one, and the monograph by its cover
 POSTER = {"literature-paper": "literature-paper/drop05-1839.webp", "isaac-howell": "isaac-howell/drop12-3600.webp", "sasha-sedelnikov": "sasha-sedelnikov/drop01-3508.webp",
-          "sarah-crowner": "sarah-crowner/drop01-1053.webp"}
+          "sarah-crowner": "sarah-crowner/drop01-1053.webp", "willow-and-wu": "willow-and-wu/poster-2480.webp"}   # Willow and Wu has a title tile too; its card shows the film poster
 BOOK = {"sarah-crowner"}  # said as a book cover in the alt text
 
 MOVING = {"literature-paper"}  # its poster plays in the tile (js/site.js mounts it over the still one)

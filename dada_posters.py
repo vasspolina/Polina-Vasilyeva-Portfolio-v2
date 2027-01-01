@@ -47,3 +47,19 @@ if __name__ == "__main__":
     for f, n in (("dada collage-Recovered.jpg", "wall-arp"), ("dl/dada1.jpg", "wall-collage")): Image.open(W + f).convert("RGB").save(f"{OUT}{n}-1500.webp", quality=90)
     can = Image.open(W + "dl/w3.tif").convert("L").crop((500, 290, 1825, 2880)); can.resize((900, round(900 * can.height / can.width)), Image.LANCZOS).save(OUT + "wall-can-900.webp", quality=88)
     Image.open(W + "dl/biba1-9.jpeg").convert("RGB").save(OUT + "lounge-1035.webp", quality=90)
+
+def lounge(src=OUT + "lounge-1035.webp"):
+    """The gallery photo at twice its size, sharpened, and the patch of it where the jellyfish neon is out:
+    the page lays the patch over the photo and lets it show for an instant, so the neon flickers on the wall."""
+    import numpy as np
+    from PIL import ImageFilter
+    im = Image.open(src).convert("RGB"); big = im.resize((im.width * 2, im.height * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2.2, percent=70, threshold=2))
+    big.save(OUT + "lounge-2070.webp", quality=90, method=6)
+    x0, y0, x1, y1 = 1440, 400, 1750, 740; a = np.asarray(big.crop((x0, y0, x1, y1))).astype(float)  # the neon and its halo
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; cx, cy = a.shape[1] / 2 + 4, a.shape[0] / 2 - 10
+    m = np.clip(1.25 - np.hypot((xx - cx) / (a.shape[1] * .5), (yy - cy) / (a.shape[0] * .5)) * 1.25, 0, 1) ** 1.2; m = np.clip(m * 2.2, 0, 1)[..., None]
+    wall = np.percentile(a.reshape(-1, 3), 12, axis=0); low = np.minimum(a, wall)
+    tube = np.clip((a.mean(2, keepdims=True) - 215) / 40, 0, 1)  # the glass itself stays a pale grey line
+    out = low + (a - low) * (1 - m * (.93 - .2 * tube))
+    Image.fromarray(out.round().clip(0, 255).astype("uint8")).save(OUT + "lounge-off.webp", quality=95, method=6)
+    print("patch", x0 / big.width, y0 / big.height, (x1 - x0) / big.width, (y1 - y0) / big.height)
