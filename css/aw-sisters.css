@@ -44,7 +44,7 @@
 .si-g.is-film { grid-template-columns: repeat(3, minmax(0, 1fr)); } .si-g.is-film .si-film { grid-area: 1 / 1 / 3 / 3; aspect-ratio: auto; } .si-g.is-film .si-film img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 .si-g.is-two img[src*="still-"], .si-g.is-two img[src*="card-"] { aspect-ratio: 16 / 9; object-fit: cover; }
 .si-g.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2.6vw, 52px); }
-.si-g.is-two:has(img[src*="shelter-"]) { gap: clamp(12px, 5vw, 100px); } .si-g.is-two img[src*="shelter-"] { width: auto; max-width: 100%; max-height: calc(100svh - 110px); margin-inline: auto; }   /* tall ones: each in the middle of its column */
+.si-g.is-two:has(img[src*="shelter-"]) { gap: clamp(12px, 5vw, 100px); } .si-g.is-two img[src*="shelter-"] { width: auto; max-width: 100%; max-height: calc(var(--svh) - 110px); margin-inline: auto; }   /* tall ones: each in the middle of its column */
 .si-g.is-four img[src*="poster-"] { aspect-ratio: 940 / 1673; object-fit: cover; }
 .si-lb { position: relative; } .si-lb svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
 svg.si-lb { display: block; width: 100%; height: auto; background: #000; fill: var(--red); }

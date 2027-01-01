@@ -1,0 +1,18 @@
+/* Type specimen (specimen.py): a hairline, the face's name and its size, then the face at work. Complete without JS. */
+.ts { --ts-gap: clamp(12px, 1.4vw, 20px); display: grid; gap: clamp(36px, 5vw, 76px); }
+.ts-r { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--ts-gap); align-items: start; }
+.ts-b { container-type: inline-size; min-width: 0; }
+.ts-b.is-half { grid-column: 1 / -1; margin-left: calc(50% + var(--ts-gap) / 2); }
+.ts .ts-l { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 7px 0 0; border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  font-size: 12px; line-height: 1.3; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.ts .ts-s { margin: 0; outline: 0; cursor: text; overflow-wrap: anywhere; letter-spacing: 0; }
+.ts .ts-s:focus-visible { outline: 0; }
+.is-fit .ts-s { white-space: nowrap; overflow: hidden; font-size: calc(100cqw / var(--w) * .97); line-height: 1; padding: .1em 0 .08em; letter-spacing: 0; }
+.is-para .ts-s { font-size: clamp(26px, 3.9vw, 58px); line-height: 1.12; padding-top: .42em; text-wrap: pretty; }
+.is-text .ts-s { font-size: clamp(14px, 1.15vw, 17px); line-height: 1.32; padding-top: 1.1em; text-wrap: pretty; }
+.is-stack .ts-s { font-size: clamp(40px, 7.4vw, 112px); line-height: 1; padding-top: .2em; white-space: nowrap; }
+@media (max-width: 760px) {
+  .ts-r { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .ts-b.is-half { margin-left: 0; }
+  .is-stack .ts-s { font-size: 13vw; }
+}

@@ -23,6 +23,36 @@
     }));
   }
 
+  /* Front page: type sets itself letter by letter, in hard steps, the way a type foundry's specimens write themselves.
+     The letters are all in place from the start (hidden), so no line moves; at the end the text is whole again. */
+  const typeOn = (el, ms = 16, again) => {
+    if (reduced || !el || el.typing || (el.dataset.typed && !again)) return;
+    el.dataset.typed = 1; el.typing = true;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], chs = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n => {
+      const f = document.createDocumentFragment();
+      [...n.data].forEach(c => { const sp = document.createElement("span"); sp.textContent = c; sp.style.visibility = "hidden"; f.append(sp); chs.push(sp); });
+      n.replaceWith(f);
+    });
+    let t0 = 0, k = 0;
+    const step = t => {
+      t0 = t0 || t; const to = Math.min(chs.length, Math.floor((t - t0) / ms) + 1);
+      for (; k < to; k++) chs[k].style.visibility = "";
+      if (k < chs.length) return requestAnimationFrame(step);
+      chs.forEach(sp => sp.replaceWith(sp.textContent)); el.normalize(); el.typing = false;
+    };
+    requestAnimationFrame(step);
+  };
+  const home = $(".hero");
+  if (home) {
+    typeOn($(".hero-h"), 14);
+    if (!reduced && "IntersectionObserver" in window) {
+      const tio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { tio.unobserve(e.target); typeOn(e.target, 26); } }), { rootMargin: "0px 0px -8% 0px" });
+      $$(".section-head h2, .card-title").forEach(h => tio.observe(h));
+    }
+  }
+
   /* Home hero crossfade */
   const stage = $(".hero-stage");
   if (stage) {
@@ -33,7 +63,9 @@
       i = (n + slides.length) % slides.length;
       slides[i].classList.add("is-on"); slides[i].setAttribute("aria-hidden", "false"); dots[i].classList.add("is-on");
       slides.forEach((s, k) => $(".lg", s)?.classList.toggle("play", k === i));
+      typeOn($(".hero-tag", slides[i]), 30, true);   // each name writes itself as its slide comes up
     };
+    typeOn($(".hero-tag", slides[0]), 30);
     $(".lg", slides[0])?.classList.add("play");
     const play = () => { if (!reduced) timer = setInterval(() => go(i + 1), 3600); };
     dots.forEach((d, n) => d.addEventListener("click", () => { clearInterval(timer); go(n); play(); }));
@@ -49,6 +81,9 @@
     const apply = key => {
       filters.forEach(f => { const on = f.dataset.filter === key; f.classList.toggle("is-on", on); f.setAttribute("aria-pressed", on); });
       items.forEach(el => el.hidden = key !== "all" && !el.dataset.tags.split(" ").includes(key));
+      /* on phones the filters are one hand-scrolled row: bring the chosen one into it */
+      const on = filters.find(f => f.dataset.filter === key), row = on && on.parentElement;
+      if (row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - (row.clientWidth - on.offsetWidth) / 2 });
     };
     filters.forEach(f => f.addEventListener("click", () => { apply(f.dataset.filter); history.replaceState(null, "", "#" + f.dataset.filter); }));
     const fromHash = () => { const k = location.hash.slice(1); if (filters.some(f => f.dataset.filter === k)) apply(k); };
@@ -295,4 +330,7 @@
     const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !reduced ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: 0.1 });
     vids.forEach(v => vio.observe(v));
   }
+  /* phones: the logo takes a ground once the page has moved under it */
+  const root0 = document.documentElement, mark = () => root0.classList.toggle("is-scrolled", scrollY > 24);
+  addEventListener("scroll", mark, { passive: true }); mark();
 })();

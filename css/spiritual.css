@@ -39,8 +39,13 @@
   .sl { padding-top: 112px; }
   .sl-line { --fs: calc(12px + var(--s) * .054vw); font-size: var(--fs); }
   .sl-open p:last-child .sl-line { font-size: 16px; line-height: 1.25; }
+  .sl-info { grid-template-columns: 1fr; gap: 32px; } .sl-info dl { grid-template-columns: 1fr 1fr; }
+}
+/* stacked letter over its alphabet: upright phones and tablets only, a phone on its side keeps the two side by side */
+@media (max-width: 600px), (max-width: 900px) and (orientation: portrait) {
   .sl-set { --n: 8; --rows: 5; display: block; }
   .sl-one { --w: 8; position: sticky; top: 0; z-index: 2; margin-left: -6px; padding-left: 6px; height: calc(var(--c) * 5.2 + 84px); background: #fff; } .sl-one span { margin: 84px 0 0 6px; }
   .sl-all { display: grid; padding-top: 12px; }
-  .sl-info { grid-template-columns: 1fr; gap: 32px; } .sl-info dl { grid-template-columns: 1fr 1fr; }
 }
+/* a glyph wider than its cell in the last column must not make the page scroll sideways */
+.sl-set { overflow-x: clip; overflow-clip-margin: var(--pad); }

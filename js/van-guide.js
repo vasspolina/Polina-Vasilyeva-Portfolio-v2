@@ -1,4 +1,4 @@
-/* Van Meekren brand book: the wordmark changes ground, colours copy, each typeface can be retyped and read glyph by glyph. */
+/* Van Meekren brand book: the wordmark changes ground, colours copy. The type specimen: js/specimen.js. */
 (() => {
   const book = document.querySelector(".vg-book");
   if (!book) return;
@@ -13,11 +13,4 @@
     say.textContent = ok ? b.dataset.hex + " copied" : b.dataset.hex;
     clearTimeout(t); t = setTimeout(() => { say.textContent = first; }, 2200);
   }));
-
-  $$(".vg-face").forEach(f => {
-    const line = f.querySelector(".vg-try"), big = f.querySelector(".vg-big");
-    if (line.contentEditable !== "plaintext-only") line.contentEditable = "true";   // older Firefox
-    line.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
-    $$(".vg-gl button", f).forEach(b => ["pointerenter", "focus", "click"].forEach(ev => b.addEventListener(ev, () => { big.textContent = b.textContent; })));
-  });
 })();

@@ -7,7 +7,7 @@
   /* centred by its ink, in em; anything taller or wider than the square is set a little smaller */
   const pen = document.createElement("canvas").getContext("2d");
   const centre = () => {
-    pen.font = '1000px "Spiritual Labour"'; const m = pen.measureText(one.textContent), n = v => v / 1000, narrow = matchMedia("(max-width: 900px)").matches;
+    pen.font = '1000px "Spiritual Labour"'; const m = pen.measureText(one.textContent), n = v => v / 1000, narrow = matchMedia("(max-width: 600px), (max-width: 900px) and (orientation: portrait)").matches;
     const l = n(-m.actualBoundingBoxLeft), r = n(m.actualBoundingBoxRight), up = n(m.actualBoundingBoxAscent), down = n(m.actualBoundingBoxDescent), wide = (narrow ? 7 / 4.5 : 8.6 / 6.5) * .724;
     one.style.setProperty("--x", (l + r) / 2); one.style.setProperty("--y", .9 + (down - up) / 2); one.style.setProperty("--k", Math.min(1, .76 / (up + down), wide / (r - l)));
   };
@@ -17,7 +17,7 @@
   };
   const mine = i => { touched = true; clearInterval(timer); if (i !== at) pick(i); };
   cells.forEach((c, i) => ["mouseenter", "focus", "click"].forEach(e => c.addEventListener(e, () => mine(i))));
-  cells[0].classList.add("is-on"); centre(); document.fonts.load('20px "Spiritual Labour"').then(centre);
+  cells[0].classList.add("is-on"); centre(); addEventListener("resize", centre); document.fonts.load('20px "Spiritual Labour"').then(centre);
   if (!still) new IntersectionObserver(([e]) => {
     clearInterval(timer);
     const next = () => pick((at + 1) % 26);

@@ -174,6 +174,25 @@ def le_front(piece="stand", attrs='class="le-front"', pitch=40.9):
     xs, ys = zip(*pts)
     return (f'<svg {attrs} viewBox="{min(xs) - 10:.0f} {min(ys) - 10:.0f} {max(xs) - min(xs) + 20:.0f} {max(ys) - min(ys) + 20:.0f}" role="img" '
             f'aria-label="Line drawing of the {name} on its side, with the stamp on its inside face">{body}</svg>')
+# The identity on the page and on paper, read off the website (prototypes/lenka-ilic/site.css): one weight of Roobert, two sizes,
+# rank by indent and by grey and blue. Wording is the site's own; sizes are the 1936 px and 360 px design frames'.
+LE_NAV = [(0, "Lenka Ilic", "is-brand"), (0, "Conscious Object", ""), (1, "Desk", "is-on"), (1, "Sideboard", ""), (1, "Bed Platform", ""), (1, "Console", ""), (1, "Bench", ""),
+          (1, "Table 1", ""), (1, "Table 2", ""), (1, "Stand", ""), (2, "Philosophy & bio", ""), (2, "Life Cycle", ""), (3, "Contact", "")]
+LE_COLS = [("Ink", "#000000"), ("Grey", "#757575"), ("Line", "#8A8A8A"), ("Blue", "#1467F5"), ("White", "#FFFFFF")]
+LE_TYPE = [("le-t-word", "Lenka Ilic", "213 px", "39.6 px", "0.78", "−0.019 em", "#757575"),
+           ("le-t-big is-grey", "Conscious Object", "37.5 px", "23.4 px", "1.08", "0", "#757575"),
+           ("le-t-big", "Every piece is unique and is embossed with a unique serial number.", "37.5 px", "23.4 px", "1.075", "0", "#000000"),
+           ("le-t-big is-blue", "Download catalog as PDF", "37.5 px", "23.4 px", "1.075", "0", "#1467F5"),
+           ("le-t-small", "Price available upon request.", "22 px", "17.55 px", "1", "0", "#000000")]
+def le_brand():
+    W, B = "#FFFFFF", "#000000"
+    word = panel("le-word", W, B, '<p class="le-w" role="img" aria-label="Lenka Ilic wordmark">Lenka Ilic</p>')
+    row = lambda c, t, *v: f'<tr><th scope="row"><span class="{c}">{esc(t)}</span></th>' + "".join(f"<td>{x}</td>" for x in v) + "</tr>"
+    sizes = panel("le-sizes", W, B, '<table class="le-table"><thead><tr><th scope="col">Roobert Regular</th><th scope="col">1936 px</th><th scope="col">360 px</th><th scope="col">Line height</th><th scope="col">Letter spacing</th><th scope="col">Color</th></tr></thead><tbody>'
+                   + "".join(row(*r) for r in LE_TYPE) + "</tbody></table>")
+    nav = panel("le-rank", W, B, '<ul class="le-nav" aria-label="Website menu, four indents">' + "".join(f'<li class="{c}" style="--lv:{lv}">{esc(t)}</li>' for lv, t, c in LE_NAV) + "</ul>")
+    cols = panel("le-cols", W, B, swatches(LE_COLS))
+    return word + sizes + nav + cols
 def lenka(r, marks=""):
     s = S["lenka"]["sign"]
     d = (le_dim(0, -130, LE_X, -130, le_in(LE_X), -1) + le_dim(LE_X, -130, LE_R, -130, le_in(LE_R - LE_X), -1) + le_dim(LE_R, -130, LE_W, -130, le_in(LE_W - LE_R), -1)
@@ -195,7 +214,7 @@ def lenka(r, marks=""):
     table = ('<table class="le-table"><thead><tr><th scope="col">Roobert Regular</th><th scope="col">Type size</th><th scope="col">Height</th><th scope="col">Line height</th></tr></thead><tbody>'
              + "".join(rows) + "</tbody></table>")
     font = f'<style>@font-face{{font-family:"Roobert LI";src:url("{r}prototypes/lenka-ilic/fonts/Roobert-Regular.woff2") format("woff2");font-display:block}}</style>'
-    return "Lenka Ilic mark", (font + "".join(panel("le-draw", "#FFFFFF", "#000000", le_front(k)) for k in LE_PIECES) + panel("le-place", "#FFFFFF", "#000000", le_stand(s) + face) + panel("le-type", "#FFFFFF", "#000000", spec + table)
+    return "Brand guidelines", (font + le_brand() + "".join(panel("le-draw", "#FFFFFF", "#000000", le_front(k)) for k in LE_PIECES) + panel("le-place", "#FFFFFF", "#000000", le_stand(s) + face) + panel("le-type", "#FFFFFF", "#000000", spec + table)
                                    + (panel("le-marks", "#FFFFFF", "#000000", marks) if marks else ""))
 
 # ---------------------------------------------------------------- Yale Literature Paper

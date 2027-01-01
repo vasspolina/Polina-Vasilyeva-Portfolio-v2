@@ -226,19 +226,18 @@ def field():
     pair = '<div class="cg-pair">' + turning((658.6, 482.1, 774.4, 597.9), logo[:2], logo[8], (716.52, 540), "The O of the wordmark, a needle in a ring") + turning((x0, y0, x1, y1), [d for d in mark if d is not nd], nd, mid(nd), "The needle in a ring of type, Dallas, TX, with its coordinates") + "</div>"
     return pair + f'<div class="cg-stage is-wide"><svg class="cg-ad is-field" viewBox="0 0 {w} {h}" role="img" aria-label="A field of needles, each turned a little from the next"><path class="cg-dash" d="{d}" stroke-width="{a["B"]}"/></svg></div>', "", ""
 def typography():
-    def face(f, first):
-        rows = "".join("<p>" + "".join(f'<svg data-c="{esc(c)}" viewBox="0 -960 {TY[f][c][0]} 1260" style="width:{TY[f][c][0] / 1000}em"><path d="{TY[f][c][1]}"/></svg>' for c in r if c in TY[f]) + "</p>" for r in compass_type.SET)
-        w, d = TY[f][first]
-        return f'<div class="cg-letters"><svg class="cg-big" viewBox="{w / 2 - 520:.0f} -800 1040 1060"><path d="{d}"/></svg><div class="cg-all">{rows}</div></div>'
+    # a specimen as a type foundry sets one: lines of the book itself, each across the whole width, so the size falls line by line
+    def face(f, lines):
+        return '<div class="cg-spec">' + "".join(re.sub(r'style="width:[^"]*"', "", sans(t, f), 1) for t in lines) + "</div>"
     def view(name, faces, first):
         a = "".join(f'<div class="cg-{s}">{face(f, first)}</div>' for s, (f, _) in zip("abc", faces))
         seg = f'<div class="cg-seg" role="group" aria-label="Weight">' + "".join(f'<button type="button" data-face="{s}" aria-pressed="{"true" if s == "a" else "false"}" aria-label="{w}">{sans(w, f)}</button>' for s, (f, w) in zip("abc", faces)) + "</div>" if len(faces) > 1 else ""
-        return f'<div class="cg-face is-type" data-face="a"><div class="cg-face-h"><h4 aria-label="{name}">{sans(name, faces[0][0])}</h4>{seg}</div><div role="img" aria-label="The letters, figures and marks of {name}">{a}</div></div>'
+        return f'<div class="cg-face is-type" data-face="a"><div class="cg-face-h"><h4 aria-label="{name}">{sans(name, faces[0][0])}</h4>{seg}</div><div role="img" aria-label="{name}: {esc(", ".join(first))}">{a}</div></div>'
     # every face in the job it has in the book, set as a table: the name at the left, a line of the book at the right
     use = (("m", "Compass Sans Medium", "Campaign Style Guide 2018", 3), ("e", "Compass Serif SemiBold", "Data Visualization", 2.4), ("s", "Compass Serif Regular", "America’s most innovative", 2),
            ("b", "Compass Sans Bold", "$3,700,000", 1.6), ("r", "Compass Sans Regular", "6 BD  5.5 BA  6 DOM", 1.6), ("g", "GT Pressura Mono", "$900M+", 1.6))
     table = '<ul class="cg-uses">' + "".join(f'<li aria-label="{esc(a)}: {esc(b)}"><p>{sans(a, f)}</p><p style="font-size:{k}em">{sans(b, f)}</p></li>' for f, a, b, k in use) + "</ul>"
-    a, count, arrows = picker("type", [view("Compass Sans", [("m", "Medium"), ("b", "Bold"), ("r", "Regular")], "C"), view("Compass Serif", [("s", "Regular"), ("e", "SemiBold")], "a"), view("GT Pressura Mono", [("g", "")], "5")])
+    a, count, arrows = picker("type", [view("Compass Sans", [("m", "Medium"), ("b", "Bold"), ("r", "Regular")], ("Billboards", "Transportation Wrap: Bus", "Glossy Magazines: Double Page")), view("Compass Serif", [("s", "Regular"), ("e", "SemiBold")], ("Newspapers", "Activation Context", "Multi-Stat Containers")), view("GT Pressura Mono", [("g", "")], ("National Maps", "Call-Out Stats", "Table of Contents"))])
     return a + table, count, arrows
 def color():
     return '<div class="cg-color">' + "".join(f'<div style="background:{c};color:{t}{";box-shadow:inset 0 0 0 1px #4a4847" if t == "#fff" else ""}" role="img" aria-label="{c}">{sans(c)}</div>' for c, t in (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))) + "</div>", "", ""

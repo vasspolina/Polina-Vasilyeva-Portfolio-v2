@@ -55,6 +55,9 @@ OWN = """
 .chl .lsec{scroll-margin-top:80px}
 .chl .lsec:last-child{padding-bottom:0}
 .chl .rc-g .rcard{display:flex;flex-direction:column}.chl .rc-g .lb{flex:1}
+.chl .bt-g .btn{white-space:nowrap}
+@media (max-width:1000px){.chl .bt-g{overflow-x:auto;scrollbar-width:none}}
+@media (max-width:768px){.chl .bt-g>span:first-child{display:none}}
 .chl .drawer{z-index:70}.chl .scrim{z-index:69}.chl .toast{z-index:71}
 """
 

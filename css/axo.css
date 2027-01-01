@@ -19,6 +19,6 @@
 .axo-key b { font-weight: 500; letter-spacing: 0; font-feature-settings: "tnum", "case"; }
 
 /* several drawings at one scale, standing on one line, inside one screen: set --ratio to the sum of the widths over the tallest height */
-.axo-row { display: flex; align-items: flex-end; gap: 2.5%; width: min(100%, (100svh - 110px) * var(--ratio, 1.6)); margin-inline: auto; }
+.axo-row { display: flex; align-items: flex-end; gap: 2.5%; width: min(100%, (var(--svh) - 110px) * var(--ratio, 1.6)); margin-inline: auto; }
 .axo-row > .axo { flex: var(--w) 1 0; }
 @media (max-width: 900px) { .axo-row { display: grid; gap: 56px; width: 100%; } }

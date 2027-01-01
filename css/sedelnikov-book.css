@@ -4,7 +4,7 @@
 .stripe + .flow-ground .flow-items { padding-top: 0; }
 .stripe-body { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -.02em; font-weight: 500; text-wrap: pretty; }
 .overview-sub a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; } .overview-sub a:hover { text-decoration-thickness: 2px; }
-.sb .show.is-plain { max-width: min(1099px, calc((100svh - 230px) * var(--ar))); }
+.sb .show.is-plain { max-width: min(1099px, calc((var(--svh) - 230px) * var(--ar))); }
 .sb .show.is-plain .show-frame { border-radius: 0; }
 .sb .show.is-plain .show-slide { position: relative; }
 .sb .show.is-plain .show-slide img { object-fit: contain; transform: none; }
