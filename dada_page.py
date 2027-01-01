@@ -11,7 +11,7 @@ TITLES = [("Everything Is Dada", "xl"), ("Dada is political", "l"), ("Dada conqu
 POSTERS = [("poster-everything", "roll", "Everything Is Dada, Yale University Art Gallery"), ("poster-conquers", "echo", "Dada conquers, Yale University Art Gallery"), ("poster-dead", "smear", "Art is dead, Yale University Art Gallery")]
 BALL = [("ball-6", "bite", "To go to... Where was I going?, with a mask"), ("ball-8", "swirl", "I... I... I... Who am I?"), ("ball-9", "boil", "That's atrocious! with red creatures"),
         ("ball-1", "strips", "There's no telling what's going on"), ("ball-2", "columns", "So why aren't you going?"), ("ball-3", "belts", "To go to... Where was I going?"),
-        ("ball-4", "liquid", "I... I... I... Who am I?, hand lettered"), ("ball-5", "boil", "That's atrocious! hand lettered"), ("ball-7", "tiles", "To go to... in two columns")]
+        ("ball-4", "liquid", "I... I... I... Who am I?, hand lettered"), ("ball-5", "boil", "That's atrocious! hand lettered"), ("ball-7", "tiles", "To go to... Where was I going?, in short lines")]
 WALLS = [("wall-arp-1500", "arp", 1500, 550, "Wallpaper: a wooden sculpture coming into focus in four steps on blue"), ("wall-collage-1500", "collage", 1500, 600, "Wallpaper: collage of works from the collection, cut and stretched"),
          ("can-cut", "can", 1500, 600, "Wallpaper: a soda can wrapped in a black and white photogram, repeated")]
 

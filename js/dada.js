@@ -66,7 +66,7 @@
   else if(m==4){ // columns drop and climb
     float k=env(7.5),b=floor(u.x*18.);u.y+=k*(.5*sin(t*.8+b*.5)+.12*sin(t*2.+b));c=P(u);}
   else if(m==5){ // belts: lines of type run opposite ways
-    float b=floor((u.y-.012)/.1405),k=env(9.);if(b<6.){float dir=mod(b,2.)<.5?1.:-1.;u.x+=dir*e3(mod(t,9.)/9.*1.6-.3)*(1.+mod(b,3.));}else u.x+=0.;c=P(u);}
+    float b=floor((u.y-.3555)/.1052),k=env(9.);if(b>=0.&&b<6.){float dir=mod(b,2.)<.5?1.:-1.;u.x+=dir*e3(mod(t,9.)/9.*1.6-.3)*(1.+mod(b,3.));}else u.x+=0.;c=P(u);}
   else if(m==6){ // ink in water
     float k=env(8.);vec2 w=vec2(n2(u*3.+t*.35),n2(u*3.+9.-t*.3))-.5;w+=.5*(vec2(n2(u*7.+w*3.+t*.5),n2(u*7.-w*3.-t*.4))-.5);c=C(u+w*.34*k);}
   else if(m==7){ // drawn again eight times a second
