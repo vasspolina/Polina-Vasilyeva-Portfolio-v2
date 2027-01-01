@@ -8,6 +8,7 @@
   --chip: #e5e5e3;
   --pill: rgba(226, 226, 224, .78);
   --pad: 30px;
+  --edge: var(--pad); /* the page margin, for guides that redefine --pad */
   --gap: 12px;
   --r: 0;
   --ease: cubic-bezier(.2, .7, .1, 1);
@@ -240,7 +241,11 @@ main { padding: 0 var(--pad); }
 .stack-frame.is-white { background: #fff; }
 .stack-frame.is-white img { box-shadow: none; }
 /* transparent cut-outs (rounded phone screens): the shadow follows each screen, not the image box */
-.stack-frame img[src*="holiday-card"], .stack-frame img[src*="k12-"] { outline: 1px solid #d2d2d2; outline-offset: -1px; }
+.stack-frame.hc { position: relative; display: block; overflow: hidden; width: min(calc((100vw - 2 * var(--pad) - var(--gap)) / 2), calc(var(--fit-h) * 1000 / var(--h))); max-width: 100%; aspect-ratio: 1000 / var(--h); background: #fff; box-shadow: inset 0 0 0 1px #d2d2d2; }
+.stack-frame.hc::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px #d2d2d2; pointer-events: none; }
+.stack-frame.hc img { position: absolute; max-width: none; max-height: none; height: auto; outline: 0; } .stack-frame.hc .hc-text { inset: 0; width: 100%; height: 100%; } .hc-ball { will-change: transform; }
+@media (max-width: 900px) { .stack-frame.hc { width: calc(100vw - 2 * var(--pad)); } }
+.stack-frame img[src*="k12-"] { outline: 1px solid #d2d2d2; outline-offset: -1px; }
 .stack-frame img[src*="sisters-stories"] { border-radius: 0; box-shadow: none; filter: drop-shadow(0 8px 14px rgba(0,0,0,.10)) drop-shadow(0 1px 2px rgba(0,0,0,.06)); }
 .show-frame.is-white .show-slide img, .show-frame.is-white .show-slide video { box-shadow: none; }
 .stack-frame.is-fit img { transform: scale(var(--fit)); }
@@ -288,7 +293,7 @@ main { padding: 0 var(--pad); }
 .flow-set .piece:not(:first-child) img { height: min(34vw, calc(100svh - 170px)); max-width: none; }
 /* Young Alumni: invitations, calendar, pins, card */
 .banners figure { margin: 0; min-width: 0; } .banners img { display: block; width: 100%; height: auto; border-radius: 0; } .banners figcaption { margin: 10px 0 14px; font-size: 14px; color: var(--muted); } .banners-row { display: flex; align-items: flex-start; gap: var(--gap); margin-top: 10px; } @media (max-width: 700px) { .banners-row { flex-direction: column; } .banners-row figure { flex: none !important; width: 100%; } }
-.banners .seal-set { margin-top: 24px; } .seal-row { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 12px; } .seal-row .lt { outline: 1px solid #d2d2d2; outline-offset: -1px; }
+.banners .seal-set { margin-top: 24px; } .seals .seal-street { margin: clamp(56px, 8vw, 120px) auto 0; } .seals .seal-street img { width: min(100%, calc((100svh - 90px) * 1.774)); margin-inline: auto; } .seal-row { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 12px; } .seal-row .lt { outline: 1px solid #d2d2d2; outline-offset: -1px; }
 @media (max-width: 700px) { .seal-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 32vw; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); } }
 .ya-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 96px; } .ya-wide { margin-top: 96px; } .ya-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 8%; align-items: center; margin-top: 96px; }
 .ya-posters svg { display: block; width: 100%; height: auto; } .ya-fig { margin: 0; } .ya-wide.ya-card img { width: min(100%, 860px); } .ya-cards img { display: block; width: 100%; height: auto; } .ya-wide img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 130px); margin-inline: auto; } .ya-pair img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 170px); margin-inline: auto; }
@@ -297,7 +302,7 @@ main { padding: 0 var(--pad); }
 @media (max-width: 900px) { .ya-cards { grid-template-columns: 1fr 1fr; gap: 16px; } .ya-cards, .ya-wide, .ya-pair, .ya-things { margin-top: 56px; } .ya-pair { grid-template-columns: 1fr; } .ya-wide.ya-stand img { width: 80%; height: auto; } .ya-things { gap: 5%; } .ya-things img { height: 38vw; } }
 @media (max-width: 900px) { .flow-set .flow-items { gap: 40px 16px; } .flow-set .piece:first-child { margin-inline: 0; } .flow-set .piece:not(:first-child) img { height: 33vw; } }
 .flow-row-70 .piece img { max-height: calc(86svh - 130px); }
-.flow-ground .flow-items { align-items: flex-start; margin-inline: calc(var(--pad) * -1); padding: clamp(40px, 6vw, 96px) var(--pad); background: #ffe500; } .flow-ground .piece figcaption { color: #000; } .flow-ground .piece figcaption:empty { display: none; }
+.flow-ground .flow-items { align-items: flex-start; margin-inline: calc(var(--pad) * -1); padding: clamp(40px, 6vw, 96px) var(--pad); background: var(--bg); } .flow-ground .piece figcaption { color: #000; } .flow-ground .piece figcaption:empty { display: none; }
 /* the printed swipe dots, live: the blue one swipes from dot to dot, there and back */
 .poster { position: relative; display: block; }
 .poster img { display: block; }
@@ -563,6 +568,10 @@ main { padding: 0 var(--pad); }
 .is-toned { --muted: color-mix(in srgb, var(--fg) 62%, transparent); --chip: color-mix(in srgb, var(--fg) 12%, transparent); --pill: color-mix(in srgb, var(--fg) 10%, transparent); }
 .is-toned .nav-pill a:hover, .is-toned .nav-pill a[aria-current="page"], .is-toned .contact-pill:hover span { background: color-mix(in srgb, var(--fg) 14%, transparent); }
 .is-toned .menu { background: var(--bg); }
+.tones .on-page { background-color: transparent !important; color: inherit !important; }
+.tones :is(.hb-site, .vg-site, .fg-site, .fl-book, .va-book, .fd-book, .acg) { background: none; color: inherit; }
+/* coloured sections run edge to edge */
+:is(.hb-site, .vg-site, .fg-site, .fl-book, .va-book, .vg-book, .dd-cover, .em-row, .si-wall, .fd-stage, .fd-sw, .fd-signs, .fd-strat) { margin-inline: calc(var(--edge) * -1); }
 .footer-touch, .sec-h { border-color: currentColor; }
 
 /* guide pictures never stand taller than the window */

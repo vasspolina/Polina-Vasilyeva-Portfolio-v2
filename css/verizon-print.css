@@ -27,7 +27,8 @@
 .vp-strips .is-faces{padding-right:var(--vp)}
 .vp-strips .is-faces .vp-sheet{width:100%}
 .vp-lockers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.vp-lockers img{aspect-ratio:3/4;object-fit:cover}
+.vp-lockers img,.vp-pick{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.vp-pick text{letter-spacing:0}
 .vp-places figure>*{max-height:max(320px,100svh - 160px)}
 .vp-places :is(img,svg){display:block;width:auto;height:auto;max-width:100%}
 .vp-places{display:grid;gap:clamp(32px,4vw,56px);margin-top:clamp(32px,4vw,56px)}

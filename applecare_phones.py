@@ -12,7 +12,8 @@ PAGES = {"applecare-one-prototype.html": "index.html", "applecare-one-asa.html":
 # page, title, phone size as drawn there, options (id, name)
 PHONES = [
     ("index.html", "Purchase and device management, iOS Settings", (402, 874),
-     [("buy", "Buy on a new iPhone"), ("add", "Add a device"), ("addon", "No slots left"), ("remove", "Remove a device"), ("upgrade", "Upgrade from AppleCare+")]),
+     [("buy", "Buy on a new iPhone"), ("add", "Add a device"), ("addon", "No slots left"), ("remove", "Remove a device"), ("upgrade", "Upgrade from AppleCare+"),
+      ("learn", "Learn more"), ("eligible", "Eligible devices")]),
     ("sheet.html", "Which AppleCare is right for you?", (403, 840),
      [("iphone", "iPhone, with theft and loss"), ("mac", "Mac, no theft and loss"), ("plus", "Only AppleCare+ offered")]),
     ("checkout.html", "Checking out with AppleCare", (403, 840),
@@ -23,9 +24,10 @@ PHONES = [
 def section(r, ver):
     esc, out = html.escape, ""
     for page, title, (w, h), opts in PHONES:
+        flows = "&amp;flows=" + ",".join(k for k, _ in opts) if page == "index.html" else ""   # without a list it knows only the first five
         btns = "".join(f'<button type="button" data-opt="{k}" aria-pressed="{str(i == 0).lower()}">{esc(n)}</button>' for i, (k, n) in enumerate(opts))
         out += (f'<div class="acp-item"><div class="acp-phone" style="--w:{w};--h:{h}">'
-                f'<iframe src="{r}prototypes/applecare-one/{page}?embed&amp;v={ver}" title="{esc(title)}, live prototype" width="{w}" height="{h}" loading="lazy" scrolling="no"></iframe></div>'
+                f'<iframe src="{r}prototypes/applecare-one/{page}?embed{flows}&amp;v={ver}" title="{esc(title)}, live prototype" width="{w}" height="{h}" loading="lazy" scrolling="no"></iframe></div>'
                 f'<h3>{esc(title)}</h3><div class="acp-opts" role="group" aria-label="{esc(title)}">{btns}</div></div>')
     return (f'<section class="sec acp" aria-label="AppleCare One prototypes"><link rel="stylesheet" href="{r}css/applecare-phones.css?v={ver}">'
             f'<div class="acp-row">{out}</div><script src="{r}js/applecare-phones.js?v={ver}" defer></script></section>')

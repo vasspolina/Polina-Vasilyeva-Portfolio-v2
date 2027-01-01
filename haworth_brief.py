@@ -190,13 +190,17 @@ def html(r, ver, site=""):
   // logo: each color pair wipes up over the last as the page scrolls
   const wipe = document.querySelector(".hb-wipe"), wl = [...wipe.querySelectorAll(".hb-wl")];
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, clamp = x => Math.min(1, Math.max(0, x));
+  let shown = -1; // the page, its header too, takes the color pair on show
   const draw = () => {{
+    let top = 0;
     const at = clamp(-wipe.getBoundingClientRect().top / (wipe.offsetHeight - innerHeight)) * (wl.length - 1);
     wl.forEach((el, i) => {{
       const e = i ? ease(clamp((at - i + .7) / .7)) : 1;
       el.style.visibility = e > 0 ? "visible" : "hidden";
       el.style.clipPath = `inset(${{(1 - e) * 100}}% 0 0 0)`;
+      if (e > .5) top = i;
     }});
+    if (top !== shown) {{ shown = top; const c = getComputedStyle(wl[top]); wipe.dataset.tone = top ? c.backgroundColor : "#fff"; wipe.dataset.ink = top ? c.color : "#363D4D"; dispatchEvent(new Event("tone")); }}
   }};
   addEventListener("scroll", draw, {{ passive: true }}); addEventListener("resize", draw); draw();
 

@@ -9,6 +9,7 @@ Uses the bands, grids and type of css/verizon-guide.css, which it loads.
 """
 import os
 from verizon_type import kept
+import verizon_screens
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -44,6 +45,7 @@ def shape(i):
 
 @kept
 def html(r, ver, shots=""):
+    shots = shots and verizon_screens.play(r, ver, shots)
     defs = "".join(f'<linearGradient id="vu-g{i}" gradientUnits="userSpaceOnUse" x1="{a}" y1="{b}" x2="{c}" y2="{d}">{stops(s)}</linearGradient>' for i, ((a, b, c, d), s) in enumerate(GRAD))
     marks = "".join(f'<g class="vu-m" style="--i:{i}"><path fill="url(#vu-g{2*i})" d="{shape(i)[0]}"/><path fill="url(#vu-g{2*i+1})" d="{shape(i)[1]}"/></g>' for i in range(4))
     sprite = (f'<svg class="vu-defs" width="0" height="0" aria-hidden="true"><defs>{defs}<g id="vu-marks">{marks}</g><path id="vu-word" d="{word()}"/></defs></svg>')

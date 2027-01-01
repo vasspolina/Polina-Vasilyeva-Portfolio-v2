@@ -10,7 +10,7 @@ Prints that repeat another piece are not here: the Ultra walls are in verizon_ul
 import html as _h, math, os
 from verizon_type import kept
 from fontTools.ttLib import TTFont
-import verizon_guide as vg, verizon_front, verizon_gaming, verizon_lockers_axo
+import verizon_guide as vg, verizon_front, verizon_gaming, verizon_lockers_axo, verizon_pickup
 esc = _h.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 _f = {}
@@ -103,11 +103,11 @@ def html(r, ver):
 <h2 class="sec-h">Retail banners and pricing</h2>
 <div class="vg-site">
 <div class="vp-pair"><div class="vp-red"><p>Built<br>right<br>for<br>gamers</p>{logo()}</div>{verizon_gaming.svg(T, fit)}</div>
-<div class="vg-band vp-ground"><div class="vp-two">{fig(price_sheet(), "The price sheet")}{fig(plans_sheet(r), "Unlimited plans, the pricing grid")}</div></div>
-<div class="vg-band vp-ground is-next">{fig(slide(iphone_wall(r), "The iPhone 13 Pro wall"), "The iPhone 13 Pro wall", "is-wall")}</div>
-<div class="vg-band"><div class="vp-strips">{fig(slide(plans_head() + plans_tiers(), "Unlimited plans strips"), "Unlimited plans, headline and plan tiers")}{fig(prepaid(), "The Prepaid price grid", "is-faces")}</div></div>
-<div class="vg-band is-next">{verizon_lockers_axo.html(r, ver)}<div class="vp-lockers">{fig(pic("lockers", 1086, 1448, "Wood pickup lockers in the store, headed Express Pickup Lockers for online orders"), "Express Pickup Lockers, for online orders")}{fig(pic("pickup-day", 775, 966, "Wood and white pickup lockers at the store entrance"), "Express Pickup, ready when you are")}{fig(pic("pickup-night", 846, 966, "Black pickup lockers outside the store at night"), "Express Pickup, outside")}</div>
-<div class="vp-places">{fig(verizon_front.svg(r, T, fit, vg), "The storefront")}{fig(place("lockers", 2400, 1350, "Express Pickup Lockers in the Business wall"), "Three types of wayfinding living together. Flush forward and set back signage creates a rhythmic experience.")}</div></div>
+<div class="vg-band vp-ground"><div class="vp-two">{fig(price_sheet(), "Price sheet")}{fig(plans_sheet(r), "Unlimited plans, pricing grid")}</div></div>
+<div class="vg-band vp-ground is-next">{fig(slide(iphone_wall(r), "iPhone 13 Pro wall"), "iPhone 13 Pro wall", "is-wall")}</div>
+<div class="vg-band"><div class="vp-strips">{fig(slide(plans_head() + plans_tiers(), "Unlimited plans strips"), "Unlimited plans, headline and plan tiers")}{fig(prepaid(), "Prepaid price grid", "is-faces")}</div></div>
+<div class="vg-band is-next">{verizon_lockers_axo.html(r, ver)}<div class="vp-lockers">{fig(pic("lockers", 1086, 1448, "Wood pickup lockers in the store, headed Express Pickup Lockers for online orders"), "Express Pickup Lockers, for online orders")}{fig(verizon_pickup.day(r, T, fit), "Express Pickup, ready when you are")}{fig(verizon_pickup.night(r, T, fit), "Express Pickup, outside")}</div>
+<div class="vp-places">{fig(verizon_front.svg(r, T, fit, vg), "Storefront")}{fig(place("lockers", 2400, 1350, "Express Pickup Lockers in the Business wall"), "Three types of wayfinding living together. Flush forward and set back signage creates a rhythmic experience.")}</div></div>
 </div>
 </section>"""
 

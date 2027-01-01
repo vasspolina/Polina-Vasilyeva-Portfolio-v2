@@ -1,7 +1,7 @@
 /* Fadaa brand guidelines: sand, yellow, black, Agipo. Panels touch. Complete without JS. */
 @font-face { font-family: "FD Agipo"; src: url("../prototypes/fadaa/fonts/Agipo-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "FD Agipo"; src: url("../prototypes/fadaa/fonts/Agipo-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-.fd-book { --sand: #ebe3ce; --yellow: #feea51; --ink: #231f20; --pad: clamp(18px, 2.9vw, 42px); font: 400 clamp(17px, 1.42vw, 21px)/1.29 "FD Agipo", "Helvetica Neue", Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.fd-book { --sand: #ebe3ce; --yellow: #feea51; --ink: #231f20; --pad: var(--edge); font: 400 clamp(17px, 1.42vw, 21px)/1.29 "FD Agipo", "Helvetica Neue", Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
 .fd-book :where(p, h3) { margin: 0; font-size: inherit; font-weight: 400; } .fd-book svg { display: block; }
 .fd-book :focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .fd-stage { display: grid; place-items: center; height: min(calc(100vh - 210px), 56vw); min-height: 260px; background: var(--g, var(--sand)); color: var(--i, var(--ink)); transition: background .4s, color .4s; }
@@ -9,7 +9,7 @@
 .fd-sw { display: grid; grid-template-columns: repeat(4, 1fr); } .fd-sw button { height: 96px; padding: 0 var(--pad); border: 0; border-radius: 0; background: var(--g); color: var(--i); font: inherit; text-align: left; cursor: pointer; } .fd-sw button:is([aria-pressed="true"], :hover) { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 .fd-signs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--pad); align-items: center; padding: clamp(40px, 6vw, 90px) var(--pad); background: var(--sand); margin-top: clamp(20px, 3vw, 44px); }
 .fd-signs p { align-self: start; font-size: clamp(22px, 2.05vw, 30px); max-width: 11em; }
-.fd-disc { aspect-ratio: 1; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 1.6px var(--ink); display: grid; place-items: center; } .fd-script { width: 40%; } .fd-mark { width: 50.3%; transform: translateY(-6%); }
+.fd-disc { aspect-ratio: 1; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 1.6px var(--ink); display: grid; place-items: center; } .fd-script { width: 54%; } .fd-mark { width: 68%; transform: translateY(-6%); }
 .fd-type { padding: clamp(48px, 7vw, 110px) 0; } .fd-type [contenteditable] { outline: 0; cursor: text; overflow-wrap: anywhere; }
 .fd-bold { font-weight: 700 !important; font-size: clamp(44px, 11.6vw, 200px) !important; line-height: 1.02; letter-spacing: -.01em; margin-left: -.05em !important; } .fd-reg { font-size: clamp(22px, 3.55vw, 62px) !important; line-height: 1.15; margin-top: .5em !important; }
 .fd-gl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad); margin-top: clamp(40px, 5vw, 80px); font-size: clamp(18px, 2.05vw, 34px); } .fd-gl p { display: grid; grid-template-columns: repeat(13, 1fr); line-height: 1.6; } .fd-gl p:first-child { font-weight: 700; }

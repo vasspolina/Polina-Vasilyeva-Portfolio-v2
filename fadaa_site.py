@@ -11,6 +11,8 @@ def svg(k, cls="", label=""):
     a = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
     return f'<svg class="{cls}" viewBox="0 0 {S[k]["w"]} {S[k]["h"]}" {a}><path fill="currentColor" d="{S[k]["d"]}"/></svg>'
 
+MAP = ("lib/maplibre-gl.js", "lib/maplibre-gl-worker.js", "tiles/index.js", "landmarks.js", "map.js")   # plain scripts, in this order
+
 def page(name, title, main, cls="", extra=""):
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == name else ""}>{t}</a>' for h, t in
                   (("home.html#how", "How it works"), ("host.html", "Host"), ("index.html", "Explore"), ("about.html", "About")))
@@ -31,7 +33,7 @@ def page(name, title, main, cls="", extra=""):
   <button type="button" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
 </header>
 {main}
-<script src="site.js?v={V}" defer></script>{chr(10) + f'<script type="module" src="map.js?v={V}"></script>' if cls == "is-map" else ""}
+<script src="site.js?v={V}" defer></script>{"".join(f'{chr(10)}<script src="{f}?v={V}" defer></script>' for f in MAP) if cls == "is-map" else ""}
 </body>
 </html>
 """)
@@ -47,7 +49,8 @@ page("index.html", "Fadaa, Explore", f"""<main class="explore" data-mark='{svg("
     <div id="map" aria-label="Map of spaces"></div>
     <div class="list" id="list" hidden></div>
     <div class="none" id="none" hidden><p>No results found for this location.</p><a class="btn" href="host.html">Post Fadaa</a></div>
-    <p class="by">View by <button type="button" data-by="list" aria-pressed="false">List</button> or <button type="button" data-by="map" aria-pressed="true">Map</button></p>
+    <div class="ways"><p class="by">View by <button type="button" data-by="list" aria-pressed="false">List</button> or <button type="button" data-by="map" aria-pressed="true">Map</button></p>
+    <p class="turn"><button type="button" data-d="-1">← Previous</button> / <button type="button" data-d="1">Next →</button></p></div>
     <div class="zoom"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">–</button></div>
   </div>
   <aside class="panel" id="panel" aria-live="polite">
@@ -60,7 +63,7 @@ page("index.html", "Fadaa, Explore", f"""<main class="explore" data-mark='{svg("
     <p class="p-n">1 of 5</p>
     <a class="btn" href="post.html">View Post</a>
   </aside>
-</main>""", "is-map", f'<link rel="stylesheet" href="lib/maplibre-gl.css">\n<link rel="modulepreload" href="lib/maplibre-gl.mjs">\n')
+</main>""", "is-map", f'<link rel="stylesheet" href="lib/maplibre-gl.css">\n')
 
 STEPS = ["A host posts an available space with a short description.",
          "Participants apply for the space with the submission of their proposal / outline of their idea.",

@@ -69,8 +69,8 @@ def html(r, ver):
               f'<figcaption>Minnette Murray, {m["name"]}</figcaption></figure>')
     for m in json.load(open(OUT)).values():
         x, y = m["c"]
-        o += (f'<figure class="cm-item"><svg class="cm" viewBox="{n2(x - A)} {n2(y - A)} {2 * A} {2 * A}" role="img" aria-label="{_h.escape(m["name"])}, the coordinate mark" style="--o:{x}px {y}px;--n:{m["n"][0]}px {m["n"][1]}px">'
-              f'<path class="cm-dial" fill-rule="evenodd" d="{m["dial"]}"/><path class="cm-needle" d="{m["needle"]}"/></svg><figcaption>{_h.escape(m["name"])}, the coordinate mark</figcaption></figure>')
+        o += (f'<figure class="cm-item"><svg class="cm" viewBox="{n2(x - A)} {n2(y - A)} {2 * A} {2 * A}" role="img" aria-label="{_h.escape(m["name"])}, coordinate mark" style="--o:{x}px {y}px;--n:{m["n"][0]}px {m["n"][1]}px">'
+              f'<path class="cm-dial" fill-rule="evenodd" d="{m["dial"]}"/><path class="cm-needle" d="{m["needle"]}"/></svg><figcaption>{_h.escape(m["name"])}, coordinate mark</figcaption></figure>')
     return (f'<section class="sec cms" aria-label="Logo concepts"><link rel="stylesheet" href="{r}css/compass-marks.css?v={ver}"><h2 class="sec-h">Logo concepts</h2>'
             f'<div class="cm-row cm-logos">{l}</div><div class="cm-row">{o}</div></section>')
 

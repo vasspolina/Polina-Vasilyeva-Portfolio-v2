@@ -239,10 +239,16 @@ def philodendron():
     leaf((-10, -190), (14, -214), (32, -204), (58, -108), bend=-.08, right=.9, left=.9, c=(LEAF, LEAF), vein=FERN)
     p = coiled(48, 35, 96, BLOOM); return [p.back] + o + [p.front] + L, 280, 560
 
+def board(x, back, front, thick, foot):
+    """A shelf of pale wood seen a little from above, with the shadow of the pot that stands on it."""
+    top, face, edge, dark = "#F8DFC8", "#EDC4A0", "#D79E6E", "#E2B48A"; k = 9
+    return (fill(f"M{-x + k} {back}H{x - k}L{x} {front}H{-x}Z", top) + f'<path fill="{edge}" d="M{-foot} -7H{foot * .9:.0f}L{foot + 46} 1Q{foot + 40} {front - 1} {foot + 8} {front - 1}H{-foot * .5:.0f}Z"/>'
+            + fill(f"M{-x} {front}H{x}V{front + thick}H{-x}Z", face) + fill(f"M{-x} {front + thick - 3}H{x}V{front + thick}H{-x}Z", edge) + fill(f"M{-x} {front + 4.6}H{x}V{front + 5.4}H{-x}Z", dark))
+
 def ivy():
-    """Hangs from the top of the card. The vines run unbroken, a leaf to each side by turns, smaller towards the end."""
+    """Stands on a shelf, and its vines fall over the edge. The vines run unbroken, a leaf to each side by turns, smaller towards the end."""
     from indoor_square import stem
-    t = -72; cords = '<g class="ig-cord">' + line("M0 -168V-900", FERN, 2.4) + "</g>" + line("M-47 -70L0 -168L47 -70M0 -168V-70", FERN, 1.8); o = ""; L = []; F = []
+    t = -72; o = ""; L = []; F = []
     def vine(P, n, a0, big, small, first, side, w=5):
         nonlocal o; o += stem(P, w, 1.4, c=MOSS, lit=LEAF, side=side)
         for i in range(n):
@@ -257,7 +263,7 @@ def ivy():
     for tone, b, z, c in (("d", (-34, -92), (-70, -134), .06), ("d", (34, -92), (72, -132), -.06), ("d", (-12, -98), (-30, -150), .05), ("d", (12, -98), (28, -152), -.05), ("l", (0, -92), (-2, -142), .05),
                           ("d", (-14, -80), (-18, -26), .05), ("l", (-36, -84), (-50, -36), .05), ("l", (10, -86), (16, -34), -.05), ("d", (36, -84), (46, -40), -.06)):
         F.append((tone, lobed(b, z, c)))
-    p = clay(44, 33, 72, BLOOM, cut=False, saucer=False); return [p.back, cords, f'<g class="ig-grow" style="transform-origin:0 -72px">{o}</g>', p.front, f'<g class="ig-grow" style="transform-origin:0 -72px">{shade(L + F, "iv")}</g>'], 330, 200
+    p = clay(44, 33, 72, BLOOM, cut=False); return [board(168, -17, 7, 12, 46), p.back, f'<g class="ig-grow" style="transform-origin:0 -72px">{o}</g>', p.front, f'<g class="ig-grow" style="transform-origin:0 -72px">{shade(L + F, "iv")}</g>'], 340, 160
 
 def peacock():
     """Calathea makoyana: every leaf on its own stalk from the soil."""
@@ -294,16 +300,16 @@ def html():
     for p in PLANTS:
         if callable(p[1]): out.append(_svg(*p)[0]); continue
         (top, a), (foot, b) = _svg(*p[0]), _svg(*p[1])
-        out.append(f'<div class="ig-pair" style="--w:{b};--top:{a / b:.3f}">{top}{foot}</div>')   # one hangs over the other
+        out.append(f'<div class="ig-pair" style="--w:{b};--top:{a / b:.3f}">{top}{foot}</div>')   # the shelf over the floor
     return "".join(out)
 
 def site():
     """Put the plants on the website prototype, one to a screen with text between: the square, then the staghorn on the line over How it works,
-    the ivy beside the list, the philodendron on the line over the footer."""
+    the ivy on its shelf beside the list, the philodendron in the footer, to the right of the text."""
     here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "prototypes", "indoor-plant-care", "index.html"); sq = os.path.join(here, "assets/indoor-plant-care/guide/plants-square.svg"); s = open(root).read()
     def one(n, f): _, w, h = f(); return f'<div class="floor grow p-{f.__name__}" style="--r:{w / h:.3f}">{_svg(n, f)[0]}</div>'
     for key, block in (("square", f'<div class="floor is-square"><img class="square" src="../../assets/indoor-plant-care/guide/plants-square.svg?v={int(os.path.getmtime(sq))}" width="1000" height="1000" alt="A monstera in a blue pot fills the square to its edges, a rubber plant in a white pot stands before it"></div>'),
-                       ("staghorn", one("Staghorn fern", staghorn)), ("philodendron", one("Philodendron", philodendron)), ("hang", f'<div class="hang grow">{_svg("Ivy", ivy)[0]}</div>')):
+                       ("staghorn", one("Staghorn fern", staghorn)), ("philodendron", one("Philodendron", philodendron)), ("shelf", f'<div class="shelf grow">{_svg("Ivy", ivy)[0]}</div>')):
         a, b = f"<!-- {key} -->", f"<!-- /{key} -->"
         i, j = s.index(a), s.index(b); s = s[:i] + a + block + s[j:]
     open(root, "w").write(s)

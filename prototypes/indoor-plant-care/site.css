@@ -40,19 +40,21 @@ a.blue:hover,a.or:hover{color:var(--g)}
 .ticker:hover .track{animation-play-state:paused}
 @keyframes tick{to{transform:translateX(-50%)}}
 
-/* plants: one to a screen, text before and after; they stand on a line or hang from one */
+/* plants: one to a screen, text before and after; they stand on a line, on a shelf or beside the text */
 .floor{margin:0 var(--pad)}
 .floor svg{display:block;width:min(100%,calc((100svh - 150px)*var(--r,1)),calc(var(--w)*.13vw));height:auto;overflow:visible}
 .floor.is-square{padding:24px 0 72px}
 .floor .square{display:block;width:min(100%,calc(100svh - 122px));height:auto;border-radius:40px}
-.p-staghorn svg{margin-left:auto}
+.p-staghorn svg{margin-left:auto;clip-path:inset(-100vh -100vw 0)}
+.foot .floor{margin:0}
+.foot .floor svg{width:min(100%,270px)}
 .services,.how{min-height:calc(100svh - 74px);box-sizing:border-box}
 .ig-cut{fill:none;stroke:var(--ground);stroke-width:6px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.floor,.hang{--ground:var(--bg)}
+.floor,.shelf{--ground:var(--bg)}
 .include{position:relative}
 .list{max-width:70%}
-.hang{position:absolute;top:0;right:1%;width:min(24vw,340px);padding-top:5.5vw;overflow:hidden;pointer-events:none}
-.hang svg{display:block;width:100%;height:auto;overflow:visible}
+.shelf{position:absolute;top:80px;right:0;width:min(26vw,400px);pointer-events:none}
+.shelf svg{display:block;width:100%;height:auto;overflow:visible}
 .ig-grow,.ig-lean{transform-origin:0 0;transform-box:view-box}
 .ig-lean{transform:rotate(var(--lean,0deg));transition:transform .9s cubic-bezier(.2,.7,.1,1)}
 .js .grow .ig-grow{transform:scale(0);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
@@ -88,7 +90,7 @@ a.blue:hover,a.or:hover{color:var(--g)}
 .list{margin-top:96px;font-size:34px;line-height:1.63;padding-bottom:120px}
 
 /* footer */
-.foot{display:grid;grid-template-columns:646fr 182fr 324fr 240fr;padding:72px 0 0;align-items:start}
+.foot{display:grid;grid-template-columns:400fr 246fr 182fr 324fr 240fr;padding:72px 0 0;align-items:start}
 .fl p{font-size:34px;line-height:1.2}
 .fl p:first-of-type{max-width:400px}
 .fc{display:flex;flex-direction:column;font-size:24px;line-height:1.17}
@@ -117,7 +119,12 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .card h3,.steps h3{font-size:32px}
   .card p,.steps p{font-size:19px}
   .list{font-size:26px}
-  .foot{grid-template-columns:1.6fr 1fr 1fr 1.2fr}
+  .foot{grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:28px;grid-template-rows:auto 1fr}
+  .fl,.foot .floor{grid-row:1/3}
+  .foot .fc{grid-column:3}.foot .fc+.fc{grid-row:2;margin-top:28px}
+  .fs{grid-column:4;grid-row:1}
+  .fl p:first-of-type{max-width:290px}
+  .soc{gap:8px}.soc a{width:36px;height:36px}
   .fl p{font-size:26px}
 }
 
@@ -143,8 +150,7 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .floor .square{border-radius:20px}
   .floor svg{width:calc(var(--w)*.2vw)}
   .list{max-width:none}
-  .hang{right:0;width:130px;padding-top:26px}
-  .hang .ig-cut{stroke-width:2.6px}
+  .shelf{top:30px;width:136px}
   .include .label{max-width:60%;min-height:150px}
   .services{padding-top:34px}
   .label{font-size:24px}
@@ -162,9 +168,12 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .include{padding-top:36px}
   .include .label{font-size:26px;line-height:1.25}
   .list{margin-top:30px;font-size:18px;line-height:1.33;padding-bottom:40px}
-  .foot{display:block;padding-top:30px}
+  .foot{display:block;position:relative;padding-top:30px}
+  .foot .floor{position:absolute;top:24px;right:0;width:112px}
+  .foot .floor .ig-cut{stroke-width:3px}
   .fl .mk{display:block;width:30px;height:34px;margin-bottom:22px}
   .fl p{font-size:18px;line-height:1.5;margin-bottom:14px}
+  .fl p:first-of-type{max-width:210px}
   .fc{margin-top:32px;font-size:20px;line-height:1.6}
   .fc h4,.fs h4{font-size:20px;font-weight:700}
   .fs{margin-top:34px}

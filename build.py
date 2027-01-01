@@ -35,7 +35,8 @@ import spiritual_page  # the Spiritual Labour page, whole
 import dada_page  # the Dada specimen, posters, wallpapers and neon
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
 import prattfolio_shapes  # the shapes of the Prattfolio cover, floating under it
-import campus_banners  # the campus banners with the seal, under the photographs on the Pratt page
+import campus_banners  # the campus banners with the seal: a section of their own above Prattfolio
+import holiday_card  # the Pratt holiday card, its spheres moving
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
 import sedelnikov_book  # the two stripes and the photobook on the Sasha Sedelnikov page
 import logos  # logo tiles for the front page, the hero and the Work page
@@ -134,12 +135,15 @@ for p in P:
 # ---------- shared chrome ----------
 CATS = [("web", "Web"), ("mobile", "Mobile"), ("ecommerce", "Ecommerce"), ("brand", "Brand"),
         ("product", "UX and Product"), ("editorial", "Editorial"), ("strategy", "Strategy"), ("social", "Social")]
-CAT_COVER = {"all": "verizon", "web": "haworth", "mobile": "chobani", "ecommerce": "alexander-wang",
-             "brand": "compass", "product": "furniture", "editorial": "pratt",
-             "strategy": "furniture", "social": "wsj"}
+# The menu's picture for each category: always a piece from a project that carries that tag.
+CAT_COVER = {"all": "verizon/drop06", "web": "haworth/a059", "mobile": "furniture/mobile-set-1",
+             "ecommerce": "alexander-wang/drop07", "brand": "compass/drop04", "product": "furniture/find-it",
+             "editorial": "pratt/postcard-yellow", "strategy": "verizon/a032", "social": "haworth/social-five-screens"}
+for _k, _src in CAT_COVER.items():
+    if _k != "all" and _k not in BY[_src.split("/")[0]]["tags"]: raise SystemExit(f"menu picture for {_k} is from a project without that tag")
 
 # pages on a coloured ground: white posters and white print need it to show their edges
-PAGE_BG = {"sasha-sedelnikov": ("#ffe500", "#5c5415"),  # the yellow behind the posters, top to bottom
+PAGE_BG = {"sasha-sedelnikov": ("#fff7b0", "#5c5415"),  # the light yellow behind the posters, top to bottom
            "isaac-howell": ("#dcdcdc", "#666"), "compass": ("#1f1e1d", "#a5a4a3"),
            "sarah-crowner": ("#1f1e1d", "#a5a4a3")}
 ON_BLACK = {"compass", "sarah-crowner"}  # black from top to bottom, white type
@@ -153,7 +157,7 @@ def page_bg(slug):
                 ".menu { background: var(--bg); }\n.case-meta, .overview, .footer-touch, .sec-h { border-color: #fff; }\n:focus-visible { outline-color: #fff; }</style>")
     if slug == "sasha-sedelnikov":  # the header's grey glass turns muddy on yellow: white glass, black rules
         return (f"\n<style>:root {{ --bg: {bg}; --muted: {muted}; --chip: rgba(255, 255, 255, .6); --pill: rgba(255, 255, 255, .6); }}\n"
-                ".menu { background: rgba(255, 249, 200, .88); }\n.sec-h { border-color: #000; }\n.case-h { max-width: none; }\n.flow .sec-h { text-align: left; margin: 0; padding-bottom: 20px; }\n.sec-note { margin-top: 0; }</style>")
+                ".menu { background: var(--bg); }\n.sec-h { border-color: #000; }\n.case-h { max-width: none; }\n.flow .sec-h { text-align: left; margin: 0; padding-bottom: 20px; }\n.sec-note { margin-top: 0; }</style>")
     return f"\n<style>:root {{ --bg: {bg}; --muted: {muted}; }}</style>"
 
 def head(title, root, desc="", extra=""):
@@ -175,9 +179,9 @@ def head(title, root, desc="", extra=""):
 def header(root, current):
     def cur(k): return ' aria-current="page"' if k == current else ""
     cats = "".join(
-        f'<li><a href="{root}work.html#{k}" data-preview="{root}{img(BY[CAT_COVER[k]]["cover"], 1200)}">{n}</a></li>'
+        f'<li><a href="{root}work.html#{k}" data-preview="{root}{img(CAT_COVER[k], 1200)}">{n}</a></li>'
         for k, n in [("all", "All Work")] + CATS)
-    first = root + img(BY[CAT_COVER["all"]]["cover"], 1200)
+    first = root + img(CAT_COVER["all"], 1200)
     return f"""<header class="site-header">
   <a class="logo" href="{root}index.html" aria-label="{esc(D.NAME)}, home">PV.</a>
   <nav class="nav" aria-label="Primary">
@@ -246,7 +250,7 @@ def write(path, s):
     open(full, "w").write(s)
 
 # ---------- home ----------
-HERO = ["furniture", "verizon", "clinique", "haworth", "chobani", "alexander-wang"]
+HERO = ["verizon", "alexander-wang", "haworth", "clinique", "chobani", "furniture"]
 # Home grid opens with the same lead as the Work page, then the other picks.
 SELECTED = LEAD + [s for s in ["wsj", "furniture", "compass", "haworth", "clinique", "chobani",
                                "bts-advocaten", "pratt"] if s not in LEAD]
@@ -353,7 +357,7 @@ write("resume.html", head(f"Resume, {D.NAME}", "") + header("", "resume") +
 # ---------- projects: themed sections ----------
 # Each project is split into sections by theme. A section is a carousel ("deck"), a scroll-down
 # stack ("scroll"), a row of pieces side by side ("row"), or a live website prototype ("site").
-# Indices point into the project's figs; any fig no section names lands in a closing "More" deck.
+# Indices point into the project's figs; a fig no section names stays off the page, and the build says so.
 def R(a, b): return list(range(a, b + 1))
 # Verizon's retail presentations (figs 40 to 55 and 69 to 94) are rebuilt live in verizon_store.py.
 VZ_RETAIL_DECK = R(40, 55) + R(69, 94)
@@ -379,7 +383,7 @@ SECTIONS = {
     "wsj": [("Brand guidelines", "ident")],  # the rest play live in the guidelines
     "koerber": [("Website", "site"), ("Design library", "ident")],
     "willow-and-wu": [("Film identity", "ident")],
-    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("The Lenka Ilic mark", "ident")],
+    "lenka-ilic": [("Website", "site"), ("Business cards", "cards"), ("Lenka Ilic mark", "ident")],
     # the four store screens (figs 4 to 7) are one page with a different hero slide each: now the live prototype
     "clinique": [("Website", "site"), ("Brand guidelines", "qguide")],
     # the website screens repeat the live prototype, so that group of slides is left out ("hide");
@@ -387,7 +391,7 @@ SECTIONS = {
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Campus signage", [16, 13, 18], "banners"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 14, 15, 12, 17, 19, 20, 21, 22, 23, 24, 25, 26]),
+    "pratt": [("Website", "site"), ("Campus signage", [16, 13, 18], "banners"), ("Brand guidelines", "ident"), ("Campus banners", "seals"), ("Publications and advertising", [5, 14, 15, 12, 17, 19, 20, 23, 24, 25, 26]),
               ("Young Alumni", "yalumni")],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
@@ -417,14 +421,14 @@ TURN = {("isaac-howell", 0): (1, ""), ("isaac-howell", 6): (1, ""), ("isaac-howe
 STACKED = set()
 # The section that carries the script for them.
 TURN_LAST = {"isaac-howell": "Quite an Afternoon"}
-# Figs left out of a project page altogether (not even in "More").
+# Figs left out of a project page altogether on purpose.
 DROP = {"verizon": set(VZ_RETAIL_DECK) | set(R(0, 14)) | {34, 60, 65, 67, 95} | {39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
-        "alexander-wang": {5, 6} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
+        "alexander-wang": {5, 6, 59} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 59: the street photo, in the Bodywear art direction campaign; 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": set(R(0, 25)),
         # the website screens are the live prototype
-        "pratt": set(R(0, 4)) | set(R(6, 11)) | {13}, "sarah-crowner": set(R(0, 3)), "literature-paper": set(R(0, 5)), "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": set(R(0, 2)), "van-meekren": set(R(0, 7)), "fadaa": {0}, "indoor-plant-care": set(R(0, 5)),
+        "pratt": set(R(0, 4)) | set(R(6, 11)) | {13, 21, 22}, "sarah-crowner": set(R(0, 3)), "literature-paper": set(R(0, 5)), "wsj": set(R(0, 15)), "koerber": set(R(0, 60)), "willow-and-wu": set(R(0, 2)), "van-meekren": set(R(0, 7)), "fadaa": {0}, "indoor-plant-care": set(R(0, 5)),
         # the website and phone screens are the live prototype, the color and type slides the live guidelines
         # and the social, display and billboard slides are cut clear of their backgrounds (furniture_guide.work)
         "furniture": set(R(0, 36)),
@@ -502,7 +506,7 @@ WHITESHOW = {("alexander-wang", 3)}
 # width and 45.8% of the a mark image's width.
 FIT = {("alexander-wang", 0): 1.1, ("alexander-wang", 1): 0.807, ("alexander-wang", 2): 1.15}
 # Pieces forced to share one row, listed left to right by figure index.
-PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(18, 19)], "pratt": [(19, 20), (21, 22), (23, 24), (25, 26)]}
+PAIRS = {"verizon": [(56, 57), (58, 59)], "alexander-wang": [(0, 1), (18, 19)], "lenka-ilic": [(18, 19)], "pratt": [(19, 20), (23, 24), (25, 26)]}
 # Explicit rows (left to right, by figure index) that override the automatic two/three-up grouping.
 ROWS = {"alexander-wang": [(50, 62, 75), (76, 77, 78), (65, 72, 79, 80), (66, 81, 82, 83), (67, 84, 70, 85)]}  # each drop: its story card, then its lookbook
 # Rows whose pieces share one grey ground, side by side at a common height (by the row's first index).
@@ -510,7 +514,7 @@ ONEFRAME = {("alexander-wang", 50), ("alexander-wang", 65), ("alexander-wang", 6
 # Rows drawn a little smaller than the column, by the first figure index of the row.
 SMALLROW = set()
 # Figures replaced by a live piece.
-LIVE = {("alexander-wang", 52): sisters_title.campaign, ("alexander-wang", 56): sisters_title.heiress,
+LIVE = {("pratt", 19): holiday_card.html, ("alexander-wang", 52): sisters_title.campaign, ("alexander-wang", 56): sisters_title.heiress,
         ("alexander-wang", 50): aw_emails.row(50), ("alexander-wang", 76): aw_emails.row(76)}
 # Pieces that run edge to edge across their row: no grey ground, no padding.
 BLEED = {("alexander-wang", 46), ("alexander-wang", 71)}
@@ -659,7 +663,7 @@ def banners_html(title, figs, r):
     fig = lambda f, s, st="": f'<figure{st}>{media_tag(f, r, 3, s)}<figcaption>{esc(f["cap"])}</figcaption></figure>'
     ar = [f["w"] / f["h"] for f in figs[1:]]
     return (f'<section class="sec banners" aria-label="{esc(title)}">{fig(figs[0], "100vw")}<div class="banners-row">'
-            + "".join(fig(f, f"(max-width: 700px) 100vw, {round(100 * a / sum(ar))}vw", f' style="flex:{a:.4f} 1 0"') for f, a in zip(figs[1:], ar)) + "</div>" + campus_banners.html(r) + "</section>")
+            + "".join(fig(f, f"(max-width: 700px) 100vw, {round(100 * a / sum(ar))}vw", f' style="flex:{a:.4f} 1 0"') for f, a in zip(figs[1:], ar)) + "</div></section>")
 
 def duo_html(figs, row, scale, r):
     """One grey ground holding the row's pieces at a shared height that fits the screen."""
@@ -809,9 +813,9 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "fadaa", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault", "sbook") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("site", "seals", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "fadaa", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault", "sbook") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
-    if rest: secs = secs + [("More", rest)]
+    if rest: print(f"{p['slug']}: figs {rest} are in no section, so not on the page")
     out, first = [], True
     for s in secs:
         title, idx = s[0], s[1]
@@ -824,6 +828,8 @@ for i, p in enumerate(P):
             out.append(banners_html(title, [figs[k] for k in idx], r)); continue
         if kind == "live":
             out.append(site_html(p["slug"], p["name"], r, note, f"{title}, live prototype", f"{title.lower()} prototype")); continue
+        if idx == "seals":
+            out.append(campus_banners.section(title, r)); continue
         if idx == "guide":
             out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
         if idx == "brief":

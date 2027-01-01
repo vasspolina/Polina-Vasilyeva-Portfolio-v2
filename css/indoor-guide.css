@@ -64,7 +64,7 @@ body:has(.ig) { background: #fff; }
 .ig-row > * { flex: var(--w) 1 0; min-width: 0; max-width: calc(var(--w) * .115svh); }
 .ig-row svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ig-pair { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
-.ig-pair svg:first-child { width: calc(var(--top) * 100%); margin: -30px auto 0; }
+.ig-pair svg:first-child { width: calc(var(--top) * 100%); margin: 0 auto; }
 .ig-row { --ground: #fff; }
 .ig-cut { fill: none; stroke: var(--ground); stroke-width: 6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .ig-stem { transition: opacity .5s; }
@@ -96,8 +96,9 @@ body:has(.ig) { background: #fff; }
 .iv-rows span { flex: 0 0 50%; } .iv-rows span + span { text-align: right; }
 .ig-a4 .n { color: #6d6d6d; } .ig-a4 .iv-who { color: #000; } .ig-a4 .e { color: #0589ca; text-decoration: underline; text-underline-offset: .14em; }
 .ig-a4.is-back { background: #027725; color: #fff; box-shadow: none; }
-.ig-book .ig-a4.is-back p { left: 4.6cqw; right: 5cqw; top: 4cqw; font-size: 9.2cqw; line-height: 1.08; letter-spacing: -.02em; }
-.ig-ib { position: absolute; left: 5cqw; bottom: 5cqw; width: 58cqw; }
+/* one line and the mark share the same width, from margin to margin */
+.ig-book .ig-a4.is-back p { left: 5cqw; top: 4.4cqw; font-size: 5cqw; line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
+.ig-ib { position: absolute; left: 5cqw; bottom: 5cqw; width: 90cqw; height: auto; }
 
 /* poster and silk scarves: each fits the screen */
 .ig-pos img { display: block; width: min(100%, (100svh - 170px) * .7072); height: auto; margin: 0 auto; }
@@ -128,7 +129,7 @@ body:has(.ig) { background: #fff; }
   .ig-plants { height: auto; min-height: 0; max-height: none; }
   .ig-row { flex: none; flex-wrap: wrap; gap: 32px 0; }
   .ig-row > * { flex: 0 0 calc(var(--w) / 7.4 * 1%); max-width: none; }
-  .ig-pair { align-self: auto; gap: 24px; } .ig-pair svg:first-child { margin-top: 0; } .ig-cord { display: none; }
+  .ig-pair { align-self: auto; gap: 24px; }
   .ig-sheets, .ig-silks { flex-direction: column; gap: 24px; } .ig-a4 { flex: none; width: 100%; }
   .ig-pos img { width: 100%; } .ig-silks img:first-child { width: 100%; } .ig-silks img:last-child { width: 82%; }
   .ig-shirts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 4px; margin: 0 -10px; }

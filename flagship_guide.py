@@ -11,8 +11,8 @@ D = "assets/alexander-wang/"
 # The blue is read off the store wall, the rest off the two finished videos.
 BLUE = ["#2C60F0", "#5166F1", "#8575F4", "#B374F6"]
 STOPS = [("blue", "Gradient video installation", 800, 960, BLUE),
-         ("beijing-gradient", "The gradient, running", 800, 960, ["#CC0061", "#EF389F", "#DF00B5", "#A533E1"]),
-         ("gradient-strip", "The gradient, LED strip", 2880, 312, ["#FCFEB2", "#FCEBBC", "#FBD2C5", "#FBB9CF"])]
+         ("beijing-gradient", "Gradient, running", 800, 960, ["#CC0061", "#EF389F", "#DF00B5", "#A533E1"]),
+         ("gradient-strip", "Gradient, LED strip", 2880, 312, ["#FCFEB2", "#FCEBBC", "#FBD2C5", "#FBB9CF"])]
 # heading, line under it, photos (name, width, height, alt)
 STORES = [("Gradient installation", "", [[("b038", 1999, 1071, "Ribbed wall and a pink gradient room behind the lit logo"), ("drop04", 1443, 1299, "Main entrance, blue and red room")]]),
           ("Retail", "Video installation, animation", [[("b040-1", 1182, 1563, "Storefront at night, logo over lit tubes"), ("b040-2", 1193, 1696, "Table on scaffold legs in front of the gradient wall"),

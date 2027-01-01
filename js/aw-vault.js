@@ -14,6 +14,7 @@
   }
   function set(s) {
     ev.dataset.s = s;
+    ev.dataset.tone = s === "open" ? "#fff" : "#000"; ev.dataset.ink = s === "open" ? "#000" : "#fff"; dispatchEvent(new Event("tone")); // the page opens and closes with the vault
     tabs.forEach(b => b.setAttribute("aria-pressed", b.dataset.s === s));
     if (s in start) { left = start[s]; paint(); }
   }

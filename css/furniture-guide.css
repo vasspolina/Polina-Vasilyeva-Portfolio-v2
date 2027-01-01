@@ -7,7 +7,7 @@
 @font-face{font-family:"FG Roman";src:local("FK Roman Standard Trial Regular"),local("FKRomanStandardTrial-Regular"),local("FKRomanStandard-Regular");unicode-range:U+20,U+2C-2E,U+30-39,U+41-5A,U+61-7A;font-display:swap}
 @font-face{font-family:"FG Stix";src:url(../prototypes/furniture/fonts/STIXTwoText-Regular.woff2) format("woff2");font-display:swap}
 /* Furniture.com brand guidelines. Visible without JS; the script adds .is-live, then .on to each piece once. */
-.fg{--out:cubic-bezier(.16,1,.3,1);--p:clamp(18px,3vw,48px);--serif:"FG Roman","FG Stix",Georgia,serif}
+.fg{--out:cubic-bezier(.16,1,.3,1);--p:var(--edge);--serif:"FG Roman","FG Stix",Georgia,serif}
 .fg-site{border-radius:0;overflow:hidden;background:#fff;color:#111;font:400 16px/1.45 "FG Axiforma","Helvetica Neue",Arial,sans-serif;letter-spacing:0}
 :where(.fg-site) :where(h3,h4,p,figure,dl,dd,dt,ul){margin:0;padding:0;list-style:none;font-weight:500}
 :where(.fg-site) :where(button){font:inherit;border:0;padding:0;background:none;color:inherit;cursor:pointer}

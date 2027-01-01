@@ -26,6 +26,10 @@
 .aw-cell.is-red { background: var(--red); } .aw-cell.is-a img { width: 34%; }
 .aw-cell.is-blue { background: var(--blue); } .aw-cell.is-black { background: #0d0d0d; }
 .aw-cell.is-b img { width: 48%; }
+/* each logo rises once into its tile from behind its own baseline, left to right (js/aw-guide.js adds .is-wait, then .is-in) */
+.aw-logos.is-wait img { clip-path: inset(0 0 101% 0); transform: translateY(101%); }
+.aw-logos.is-wait .is-in img { clip-path: inset(0 0 0 0); transform: none; transition: clip-path .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), transform .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s); }
+@media (prefers-reduced-motion: reduce), print { .aw-logos.is-wait img { clip-path: none !important; transform: none !important; transition: none !important; } }
 
 .aw-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .aw-c { display: flex; flex-direction: column; }

@@ -1,7 +1,7 @@
 /* The Dada page (dada_page.py): a type specimen, then neon, posters, wallpapers. White, black, and the wallpaper's blue. */
 .dd { --blue: #00f; --ink: #000; font-variant-ligatures: none; }
-.dd-cover { position: relative; display: grid; place-items: center; min-height: min(86svh, 900px); margin-bottom: 120px; padding: 90px 20px 70px; background: var(--blue); color: #fff; border-radius: 4px; overflow: hidden; }
-.dd-nav { position: absolute; inset: 14px 14px auto; display: flex; flex-wrap: wrap; gap: 4px; }
+.dd-cover { position: relative; display: grid; place-items: center; min-height: min(86svh, 900px); margin-bottom: 120px; padding: 90px 20px 70px; background: var(--blue); color: #fff; overflow: hidden; }
+.dd-nav { position: absolute; inset: 14px var(--edge) auto; display: flex; flex-wrap: wrap; gap: 4px; }
 .dd-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid currentColor; border-radius: 7px; font-size: 14px; color: inherit; text-decoration: none; }
 .dd-btn.is-solid { background: #000; border-color: #000; color: #fff; } .dd-nav .is-solid { margin-left: auto; } .dd-btn.is-large { height: 52px; padding: 0 22px; font-size: 18px; border-radius: 10px; }
 .dd-btn:hover { background: #fff; border-color: #fff; color: #000; } .dd-btn.is-solid:hover { background: var(--blue); border-color: var(--blue); color: #fff; } .dd-nav .is-solid:hover { background: #fff; border-color: #fff; color: #000; }
@@ -10,9 +10,8 @@
 .dd-line { position: absolute; inset: auto 0 18px; margin: 0; text-align: center; font-size: 14px; line-height: 1.3; }
 .dd-h { margin: 0 0 26px; padding-top: 12px; border-top: 3px solid #000; font-size: clamp(30px, 3.2vw, 46px); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
 .dd-sub { margin: 26px 0 10px; font-size: 15px; font-weight: 400; }
-/* titles, in a frame of four corners */
-.dd-frame { position: relative; padding: clamp(40px, 6vw, 96px) 16px; }
-.dd-frame::before { content: ""; position: absolute; inset: 0; pointer-events: none; border: 1px solid #000; border-radius: 8px; mask: linear-gradient(#000 0 0) 0 0 / 18px 18px no-repeat, linear-gradient(#000 0 0) 100% 0 / 18px 18px no-repeat, linear-gradient(#000 0 0) 0 100% / 18px 18px no-repeat, linear-gradient(#000 0 0) 100% 100% / 18px 18px no-repeat; }
+/* titles, straight on the white */
+.dd-frame { padding: clamp(12px, 2vw, 32px) 16px clamp(40px, 6vw, 96px); }
 .dd-titles { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1em; text-align: center; }
 .dd-t { margin: 0; font-family: "Dada", sans-serif; font-weight: 900; line-height: 1.34; text-wrap: balance; }
 .dd-row { display: block; white-space: nowrap; }

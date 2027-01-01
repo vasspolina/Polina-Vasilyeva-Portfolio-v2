@@ -189,14 +189,18 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
     $$(".card, .case-pn, .about-grid, .sec").forEach(el => { el.classList.add("reveal"); io.observe(el); });
   }
-  /* The page takes the ground and ink of whichever guideline panel is crossing the middle of the screen.
-     Panels say so with data-tone / data-ink; the older guides' bands are read from their own colours. */
-  const BANDS = ".vg-hero, .vg-band, .fg-hero, .fg-band, .hb-band, .hb-hero, .cg-band, .cg-cover, .fl-ch, .fl-book";
-  const toned = [...$$("[data-tone][data-ink]"), ...$$(BANDS).filter(b => !b.dataset.tone).map(b => {
-    const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g).map(Number);
-    if (m[3] === 0) return null;
-    b.dataset.tone = `rgb(${m.slice(0, 3)})`; b.dataset.ink = m[0] * .299 + m[1] * .587 + m[2] * .114 > 140 ? "#000" : "#fff"; return b;
-  }).filter(Boolean)];
+  /* The page takes the ground and ink of whichever section is crossing the middle of the screen.
+     Panels say so with data-tone / data-ink; the other bands are read from their own colours, then let the page show through
+     (.on-page), so the ground runs edge to edge and turns slowly from one section's colour to the next. */
+  const BANDS = ".vg-hero, .vg-band, .vg-book, .vu-wall, .vs-ch, .fg-hero, .fg-band, .hb-top, .hb-band, .hb-motion, .cg-band, .cg-cover, .fl-ch, .fl-book, "
+    + ".va-logo > div, .va-event, .va-price, .em-row, .si-title, .si-wall, .si-draw, svg.si-lb, .acg-ground, .acg-pillars, .dd-cover, .fd-stage, .fd-signs, .fd-strat";
+  $$(BANDS).filter(b => !b.dataset.tone).map(b => [b, getComputedStyle(b).backgroundColor, getComputedStyle(b).color]).forEach(([b, g, k]) => {
+    const m = g.match(/[\d.]+/g).map(Number);
+    if (m[3] === 0) return;
+    b.dataset.tone = g; b.dataset.ink = b.matches(".si-title, .si-wall, .si-draw, .si-lb, .em-row") ? (m[0] * .299 + m[1] * .587 + m[2] * .114 > 140 ? "#000" : "#fff") : k;
+    b.classList.add("on-page");
+  });
+  const toned = $$("[data-tone][data-ink]").reverse(); // the innermost band wins over the book it sits in
   if (toned.length) {
     const root = document.documentElement; root.classList.add("tones");
     let q = 0, was = null;

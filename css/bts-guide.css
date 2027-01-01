@@ -18,19 +18,12 @@
 .bg-stage { position: relative; overflow: hidden; container-type: inline-size; display: grid; place-items: center; aspect-ratio: 1600 / 760; border-radius: 0; background: #fff; box-shadow: inset 0 0 0 1px rgba(90, 0, 15, .14); transition: background .4s; }
 .bg-stage[data-g="sky"] { background: #d8f1fa; }
 /* every lockup: serif capitals at 700/735 of the sans, all lines in the sans line box, so heights and gaps match */
-.bg-word, .bg-front p, .bg-head p { line-height: 1; } .bg-word > span { display: block; white-space: nowrap; font-size: 8.2cqw; }
-:is(.bg-word, .bg-lock, .bg-card) span > .bg-e { display: inline; font-size: calc(700em / 735); line-height: 0; color: var(--red); }
+.bg-word { line-height: 1; } .bg-word > span { display: block; white-space: nowrap; font-size: 8.2cqw; }
+:is(.bg-word, .bg-card) span > .bg-e { display: inline; font-size: calc(700em / 735); line-height: 0; color: var(--red); }
 .bg-pick, .bg-pick > div { display: flex; gap: 22px; } .bg-pick { justify-content: space-between; padding-top: 14px; }
 .bg-pick .bg-play { opacity: 1; } .bg-pick .bg-play:hover { color: var(--red); }
 .bg-pick button { padding: 6px 0; opacity: .45; transition: opacity .3s; }
 .bg-pick button:is([aria-pressed="true"], :hover) { opacity: 1; }
-/* the two other lockups: centered on the front page, small and letterspaced in the header */
-.bg-lock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
-.bg-lock > div { container-type: inline-size; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 0; background: #d8f1fa; }
-.bg-lock .bg-head { background: #fff; box-shadow: inset 0 0 0 1px rgba(90, 0, 15, .14); }
-.bg-lock span { display: block; white-space: nowrap; }
-.bg-front p { font-size: 11.5cqw; text-align: center; } .bg-lock b { font-weight: 400; color: #0808ff; }
-.bg-head p { font-size: 4.6cqw; letter-spacing: .06em; }
 
 /* stationery: letterhead and invoice, A4, one size and one weight. A narrow label column, then the content on shared left lines;
    hairlines only between groups, starting after the labels */
@@ -95,7 +88,6 @@
 @media (max-width: 900px) {
   .bg-book { font-size: 18px; }
   .bg-ch { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .bg-lock { grid-template-columns: minmax(0, 1fr); }
   .bg-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bg-c { aspect-ratio: 4 / 3; }
   .bg-desk { gap: 40px; }

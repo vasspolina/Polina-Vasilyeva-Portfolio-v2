@@ -37,19 +37,19 @@ def wsj(r):
     dol = w["price"]["1"]["p"]; dol = min(dol, key=lambda q: q["w"]*q["h"])
     field = "".join(f'<use href="#ws-d" x="{c*62+14}" y="{l*128+16}" style="--i:{c+l*2}"/>' for l in range(8) for c in range(18))
     one = panel("ws-one", OX, "#FFFFFF", f'{mast}<div class="ws-sq"><svg viewBox="0 0 1144 1040" aria-hidden="true"><defs><symbol id="ws-d" viewBox="0 0 {dol["w"]} {dol["h"]}" width="58" height="104" preserveAspectRatio="none"><path d="{dol["d"]}" fill-rule="evenodd"/></symbol></defs><g class="ws-field" fill="{OX}">{field}</g></svg>{svg(w["1"], "ws-fig", "$1")}</div>',
-                [("b", "One dollar, the offer on the dollar field")])
+                [("b", "One dollar, offer on dollar field")])
     four = panel("ws-four", G, "#FFFFFF", f'{mast}<div class="ws-roll" data-roll>{svg(w["4"], "ws-fig is-on", "$4")}{svg(w["6"], "ws-fig", "$6")}</div>'
-                 f'<div class="ws-under"><p class="is-on">WSJ Digital</p><p>WSJ Digital Bundle</p></div>', [("b", "The price as the picture")])
+                 f'<div class="ws-under"><p class="is-on">WSJ Digital</p><p>WSJ Digital Bundle</p></div>', [("b", "Price as picture")])
     data = panel("ws-data", RED, "#FFFFFF", f'<div class="ws-bits" data-bits aria-hidden="true"><svg hidden><symbol id="ws-0" viewBox="0 0 {w["b0"]["w"]} 1000"><path d="{w["b0"]["d"]}" fill-rule="evenodd"/></symbol><symbol id="ws-1" viewBox="0 0 {w["b1"]["w"]} 1000"><path d="{w["b1"]["d"]}" fill-rule="evenodd"/></symbol></svg></div>',
-                 [("b", "Real Time Data, the binary field")])
+                 [("b", "Real Time Data, binary field")])
     ti = [("opin", "Listen To Opinions", G, "#000000"), ("crit", "Get Critical Perspective", Y, G), ("learn", "Learn and Stay Informed", D, "#FFFFFF"),
           ("news", "What’s News", G, "#FFFFFF"), ("tech", "Tech News Briefing", OX, RED), ("future", "WSJ’s The Future of Everything", Y, "#000000")]
     shows = panel("ws-shows", G, "#000000", f'{mast}<div class="ws-titles">' + "".join(f'<div class="ws-t{" is-on" if i == 0 else ""}">{svg(w[k], "", t)}</div>' for i, (k, t, _, _) in enumerate(ti)) + '</div>'
                   + '<div class="ws-tabs" role="group" aria-label="Podcast titles">' + "".join(f'<button type="button" data-t="{a}" data-k="{b}" aria-pressed="{"true" if i == 0 else "false"}">{esc(t)}</button>' for i, (_, t, a, b) in enumerate(ti)) + '</div>',
                   [], "data-shows")
-    pod = panel("ws-pod", OX, RED, f'<div class="ws-scatter" data-scatter>{pieces(w["pod"], "", "Podcasts")}{svg(w["wsj"], "ws-mid")}</div>', [("b", "Podcasts, the display lockup")])
+    pod = panel("ws-pod", OX, RED, f'<div class="ws-scatter" data-scatter>{pieces(w["pod"], "", "Podcasts")}{svg(w["wsj"], "ws-mid")}</div>', [("b", "Podcasts, display lockup")])
     chal = panel("ws-chal", OX, RED, f'<div class="ws-duo"><div class="ws-habits">{svg(w["habits"], "", "Healthy Habits")}</div><div class="ws-heap" data-drop>{pieces(w["chal"], "", "Challenge")}</div></div>',
-                 [("b", "Healthy Habits, the course unit")])
+                 [("b", "Healthy Habits, course unit")])
     esc_ = panel("ws-face", "#FFFFFF", "#000000", f'{svg(w["list"], "ws-list", "Listen To WSJ Podcasts")}{swatches([("", c) for c in (OX, RED, G, Y, D, "#FFFFFF")])}', [])
     return "Brand guidelines", one + four + data + shows + pod + chal + esc_
 
@@ -195,7 +195,7 @@ def lenka(r, marks=""):
     table = ('<table class="le-table"><thead><tr><th scope="col">Roobert Regular</th><th scope="col">Type size</th><th scope="col">Height</th><th scope="col">Line height</th></tr></thead><tbody>'
              + "".join(rows) + "</tbody></table>")
     font = f'<style>@font-face{{font-family:"Roobert LI";src:url("{r}prototypes/lenka-ilic/fonts/Roobert-Regular.woff2") format("woff2");font-display:block}}</style>'
-    return "The Lenka Ilic mark", (font + "".join(panel("le-draw", "#FFFFFF", "#000000", le_front(k)) for k in LE_PIECES) + panel("le-place", "#FFFFFF", "#000000", le_stand(s) + face) + panel("le-type", "#FFFFFF", "#000000", spec + table)
+    return "Lenka Ilic mark", (font + "".join(panel("le-draw", "#FFFFFF", "#000000", le_front(k)) for k in LE_PIECES) + panel("le-place", "#FFFFFF", "#000000", le_stand(s) + face) + panel("le-type", "#FFFFFF", "#000000", spec + table)
                                    + (panel("le-marks", "#FFFFFF", "#000000", marks) if marks else ""))
 
 # ---------------------------------------------------------------- Yale Literature Paper

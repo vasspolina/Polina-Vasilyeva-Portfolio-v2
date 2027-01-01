@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/"
 # (picture it came from, photo name, crop box, alt, lines of copy, link)
 EMAILS = {
-    50: ("Email design, with the marketing team", [
+    50: ("Email design, with marketing team", [
         ("b049-1-1071", "boot", (0, 60, 1071, 1473), "Heel of a black leather boot, alexanderwang on the sole", ["always put your best foot forward"], "shop shoes"),
         ("drop05-1500", "lanyard", (0, 100, 1500, 1880), "Three pouches on a logo lanyard: crystal, black and pink", ["the elite pouch lanyard: good things come in threes"], "shop bags"),
         ("src-sale", "sale", (0, 0, 1500, 1866), "SALE in chrome digital-clock lettering", ["the email that actually finds you well.", "up to 30% off starts today."], "shop private sale"),

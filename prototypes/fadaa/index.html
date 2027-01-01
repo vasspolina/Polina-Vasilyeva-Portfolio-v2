@@ -6,8 +6,7 @@
 <title>Fadaa, Explore</title>
 <link rel="preload" href="fonts/Agipo-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="modulepreload" href="lib/maplibre-gl.mjs">
-<link rel="stylesheet" href="site.css?v=1798638601">
+<link rel="stylesheet" href="site.css?v=1798808238">
 </head>
 <body class="is-map">
 <header class="top">
@@ -21,7 +20,8 @@
     <div id="map" aria-label="Map of spaces"></div>
     <div class="list" id="list" hidden></div>
     <div class="none" id="none" hidden><p>No results found for this location.</p><a class="btn" href="host.html">Post Fadaa</a></div>
-    <p class="by">View by <button type="button" data-by="list" aria-pressed="false">List</button> or <button type="button" data-by="map" aria-pressed="true">Map</button></p>
+    <div class="ways"><p class="by">View by <button type="button" data-by="list" aria-pressed="false">List</button> or <button type="button" data-by="map" aria-pressed="true">Map</button></p>
+    <p class="turn"><button type="button" data-d="-1">← Previous</button> / <button type="button" data-d="1">Next →</button></p></div>
     <div class="zoom"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">–</button></div>
   </div>
   <aside class="panel" id="panel" aria-live="polite">
@@ -35,7 +35,11 @@
     <a class="btn" href="post.html">View Post</a>
   </aside>
 </main>
-<script src="site.js?v=1798638601" defer></script>
-<script type="module" src="map.js?v=1798638601"></script>
+<script src="site.js?v=1798808238" defer></script>
+<script src="lib/maplibre-gl.js?v=1798808238" defer></script>
+<script src="lib/maplibre-gl-worker.js?v=1798808238" defer></script>
+<script src="tiles/index.js?v=1798808238" defer></script>
+<script src="landmarks.js?v=1798808238" defer></script>
+<script src="map.js?v=1798808238" defer></script>
 </body>
 </html>

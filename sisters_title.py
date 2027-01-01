@@ -28,7 +28,7 @@ def stories(r, ver):
     return f"""<div class="stack-row stack-full"><figure class="stack-item"><div class="si-row">{face("warrior")}{face("mentor")}{face("princess")}
 <div class="si-fr is-upright"><svg viewBox="0 0 339 602.7" role="img" aria-label="SISTERS, 06.07.2021"><g class="si-type">{paths("upright")}</g><text x="169.5" y="533.7" text-anchor="middle" font-size="9" textLength="76">06 . 07 . 2021</text></svg></div>
 <div class="si-fr is-credit"><svg viewBox="0 0 339 602.7" role="img" aria-label="written and directed by PAVEL BRENNER"><text x="169.5" y="304.7" text-anchor="middle" font-size="9" textLength="243">written and directed by PAVEL BRENNER</text></svg></div></div>
-<figcaption>Story frames for the film, written and directed by Pavel Brenner</figcaption></figure></div><script src="{r}js/aw-sisters.js?v={ver}" defer></script>"""
+<figcaption>Story frames for film, written and directed by Pavel Brenner</figcaption></figure></div><script src="{r}js/aw-sisters.js?v={ver}" defer></script>"""
 
 # ---------- the outcomes, as large tiles ----------
 from PIL import Image
@@ -73,7 +73,7 @@ def campaign(r, ver):
     film = (f'<a class="si-film" href="https://vimeo.com/560908404" data-film="560908404" aria-label="Play SISTERS, the film">{p("still-1", "")}'
             '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 5L54 30L12 55Z"/></svg></a>')
     return (title(r, ver)
-        + row("film", film + "".join(p(f"credit-{n}", a) for n, a in enumerate(("Credit: written and directed by Pavel Brenner", "Credits: Ashley Wang, Piya Chitsmaran, Yoa Mizuno", "Credits: executive producers, director of photography, production designer, composer", "Credits: the princess, mentor and warrior squads", "Credits: producers, casting, styling, camera"), 1)), "SISTERS, the film, directed by Pavel Brenner")
+        + row("film", film + "".join(p(f"credit-{n}", a) for n, a in enumerate(("Credit: written and directed by Pavel Brenner", "Credits: Ashley Wang, Piya Chitsmaran, Yoa Mizuno", "Credits: executive producers, director of photography, production designer, composer", "Credits: the princess, mentor and warrior squads", "Credits: producers, casting, styling, camera"), 1)), "SISTERS, film, directed by Pavel Brenner")
         + row("two", p("card-warrior", "Title card: WARRIOR") + p("still-5", "Four riders standing on moving motorcycles, arms out")
               + p("still-2", "Princess and her friends in a classroom") + p("card-princess", "Title card: PRINCESS")
               + p("card-mentor", "Title card: MENTOR") + p("still-mop", "Mentor swinging a mop like a staff"), "Title cards and film stills")
@@ -93,4 +93,4 @@ def campaign(r, ver):
 
 def heiress(r, ver):
     return row("four", "".join(pic(r, ver, f"heiress-{n}", a) for n, a in ((1, "Crystal mesh pushing up through a floor drain"), (2, "The mesh crossing the locker room floor"), (3, "The Heiress bag formed on a bench"), (4, "Two Heiress bags pulling apart"))),
-               "The Heiress bag, 3D animation stills")
+               "Heiress bag, 3D animation stills")

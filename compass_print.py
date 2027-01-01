@@ -693,14 +693,14 @@ def originals():
 # ---------- the section on the page ----------
 # Rows of (piece, caption, note at the right); a number is an original figure. Captions: client, dash, title, in
 # plain black at the left. No years: the project is dated once at the top. The Market Report is shown flat, page by page (compass_capture.py makes it as a printed thing).
-ROWS = [("is-tall", ("sale-new-black", "The For Sale card"), ("sale-new-white", "The For Sale card")),
+ROWS = [("is-tall", ("sale-new-black", "For Sale card"), ("sale-new-white", "For Sale card")),
         ("", ("card-name", "Business card"), ("card-news", "Announcement card")), ("", ("broker-logo", "Broker cover"), ("broker-title", "Broker cover")),
         ("cp-free", ("ad-original", "Print ad"), ("billboard-original", "Billboard")), ("cp-turn", ("brochure", "Brochure, Compass and you")), ("cp-spread", ("brochure-inside", "Brochure, inside")), ("cp-book", ("neighborhood", "245 10th Avenue", "Neighborhood Points of Interest")),
         ("cp-spread", ("ads-catalog", "Listing Advertising")), ("", ("ads-josh", "Listing ad", "Josh Goldstein"), ("ads-anja", "Listing ad", "Anja Breden")), ("", ("ads-commonwealth", "Listing ad", "25 Commonwealth Avenue"), ("ads-barn", "Listing ad", "10700 Red Barn Lane")),
         ("", ("ads-east-end", "Listing ad", "The East End"), ("ads-dc", "Listing ad", "DC’s Finest Homes")), ("", ("ads-reservoir", "Listing ad", "57 Reservoir Street"), ("ads-glen-oak", "Listing ad", "7 Glen Oak Court"))]
 def mailer_fig(r, ver):  # both sides, first in the Print Design chapter of the guide, in place of the originals (drop09, drop10)
     return (f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer.svg?v={ver}" width="1836" height="792" alt="Brooklyn Market Report, the mailer: a black panel on eating, drinking and doing in Brooklyn, the letter from Lior Barak and Christine Blackburn, and the cover with the Brooklyn Bridge" loading="lazy" decoding="async"></div>'
-            '<figcaption>Brooklyn Market Report, the mailer</figcaption></figure>'
+            '<figcaption>Brooklyn Market Report, mailer</figcaption></figure>'
             f'<figure><div class="cg-fold"><img src="{r}assets/compass/print/mailer-reverse.svg?v={ver}" width="1836" height="792" alt="The back of the mailer: nine current listings, the market report for the second quarter of 2017 with its charts on black, and nine homes recently sold" loading="lazy" decoding="async"></div>'
             '</figure>' + original_mailer(r) + compass_versions.figures(r, ver, "mailer"))
 def original_mailer(r):  # the mailer as first printed, both sides
@@ -709,8 +709,8 @@ def original_mailer(r):  # the mailer as first printed, both sides
         w, h = Image.open(os.path.join(HERE, f"assets/compass/{n}-3600.webp")).size; src = f"{r}assets/compass/{n}"
         return (f'<figure class=cg-full><div class="cg-fold"><img src="{src}-2400.webp" srcset="{", ".join(f"{src}-{q}.webp {q}w" for q in (1200, 1600, 2400, 3600))}" sizes="94vw" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async"></div>'
                 f'<figcaption>{cap}</figcaption></figure>')
-    return (f("drop09", "Brooklyn Market Report, the original mailer: eating, drinking and doing in three rows on white, the letter, and the cover with the Brooklyn Bridge above the title", "Brooklyn Market Report, the original mailer")
-            + f("drop10", "The back of the original mailer, with the listings, the market report and the homes recently sold", "Brooklyn Market Report, the back of the original mailer"))
+    return (f("drop09", "Brooklyn Market Report, the original mailer: eating, drinking and doing in three rows on white, the letter, and the cover with the Brooklyn Bridge above the title", "Brooklyn Market Report, original mailer")
+            + f("drop10", "The back of the original mailer, with the listings, the market report and the homes recently sold", "Brooklyn Market Report, back of original mailer"))
 def erez_figs(r, ver):  # both sides, in the Art Direction chapter
     f = lambda k, alt, cap="": f'<figure><img src="{r}assets/compass/print/{k}.svg?v={ver}" width="1100" height="850" alt="{alt}" loading="lazy" decoding="async">{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>'
     return (f("erez", "Agent introduction, Hey, it’s Erez, Your Chelsea Real Estate Expert, with his portrait at a green door", "Agent introduction, Hey, it’s Erez")

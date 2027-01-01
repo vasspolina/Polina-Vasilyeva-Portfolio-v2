@@ -66,9 +66,7 @@ def html(r, ver):
 <div class="bg-book">
 <div class="bg-ch"><h3>Logo</h3><div class="bg-body"><div class="bg-stage" data-g="white" role="img" aria-label="Bektesevic Ter Steeg Advocaten wordmark">
   <p class="bg-word"><span>BEKTESEVIC</span><span>TER STEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p></div>
-  <div class="bg-pick"><div role="group" aria-label="Ground">{grounds}</div><button type="button" class="bg-play" hidden>Pause</button></div>
-  <div class="bg-lock"><div class="bg-front" role="img" aria-label="Wordmark centered, website front page"><p><span><b>B</b>EKTESEVIC</span><span><b>T</b>ER <b>S</b>TEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p></div>
-  <div class="bg-head" role="img" aria-label="Wordmark, website header"><p><span><b>B</b>EKTESEVIC</span><span><b>T</b>ER <b>S</b>TEEG</span><span><span class="bg-e">ADVOCATEN</span></span></p></div></div></div></div>
+  <div class="bg-pick"><div role="group" aria-label="Ground">{grounds}</div><button type="button" class="bg-play" hidden>Pause</button></div></div></div>
 <div class="bg-ch"><h3>Color</h3><div class="bg-body"><div class="bg-cols">{cols}</div><p class="bg-say" role="status">Select a color to copy it</p></div></div>
 <div class="bg-ch is-wide"><h3>Type</h3><div class="bg-body"><div class="bg-tiles">{"".join(tile(*t) for t in TILES)}</div>{glyphs()}</div></div>
 <div class="bg-ch is-wide"><h3>Stationery</h3><div class="bg-body bg-sheets">{LETTER}{invoice()}</div></div>
