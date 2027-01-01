@@ -109,8 +109,11 @@ def pratt(r):
     pics = [("prototypes/pratt/img/painting-rect.webp", ""), ("prototypes/pratt/img/msaud-model.webp", "")]
     win = panel("pr-win", "#FFFF00", "#000000", f'<svg class="pr-svg" viewBox="-4 -4 {W+8} {H+8}" role="img" aria-label="The form as a window over student work"><defs><clipPath id="pr-clip"><path d="{p["blob"]}"/></clipPath></defs><g clip-path="url(#pr-clip)" data-cycle>'
                 + "".join(f'<image class="{"is-on" if i == 0 else ""}" href="{r}{f}" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice"/>' for i, (f, _) in enumerate(pics)) + f'</g><path class="pr-form is-line" pathLength="1" d="{p["blob"]}"/></svg>')
-    lines = ["PRATT SHOWS", "ABCDEFGHIJKLM", "NOPRSTUVWXYZ", "0123456789"]
-    face = panel("pr-face", "#FDDCE3", "#000000", '<div class="pr-lines" role="img" aria-label="Pratt Shows lettering, capitals and figures">' + "".join("<p>" + "".join(pratt_glyph(c, i) for i, c in enumerate(t)) + "</p>" for t in lines) + "</div>")
+    # a specimen as a type foundry sets one: the shows' own titles (prototypes/pratt), each across the whole width, so the size falls line by line
+    lines = ["PRATT SHOWS", "SPRING 2018", "BOILING POINT", "ARCHITECTURE UNDERGRADUATE", "ARCHITECTURE AND URBAN DESIGN MSAUD"]
+    units = [sum(374 if c == " " else p["abc"][c][0] + 48 for c in t) / 748 for t in lines]   # a line's width in letter heights
+    row = lambda t, u: (f'<div class="pr-lab" aria-hidden="true"><span>Pratt Shows</span><span class="pr-px"></span></div><p style="--u:{u:.3f}">' + "".join(pratt_glyph(c, i) for i, c in enumerate(t)) + "</p>")
+    face = panel("pr-face", "#FDDCE3", "#000000", f'<div class="pr-lines" role="img" aria-label="Pratt Shows lettering: {esc(", ".join(lines))}" style="--sum:{sum(1 / u for u in units):.4f}">' + "".join(row(t, u) for t, u in zip(lines, units)) + "</div>")
     return "Brand guidelines", f'<style>@font-face{{font-family:"Pratt Shows";src:url("{r}prototypes/pratt/pratt-shows.woff2") format("woff2");font-display:block}}</style>' + one + win + face
 
 # ---------------------------------------------------------------- Lenka Ilic: no captions on this page
@@ -267,8 +270,10 @@ def art(slug, r, shots, posters=""):
         shots = re.sub(r"<figcaption>.*?</figcaption>", "", shots)
         shots = re.sub(r'<figure[^>]*>(?=<img[^>]*?alt="([^"]*)")', lambda m: f'<figure class="li-p{next(n)}" tabindex="0" role="group" aria-label="{m[1]}, drag to move it">', shots)
         return panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="li-table" data-table>{shots}</div>{below}')
-    if slug == "willow-and-wu":  # the poster, and under it the movie titles: the two cards of one picture, each framed on its own lettering
-        shots = re.sub(r'(<figure>)(<img[^>]*?alt=")(Movie titles)("[^>]*>)', r'<figure class="wi-titles"><div class="wi-cards"><div>\2\3\4</div><div>\2\4</div></div>', shots)
+    if slug == "willow-and-wu":  # the poster, and under it the movie titles, two cards: the title from its vector, the credits from the print file (assets/willow-and-wu/credits.webp), so both stay sharp
+        ti = pieces(S["willow"], "", "Willow and Wu", "wi-t").replace('viewBox="0 0 1000 618.4"', 'viewBox="46.4 32.8 884.9 556.8"')
+        cr = f'<img src="{r}assets/willow-and-wu/credits.webp" width="1882" height="297" alt="Directed by Kathy Meng; written by Harry Bacon and Kathy Meng; cast: Aolan Guo, Yves Yan, Waley Wang, Rachel Lu, Moon Eldridge; produced by Sam Stulin, Jenna You; executive producer: Nic Murphy" loading="lazy" decoding="async">'
+        shots = re.sub(r'<figure><img[^>]*?alt="Movie titles"[^>]*>', lambda m: f'<figure class="wi-titles"><div class="wi-cards"><div>{ti}</div><div>{cr}</div></div>', shots)
         st = json.load(open(os.path.join(HERE, "willow_street.json")))  # willow_street.py: the poster in the street, white line drawings straight on the black page
         fig = lambda k, cap: f'<figure style="--w:{st[k]["w"]};--h:{st[k]["h"]}">{st[k]["svg"].replace("{r}", r)}<figcaption>{cap}</figcaption></figure>'
         street = f'<div class="wi-pair">{fig("shelter", "Bus shelter")}{fig("window", "Window")}</div>{fig("wall", "Poster wall")}{fig("billboard", "Billboard")}'
