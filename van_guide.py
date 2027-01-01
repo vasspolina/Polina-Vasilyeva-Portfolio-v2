@@ -1,7 +1,7 @@
 """Van Meekren Advocatuur brand book: a live section on the project page.
 
 Nothing here is a picture: the wordmark, the business card and the invoice are set in the identity's own two typefaces
-(PP Editorial New Ultralight, PP Telegraf Light) at the proportions measured from the artwork, and the colours
+(PP Editorial New Ultralight, PP Mori ExtraLight) at the proportions measured from the artwork, and the colours
 are the website's. Wording is only what the identity itself carries. Interaction: js/van-guide.js.
 
     import van_guide; van_guide.html("../", VER)
@@ -9,7 +9,7 @@ are the website's. Wording is only what the identity itself carries. Interaction
 COLORS = ["#E8F0FE", "#002E6D", "#B32A1C", "#0E1ADF"]
 import specimen
 FACES = {"serif": ("PP Editorial New Ultralight", "var(--serif)", "prototypes/van-meekren/fonts/PPEditorialNew-Ultralight.woff2", 400),
-         "sans": ("PP Telegraf Light", "var(--sans)", "prototypes/van-meekren/fonts/PPTelegraf-Light.woff2", 400)}
+         "sans": ("PP Mori ExtraLight", "var(--sans)", "prototypes/van-meekren/fonts/PPMori-Extralight.woff2", 400)}
 # the specimen's words are the website's own (prototypes/van-meekren/team.html) and the business card's
 BIO = ["Bram Horenblas is a criminal lawyer at heart. He earned his bachelor’s degree in law cum laude in two years while completing his studies in history. In 2015, Bram completed his master’s degree in criminal law.",
        "Bram enjoyed his training as a lawyer at a large commercial corporate law firm. There he advised companies on financial-economic criminal law and health law. He has been building on this ever since. He has never lost his interest in social issues.",

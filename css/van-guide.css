@@ -1,6 +1,6 @@
 /* Van Meekren Advocatuur brand book: the website's pale blue page, navy type, red rules. Complete without JS. */
 @font-face { font-family: "VG Serif"; src: url("../prototypes/van-meekren/fonts/PPEditorialNew-Ultralight.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "VG Sans"; src: url("../prototypes/van-meekren/fonts/PPTelegraf-Light.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "VG Sans"; src: url("../prototypes/van-meekren/fonts/PPMori-Extralight.woff2") format("woff2"); font-display: swap; }
 .vg-book { --navy: #002e6d; --red: #b32a1c; --serif: "VG Serif", "Times New Roman", serif; --sans: "VG Sans", "Helvetica Neue", Arial, sans-serif;
   background: #e8f0fe; color: var(--navy); border-radius: 0; padding: 0 var(--edge);
   font: 400 20px/1.24 var(--sans); letter-spacing: 0; -webkit-font-smoothing: antialiased; }
@@ -19,7 +19,7 @@
 .vg-stage[data-g="white"] { background: #fff; }
 .vg-word span, .vg-logo span { display: block; white-space: nowrap; }
 .vg-word .vg-s { font-size: 10.07cqw; line-height: 1; }
-.vg-word .vg-a { font-size: 9.71cqw; line-height: 1; margin-top: .9cqw; color: var(--red); }
+.vg-word .vg-a { font-size: 9.47cqw; line-height: 1; margin: .45cqw 0 0 .6cqw; color: var(--red); }
 .vg-pick { display: flex; gap: 22px; padding-top: 14px; }
 .vg-pick button { padding: 6px 0; opacity: .45; transition: opacity .3s; }
 .vg-pick button:is([aria-pressed="true"], :hover) { opacity: 1; }
@@ -40,8 +40,8 @@
 .vg-card p { position: absolute; }
 .vg-logo { left: 7.26cqw; top: 7.7cqw; }
 .vg-logo .vg-s { font-size: 5.75cqw; line-height: 5.75cqw; }
-.vg-logo .vg-a { font-size: 5.5cqw; line-height: 5.75cqw; color: var(--red); }
-.vg-who { right: 7.26cqw; bottom: 5.3cqw; text-align: right; font-size: 5.5cqw; }
+.vg-logo .vg-a { font-size: 5.36cqw; line-height: 5.75cqw; color: var(--red); }
+.vg-who { right: 7.26cqw; bottom: 5.3cqw; text-align: right; font-size: 5.35cqw; }
 .vg-who > span { display: block; white-space: nowrap; line-height: 5.45cqw; }
 .vg-who .vg-s { font-size: 5.8cqw; }
 .vg-r { color: #cf3f2e; }
@@ -51,7 +51,7 @@
   box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 1px 1px rgba(0,0,0,.07), 0 6px 14px -8px rgba(0,0,0,.22); }
 .vg-sheet > * { position: absolute; left: 7.26cqw; right: 7.26cqw; font-size: 2.3cqw; } .vg-rows span { white-space: nowrap; }
 .vg-sheet .vg-logo { top: 7.7cqw; right: auto; }
-.vg-sheet .vg-logo .vg-s { font-size: 4.6cqw; line-height: 4.6cqw; } .vg-sheet .vg-logo .vg-a { font-size: 4.4cqw; line-height: 4.6cqw; }
+.vg-sheet .vg-logo .vg-s { font-size: 4.6cqw; line-height: 4.6cqw; } .vg-sheet .vg-logo .vg-a { font-size: 4.29cqw; line-height: 4.6cqw; }
 .vg-no { top: 7.7cqw; left: auto; text-align: right; } .vg-no span { display: block; white-space: nowrap; } .vg-no .vg-s { font-size: 4.6cqw; line-height: 4.6cqw; }
 .vg-rows { top: 46cqw; border-top: 1.5px solid var(--red); }
 .vg-rows p { display: grid; grid-template-columns: 22fr 44fr 12fr 14fr; gap: 0 2cqw; padding: 1.5cqw 0 1.2cqw; border-bottom: 1px solid rgba(0, 46, 109, .2); }

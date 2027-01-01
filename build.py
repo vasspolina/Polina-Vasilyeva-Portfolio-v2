@@ -228,7 +228,7 @@ SIZES = {"lg": "(max-width: 900px) 100vw, 66vw", "sm": "(max-width: 900px) 100vw
 LOGO_CSS = f'\n<link rel="stylesheet" href="css/logos.css?v={VER}">'
 def cover_tile(p, root, sizes, want=1600, lazy=True):
     """A project's face: its logo on the brand's ground, or its poster, whole and with nothing behind it."""
-    t = logos.tile(p["slug"], root)
+    t = None if p["slug"] in logos.POSTER else logos.tile(p["slug"], root)
     if t: return t.replace('class="lg ', f'role="img" aria-label="{esc(p["name"])}" class="lg ', 1)
     src = logos.POSTER[p["slug"]]
     still = (f'<img class="is-poster" src="{root}{img(src, want)}" srcset="{srcset(src, root)}" sizes="{sizes}" alt="{esc(p["name"])}, {"book cover" if p["slug"] in logos.BOOK else "poster"}" '
