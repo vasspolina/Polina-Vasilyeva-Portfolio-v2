@@ -1,4 +1,4 @@
-/* Pratt Young Alumni posters: one moves at a time, then all four rest. young_alumni_posters.py draws them. */
+/* Pratt Young Alumni posters: all four move at once, then rest. young_alumni_posters.py draws them. */
 (() => {
   const root = document.querySelector(".ya-posters"); if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const p = n => root.querySelector(`[data-yp="${n}"]`), clamp = v => Math.min(1, Math.max(0, v));
@@ -41,16 +41,10 @@
   const s = p("six").querySelector(".yp-6");
   const six = t => { const v = go(t, 0, .5) + go(t, .8, .5) + go(t, 1.6, .5) + 3 * go(t, 3, 1.1); s.setAttribute("transform", `translate(250 350) rotate(${(60 * v % 360).toFixed(2)})`); };
 
-  const play = [[name, 3.4], [meet, 3.5], [mix, 4.8], [six, 4.2]], GAP = .15, REST = 1;
-  let at = 0; for (const q of play) { q.push(at); at += q[1] + GAP; }
-  const LOOP = at + REST; let time = 0, last = 0, raf = 0, now = -1;
-  const frame = ms => {
-    time += Math.min(.05, (ms - last) / 1000); last = ms; if (time > LOOP) time -= LOOP;
-    const i = play.findIndex(q => time >= q[2] && time < q[2] + q[1]);
-    if (now >= 0 && now !== i) play[now][0](99);
-    if (i >= 0) play[i][0](time - play[i][2]);
-    now = i; raf = requestAnimationFrame(frame);
-  };
+  const play = [[name, 3.4], [meet, 3.5], [mix, 4.8], [six, 4.2]], REST = 1, LOOP = Math.max(...play.map(q => q[1])) + REST;
+  const show = t => play.forEach(([f, d]) => f(t < d ? t : 99));   // all four start together; each rests when it is through
+  let time = 0, last = 0, raf = 0;
+  const frame = ms => { time += Math.min(.05, (ms - last) / 1000); last = ms; if (time > LOOP) time -= LOOP; show(time); raf = requestAnimationFrame(frame); };
   new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); } }, { threshold: .1 }).observe(root);
-  root.seek = t => { cancelAnimationFrame(raf); play.forEach(q => q[0](99)); const q = play.find(q => t >= q[2] && t < q[2] + q[1]); if (q) q[0](t - q[2]); };
+  root.seek = t => { cancelAnimationFrame(raf); show(t); };
 })();
