@@ -67,7 +67,7 @@ for _f in sorted(os.listdir(_inc)) if os.path.isdir(_inc) else []:
               "year": str(_pr.get("year", "")), "group": "", "cover": _m["slides"][0]["src"] if _m.get("slides") else "",
               "desc": _pr.get("desc", []), "meta": _meta, "figs": [], "_new": True})
 # Work-page order: these lead, in this order; every other project follows in content.json order.
-LEAD = ["verizon", "alexander-wang", "applecare-one", "literature-paper", "isaac-howell", "lenka-ilic"]
+LEAD = ["verizon", "alexander-wang", "koerber", "applecare-one", "literature-paper", "isaac-howell", "lenka-ilic"]
 P.sort(key=lambda p: LEAD.index(p["slug"]) if p["slug"] in LEAD else len(LEAD))
 BY = {p["slug"]: p for p in P}
 esc = html.escape
