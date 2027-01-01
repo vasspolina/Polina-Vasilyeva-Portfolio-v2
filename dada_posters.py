@@ -67,11 +67,12 @@ def lounge(src=OUT + "lounge-1035.webp"):
     print("patch", x0 / big.width, y0 / big.height, (x1 - x0) / big.width, (y1 - y0) / big.height)
 
 MORI = os.path.expanduser("~/Library/Fonts/PPMori-%s.otf")
-BALL_TYPE = {  # the three all-type Dada Ball sheets, reset in PP Mori SemiBold; *…* is italic, as on the originals
+BALL_TYPE = {  # the four all-type Dada Ball sheets, reset in PP Mori SemiBold; *…* is italic, as on the originals
     1: ["THERE’S", "NO TELLING", "WHAT’S", "GOING ON.", "*DADA BALL*", "AND", "THAT’S ALL."],
     2: ["SO WHY", "AREN’T YOU", "GOING?", "WELL, WHY", "AREN’T YOU", "GOING?", "*DADA* BALL"],
-    3: ["TO GO TO...", "TO GO TO...", "WHERE", "WAS", "I GOING?", "*DADA BALL*"]}
-BALL_FOOT = ["YALE UNIVERSITY ART GALLERY", "THURSDAY FEBRUARY 25 5:30PM"]
+    3: ["TO GO TO...", "TO GO TO...", "WHERE", "WAS", "I GOING?", "*DADA BALL*"],
+    7: ["TO GO", "TO... TO", "GO TO...", "WHERE", "WAS I", "GOING?", "*DADA BALL*"]}
+BALL_SIDE = (["THURSDAY", "FEBRUARY", "25", "5:30PM"], ["YALE", "UNIVERSITY", "ART", "GALLERY"])  # the foot of the sheets, now beside the shortest line
 def ball_type():
     """Centred lines of one size, the widest as wide as the sheet allows. Sheet 3 keeps its six lines in the six belts js/dada.js moves."""
     def kerns(t):
@@ -110,18 +111,25 @@ def ball_type():
             for i, n in enumerate(names):
                 out.append((gs, n, x)); x += adv[n][0] + tr + (kern(n, names[i + 1]) if i + 1 < len(names) else 0)
         return out, x - tr
-    def draw(s, cx, base, size):
-        g, w = shape(s); k = size / 1000; x0 = cx - w * k / 2; d = ""
+    def draw(s, x, base, size, at=.5):
+        """at: 0 starts at x, .5 centres on it, 1 ends at it."""
+        g, w = shape(s); k = size / 1000; x0 = x - w * k * at; d = ""
         for gs, n, dx in g:
             p = SVGPathPen(gs, lambda v: f"{v:.1f}"); gs[n].draw(TransformPen(p, (k, 0, 0, -k, x0 + dx * k, base))); d += p.getCommands()
         return d
+    # After the Wes Anderson posters set in GT Alpina (grillitype.com/in-use): capitals of one size stacked tight at the foot of the sheet,
+    # the widest line as wide as the sheet allows, date and place as four small lines in the gaps either side of the shortest line.
+    M, LEAD = 42, 1.34; W = 1200 - 2 * M
+    sizes = {n: W / max(shape(s)[1] for s in L) * 1000 for n, L in BALL_TYPE.items()}
+    short = {n: min(range(len(L)), key=lambda i: (shape(L[i])[1], -i)) for n, L in BALL_TYPE.items()}
+    widest = max(shape(t)[1] for side in BALL_SIDE for t in side)
+    small = min(((W - shape(L[short[n]])[1] * sizes[n] / 1000) / 2 - 26) / widest * 1000 for n, L in BALL_TYPE.items())
     for n, L in BALL_TYPE.items():
-        size = 1116 / max(shape(s)[1] for s in L) * 1000; cap = .7 * size
-        if n == 3: mids = [21.6 + 252.9 * (i + .5) for i in range(len(L))]
-        else: top, bot = 64, 1548; pitch = (bot - top - cap) / (len(L) - 1); mids = [top + cap / 2 + pitch * i for i in range(len(L))]
-        d = "".join(draw(s, 600, m + cap / 2, size) for s, m in zip(L, mids))
-        fs = 1000 / max(shape(s)[1] for s in BALL_FOOT) * 1000
-        d += "".join(draw(s, 600, y, fs) for s, y in zip(BALL_FOOT, (1664, 1746)))
+        size = sizes[n]; cap = .7 * size; pitch = cap * LEAD; last = 1800 - M - 6; bases = [last - pitch * (len(L) - 1 - i) for i in range(len(L))]
+        d = "".join(draw(s, 600, y, size) for s, y in zip(L, bases))
+        y0 = bases[short[n]] - cap; step = (cap - .7 * small) / 3
+        for side, x, at in zip(BALL_SIDE, (M, 1200 - M), (0, 1)): d += "".join(draw(t, x, y0 + .7 * small + step * i, small, at) for i, t in enumerate(side))
         svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1800" width="1200" height="1800"><rect width="1200" height="1800" fill="#fff"/><path fill="#000" d="{d}"/></svg>'
         q = fitz.open(stream=svg.encode(), filetype="svg")[0]; m = q.get_pixmap(matrix=fitz.Matrix(1200 / q.rect.width, 1200 / q.rect.width))
-        Image.frombytes("RGB", (m.width, m.height), m.samples).save(f"{OUT}ball-{n}-1200.webp", quality=88, method=6); print("ball", n, round(size))
+        Image.frombytes("RGB", (m.width, m.height), m.samples).save(f"{OUT}ball-{n}-1200.webp", quality=88, method=6)
+        print("ball", n, round(size), "small", round(small), "belts from", round((bases[0] - cap - (pitch - cap) / 2) / 1800, 4), "pitch", round(pitch / 1800, 4))
