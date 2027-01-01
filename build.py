@@ -423,7 +423,7 @@ STACKED = set()
 TURN_LAST = {"isaac-howell": "Quite an Afternoon"}
 # Figs left out of a project page altogether on purpose.
 DROP = {"verizon": set(VZ_RETAIL_DECK) | set(R(0, 14)) | {34, 60, 65, 67, 95} | {39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
-        "alexander-wang": {5, 6, 59} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 59: the street photo, in the Bodywear art direction campaign; 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
+        "alexander-wang": {5, 6, 59} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 59: the street photo, taken off the page; 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
         "lenka-ilic": set(R(0, 25)),
@@ -454,7 +454,7 @@ for p in P:
                 else: secs[hit] = (g, list(secs[hit][1]) + ix) + tuple(secs[hit][2:])
 
 # Pictures that belong to a guideline's own Art direction chapter, by figure index.
-ART = {"alexander-wang": [59, 27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 12, 1, 10, 13, 14],
+ART = {"alexander-wang": [27, 31, 28, 29, 30], "verizon": R(56, 59), "compass": [12, 13, 6, 9], "wsj": [0, 12, 1, 10, 13, 14],
        "pratt": [9, 10, 11, 3, 4], "willow-and-wu": [1, 2], "lenka-ilic": R(6, 12) + [17, 18] + R(20, 25),
        "sarah-crowner": R(0, 3), "literature-paper": [5] + R(0, 3)}  # the cover, then the spreads
 POSTERS = {"literature-paper": [4],  # shown on their own under the chapter
