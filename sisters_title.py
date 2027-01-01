@@ -61,6 +61,13 @@ def box(r, ver, n, alt):
     """A mall light box: the clean photograph, the wordmark set over it live so it stays sharp at any size."""
     return f'<div class="si-lb">{pic(r, ver, f"ifc-{n}-clean", alt)}<svg viewBox="0 0 2400 1101" aria-hidden="true">{mark(45, 45, 2310)}</svg></div>'
 
+def shelter(r, ver, n, alt, eye):
+    """A bus shelter whose screen plays (js/aw-shelter.js): the corners of its glass, and a patch that puts the clock's colon out.
+    Measured by _mockup/aw/sisters_shelter.py; eye is the row of the eyes in the flattened screen."""
+    d = json.load(open(os.path.join(HERE, "sisters_shelter.json")))[n]; (w, h), (x, y, cw, ch) = d["size"], d["colon"]
+    return (f'<div class="si-shelter" data-n="{n}" data-eye="{eye}" data-size="{json.dumps(d["size"])}" data-quad="{json.dumps(d["quad"])}">{pic(r, ver, n, alt)}'
+            f'<i class="si-colon" style="left:{x / w * 100:.3f}%;top:{y / h * 100:.3f}%;width:{cw / w * 100:.3f}%;height:{ch / h * 100:.3f}%;background-image:url({r}{C}{n}-colon.png?v={ver})"></i></div>')
+
 def letters(r, ver):
     """PRINCESS and SISTERS as outlines for the posts, stories and posters that move (js/aw-posts.js)."""
     return f'<script type="application/json" class="si-letters">{json.dumps({"princess": A["post"], "sisters": A["title"], "bands": A["bands"]})}</script><script src="{r}js/aw-posts.js?v={ver}" defer></script>'
@@ -81,7 +88,8 @@ def campaign(r, ver):
         + row("four", big, "Posters")
         + row("one", drawing())
         + row("one", f'<div class="si-wall" role="img" aria-label="Twelve more poster layouts">{wall}</div>', "Poster layouts")
-        + row("two", p("shelter-1", "Bus shelter with the Warrior poster") + p("shelter-2", "Bus shelter with the Princess poster"), "Bus shelter posters")
+        + row("two", shelter(r, ver, "shelter-1", "Bus shelter with the Warrior poster", 315) + shelter(r, ver, "shelter-2", "Bus shelter with the Princess poster", 160), "Bus shelter posters")
+        + f'<script src="{r}js/aw-shelter.js?v={ver}" defer></script><script src="{r}js/aw-cards.js?v={ver}" defer></script>'   # aw-cards.js: the story cards further down the page
         + row("four", p("post-40", "Post introducing Ashley Wang as Princess") + p("post-51", "Princess post, the name on top") + p("post-72", "Princess post, the name over the photograph") + p("post-53", "Princess post with a large date"), "Announcement posts")
         + row("four", p("story-90", "Story: ashley wang as PRINCESS") + p("story-91", "Story: She rules the school and leads by example") + p("story-92", "Story: SISTERS, 06. 07. 2021") + p("story-93", "Story: written and directed by Pavel Brenner"), "Story sequence")
         + letters(r, ver)

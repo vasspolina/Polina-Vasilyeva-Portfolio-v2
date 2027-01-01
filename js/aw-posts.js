@@ -1,5 +1,6 @@
 /* The Princess posts, the story sequence and the posters, set live over their own pictures: each rests as designed, then its type goes kinetic.
    Words multiply into rows that swell and close in a wave, letters stretch, the photograph wipes. Rows keep whole words at every edge.
+   The teaser on a phone and the launch email carry the same poster and move the same way, in their own black and red.
    Frames are the deck's own units (post 400 x 500, story 338.6 x 602.6). Posters move their own picture: the three faces close to strips and open again in turn, never squeezed, and SISTERS takes the room.
    Runs only on screen; a click pauses. Without JS the pictures stay. */
 (() => {
@@ -21,9 +22,9 @@
   const W = JSON.parse(box.textContent), PRINCESS = word(W.princess), SISTERS = word(W.sisters); ruler.remove();
 
   // the word in a box; per letter, by(i) may give its own [y, height]
-  function set(c, w, [x, y, wd, h], by) {
+  function set(c, w, [x, y, wd, h], by, ink = RED) {
     if (h < .4) return;
-    c.fillStyle = RED;
+    c.fillStyle = ink;
     w.L.forEach((l, i) => {
       const [ly, lh] = by ? by(i) : [y, h]; if (lh < .4) return;
       c.save(); c.translate(x, ly); c.scale(wd / w.w, lh / w.h); c.translate(-w.x, -w.y); c.fill(l.p); c.restore();
@@ -114,19 +115,19 @@
       const g = k(0); if (g <= 0) return false;   // at rest the picture itself shows
       const size = V.map(v => v.face < 0 ? 0 : v.h * mix(1, .16 + .84 * (.5 + .5 * Math.cos(TAU * (v.face / 3 - t))) ** 1.3, g));
       const part = (sy, sh, y) => { if (sh > 0) c.drawImage(im, x0, sy, x1 - x0, sh, x0, y, x1 - x0, sh); };
-      c.drawImage(im, 0, 0, W, H); ground(c, x0, top, x1 - x0, end - top);
+      c.drawImage(im, 0, 0, W, H); ground(c, x0, top, x1 - x0, end - top); if (b.g) { c.fillStyle = b.g; c.fillRect(x0, top, x1 - x0, end - top); }
       let y = top, room = b.f.reduce((a, f) => a + f[1] - f[0], th) - size.reduce((a, v) => a + v, 0), title;
       V.forEach((v, i) => {
         if (v.face < 0) {   // credits set beside the title keep their size and stay at its top
           c.save(); c.beginPath(); c.rect(x0, y, x1 - x0, room); c.clip(); if (tx - x0 > 60) c.drawImage(im, x0, v.y, tx - pad - x0, v.h, x0, y, tx - pad - x0, v.h);
           const r = tx + tw + pad; if (x1 - r > 60) c.drawImage(im, r, v.y, x1 - r, v.h, r, y, x1 - r, v.h); c.restore(); title = [tx, y, tw, room]; y += room;
-        } else { const h = size[i]; part(v.y + (v.h - h) * .46, h, y); y += h; }
+        } else { const h = size[i]; part(v.y + (v.h - h) * (b.e ? b.e[v.face] : .46), h, y); y += h; }
         if (i < 3) { const a = v.y + v.h, gap = V[i + 1].y - a; part(a, gap, y); y += gap; }
       });
-      set(c, SISTERS, title);
+      set(c, SISTERS, title, null, b.r);
     };
   }
-  Object.entries(W.bands).forEach(([n, b]) => { SCENES["poster-" + n] = poster(b); SIZE["poster-" + n] = b.s; });
+  Object.entries(W.bands).forEach(([n, b]) => { n = b.n || "poster-" + n; SCENES[n] = poster(b); SIZE[n] = b.s; });   // b.n: the same poster in the teaser and the email
 
   const LOOP = 10.5, GO = 2.6, IN = 1.5, BACK = 7.6, STEP = .16;   // seconds: rest, out, motion, home
   const on = new Set(); let raf = 0;

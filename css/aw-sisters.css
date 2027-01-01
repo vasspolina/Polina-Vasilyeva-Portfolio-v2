@@ -88,4 +88,10 @@ svg.si-lb { display: block; width: 100%; height: auto; background: #000; fill: v
 @media (prefers-reduced-motion: reduce) { .si-title *, .si-fr * { transition: none !important; } }
 
 /* the posts and stories set live (js/aw-posts.js): the drawing lies over its own picture */
-.si-post { position: relative; } .si-post canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+/* the bus shelters play (js/aw-shelter.js): the drawing is laid into the glass by its four corners; the patch over the clock's colon blinks */
+.si-shelter { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; overflow: hidden; cursor: pointer; }
+.si-shelter canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; opacity: 0; pointer-events: none; }
+.si-colon { position: absolute; background-size: 100% 100%; opacity: 0; pointer-events: none; }
+/* the story cards write themselves again (js/aw-cards.js): the drawing lies over its own picture */
+.grp-cell.is-written { position: relative; cursor: pointer; } .grp-cell.is-written canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.si-post { position: relative; } .si-g.is-fit .si-post { height: 100%; min-height: 0; } .si-g.is-fit .si-post canvas { object-position: 0 0; } .si-post canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
