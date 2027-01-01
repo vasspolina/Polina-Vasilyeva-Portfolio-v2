@@ -61,6 +61,10 @@ def box(r, ver, n, alt):
     """A mall light box: the clean photograph, the wordmark set over it live so it stays sharp at any size."""
     return f'<div class="si-lb">{pic(r, ver, f"ifc-{n}-clean", alt)}<svg viewBox="0 0 2400 1101" aria-hidden="true">{mark(45, 45, 2310)}</svg></div>'
 
+def letters(r, ver):
+    """PRINCESS and SISTERS as outlines for the posts, stories and posters that move (js/aw-posts.js)."""
+    return f'<script type="application/json" class="si-letters">{json.dumps({"princess": A["post"], "sisters": A["title"], "bands": A["bands"]})}</script><script src="{r}js/aw-posts.js?v={ver}" defer></script>'
+
 def campaign(r, ver):
     p = lambda n, alt: pic(r, ver, n, alt)
     faces = "Warrior, Princess and Mentor in three strips over the word SISTERS"
@@ -80,6 +84,7 @@ def campaign(r, ver):
         + row("two", p("shelter-1", "Bus shelter with the Warrior poster") + p("shelter-2", "Bus shelter with the Princess poster"), "Bus shelter posters")
         + row("four", p("post-40", "Post introducing Ashley Wang as Princess") + p("post-51", "Princess post, the name on top") + p("post-72", "Princess post, the name over the photograph") + p("post-53", "Princess post with a large date"), "Announcement posts")
         + row("four", p("story-90", "Story: ashley wang as PRINCESS") + p("story-91", "Story: She rules the school and leads by example") + p("story-92", "Story: SISTERS, 06. 07. 2021") + p("story-93", "Story: written and directed by Pavel Brenner"), "Story sequence")
+        + letters(r, ver)
         + row("one", box(r, ver, "bikes", "Light box: four riders in a garage under the alexanderwang wordmark"))
         + row("two", box(r, ver, "table", "Light box: Mentor at the head of a boardroom table") + box(r, ver, "squad", "Light box: Princess and her friends in a paneled hall"))
         + row("one", f'<svg class="si-lb is-red" viewBox="0 0 2400 689" role="img" aria-label="Light box: the wordmark in red on black">{mark(133, 246, 2134)}</svg>', "Screens and light boxes, IFC mall, Shanghai")

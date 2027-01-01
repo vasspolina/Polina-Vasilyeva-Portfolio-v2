@@ -80,6 +80,7 @@
 .aw-net + .aw-wide { padding-top: 10px; }
 .aw-stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px) clamp(20px, 4vw, 64px); align-items: center; justify-items: center; }
 .aw-stickers div { width: 100%; } .aw-stickers .is-round img { width: 82%; margin: 0 auto; } .aw-stickers img { width: 100%; display: block; }
+.aw-stickers img[src*="sticker-valu"] { width: 64%; margin: 0 auto; }
 .aw-tags { display: flex; justify-content: center; gap: clamp(16px, 5vw, 84px); padding: clamp(20px, 4vw, 64px) 0 clamp(44px, 7vw, 110px); }
 .aw-book .aw-tags img { flex: 0 1 270px; width: 0; min-width: 0; border-radius: 0; box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 1px 1px rgba(0,0,0,.07), 0 8px 18px -8px rgba(0,0,0,.24); }
 .aw-units { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: end; }   /* renders on the page's own white */

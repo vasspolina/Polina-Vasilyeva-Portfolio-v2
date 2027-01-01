@@ -38,10 +38,11 @@ def photos(src):
     put(Image.open(f"{src}/s-ns01.jpg").convert("RGB"), "store-hongkong", (600, 1200))
     a = Image.open(D + "b045-2-1404.webp").convert("RGB"); put(a.crop((0, 0, a.width, a.height - 42)), "store-sanya", (700, 1404))   # without the dots of the carousel it came from
 
-def maps():
+def maps(only=None):
     import cv2, numpy as np
     from PIL import Image
     for n, (_, screens, tubes, logo) in LIGHT.items():
+        if only and n != only: continue
         im = np.asarray(Image.open(biggest(n)).convert("L")); s = min(1, 1200 / im.shape[1])
         im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); h, w = im.shape
         fill = lambda ps, soft: cv2.GaussianBlur(cv2.fillPoly(np.zeros((h, w), np.uint8), [np.round(np.array(p) * [w, h]).astype(np.int32) for p in ps], 255), (0, 0), soft)
@@ -50,6 +51,9 @@ def maps():
             G = fill([tubes], 1).astype(np.float32)
             if logo == "map": L = cv2.resize(np.asarray(Image.open(D + "guide/storefront-letters.webp").convert("RGB"))[..., 0], (w, h), interpolation=cv2.INTER_AREA)
             elif logo == "letters": L = cv2.morphologyEx((im > 205).astype(np.uint8) * 255, cv2.MORPH_OPEN, np.ones((6, 3), np.uint8))
+            elif logo and n == "b040-1":   # its tubes run, so only the letters stay lit, not the box around them
+                L = cv2.morphologyEx((im > 190).astype(np.uint8) * 255, cv2.MORPH_OPEN, np.ones((9, 3), np.uint8)); L = cv2.dilate(L, np.ones((7, 7), np.uint8))
+                L = cv2.GaussianBlur((L * (fill([logo], 1) > 128)).astype(np.uint8), (0, 0), 1.4)
             elif logo: L = fill([logo], 5)
             else: L = np.zeros((h, w), np.uint8)
             if logo in ("map", "letters"): L = cv2.GaussianBlur(cv2.dilate(L, np.ones((5, 5), np.uint8)), (0, 0), 1.2)
@@ -57,6 +61,15 @@ def maps():
         Image.fromarray(np.dstack([R, G, np.zeros_like(R)])).save(f"{D}guide/light-{n}.webp", quality=80, method=6)
         print(n, w, h)
 
+def data():
+    """The same pictures as scripts, loaded only when the page is opened as a file, without a server."""
+    import base64
+    os.makedirs(D + "guide/light-data", exist_ok=True); uri = lambda f: "data:image/webp;base64," + base64.b64encode(open(f, "rb").read()).decode()
+    for n in LIGHT:
+        top = 2400 if n in ("drop06", "ny-avatar") else 1600
+        w = max(k for f in glob.glob(f"{D}{n}-*.webp") if (m := re.search(rf"/{re.escape(n)}-(\d+)\.webp$", f)) and (k := int(m.group(1))) <= top)
+        open(f"{D}guide/light-data/{n}.js", "w").write(f'(window.awLight = window.awLight || {{}})["{n}"] = ["{uri(f"{D}{n}-{w}.webp")}", "{uri(f"{D}guide/light-{n}.webp")}"];\n')
+
 if __name__ == "__main__":
     if len(sys.argv) > 1: photos(sys.argv[1])
-    maps()
+    maps(); data()

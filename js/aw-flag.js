@@ -1,6 +1,8 @@
 /* Alexander Wang flagship guidelines: retype and reweight the type line, copy a color, and run the light in the store photos.
    The light is one slow loop, 48 seconds: the color climbs from the floor, settles, and falls back to the photo's own.
-   With data-flow the whole gradient, blue to violet to pink and back, climbs the screens, once in 24 seconds. */
+   With data-flow the whole gradient, blue to violet to pink and back, climbs the screens, once in 24 seconds.
+   The third number in data-flow is how many turns it makes in the loop, two to each: 4 is once in 12 seconds.
+   A fourth, 1, sends a band of light up the lit tubes every 8 seconds. */
 (() => {
   const book = document.querySelector(".fl-book");
   if (!book) return;
@@ -22,7 +24,7 @@
 
   /* The photo stays the photo: only light of the screens' own hue turns, at its own brightness and depth; tubes breathe a little. */
   const LOOP = 48, FRAME = 1000 / 30, FRAG = `precision highp float;
-    uniform sampler2D photo, map; uniform float t; uniform vec3 light; uniform vec2 flow; varying vec2 p;
+    uniform sampler2D photo, map; uniform float t; uniform vec3 light; uniform vec4 flow; varying vec2 p;
     vec3 hsv(vec3 c) {
       float hi = max(c.r, max(c.g, c.b)), d = hi - min(c.r, min(c.g, c.b)) + 1e-5;
       float h = hi == c.r ? mod((c.g - c.b) / d, 6.) : hi == c.g ? (c.b - c.r) / d + 2. : (c.r - c.g) / d + 4.;
@@ -34,13 +36,16 @@
       float off = abs(mod(h.x - light.x + 540., 360.) - 180.);
       float is = m.r * (1. - smoothstep(light.y, light.y + 14., off)) * smoothstep(.05, .2, h.y) * smoothstep(.015, .07, h.y * h.z);
       float go = .5 - .5 * cos(6.28318 * (t - .15 * (1. - p.y)));   // the floor leads, the ceiling follows
-      if (flow.x > 0.) go = .5 - .5 * cos(6.28318 * (2. * t + (p.y - flow.y) * flow.x));
+      if (flow.x > 0.) go = .5 - .5 * cos(6.28318 * (max(flow.z, 2.) * t + (p.y - flow.y) * flow.x));
       vec3 turned = flow.x > 0. ? rgb(vec3(222. + 108. * go, mix(h.y, 1., .22), h.z)) : rgb(vec3(h.x + light.z * go, h.y, h.z)), eye = vec3(.3, .59, .11);
       float a = dot(c, eye), b = dot(turned, eye);
       turned = mix(turned, vec3(h.z), .75 * max(0., a - b) / max(.02, h.z - b));   // as bright to the eye as before: blue goes to lilac, not to ink
       turned *= mix(1., min(1., a / max(b, .01)), .4);
       vec3 lit = mix(c, turned, is);
-      lit *= 1. - m.g * .42 * (.5 - .5 * cos(6.28318 * (2. * t - p.y * 1.6)));
+      if (flow.w > 0.) {
+        float band = .5 + .5 * cos(6.28318 * (6. * t + p.y * 3.2)); band *= band;   // tubes light one after another, floor to roof; the logo stays lit
+        lit *= mix(1., .24 + 1.0 * band, m.g);
+      } else lit *= 1. - m.g * .42 * (.5 - .5 * cos(6.28318 * (2. * t - p.y * 1.6)));
       float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
       gl_FragColor = vec4(lit + (n - .5) / 255., 1.);
     }`;
@@ -63,7 +68,7 @@
     const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     ["photo", "map", "t", "light", "flow"].forEach(n => { u[n] = gl.getUniformLocation(prog, n); });
     gl.uniform1i(u.photo, 0); gl.uniform1i(u.map, 1);
-    cv.addEventListener("webglcontextlost", () => { gl = null; on.forEach(x => x.el.classList.remove("is-run")); on.clear(); });
+    cv.addEventListener("webglcontextlost", () => { gl = null; const was = [...on]; on.clear(); was.forEach(x => { x.el.classList.remove("is-run"); x.el.on = null; }); setTimeout(() => was.forEach(x => { if (x.el.near) start(x.el); }), 600); });   // after sleep: begin again
     return true;
   }
   const texture = img => {
@@ -79,27 +84,34 @@
     gl.uniform1f(u.t, now / 1000 % LOOP / LOOP);
     on.forEach(x => {
       if (cv.width !== x.w || cv.height !== x.h) { cv.width = x.w; cv.height = x.h; }
-      gl.viewport(0, 0, x.w, x.h); gl.uniform3f(u.light, ...x.light); gl.uniform2f(u.flow, ...x.flow);
+      gl.viewport(0, 0, x.w, x.h); gl.uniform3f(u.light, ...x.light); gl.uniform4f(u.flow, ...x.flow);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.photo); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.map);
       gl.drawArrays(gl.TRIANGLES, 0, 3); x.cx.drawImage(cv, 0, 0);
       x.el.classList.add("is-run");
     });
   }
+  /* A page opened as a file may not read its own pictures into WebGL, so there they come as data, in a script (aw_lights.py). */
+  const local = location.protocol === "file:", ready = i => i.decode().catch(() => i.complete && i.naturalWidth ? 0 : new Promise((ok, no) => { i.onload = ok; i.onerror = no; }));
+  const data = url => new Promise((ok, no) => {
+    const n = url.match(/light-([^/]+)\.webp/)[1], s = document.createElement("script");
+    s.src = url.replace(/light-[^/]+$/, "light-data/" + n + ".js"); s.onload = () => ok(window.awLight[n]); s.onerror = no; document.head.append(s);
+  });
   async function start(el) {
     if (el.busy || el.off) return; el.busy = true;
     try {
       if (!gl && !init()) { el.off = true; return; }
-      const img = el.querySelector("img"), map = new Image(); map.src = el.dataset.map; img.loading = "eager";
-      await Promise.all([img.decode(), map.decode()]);
+      const img = el.querySelector("img"), map = new Image(); let pic = img; img.loading = "eager";
+      if (local) { const d = await data(el.dataset.map); pic = new Image(); pic.src = d[0]; map.src = d[1]; } else map.src = el.dataset.map;
+      await Promise.all([ready(pic), ready(map)]);
       if (!el.near || !gl) return;
       const w = Math.min(2000, Math.round(img.clientWidth * Math.min(devicePixelRatio, 2)));
       let c = el.querySelector("canvas"); if (!c) { c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); el.append(c); }
       // drawn at the photo's own shape; CSS crops it the way it crops the photo
       c.width = w; c.height = Math.round(w * img.naturalHeight / img.naturalWidth);
       gl.activeTexture(gl.TEXTURE0);
-      on.add(el.on = { el, w: c.width, h: c.height, cx: c.getContext("2d", { alpha: false }), light: el.dataset.light.split(",").map(Number), flow: (el.dataset.flow || "0,0").split(",").map(Number), photo: texture(img), map: texture(map) });
+      on.add(el.on = { el, w: c.width, h: c.height, cx: c.getContext("2d", { alpha: false }), light: el.dataset.light.split(",").map(Number), flow: [...(el.dataset.flow || "0,0").split(",").map(Number), 0, 0].slice(0, 4), photo: texture(pic), map: texture(map) });
       if (!raf) raf = requestAnimationFrame(draw);
-    } catch (e) { el.off = true; } finally { el.busy = false; }   // without it the photo simply stands still
+    } catch (e) { el.tries = (el.tries || 0) + 1; if (el.tries > 3) el.off = true; else setTimeout(() => { if (el.near && !el.on) start(el); }, 1500); } finally { el.busy = false; }   // without it the photo simply stands still
   }
   const io = new IntersectionObserver(es => es.forEach(e => {
     const el = e.target; el.near = e.isIntersecting;

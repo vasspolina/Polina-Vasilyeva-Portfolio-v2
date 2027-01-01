@@ -22,8 +22,8 @@ STORES = [("Gradient installation", "", [[("b038", 1999, 1071, "Ribbed wall and 
                        ("store-sanya", 1404, 1646, "The store from outside at night")]]),
           ("New York flagship", "3D avatar", [[("ny-avatar", 3822, 2142, "The avatar across the store walls"), ("b047", 1999, 1131, "The avatar above the display units")]])]
 
-# the screens carry the whole gradient: turns of it in the height of the photo, and where it starts
-FLOW = {"drop06": "3.6,.71", "drop03": "2.4,.66"}; TURNS = "1.1,0"
+# the screens carry the whole gradient: turns of it in the height of the photo, where it starts, its speed, and whether the tubes run (js/aw-flag.js)
+FLOW = {"drop06": "3.6,.71,4,1", "drop03": "2.4,.66,4,1", "b040-1": "1.1,0,4,1"}; TURNS = "1.1,0,4"
 # said of the new Beijing store: the words, who and when, the article
 PRESS = ("appearing to turn the walls into mood lights", "Dave Haynes on the new Beijing store, Sixteen:Nine, September 2021", "https://invidis.com/sixteen-nine/2021/09/02/fashion-designer-wang-sets-shopper-mood-in-nyc-with-84-foot-led-feature-wall/")
 def html(r, ver):
