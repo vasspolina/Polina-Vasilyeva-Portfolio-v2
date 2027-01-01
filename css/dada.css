@@ -33,7 +33,12 @@
 .dd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 1px; padding: 1px; }
 .dd-g { box-shadow: 0 0 0 1px #c9c9c9; aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; background: #fff; color: #000; font: 900 34px/1 "Dada", sans-serif; cursor: pointer; } .dd-g:hover, .dd-g.is-on { background: var(--blue); color: #fff; }
 /* info */
-.dd-info { display: flex; flex-wrap: wrap; gap: 30px; justify-content: space-between; align-items: end; } .dd-info dl { display: grid; grid-template-columns: repeat(3, auto); gap: 18px 56px; margin: 0; font-size: 16px; } .dd-info dt { color: var(--muted); } .dd-info dd { margin: 0; }
+/* info: cards after the Pangram Pangram product page, a small label over a large value; blue and black for the names */
+.dd-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .dd-col { display: grid; gap: 12px; }
+.dd-card { display: flex; flex-direction: column; min-height: 150px; padding: 18px 20px 20px; background: #f3f3f3; color: #000; border-radius: 4px; } .dd-card.is-blue { background: var(--blue); color: #fff; } .dd-card.is-black { background: #000; color: #fff; }
+.dd-card h3 { margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; } .dd-card p { margin: 0; font-size: clamp(20px, 1.7vw, 27px); font-weight: 500; letter-spacing: -.035em; line-height: 1.15; }
+.dd-card .is-big { font-size: clamp(34px, 3.6vw, 58px); letter-spacing: -.045em; line-height: 1; } .dd-card .is-mid { margin-bottom: 26px; } .dd-card .is-small { margin-bottom: 26px; font-size: 15px; letter-spacing: -.01em; line-height: 1.3; }
+.dd-card .dd-btn { align-self: flex-start; margin-top: auto; border-radius: 26px; }
 /* neon */
 /* neon: the lit tube and its drawing as two equal tiles, the gallery photo across both below; the tube flickers on the tile and on the wall in the photo together */
 .dd-neon { --h: min(calc(var(--svh) * 0.8), 780px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; } .dd-lit { display: grid; place-items: center; height: var(--h); background: #07090d; border-radius: 4px; } .dd-lit svg { height: 86%; max-width: 92%; }
@@ -53,6 +58,6 @@
   .dd-cover { min-height: calc(var(--svh) * 0.74); margin-bottom: 70px; padding-top: 130px; } #titles.dd { margin-top: -70px; padding-top: 70px; } .dd-big { font-size: 16vw; } .dd-nav .is-solid { margin-left: 0; }
   .dd-xl { font-size: 13vw; } .dd-l { font-size: 9.6vw; } .dd-tiles, .dd-glyphs, .dd-neon { grid-template-columns: 1fr; } .dd-tile { min-height: 240px; }
   .dd-detail { position: static; } .dd-one { aspect-ratio: 4 / 3; } .dd-one span { font-size: 46cqw; } .dd-grid { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); } .dd-g { font-size: 26px; }
-  .dd-info dl { grid-template-columns: 1fr 1fr; gap: 16px 24px; } .dd-posters { grid-template-columns: 1fr 1fr; gap: 8px; } .dd-posters:first-of-type .dd-poster:first-child { grid-column: 1 / -1; } .dd-neon { --h: calc(var(--svh) * 0.66); }
+  .dd-info { grid-template-columns: 1fr 1fr; gap: 8px; } .dd-col { gap: 8px; } .dd-card { min-height: 120px; } .dd-posters { grid-template-columns: 1fr 1fr; gap: 8px; } .dd-posters:first-of-type .dd-poster:first-child { grid-column: 1 / -1; } .dd-neon { --h: calc(var(--svh) * 0.66); }
   .dd-wall { aspect-ratio: 5 / 3 !important; }
 }

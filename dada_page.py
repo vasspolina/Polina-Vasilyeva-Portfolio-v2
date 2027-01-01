@@ -58,8 +58,12 @@ def html(r, ver, p):
 </section>
 <section class="dd sec" id="info">
   <h2 class="dd-h">Info</h2>
-  <div class="dd-info"><dl><div><dt>Design</dt><dd>{esc(p["_by"]) if "_by" in p else "Polina Vasilyeva"}</dd></div><div><dt>Year</dt><dd>{esc(p["year"])}</dd></div><div><dt>Styles</dt><dd>Regular</dd></div><div><dt>Formats</dt><dd>OTF, TTF, WOFF2</dd></div><div><dt>License</dt><dd>SIL Open Font License</dd></div><div><dt>Neutral letters</dt><dd>Archivo, Omnibus-Type</dd></div></dl>
-  <a class="dd-btn is-solid is-large" href="{zipf}" download>Download Dada</a></div>
+  <div class="dd-info">
+    <div class="dd-col"><div class="dd-card is-blue"><h3>Design</h3><p>{esc(p["_by"]) if "_by" in p else "Polina Vasilyeva"}</p></div><div class="dd-card is-black"><h3>Neutral letters</h3><p>Archivo, <span style="white-space:nowrap">Omnibus-Type</span></p></div></div>
+    <div class="dd-card"><h3>Styles</h3><p class="is-big">Regular</p></div>
+    <div class="dd-card"><h3>Year</h3><p class="is-big">{esc(p["year"])}</p></div>
+    <div class="dd-card"><h3>Formats</h3><p class="is-mid">OTF, TTF, WOFF2</p><h3>License</h3><p class="is-small">SIL Open Font License</p><a class="dd-btn is-solid is-large" href="{zipf}" download>Download Dada</a></div>
+  </div>
 </section>
 <section class="dd sec" id="neon">
   <h2 class="dd-h">Neon</h2>
