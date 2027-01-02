@@ -37,7 +37,7 @@
 .fl-logos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fl-logos div { aspect-ratio: 3 / 2; display: grid; place-items: center; border-radius: var(--r); }
 .fl-logos img { width: 68%; }
-.fl-logos .is-k { box-shadow: inset 0 0 0 1px #333; } .fl-logos .is-w { background: #fff; }
+.fl-logos .is-k { background: #000; box-shadow: inset 0 0 0 1px #333; } .fl-logos .is-w { background: #fff; }
 
 .fl-w { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .fl-w button { padding: 8px 0; opacity: .45; transition: opacity .25s; }
