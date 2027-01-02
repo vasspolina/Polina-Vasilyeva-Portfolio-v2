@@ -156,16 +156,16 @@ ASKED = [("Why should I choose<br>Compass over another<br>brokerage?", ["Compass
            "Created by our product and design teams, our Marketing Center tool helps me efficiently create dynamic, modern, and elegant marketing pieces to best showcase any property.",
            "Our personalized analytics dashboard, Insights, empowers me to make data-driven decisions based on how your listing is performing online."])]
 def brochure_inside():
-    """After OFFICE Vol. 2 (Joris Kritis): each topic hangs from a rule across the page, its title large in the left column and its text in one wide
-    column beside it, 60 to 70 characters a line and never a divided word. Both pages share the same four rules; under the last one on the
-    right, the line that sums it up stands large on the text column."""
-    M, A, W, R = 44, 254, 508, 850; ROWS_ = [138, 368, 598, 886]
-    def topic(p, y, t):
-        return (hair(p + M, y, A + W) + f'<div class="abs" style="left:{p + M}px;top:{y + 11}px;font-size:22px;line-height:26px;white-space:nowrap" data-r>{t[0]}</div>'
-                + f'<div class="abs tx bk rg nh" style="left:{p + M + A}px;top:{y + 15}px;width:{W}px">{P(*t[1], *t[2]).replace(" – ", "&nbsp;– ")}</div>')
-    page = lambda p, h, T: big(p + M, 34, 47.4, h, 1.06) + "".join(topic(p, y, t) for y, t in zip(ROWS_, T))
-    return ("brochure-inside", 1700, 1100, False, f"""{page(0, "The Compass Advantage, Defined", INSIDE)}{vhair(R, 0, 1100)}{page(R, "Your Questions, Answered", ASKED)}{hair(R + M, ROWS_[3], A + W)}
-<div class="abs tx nh rg" style="left:{R + M + A}px;top:{ROWS_[3] + 10}px;width:{W}px;font-family:L;font-size:28px;line-height:33px"><p>Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</p></div>""")
+    """After a spread of OFFICE Vol. 2 (Joris Kritis): all the text on the left page in four narrow columns, one size, hung from the top and left to
+    end where it ends; on the right page one large line, white, and a single picture three columns wide with its name below. Words stay whole."""
+    M, C, G, R = 36, 182, 16.67, 850; X = [M + i * (C + G) for i in range(4)]; W3 = 3 * C + 2 * G
+    gap = '<p class="l">&nbsp;</p>'; flat = lambda t: t.replace("<br>", " ")
+    def column(x, head, *T):
+        return (f'<div class="abs tx bk rg of" style="left:{x:.2f}px;top:32px;width:{C}px"><p class="l" style="white-space:nowrap">{head or "&nbsp;"}</p>'
+                + "".join(f'{gap}<p class="l" data-s>{h}</p>{gap}{P(*a, *b)}' for h, a, b in T).replace(" – ", "&nbsp;– ") + "</div>")
+    return ("brochure-inside", 1700, 1100, False, f"""{column(X[0], "The Compass Advantage, Defined", *INSIDE[:2])}{column(X[1], "", *INSIDE[2:])}{column(X[2], "Your Questions, Answered", *ASKED[:2])}{column(X[3], "", *ASKED[2:])}{vhair(R, 0, 1100)}
+<div class="abs tx rg of" style="left:{R + M}px;top:27px;width:{W3:.2f}px;font-family:R;font-size:27px;line-height:33px"><p>Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</p></div>
+<img class="abs" src="{pic("la-queens")}" style="left:{R + M}px;top:472px;width:{W3:.2f}px;height:560px;object-fit:cover;object-position:50% 45%">{at(R + M, 1060, 13.5, "1401 Queens Way", "r")}""")
 SALES = [("West 22nd Street", "", "$2,660,000"), ("520 W 23rd St, Unit 3B", "2 BD 2 BA", "$1,195,000"), ("West 22nd Street", "1 BD 1 BA", "$1,100,000"), ("West 20th Street", "1 BD 1 BA", "$1,095,000"),
          ("444 W 19th St, Unit 302", "1 BD 1 BA", "$1,080,000"), ("520 W 23rd St, Unit 6F", "1 BD 1 BA", "$800,000"), ("West 22nd Street", "1 BD 1 BA", "$775,000")]
 def erez_back():  # the sales as a table of contents, the life in two columns, the second one starting higher
@@ -573,7 +573,7 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .lg{{font-family:R;font-size:8.2px;line-height:10.4px;text-wrap:pretty}}
 .pp{{font-family:R;font-size:10.6px;line-height:12.6px}}.ph{{font-family:B;margin:12.6px 0 5px 34px}}.ph:first-child{{margin-top:0}}.pl{{position:relative;padding-left:34px}}.pl b{{position:absolute;left:0;top:0;width:15px;text-align:right;font-family:R;font-weight:400}}.pl i{{display:block;font-style:normal;padding-left:14px}}
 .tx,.cap,.fo,.ft,.key,.mk,.mc,.ml{{font-family:R}}.fo span+span,.cap b,.ph{{font-family:S}}
-.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.rg p+p,.tx.rg.go p{{text-indent:42px}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
+.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.rg p+p,.tx.rg.go p{{text-indent:42px}}.tx.bk.of{{font-size:13.5px;line-height:17px}}.tx.bk.of p+p{{text-indent:14px}}.tx.bk.of p.l,.tx.bk.of p.l+p{{text-indent:0}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
 .sr text{{font-family:R;font-size:7px;fill:{INK}}}
 """
 def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), broker_logo(), broker_title(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]

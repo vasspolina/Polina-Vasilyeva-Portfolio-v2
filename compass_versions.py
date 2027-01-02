@@ -12,7 +12,7 @@ PRINT = {
     "card-name": [(("card-name-2", "Business card", 2), ("card-news-2", "Announcement card", 2)), (("card-name-3", "Business card", 3), None)],
     "ad-original": [(("ad-2", "Print ad", 2), ("billboard-2", "Billboard", 2)), (("ad-3", "Print ad", 3), None)],
     "brochure": [(("brochure-2", "Brochure", 2), None)] + [((f"brochure-{i}", "Brochure", i), (f"brochure-back-{i - 1}", "Brochure, back", i - 1)) for i in (3, 4, 5)],
-    "brochure-inside": [((f"brochure-inside-{i}", "Brochure, inside", i),) for i in (2, 3, 4, 5)],
+    "brochure-inside": [((f"brochure-inside-{i}", "Brochure, inside", i),) for i in (6, 2, 3, 4, 5)],
     "neighborhood": [((f"neighborhood-2", "245 10th Avenue", 2),)],
     "ads-josh": [(("ads-josh-2", "Josh Goldstein", 2), ("ads-anja-2", "Anja Breden", 2))],
     "ads-commonwealth": [(("ads-commonwealth-2", "25 Commonwealth Avenue", 2), ("ads-barn-2", "10700 Red Barn Lane", 2))],

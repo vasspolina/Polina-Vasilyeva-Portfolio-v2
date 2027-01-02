@@ -37,7 +37,7 @@
 .is-b300s{display:flex;flex-direction:column;justify-content:space-between}.is-b600s{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;gap:inherit;align-content:space-between}
 .is-b728s,.is-b970s{grid-column:4;grid-row:1;display:grid;gap:clamp(10px,1.4vw,20px)}.is-b728s{width:81%;align-self:start}.is-b970s{align-self:end}
 .cg-photo{display:block;width:100%;height:auto}
-.cg-axo{padding:clamp(20px,3vw,48px) 0}.cg-axo img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(var(--svh) - 96px);margin-inline:auto}
+.cg-axo{padding:clamp(20px,3vw,48px) 0}.cg-axo img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(var(--svh) - 96px);margin-inline:auto}.cg-axo img+img{margin-top:clamp(40px,5vw,80px)}
 .cg-flat{overflow-x:auto}.cg-flat img{display:block;width:100%;height:auto}
 .cg-sheet{margin:0;padding:clamp(24px,3vw,48px) 0 0}.cg-sheet img{display:block;width:100%;height:auto}
 .cg-band+.cg-sheet{padding:0 0 clamp(48px,6vw,96px)}
@@ -49,7 +49,7 @@
 .cg-head{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:-.02em 0 clamp(8px,1vw,16px)}.cg-head .cg-h{margin:0;min-width:0}
 .cg-name{display:flex;flex-wrap:wrap;align-items:center;gap:0 .4em;min-width:0;font-size:clamp(34px,4.6vw,70px)}.cg-name .cg-h{font-size:1em}
 .cg-turn{display:flex;align-items:center;flex:none;gap:clamp(10px,1.4vw,22px)}
-.cg-count,.cg-arrows{display:none}.is-live .cg-count{display:block;font-size:clamp(30px,4.6vw,70px);min-width:1.45em}.cg-count span{display:flex;justify-content:flex-end}.cg-count span:not(.on){display:none}.cg-count i{opacity:.35}
+.cg-count,.cg-arrows{display:none}.is-live .cg-count{display:block;font-size:clamp(30px,4.6vw,70px);min-width:1.65em}.cg-count span{display:flex;justify-content:flex-end}.cg-count span:not(.on){display:none}.cg-count i{opacity:.35}
 .is-live .cg-arrows{display:flex;flex:none;gap:clamp(12px,1.6vw,26px)}
 .cg-go{display:grid;place-items:center;min-width:44px;min-height:44px}.cg-go svg{display:block;width:clamp(56px,6.4vw,100px);height:auto;fill:none;stroke:currentColor;stroke-width:2.4}
 @media (hover:hover){.cg-arrows:hover .cg-go:not(:hover){opacity:.3}}
@@ -62,10 +62,19 @@
 .cg-stage.is-wide{height:auto;padding:clamp(14px,1.6vw,22px) 0 0}.cg-ad.is-field{width:100%;background:none;color:inherit;box-shadow:none}
 .cg-face-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 32px;min-height:44px}.cg-face-h h4{margin:0;font-size:clamp(20px,2.1vw,32px)}.cg-face-h .cg-seg{margin:0}
 .cg-spec{fill:currentColor;padding-top:clamp(10px,1.4vw,20px)}.cg-spec .cg-t{display:block;width:100%;height:auto}.cg-spec .cg-t+.cg-t{margin-top:-1%}
-.cg-color{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(24px,3vw,44px)}.cg-color div{display:flex;align-items:flex-end;height:clamp(220px,30vw,430px);padding:clamp(12px,1.4vw,20px);font-size:clamp(15px,1.4vw,20px)}
-#cg-type .cg-view{padding-top:clamp(16px,2vw,28px)}#cg-tables .cg-view{padding:100px 0 0}#cg-tables .cg-views{align-items:start}
+/* the colors: each one widens under the pointer, a click copies it and its value gives way to the word Copied */
+.cg-color{display:flex;height:clamp(220px,30vw,430px);margin-top:clamp(24px,3vw,44px)}
+.cg-site .cg-tint{position:relative;flex:1 1 0;min-width:0;overflow:hidden;font-size:clamp(15px,1.4vw,20px);transition:flex-grow .6s cubic-bezier(.2,.7,.2,1),clip-path .8s cubic-bezier(.2,.7,.2,1)}
+.cg-tint.is-dark{box-shadow:inset 0 0 0 1px #4a4847}.cg-site .cg-tint:focus-visible{outline-offset:-6px;outline-color:currentColor}
+.cg-tint span{position:absolute;left:clamp(12px,1.4vw,20px);bottom:clamp(12px,1.4vw,20px);white-space:nowrap;transition:transform .4s cubic-bezier(.2,.7,.2,1),opacity .25s}.cg-tint .cg-t{max-width:none}
+.cg-done,.cg-tint.is-copied .cg-hex{opacity:0}.cg-done{transform:translateY(100%)}.cg-tint.is-copied .cg-hex{transform:translateY(-100%)}.cg-tint.is-copied .cg-done{opacity:1;transform:none}
+.cg-color.is-waiting .cg-tint{clip-path:inset(100% 0 0)}.cg-color.is-in .cg-tint{clip-path:inset(0)}.cg-color.is-rising .cg-tint:nth-child(2){transition-delay:.1s}.cg-color.is-rising .cg-tint:nth-child(3){transition-delay:.2s}.cg-color.is-rising .cg-tint:nth-child(4){transition-delay:.3s}
+@media (hover:hover) and (min-width:768px){.cg-tint:hover{flex-grow:1.8}}
+.cg-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cg-types{display:grid;gap:clamp(56px,7vw,110px);padding-top:clamp(16px,2vw,28px)}
+#cg-tables .cg-view{padding:100px 0 0}#cg-tables .cg-views{align-items:start}
 /* the layouts share one place, so the page keeps its height as they change */
-@media (min-width:768px){.is-live :is(.is-click,#cg-type,#cg-tables) .cg-view{display:block;grid-area:1/1;min-width:0}.is-live :is(.is-click,#cg-type,#cg-tables) .cg-view:not(.on){visibility:hidden}
+@media (min-width:768px){.is-live :is(.is-click,#cg-tables) .cg-view{display:block;grid-area:1/1;min-width:0}.is-live :is(.is-click,#cg-tables) .cg-view:not(.on){visibility:hidden}
   #cg-multi .cg-view{padding:32px 0 0}#cg-multi .cg-s{max-height:max(380px,calc(var(--svh) - 400px))}}
 .cg-scroll{overflow-x:auto}
 .cg-six{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:center;gap:clamp(48px,7vw,110px) 24px}
@@ -95,16 +104,17 @@
 .cg-chips.has button{opacity:.3}.cg-chips.has [aria-pressed=true]{opacity:1}
 @media (max-width:767px){
   .cg-cols>div{grid-template-columns:minmax(0,1fr);gap:4px}.cg-page{grid-template-columns:minmax(0,1fr)}.cg-list{width:40em;padding-bottom:10px}.cg-homes li{grid-template-columns:auto auto auto 1fr;gap:0 1em;height:auto;padding:.5em 0}.cg-homes p:nth-child(-n+2){grid-column:1/-1}.cg-homes p:nth-child(n+3){justify-content:flex-start}.cg-uses li{grid-template-columns:minmax(0,1fr)}
-  .cg-color{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cg-color{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto}.cg-tint{height:clamp(220px,30vw,430px)}
   .cg-stage{height:auto;padding:28px 0}.cg-ad{--h:130vw}
   .cg-banners{grid-template-columns:minmax(0,1fr);gap:16px}.is-b300s,.is-b600s{display:grid;grid-template-columns:1fr 1fr;grid-column:1;gap:16px}.is-b728s,.is-b970s{grid-column:1;grid-row:auto;width:100%;gap:16px}
   .cg-six{grid-template-columns:minmax(0,1fr);justify-items:center;gap:44px}
   .cg-trio{grid-template-columns:minmax(0,1fr);justify-items:center}
   .cg-s.is-wide{max-width:none;width:620px!important}
   .cg-head{gap:12px}.is-live .cg-arrows{gap:2px}.cg-go svg{width:36px}.is-live .cg-count{font-size:24px}
+  .cg-axo:not(.is-iphone){overflow-x:auto}.cg-axo:not(.is-iphone) img{width:230%;max-width:none;max-height:none}.cg-axo.is-newspaper img{width:170%}
   .cg-flat img{width:200%;max-width:none}.cg-flat{scroll-snap-type:x proximity}
 }
-@media (prefers-reduced-motion:reduce){.cg-row,.cg-g,.cg-turns{transition:none}}
+@media (prefers-reduced-motion:reduce){.cg-row,.cg-g,.cg-turns,.cg-site .cg-tint,.cg-tint span{transition:none}}
 
 /* print design: the photographed pieces, the mailer across, then each front with its back beside it */
 .cg-art{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(28px,3vw,48px) clamp(16px,2vw,32px);padding:clamp(28px,4vw,64px) var(--p) clamp(64px,8vw,120px)}

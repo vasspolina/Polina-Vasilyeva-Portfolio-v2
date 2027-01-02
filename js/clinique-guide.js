@@ -21,7 +21,16 @@
   $('.cg-bottle').forEach(function(b){var m=el('div','cg-mirror');[b,m].forEach(function(p){['cg-cart','cg-glass','cg-fill'].forEach(function(c){var i=el('img',c);i.alt='';p.appendChild(i)})});b.appendChild(m);b.setAttribute('role','img')});
 
   var ad=book.querySelector('.cg-ad');
+  var copy=ad.querySelector('.cg-ad-copy'),set='',turn=0;
+  // the ad's words, each in its own span with its place in the order; line breaks stay
+  function words(e,s,from,gap){e.textContent='';s.split(/(\s+)/).forEach(function(w){if(!w)return;if(/\s/.test(w)){e.appendChild(document.createTextNode(w));return}
+    var i=el('i','cg-word',w);i.style.setProperty('--d',from+'ms');from+=gap;e.appendChild(i)});return from}
+  function next(){if(turn)return;var k=Object.keys(CARE),go=function(){turn=0;S.care=k[(k.indexOf(S.care)+1)%k.length];draw(auto?'auto':'care')};
+    if(still||!copy.classList.contains('cg-run'))return go();
+    copy.classList.add('cg-out');turn=setTimeout(go,300)}
+  ad.querySelector('.cg-next').addEventListener('click',function(){auto=0;next()});
   function draw(what){
+    clearTimeout(turn);turn=0;copy.classList.remove('cg-out');last=Date.now();
     var c=CARE[S.care];
     $('.cg-opts').forEach(function(o){$('button',o).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k==S[o.dataset.set])})});
     $('.cg-bottle').forEach(function(b){
@@ -30,8 +39,7 @@
       if(what&&b.dataset.live!=null){b.classList.remove('cg-drop');void b.offsetWidth;b.classList.add('cg-drop')}});
     ad.className='cg-ad is-'+S.care;
     var x=ad.querySelector('.cg-ad-tex');x.style.backgroundColor=S.care=='tone'?'#F1F1F1':c.c;x.style.backgroundImage=S.care=='tone'?'none':'url('+GL+'tex-'+S.care+'.webp)';
-    x.querySelector('b').textContent=c.t;x.querySelector('span').textContent=c.l||'';
-    if(what){var cp=ad.querySelector('.cg-ad-copy');cp.classList.remove('cg-up');void cp.offsetWidth;cp.classList.add('cg-up')}
+    if(set!=S.care){set=S.care;words(copy.querySelector('span'),c.l||'',words(copy.querySelector('b'),c.t,0,200)+100,120)}
     if(what&&what!='auto')book.querySelector('.cg-say').textContent=BASE[S.base].t+' + '+c.t;
   }
   $('.cg-ratios button').forEach(function(b){b.addEventListener('click',function(){$('.cg-ratios button').forEach(function(x){x.setAttribute('aria-pressed',x==b)});ad.style.setProperty('--r',b.dataset.r)})});
@@ -53,14 +61,13 @@
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();load()}},{rootMargin:'600px'});io.observe(book)}else load();
   draw();
   // motion: each chapter arrives once as it comes into view; until a choice is made, the cartridges take turns by themselves
-  var auto=1,seen=[],still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var auto=1,last=Date.now(),seen=[],still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(!still&&'IntersectionObserver' in window){
     book.classList.add('cg-live');
     var once=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('cg-in');once.unobserve(e.target)}})},{threshold:.12});
     $('.cg-ch,.cg-cover').forEach(function(c){once.observe(c)});
-    var live=new IntersectionObserver(function(es){es.forEach(function(e){var i=seen.indexOf(e.target);if(e.isIntersecting&&i<0)seen.push(e.target);if(!e.isIntersecting&&i>=0)seen.splice(i,1)})},{threshold:.3});
+    var live=new IntersectionObserver(function(es){es.forEach(function(e){var i=seen.indexOf(e.target);if(e.isIntersecting&&i<0){if(!seen.length)last=Date.now();seen.push(e.target);if(e.target.contains(ad)&&!copy.classList.contains('cg-run')){last=Date.now();copy.classList.add('cg-run')}}if(!e.isIntersecting&&i>=0)seen.splice(i,1)})},{threshold:.3});
     $('.cg-stage,.cg-bench').forEach(function(c){live.observe(c)});
-    var keys=Object.keys(CARE);
-    setInterval(function(){if(!auto||!seen.length||document.hidden)return;S.care=keys[(keys.indexOf(S.care)+1)%keys.length];draw('auto')},3200);
+    setInterval(function(){if(auto&&seen.length&&!document.hidden&&Date.now()-last>=4200)next()},200);
   }
 })();

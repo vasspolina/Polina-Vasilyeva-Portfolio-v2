@@ -59,15 +59,17 @@ LINE = "Compass. America’s most innovative real estate company has arrived."
 FORMATS = [("billboards", ["billboards"], "", 0), ("newspapers", ["print"], "", 0),
            ("banners", ["b300", "b600", "b728", "b970"], "", 0), ("bus", ["bus"], "", 0)]
 
-DRAWN = {"billboards": ("billboard", "Line drawing of the billboard seen from below: two square boards with the dash pattern on the plain wall of a building with windows and shops below, a tower behind"),
-         "newspapers": ("newspaper", "Line drawing of an open newspaper seen from the front and the right: columns and pictures on the left page, the full page ad with its dash pattern on the right"),
-         "banners": ("iphone", "An iPhone seen straight on, a news page on its screen with the tall black Compass banner and its dash pattern"),
-         "bus": ("bus", "Line drawing of a city bus seen from the front and the side, the black ad with its dash pattern between the wheels")}
-def drawing(r, k, ver):  # line drawings in place of photographs (compass_axo.py, compass_lines.py)
-    f, alt = DRAWN[k]; d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))[f]
-    return f'<div class="cg-axo is-{f}"><img src="{r}assets/compass/guide/axo-{f}.svg?v={ver}" width="{d["w"]}" height="{d["h"]}" alt="{alt}" loading="lazy" decoding="async"></div>'
+DRAWN = {"billboards": (("billboard", "Section through a building that carries two square black Compass billboards: shops with bookshelves, tables and a bar at street level, cars in a garage below, a water tank on the roof, trees along the street and a tower behind"),
+                        ("billboard-plan", "Plan of the same building at street level: desks, a stair, bookshelves, tables and a bar between solid walls, the two billboards along the front, trees, parked cars and the ramp to the garage")),
+         "newspapers": (("newspaper", "Line drawing of an open newspaper seen from the front and the right: columns and drawn pictures of houses and trees on the left page, the black full page ad with its dash pattern on the right"),),
+         "banners": (("iphone", "An iPhone seen straight on, a news page on its screen with the tall black Compass banner and its dash pattern"),),
+         "bus": (("bus", "Elevation of a city bus in front of four street trees, the black ad with its dash pattern between the wheels, seats behind the windows"),
+                 ("bus-plan", "Plan of the same bus: the driver, rows of seats, the doors on the kerb, the black ad along its side"))}
+def drawing(r, k, ver):  # line drawings in place of photographs (compass_scenes.py, compass_lines.py); a plan lies under its elevation at the same scale
+    J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/compass/guide/axo.json")))
+    return f'<div class="cg-axo is-{DRAWN[k][0][0]}">' + "".join(f'<img src="{r}assets/compass/guide/axo-{f}.svg?v={ver}" width="{J[f]["w"]}" height="{J[f]["h"]}" alt="{alt}" loading="lazy" decoding="async">' for f, alt in DRAWN[k]) + "</div>"
 
-def tone(k): return f'<div class="cg-tones" role="group" aria-label="{esc(say(k))}, version"><button type="button" class="is-white" data-tone="white" aria-pressed="true" aria-label="White version"></button><button type="button" class="is-black" data-tone="black" aria-pressed="false" aria-label="Black version"></button></div>'
+def tone(k): return f'<div class="cg-tones" role="group" aria-label="{esc(say(k))}, version"><button type="button" class="is-white" data-tone="white" aria-pressed="false" aria-label="White version"></button><button type="button" class="is-black" data-tone="black" aria-pressed="true" aria-label="Black version"></button></div>'
 def formats(r, ver):
     """One section for each format, under its own title; the table of contents leads to them."""
     out = ""
@@ -82,7 +84,7 @@ def formats(r, ver):
             out += band(k, ('<div class="cg-banners">' + "".join(f'<div class="is-{a}s">{pair(a)}</div>' for a in ads) + f"</div>{pic}", "", ""), "ga"); continue
         arts = "".join(ad(a, LINE) for a in ads)
         tones = tone(k)
-        out += band(k, (f'{tones}<div class="cg-stage">{arts}</div>{pic}', "", ""), "ga", ' data-tone="white"')
+        out += band(k, (f'{tones}<div class="cg-stage">{arts}</div>{pic}', "", ""), "ga", ' data-tone="black"')
     return out
 
 # ---------- chapter 2: the data pages ----------
@@ -113,12 +115,12 @@ def faces(a, b, name):
 def picker(key, views):
     N = len(views); name = esc(say(key))
     pn = "".join(f'<div class="cg-view" role="group" id="cg-{key}-{i}" aria-label="{name}, layout {i} of {N}">{v}</div>' for i, v in enumerate(views, 1))
-    # the arrows and the count close the line of the title; the count comes last, so the Contact button of the site never covers an arrow
-    ct = "".join(f'<span role="img" aria-label="{i} of {N}"><b>{T(set_line(str(i)))}</b><i>{T(set_line(f"/{N}"))}</i></span>' for i in range(1, N + 1))
+    # the count, then the arrows, close the line of the title; the count is in the lightest face of the brand, GT Pressura Mono Light
+    ct = "".join(f'<span role="img" aria-label="{i} of {N}"><b>{sans(str(i), "g", 0)}</b><i>{sans(f"/{N}", "g", 0)}</i></span>' for i in range(1, N + 1))
     ar = "".join(f'<button type="button" class="cg-go" data-go="{d}" aria-label="{name}, {w} layout"><svg viewBox="0 0 72 44" aria-hidden="true" focusable="false"><path d="{path}"/></svg></button>'
                  for d, w, path in ((-1, "previous", "M68 22H1.4M21.4 2L1.4 22L21.4 42"), (1, "next", "M4 22H70.6M50.6 2L70.6 22L50.6 42")))
     # a click anywhere on a layout goes on to the next; in the tables a click sorts, so there only the arrows turn the page
-    return (f'<div class="cg-gal{"" if key in ("tables", "type") else " is-click"}"><div class="cg-views">{pn}</div></div>',
+    return (f'<div class="cg-gal{"" if key == "tables" else " is-click"}"><div class="cg-views">{pn}</div></div>',
             f'<div class="cg-count" aria-live="polite">{ct}</div>', f'<div class="cg-arrows">{ar}</div>')
 def rows(ts, ss, cuts):
     """split a column of lines at the given heights"""
@@ -192,7 +194,7 @@ def maps():
 
 def band(key, inner, kick="dv", extra=""):
     inner, count, arrows = inner if isinstance(inner, tuple) else (inner, "", "")
-    turn = f'<div class="cg-turn">{arrows}{count}</div>' if arrows else ""
+    turn = f'<div class="cg-turn">{count}{arrows}</div>' if arrows else ""
     return f'<div class="cg-band" id="cg-{key}"{extra}><p class="cg-kick" aria-hidden="true">{T(kick)}</p><div class="cg-head"><div class="cg-name"><h3 class="cg-h" aria-label="{esc(say(key))}">{T(key)}</h3></div>{turn}</div><i class="cg-rule"></i>{inner}</div>'
 def chapter(*keys): return f'<div class="cg-chap"><h3 aria-label="{esc(say(*keys))}">{"".join(T(k) for k in keys)}</h3></div>'
 
@@ -237,10 +239,14 @@ def typography():
     use = (("m", "Compass Sans Medium", "Campaign Style Guide 2018", 3), ("e", "Compass Serif SemiBold", "Data Visualization", 2.4), ("s", "Compass Serif Regular", "America’s most innovative", 2),
            ("b", "Compass Sans Bold", "$3,700,000", 1.6), ("r", "Compass Sans Regular", "6 BD  5.5 BA  6 DOM", 1.6), ("g", "GT Pressura Mono", "$900M+", 1.6))
     table = '<ul class="cg-uses">' + "".join(f'<li aria-label="{esc(a)}: {esc(b)}"><p>{sans(a, f)}</p><p style="font-size:{k}em">{sans(b, f)}</p></li>' for f, a, b, k in use) + "</ul>"
-    a, count, arrows = picker("type", [view("Compass Sans", [("m", "Medium"), ("b", "Bold"), ("r", "Regular")], ("Billboards", "Transportation Wrap: Bus", "Glossy Magazines: Double Page")), view("Compass Serif", [("s", "Regular"), ("e", "SemiBold")], ("Newspapers", "Activation Context", "Multi-Stat Containers")), view("GT Pressura Mono", [("g", "")], ("National Maps", "Call-Out Stats", "Table of Contents"))])
-    return a + table, count, arrows
+    # the three typefaces stand one under the other
+    a = "".join([view("Compass Sans", [("m", "Medium"), ("b", "Bold"), ("r", "Regular")], ("Billboards", "Transportation Wrap: Bus", "Glossy Magazines: Double Page")), view("Compass Serif", [("s", "Regular"), ("e", "SemiBold")], ("Newspapers", "Activation Context", "Multi-Stat Containers")), view("GT Pressura Mono", [("g", "")], ("National Maps", "Call-Out Stats", "Table of Contents"))])
+    return f'<div class="cg-types">{a}</div>' + table, "", ""
 def color():
-    return '<div class="cg-color">' + "".join(f'<div style="background:{c};color:{t}{";box-shadow:inset 0 0 0 1px #4a4847" if t == "#fff" else ""}" role="img" aria-label="{c}">{sans(c)}</div>' for c, t in (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))) + "</div>", "", ""
+    """Each color is a button: it widens under the pointer, and a click copies its value."""
+    tints = (("#FFFFFF", "#000"), ("#A1A3A6", "#000"), ("#231F20", "#fff"), ("#000000", "#fff"))
+    return ('<div class="cg-color">' + "".join(f'<button type="button" class="cg-tint{" is-dark" if t == "#fff" else ""}" data-hex="{c}" style="background:{c};color:{t}" aria-label="Copy {c}"><span class="cg-hex">{sans(c)}</span><span class="cg-done">{sans("Copied")}</span></button>' for c, t in tints)
+            + '</div><p class="cg-say" role="status"></p>', "", "")
 def brand():
     return band("word", wordmark(), "ga") + band("needle", field(), "ga") + band("type", typography(), "ga") + band("color", color(), "ga")
 

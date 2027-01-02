@@ -216,23 +216,28 @@
 .wi-stack figure { margin: 0 auto; width: fit-content; }
 .wi-stack > figure > img { display: block; height: min(calc(var(--svh) * 0.74), 760px); width: auto; max-width: 100%; }
 .wi-stack figcaption { padding-top: 12px; font-size: 14px; line-height: 1.25; }
-.wi-stack .wi-titles { width: auto; margin-top: clamp(28px, 6vh, 72px); }
+.wi-stack .wi-titles { width: auto; margin-block: clamp(110px, 24vh, 260px) clamp(64px, 14vh, 150px); }
+/* they run as they do in the film: the title letter by letter, then the credits line by line, and again */
+.on .wi-titles .wi-t { animation: wi-t 11s calc(var(--i) * .14s) infinite both; } .on .wi-titles img { animation: wi-cr 11s infinite both; }
+@keyframes wi-t { 0% { opacity: 0; } 4%, 84% { opacity: 1; } 89%, 100% { opacity: 0; } }
+@keyframes wi-cr { 0%, 24% { clip-path: inset(0 0 100% 0); } 24.01%, 30% { clip-path: inset(0 0 75% 0); } 30.01%, 36% { clip-path: inset(0 0 50% 0); } 36.01%, 42% { clip-path: inset(0 0 25% 0); } 42.01%, 100% { clip-path: inset(0); } 0%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
 .wi-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wi-cards div { display: grid; place-items: center; aspect-ratio: 16 / 9; background: #000; }
 .wi-cards svg { width: 55.2%; height: auto; } .wi-cards img { width: 77.5%; height: auto; max-width: none; margin-top: -3.2%; }
 /* the poster series in a row, and its cards on the black page (willow_series.py); --u is 1% of the table */
-.wi-series { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 28px); } .wi-series figure { margin: 0; } .wi-series img { display: block; width: 100%; height: auto; }
+.wi-series { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 28px); } .wi-series figure { position: relative; margin: 0; } .wi-series img { display: block; width: 100%; height: auto; }
 .wi-table { --u: min(1vw, calc(var(--svh) * 0.0158)); position: relative; justify-self: center; width: calc(100 * var(--u)); height: calc(57 * var(--u)); margin-inline: calc(var(--pad) * -1); }
 .wi-table figure { position: absolute; margin: 0; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r)); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
 .wi-table figure.is-held { cursor: grabbing; } .wi-table figure:focus-visible img { outline: 3px solid #fff; outline-offset: 3px; } .wi-table img { display: block; width: 100%; height: auto; pointer-events: none; }
 .wi-c0 { --x: 1.8; --y: 3.2; --w: 32; --r: -4deg; z-index: 2; } .wi-c1 { --x: 34.6; --y: 5.5; --w: 32; --r: 2deg; z-index: 1; } .wi-c2 { --x: 66.2; --y: 3; --w: 32; --r: -2deg; z-index: 3; }
 .wi-c3 { --x: 1.6; --y: 31; --w: 32; --r: 5deg; z-index: 1; } .wi-c4 { --x: 33.5; --y: 32.5; --w: 32; --r: -3deg; z-index: 4; } .wi-c5 { --x: 66; --y: 30; --w: 32; --r: 4deg; z-index: 2; }
-/* the poster in the street (willow_street.py): white lines on the black page, each drawing inside one screen, lines one weight at every size */
-.wi-street { display: grid; gap: clamp(64px, 14vh, 150px); }
-.wi-street figure { margin: 0 auto; width: min(100%, calc((var(--svh) - 170px) * var(--w) / var(--h))); }
-.wi-street svg { width: 100%; height: auto; overflow: visible; } .wi-street svg path { vector-effect: non-scaling-stroke; } .wi-street .wf { fill: var(--bg); stroke: var(--bg); transition: fill .7s var(--ease), stroke .7s var(--ease); }
-.wi-street figcaption { padding-top: 12px; font-size: 14px; line-height: 1.25; }
-.wi-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 96px); align-items: end; } .wi-pair figure { width: 100%; }
+/* the title over each of the three */
+.wi-over { position: absolute; left: 4.516%; top: 54.4%; width: 90.968%; height: auto; } .wi-anim .wi-over path { opacity: 0; }
+.wi-anim.is-up .wi-over path { opacity: 1; transition: opacity .5s calc(var(--k) * .45s + var(--i) * .12s); }
+/* a bus stop and three stands from the front (willow_street.py): white lines on the black page, one weight at every size */
+.wi-street { display: grid; gap: clamp(72px, 16vh, 170px); } .wi-street figure { margin: 0 auto; width: min(100%, calc((var(--svh) - 150px) * var(--w) / var(--h))); }
+.wi-stands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 5vw, 96px); } .wi-stands figure { width: 100%; max-width: 420px; }
+.wi-street svg { width: 100%; height: auto; } .wi-street svg * { vector-effect: non-scaling-stroke; stroke-width: 1.25; } .wi-street .wf { fill: var(--bg); transition: fill .7s var(--ease); }
 .ip-posters { display: flex; flex-wrap: wrap; gap: 16px; padding-top: clamp(28px, 6vh, 72px); }
 .ip-posters figure { margin: 0; }
 .ip-posters img { display: block; height: min(calc(var(--svh) * 0.88), 900px); width: auto; max-width: 100%; }
@@ -248,7 +253,7 @@
   .idg-wsj .ip-row { grid-template-columns: repeat(6, 72vw); overflow-x: auto; } .idg-wsj .ip-row img { width: 100%; max-width: none; max-height: none; }
   .wi-series { grid-template-columns: minmax(0, 1fr); gap: 20px; } .wi-table { --u: 1vw; height: calc(282 * var(--u)); }
   .wi-c0 { --x: 4; --y: 4; --w: 64; --r: -4deg; } .wi-c1 { --x: 31; --y: 49.5; --w: 64; --r: 3deg; } .wi-c2 { --x: 5; --y: 96; --w: 64; --r: -3deg; } .wi-c3 { --x: 31; --y: 142; --w: 64; --r: 4deg; } .wi-c4 { --x: 4; --y: 189.5; --w: 64; --r: -4deg; } .wi-c5 { --x: 31; --y: 235; --w: 64; --r: 2deg; }
-  .wi-street { gap: 72px; } .wi-pair { grid-template-columns: minmax(0, 1fr); gap: 72px; }
+  .wi-street { gap: 72px; } .wi-stands { grid-template-columns: minmax(0, 1fr); gap: 56px; } .wi-stands figure { max-width: 300px; }
   .wi-stack figure { width: auto; } .wi-stack > figure > img { height: auto; width: 100%; } .wi-cards { grid-template-columns: minmax(0, 1fr); } .wi-cards svg { width: 63.6%; } .wi-cards img { width: 89.2%; }
   .li-table { --u: 1vw; height: calc(318 * var(--u)); }
   .li-p0 { --x: 27; --y: 127.2; --w: 46; --r: 6deg; } .li-p1 { --x: 3; --y: 6; --w: 91; --r: -5deg; } .li-p2 { --x: 5; --y: 66; --w: 91; --r: 4deg; } .li-p3 { --x: 5; --y: 189.8; --w: 91; --r: 4deg; } .li-p4 { --x: 4; --y: 254; --w: 91; --r: -5deg; }
