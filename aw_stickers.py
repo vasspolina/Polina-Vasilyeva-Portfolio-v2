@@ -1,4 +1,4 @@
-"""Alexander Wang bodywear: eight stickers as whole little labels, two inks on white.
+"""Alexander Wang bodywear: nine stickers as whole little labels, two inks on white.
 
 Blue and red from the packs, type outlined AW Chinatown Grotesque, the slogan slanted Helvetica Neue Condensed Black.
 Every word is one already printed on the packs. A few parts move slowly; all of it rests if motion is reduced.
@@ -40,24 +40,36 @@ S = {}
 def label(n, x, y, w, h, alt, body): S[n] = (x, y, w, h, alt, body)
 
 # ---------- 1  the seal: a cow, for the milk carton ----------
-def cow():
+flower = lambda: "".join(at(0, 0, f'<circle cy="-12" r="8.5" fill="{W}" stroke="{B}" stroke-width="2.5"/>', i * 60) for i in range(6)) + circ(0, 0, 7.5, R, B, 2.5)
+def cow(patch=B, lick=False):
+    """Winking with a flower in its mouth; or, lick, both eyes open and the tongue out."""
     o = both(P("M-50-34C-78-66-122-66-138-44C-124-14-84-2-54-10z", W, B) + P("M-66-31C-86-48-108-50-120-41C-108-26-86-18-66-20z", R)
              + P("M-44-62C-66-74-72-98-58-122C-54-100-38-90-20-84z", W, B))
     o += P("M0-88C38-88 62-70 61-38C60-8 46 18 46 46C46 78 26 92 0 92C-26 92-46 78-46 46C-46 18-60-8-61-38C-62-70-38-88 0-88z", W, B)
-    o += P("M-4-88C-42-88-62-70-61-38C-60-14-52 4-48 24C-26 22-10 4-8-22C-7-44 0-62-4-88z", B)
-    o += P("M-24-92C-18-76-10-66 2-58C2-68 6-72 10-64C14-70 20-72 20-62C30-70 32-82 26-92C12-100-10-100-24-92z", B, W, 2.5)
+    o += P("M-4-88C-42-88-62-70-61-38C-60-14-52 4-48 24C-26 22-10 4-8-22C-7-44 0-62-4-88z", patch)
+    o += P("M-24-92C-18-76-10-66 2-58C2-68 6-72 10-64C14-70 20-72 20-62C30-70 32-82 26-92C12-100-10-100-24-92z", patch, W, 2.5)
     o += P("M0 30C40 30 66 46 66 72C66 98 38 112 0 112C-38 112-66 98-66 72C-66 46-40 30 0 30z", R, W, 5)
     o += both(P("M-34 60C-28 52-16 54-14 64C-18 72-30 70-34 60z", W)) + P("M-34 88C-18 98 18 98 34 88", "none", W, 3.5)
     o += f'<ellipse cx="-30" cy="-20" rx="13" ry="16" fill="{W}"/>' + circ(-28, -17, 7.5, B) + circ(-25.5, -20.5, 2.4, W) + f'<path class="lid" fill="{B}" d="M-45-38h30v36h-30z"/>'
+    if lick:
+        o += f'<ellipse cx="30" cy="-20" rx="13" ry="16" fill="{W}" stroke="{B}" stroke-width="3"/>' + circ(32, -17, 7.5, B) + circ(34.5, -20.5, 2.4, W) + f'<path class="lid" fill="{W}" d="M14-39h32v38h-32z"/><path class="lid" fill="none" stroke="{B}" stroke-width="3.5" stroke-linecap="round" d="M18-16Q30-8 42-16"/>'
+        return o + P("M8 94C6 118 12 136 28 136C44 136 48 116 42 88C32 93 20 95 8 94z", R, W, 4) + P("M26 97L28 119", "none", W, 3)
     o += P("M18-16C24-26 38-26 44-16M44-16L52-20M40-21L46-29", "none", B, 3.5)
     # the flower it is chewing
     o += P("M30 91C54 96 72 90 84 72", "none", B, 3.5) + P("M58 93C62 106 74 110 84 104C80 94 70 90 58 93z", B)
-    return o + at(88, 62, "".join(at(0, 0, f'<circle cy="-12" r="8.5" fill="{W}" stroke="{B}" stroke-width="2.5"/>', i * 60) for i in range(6)) + circ(0, 0, 7.5, R, B, 2.5))
+    return o + at(88, 62, flower())
 ringa = "".join(at(262 * math.sin(t), -262 * math.cos(t), letter_a(25, W), math.degrees(t)) for t in (2 * math.pi * i / 24 for i in range(24)))
-label("fresh", -308, -308, 616, 616, "Round seal: packed with 100% Fresh! good taste, a cow chewing a flower inside a ring of small letters a",
+label("taste", -308, -308, 616, 616, "Round seal: packed with good taste, a cow chewing a flower inside a ring of small letters a",
       circ(0, 0, 305, W, B, 4) + circ(0, 0, 262, "none", B, 50) + circ(0, 0, 228, "none", B, 2.5) + circ(0, 0, 220, "none", B, 2.5) + f'<g class="turn">{ringa}</g>'
-      + A.arc("packed with", 163, 58, R, False, .05) + A.arc("good taste", 199, 58, R, True, .05)
-      + at(0, -54, sc(.8, cow())) + f'<path fill="{B}" stroke="{W}" stroke-width="3" paint-order="stroke" fill-rule="evenodd" transform="translate(0 92) scale(2.3) translate(-2.2 .3)" d="{A.FRESH}"/>')
+      + A.arc("packed with", 172, 50, R, False, .07) + A.arc("good taste", 207, 50, R, True, .07) + at(0, 10, sc(1.06, cow())))
+
+# ---------- 1b  its pair: a bottle cap, the cow with its tongue out ----------
+n, ro = 32, 286
+cap = "M" + "".join(f"{ro * math.cos(t):.1f} {ro * math.sin(t):.1f}A30.5 30.5 0 0 1 " for t in (2 * math.pi * i / n for i in range(n))) + f"{ro} 0z"
+label("fresh", -308, -308, 616, 616, "Round bottle cap: 100% Fresh! twice round a white cow with its tongue out on blue",
+      P(cap, R) + circ(0, 0, 200, B, W, 8)
+      + A.arc("100% Fresh!", 223, 62, W, False, .06) + A.arc("100% Fresh!", 266.5, 62, W, True, .06)
+      + both(at(245, 0, sc(1.15, flower()))) + at(0, 6, sc(1.25, cow(R, True))))
 
 # ---------- 2  the poster: a woman with a great deal of hair ----------
 def woman():
@@ -185,7 +197,7 @@ def write():
         s = re.sub(r"\d+\.\d\d+", lambda m: f"{float(m.group()):.{1 if float(m.group()) > 20 else 3}f}", s)
         open(d + n + ".svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w}" height="{h}">' + (f"<style>{CSS}</style>" if "class=" in s else "") + s + "</svg>")
 
-COLS = (("fiber", "valu", "three"), ("fresh", "brief", "m"), ("day", "a"))
+COLS = (("fiber", "fresh", "a"), ("taste", "valu", "brief"), ("day", "m", "three"))
 def html(r, ver):
     img = lambda n: f'<img class="is-{n}" src="{r}{OUT}{n}.svg?v={ver}" width="{S[n][2]}" height="{S[n][3]}" alt="{S[n][4]}" loading="lazy" decoding="async">'
     return '<div class="aw-stickers">' + "".join("<div>" + "".join(map(img, c)) + "</div>" for c in COLS) + "</div>"
