@@ -1,6 +1,6 @@
 """The Compass billboards on their building and the bus with the ad along its side: each a section or elevation and, under it at the same scale, its plan.
 
-Drawn after Polina's reference, the drawings of OFFICE Kersten Geers David Van Severen: seen straight on, solid where something is cut, thin
+Seen straight on, solid where something is cut, thin
 where it is seen, faint where it is far. Every ad is the black version, the exact vector of the 2018 style guide.
 
 The building follows the photograph (assets/compass/guide/billboards-2000.webp): two square boards, the gap between them .30 of a board, posts,

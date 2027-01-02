@@ -2,7 +2,7 @@
 
     python3 young_alumni_books.py        # writes assets/pratt/ya-book-*.svg
 
-After the alphabet books on Grilli Type's GT Eesti page; four ways of setting a page come from there: a large figure with lines that step to
+Four ways of setting a page: a large figure with lines that step to
 the right, a large figure over a rule, words that grow line by line, and an even block of capitals. Letters, drawings, colours and every
 word are the programme's own (young_alumni_stickers.py, young_alumni_print.py). A page is 600 x 800; one margin, one small size.
 """

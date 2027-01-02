@@ -33,7 +33,7 @@
 .dd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 1px; padding: 1px; }
 .dd-g { box-shadow: 0 0 0 1px #c9c9c9; aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; background: #fff; color: #000; font: 900 34px/1 "Dada", sans-serif; cursor: pointer; } .dd-g:hover, .dd-g.is-on { background: var(--blue); color: #fff; }
 /* info */
-/* info: cards after the Pangram Pangram product page, a small label over a large value; blue and black for the names */
+/* info: cards, a small label over a large value; blue and black for the names */
 .dd-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .dd-col { display: grid; gap: 12px; }
 .dd-card { display: flex; flex-direction: column; min-height: 150px; padding: 18px 20px 20px; background: #f3f3f3; color: #000; border-radius: 4px; } .dd-card.is-blue { background: var(--blue); color: #fff; } .dd-card.is-black { background: #000; color: #fff; }
 .dd-card h3 { margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; } .dd-card p { margin: 0; font-size: clamp(20px, 1.7vw, 27px); font-weight: 500; letter-spacing: -.035em; line-height: 1.15; }

@@ -2,7 +2,7 @@
 @font-face { font-family: "Agipo"; src: url("fonts/Agipo-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Agipo"; src: url("fonts/Agipo-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Agipo Bold"; src: url("fonts/Agipo-Bold.woff2") format("woff2"); font-weight: 400 700; } /* the map asks for a face by its name */
-/* Line spacing after Hochuli, Detail in Typography p. 47: long and light lines need more, short and dark ones less. The explore panel counts in 26px text lines and quarters of them. */
+/* Line spacing: long and light lines need more, short and dark ones less. The explore panel counts in 26px text lines and quarters of them. */
 :root { --sand: #ebe3ce; --yellow: #feea51; --ink: #231f20; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--sand); scroll-padding-top: 48px; -webkit-text-size-adjust: 100%; }

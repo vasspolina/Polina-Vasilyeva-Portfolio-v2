@@ -1,5 +1,5 @@
-"""The drafting kit of the Compass drawings (compass_scenes.py, compass_lines.py): flat drawings in the manner of OFFICE Kersten Geers David
-Van Severen, which Polina gave as the reference. Sections, elevations and plans; what is cut is solid, what stands behind is faint, trees are
+"""The drafting kit of the Compass drawings (compass_scenes.py, compass_lines.py): flat line drawings.
+Sections, elevations and plans; what is cut is solid, what stands behind is faint, trees are
 crinkled outlines with their branches showing. Shapes are kept as points, so a drawing can be bent with a page of a newspaper.
 y runs up. The ground of every closed shape is the black of the page, so nothing shows through."""
 import math, random

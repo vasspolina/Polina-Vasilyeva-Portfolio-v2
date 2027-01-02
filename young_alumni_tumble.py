@@ -1,5 +1,5 @@
 """Pratt Young Alumni: the name in letters as tall as a third of the screen that falls, piles up with the things from the stickers and can be thrown;
-and the three words of the name in stepped sizes. After the way Grilli Type shows GT Eesti, with Pratt's own letters, bars, colours and animals.
+and the three words of the name in stepped sizes. Pratt's own letters, bars, colours and animals.
 
     html() is called by young_alumni_guide.html(); js/young-alumni-tumble.js moves it. Without the script it is the name, standing.
 

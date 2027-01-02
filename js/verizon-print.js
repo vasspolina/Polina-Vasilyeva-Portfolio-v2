@@ -32,7 +32,7 @@
     }));
   }
 
-  /* the voice symbol: twelve strokes, six checkmarks. One move a state, quick between long holds, after the kinetic type of holographik.co */
+  /* the voice symbol: twelve strokes, six checkmarks. One move a state, quick between long holds */
   const list = document.querySelector(".vp-states");
   if (!list) return;
   const P = (q, d) => [q * Math.cos(d * TAU / 360), -q * Math.sin(d * TAU / 360)], lerp = (a, b, v) => a.map((x, i) => x + (b[i] - x) * v);

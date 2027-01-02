@@ -117,7 +117,7 @@ def ball_type():
         for gs, n, dx in g:
             p = SVGPathPen(gs, lambda v: f"{v:.1f}"); gs[n].draw(TransformPen(p, (k, 0, 0, -k, x0 + dx * k, base))); d += p.getCommands()
         return d
-    # After the Wes Anderson posters set in GT Alpina (grillitype.com/in-use): capitals of one size stacked tight at the foot of the sheet,
+    # Capitals of one size stacked tight at the foot of the sheet,
     # the widest line as wide as the sheet allows, date and place as four small lines in the gaps either side of the shortest line.
     M, LEAD = 42, 1.34; W = 1200 - 2 * M
     sizes = {n: W / max(shape(s)[1] for s in L) * 1000 for n, L in BALL_TYPE.items()}

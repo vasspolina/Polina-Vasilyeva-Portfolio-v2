@@ -1,6 +1,5 @@
-"""Willow and Wu, the page. Two references, in Polina's words: the animation of Holographik's Filecoin (one line stacked down the
-screen, typed in a falling diagonal, taken back, typed again, emptied from the left), and the page of Grilli Type's Wild Rift (one wide column, the
-credits standing beside it).
+"""Willow and Wu, the page. The animation is one line stacked down the screen, typed in a falling diagonal, taken back,
+typed again, emptied from the left. The page is one wide column, the credits standing beside it.
 
 Only the film's own lettering (identity_shapes.json) and its own stills; no colour added, no copy added. css/willow.css, js/willow.js.
 

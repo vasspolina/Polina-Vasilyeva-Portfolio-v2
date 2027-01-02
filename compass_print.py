@@ -156,7 +156,7 @@ ASKED = [("Why should I choose<br>Compass over another<br>brokerage?", ["Compass
            "Created by our product and design teams, our Marketing Center tool helps me efficiently create dynamic, modern, and elegant marketing pieces to best showcase any property.",
            "Our personalized analytics dashboard, Insights, empowers me to make data-driven decisions based on how your listing is performing online."])]
 def brochure_inside():
-    """After a spread of OFFICE Vol. 2 (Joris Kritis), its type measured and brought to this page: capitals of 9 on lines of 15, one weight, a margin of 33,
+    """Capitals of 9 on lines of 15, one weight, a margin of 33,
     columns every 200.5, first baseline at 42, the large line at 26. Everything stands on one grid of lines: the texts at the head of the columns start
     together whatever their titles take, and the picture hangs from the capitals of a line of text. Words stay whole."""
     M, C, S, R, LH = 33, 184, 200.5, 850, 15; X = [M + i * S for i in range(4)]; W3 = 2 * S + C; RM = 35; base = lambda n: 42 + LH * n
@@ -431,7 +431,7 @@ def catalog():
     return ("ads-catalog", 1224, 792, True, f"""<div class="abs mid" style="left:0;top:330px;width:612px;font-size:62px;line-height:66px">Listing<br>Advertising</div>{vhair(612, 0, 792, PAPER)}
 {vhair(816, 36, 720, SOFT)}{vhair(1008, 36, 720, SOFT)}{big(636, 30, 24, "The Compass<br>Approach", 1.12)}{d(828, 32, *say[:3])}{d(1020, 32, *say[3:])}
 {line(1020, 740, "New national ad styles", 180, "sm")}<div class="abs" style="left:636px;top:738px">{logo(134)}</div>""")
-# The ads after the catalog, set like plates and pages of an architecture book. All stand on three columns; each has its own structure
+# The ads after the catalog, set like plates and pages of a book. All stand on three columns; each has its own structure
 AC, AW = (36, 350.67, 665.33), 298.67
 def nt(x, y, w, *t): return f'<div class="abs rv n15" style="left:{x}px;top:{y}px;width:{w}px"><span data-s>{t[0]}</span>{"".join("<br>" + v for v in t[1:])}</div>'
 def mid(y, size, t, lh=1.06, x=0, w=1000): return f'<div class="abs mid" style="left:{x}px;top:{y}px;width:{w}px;font-size:{size}px;line-height:{lh};white-space:nowrap">{t}</div>'
@@ -590,7 +590,7 @@ MOCK = os.path.join(HERE, "_mockup")
 # tighter; capitals always opened; word gaps kept small; narrow columns ragged, since justifying them tears holes. The amounts are ours,
 # set by eye from the printed size in points (PT is points per layout pixel on each sheet).
 PT = {"card-name": .271, "card-news": .271, "billboard": 2.88, "sale-black": .52, "sale-white": .52, "sale-new-black": .68, "sale-new-white": .68, "ad": .72, "numbers-plan": .72, "brochure": .72, "erez": .72, "brochure-back": .72, "brochure-inside": .72, "erez-back": .72, "neighborhood": .72} | {k: .72 for k in ("ads-catalog", "ads-josh", "ads-anja", "ads-commonwealth", "ads-barn", "ads-east-end", "ads-dc", "ads-reservoir", "ads-glen-oak")}
-# The brochure inside follows Hochuli, Detail in Typography, to the letter: at reading size the face keeps the fit it was drawn with, larger type
+# The brochure inside: at reading size the face keeps the fit it was drawn with, larger type
 # closes gradually, and a word space is a quarter of the body, a little less when large.
 # a telephone number is opened a little, as the font draws its figures and points close together
 TRACK = r"""for(const b of document.querySelectorAll('.sheet')){{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),T=[];let n;while(n=w.nextNode())if(/\d{3}\.\d{3}\.\d{4}/.test(n.data)&&!n.parentElement.closest('svg,.tx'))T.push(n);
