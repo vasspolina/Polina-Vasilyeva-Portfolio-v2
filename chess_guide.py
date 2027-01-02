@@ -7,7 +7,7 @@ Interaction: js/chess-guide.js. Everything stands complete without it.
 
     import chess_guide; chess_guide.PART["chposters"]("../", VER)
 """
-import html as _h, json, os
+import html as _h, json, os, re
 import specimen
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = json.load(open(os.path.join(HERE, "chess_shapes.json")))
@@ -23,16 +23,12 @@ PIECES = {
     "knight": "M85 -470 L120 -350 Q250 -250 245 -40 Q240 110 205 210 L252 228 L252 270 L214 286 " + BASE + "L-195 210 Q-170 80 -60 -20 Q-20 -60 -40 -90 Q-110 -60 -180 -40 Q-260 -30 -285 -90 Q-300 -140 -250 -190 L-110 -330 Q-60 -380 0 -385 L40 -470 L60 -395 Z",
     "pawn": dot(0, -230, 130) + "M-170 -110 H170 V-70 L105 -55 Q115 110 200 208 L252 228 L252 270 L214 286 " + BASE + "L-200 208 Q-115 110 -105 -55 L-170 -70 Z",
 }
-# name, piece, paper, squares, letters on the squares, letters on the paper, piece edge, piece core, haze, ink for the page
-SETS = [("Blue", "queen", "#f9f8f6", "#a8b0da", "#ffffff", "#a8b0da", "#b9bac2", "#ffffff", "#ffffff", "#34437a"),
-        ("Gray", "queen", "#f9f8f6", "#cfcfbc", "#ffffff", "#cfcfbc", "#b5b5a3", "#ffffff", "#ffffff", "#000000"),
-        ("Ember", "queen", "#120b09", "#8a2a12", "#ffd8a6", "#f05a28", "#f05a28", "#ffd8a6", "#8a2a12", "#ffd8a6"),
-        ("Orchid", "king", "#110a10", "#6e1d4c", "#ffd3ea", "#e04a9a", "#e04a9a", "#ffd3ea", "#6e1d4c", "#ffd3ea"),
-        ("Saffron", "knight", "#110d08", "#7a4a0c", "#fff0a8", "#f39a1e", "#f39a1e", "#fff0a8", "#7a4a0c", "#fff0a8"),
-        ("Violet", "rook", "#0b0a14", "#2e2380", "#dcd6ff", "#6a57f0", "#6a57f0", "#dcd6ff", "#2e2380", "#dcd6ff"),
-        ("Lagoon", "bishop", "#081012", "#0d4f5a", "#c8fbf6", "#1fb0c2", "#1fb0c2", "#c8fbf6", "#0d4f5a", "#c8fbf6"),
-        ("Cherry", "pawn", "#120909", "#701a12", "#ffc9b8", "#ea412c", "#ea412c", "#ffc9b8", "#701a12", "#ffc9b8")]
-KEYS = ("paper", "sq", "on", "off", "edge", "core", "haze", "ink")
+# versions drawn live: paper, squares, letters on the squares, letters on the paper, piece edge, piece core, haze
+VIOLET = ("#0b0a14", "#2e2380", "#dcd6ff", "#6a57f0", "#6a57f0", "#dcd6ff", "#2e2380")
+BW = ("#ffffff", "#000000", "#ffffff", "#000000", "#8c8c8c", "#ffffff", "#ffffff")
+GRAY = ("#f9f8f6", "#cfcfbc", "#ffffff", "#cfcfbc", "#b5b5a3", "#ffffff", "#ffffff")
+NIGHT = ("none", "rgb(7 9 12 / .6)", "#9fb1f2", "rgb(7 9 12 / .6)", "#a3b4f4", "#f1f2ff", "#ffffff")
+KEYS = ("paper", "sq", "on", "off", "edge", "core", "haze")
 
 def board(x0, y0, cols, rows, s=125):
     """The dark squares as one path; the poster's own board has its first dark square at 125, 0."""
@@ -49,20 +45,41 @@ def styles(r, ver):
             f'@font-face {{ font-family: "CH Serif"; font-style: italic; src: url("{r}fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-display: swap; }}'
             f'@font-face {{ font-family: "CH Italic"; src: url("{r}fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-display: swap; }}</style>')
 
+def live(i, colors, k, alt, tall=False, ground="", css="", glow=""):
+    """A poster drawn from the same outlines and lines of text: the square one, or the 900 x 1200 one placed as in the delivered file.
+    Ground, board with letters, and piece are layers of their own, so the board can slide (.ch-sh, js/chess-guide.js) without the blurs being drawn again."""
+    w, h, u, clip = 900 if tall else 1000, 1200 if tall else 1000, 112.5 if tall else 125, f"{i}-c"
+    # a board longer than the sheet by two squares on every side
+    bp = "".join(f"M{c*u:g} {r*u-(75 if tall else 0):g}h{u}v{u}h-{u}z" for r in range(-2, 14) for c in range(-2, 10) if (r + c) % 2)
+    at = ("scale(.9)", "translate(0 292.6) scale(.9)", "translate(249.9 717.6) scale(.6443)") if tall else ("scale(1)", "scale(1)", "translate(219.2 676.3) scale(.5008)")
+    # the clip stays on the board's own grid, so the letters are scaled inside it
+    two = lambda t, f: f'<g transform="{t}">{f("off")}</g><g clip-path="url(#{clip})"><g transform="{t}">{f("on")}</g></g>'
+    info = {"off": [], "on": []}
+    for t in re.findall(r"<text.*?</text>", A["info"]): info["on" if 'class="on"' in t else "off"].append(t)
+    box = f'viewBox="0 0 {w} {h}" aria-hidden="true"'
+    return (f'<div class="ch-live" data-u="{u}" style="--a:{w/h:g};{";".join(f"--{n}:{v}" for n, v in zip(KEYS, colors))}{css}" role="img" aria-label="{_h.escape(alt)}">{ground}'
+            f'<svg {box}><defs><clipPath id="{clip}"><path class="ch-sh" d="{bp}"/></clipPath></defs><rect class="pp" width="{w}" height="{h}"/><path class="sq ch-sh" d="{bp}"/>{glow}'
+            f'{two(at[0], letters)}<g class="ch-info">{two(at[1], lambda c: "".join(info[c]))}</g></svg>'
+            f'<svg class="ch-pc" {box}><defs>{blur(i)}</defs><g transform="{at[2]}">{piece(i, k)}</g></svg></div>')
+
 def pics(r, L):
     out = ""
     for stem, w, h, alt in L:
         ws = [x for x in (600, 1200, w) if x <= w]
         ss = ", ".join(f"{r}assets/chess-irl/{stem}-{x}.webp {x}w" for x in dict.fromkeys(ws))
         out += f'<img style="--a:{w/h:.4f}" src="{r}assets/chess-irl/{stem}-{w}.webp" srcset="{ss}" sizes="(max-width: 760px) 100vw, 40vw" width="{w}" height="{h}" alt="{_h.escape(alt)}" loading="lazy" decoding="async">'
-    return f'<div class="ch-set{" is-two" if len(L) == 2 else ""}" style="--sum:{sum(w/h for _, w, h, _ in L):.4f};--n:{len(L)}">{out}</div>'
+    return f'<div class="ch-set" style="--sum:{sum(w/h for _, w, h, _ in L):.4f};--n:{len(L)}">{out}</div>'
 
 def posters(r, ver):
     final = [("poster-ra", 1440, 2036, "Poster for chess.irl №4: a blurred white queen on a pale blue and white chessboard, the letters changing color from square to square"),
              ("poster-square", 1000, 1000, "Square poster for chess.irl №4"), ("poster-story", 1080, 1920, "Story poster for chess.irl №4")]
-    more = [("poster-night", 900, 1200, "Night version of the poster: a glowing queen on dark blue squares over blue light"),
-            ("poster-grey", 900, 1200, "Gray version of the poster")]
-    return f'{styles(r, ver)}<section class="sec ch-posters" aria-label="Posters"><h2 class="sec-h">Posters</h2>{pics(r, final)}{pics(r, more)}</section>'
+    more = [live("cn", NIGHT, "queen", "Night version of the poster: a glowing queen on dark blue squares over blue light", True,
+                 ground=f'<img src="{r}assets/chess-irl/night-ground.svg" alt="" width="900" height="1200" loading="lazy" decoding="async">', css=";--ion:#c2ccf8;--ioff:rgb(7 9 12 / .9)",
+                 glow='<defs><radialGradient id="cn-g"><stop offset="0" stop-color="#c2ccf8" stop-opacity=".34"/><stop offset=".5" stop-color="#c2ccf8" stop-opacity=".17"/><stop offset="1" stop-color="#c2ccf8" stop-opacity="0"/></radialGradient></defs><circle cx="720" cy="850" r="400" fill="url(#cn-g)"/>'),
+            live("cv", VIOLET, "rook", "Violet version of the poster: a glowing rook on a black and violet chessboard"),
+            live("cg", GRAY, "queen", "Gray version of the poster", True),
+            live("cb", BW, "queen", "Black and white version of the poster", True)]
+    return f'{styles(r, ver)}<section class="sec ch-posters" aria-label="Posters"><h2 class="sec-h">Posters</h2>{pics(r, final)}<div class="ch-set is-four">{"".join(more)}</div></section>'
 
 def motion(r, ver):
     alts = ("blue and white", "white light on black", "pale blue on black")
@@ -83,15 +100,6 @@ def guide(r, ver):
             f'<defs><clipPath id="ch-lc"><path class="ch-step" d="{bd}"/></clipPath></defs><rect x="-700" y="-700" width="2400" height="2000" fill="#f9f8f6"/><path class="ch-step" fill="#a8b0da" d="{bd}"/>'
             f'{letters("is-blue")}<g clip-path="url(#ch-lc)">{letters("is-white")}</g></svg>')
     pcs = "".join(f'<svg viewBox="-420 -620 840 1160" data-p="{k}" aria-hidden="true"><defs>{blur("cp-" + k)}</defs>{piece("cp-" + k, k)}</svg>' for k in PIECES)
-    s0 = SETS[0]
-    var = lambda s: ";".join(f"--{k}:{v}" for k, v in zip(KEYS, s[2:]))
-    figs = "".join(f'<g class="ch-fig{" is-on" if k == "queen" else ""}" data-p="{k}">{piece("cs", k)}</g>' for k in PIECES)
-    bp = board(0, 0, 8, 8)
-    poster = (f'<svg class="ch-live" viewBox="0 0 1000 1000" role="img" aria-label="Square poster in the chosen colors"><defs>{blur("cs")}<clipPath id="ch-pc"><path d="{bp}"/></clipPath></defs>'
-              f'<rect class="pp" width="1000" height="1000"/><path class="sq" d="{bp}"/>{letters("off")}<g clip-path="url(#ch-pc)">{letters("on")}</g>'
-              f'<g class="ch-info">{A["info"].replace("#ID", "#ch-pc")}</g><g transform="translate(219.2 676.3) scale(.5008)">{figs}</g></svg>')
-    pick = "".join(f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" data-p="{s[1]}" data-set="{" ".join(s[2:])}"><i style="background:conic-gradient({s[2]} 25%, {s[3]} 0 50%, {s[2]} 0 75%, {s[3]} 0)"></i>{s[0]}</button>' for i, s in enumerate(SETS))
-    hexes = "".join(f'<button type="button" class="ch-hex" data-k="{k}" style="background:var(--{k})"><span>{s0[2 + KEYS.index(k)]}</span></button>' for k in ("paper", "sq", "edge", "core"))
     title = (f'<div class="ch-tb"><p class="ts-l"><span>Panell Compressed Bold</span><span></span></p>'
              f'<svg class="ch-word" viewBox="58 13 879 183" role="img" aria-label="CHESS.IRL">{"".join(f"<path d={chr(34)}{d}{chr(34)}/>" for d in A["title"])}</svg></div>')
     return f"""<section class="sec ch-book" aria-label="Brand guidelines">{specimen.links(r, ver)}
@@ -99,8 +107,6 @@ def guide(r, ver):
 <div class="ch-bleed ch-logo-w" data-tone="#a8b0da" data-ink="#34437a">{logo}</div>
 <div class="ch-bleed ch-moves" data-tone="#34437a" data-ink="#f1f2ff"><h3>Pieces</h3>
   <div class="ch-board" style="--edge-c:#a3b4f4;--core:#f1f2ff"><div class="ch-sqs"></div>{pcs}</div><p class="vh" role="status"></p></div>
-<div class="ch-bleed ch-color" data-tone="{s0[2]}" data-ink="{s0[9]}" style="{var(s0)}"><h3>Color</h3>
-  <div class="ch-cw">{poster}<div class="ch-side"><div class="ch-pick" role="group" aria-label="Colors">{pick}</div><div class="ch-hexes">{hexes}</div><p class="ch-say" role="status">Select a color to copy it</p></div></div></div>
 <div class="ch-bleed ch-type" data-tone="#ffffff" data-ink="#34437a"><h3>Type</h3><div class="ts">{title}</div>{specimen.html(FACES, TYPE)}</div>
 <script src="{r}js/chess-guide.js?v={ver}" defer></script></section>"""
 

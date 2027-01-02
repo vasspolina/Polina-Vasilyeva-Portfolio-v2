@@ -3,8 +3,8 @@
 Every line of text is the deck's own wording (Furniture.com final design presentation, slides 5 to 56); add nothing
 that is not on a slide. Text is live in Axiforma; the logo, icons, patterns and colour are vector. Only photographs come from the
 slides. FK Roman is on hand as a trial copy only, so its specimen lines are outlines traced from the slides.
-Motion (js/furniture-guide.js) follows sui.io/security: a dot-matrix mark, headlines that rise line by line,
-dotted rules, cards that arrive once.
+Motion (js/furniture-guide.js) follows sui.io/security: headlines that rise line by line,
+pictures that arrive once. No dotted rules, no boxed notes, no wording of our own.
 
     import furniture_guide; furniture_guide.html("../", VER)
 """
@@ -31,7 +31,7 @@ def spec(k, label):
     o = OL[k]
     return f'<svg class="fg-ol" style="width:{o["w"]/1168.1*100:.2f}%" viewBox="0 0 {o["w"]} {o["h"]}" role="img" aria-label="{label}"><path fill="currentColor" fill-rule="evenodd" d="{o["d"]}"/></svg>'
 def head(t, *ps):
-    return (f'<header class="fg-head"><h3 class="fg-h" data-split>{esc(t)}</h3><i class="fg-rule"></i>'
+    return (f'<header class="fg-head"><h3 class="fg-h" data-split>{esc(t)}</h3>'
             + (f'<div class="fg-intro">{"".join(f"<p data-split>{esc(p)}</p>" for p in ps)}</div>' if ps else "") + "</header>")
 def band(inner, cls=""): return f'<div class="fg-band {cls}">{inner}</div>'
 def sws(cls, *hexes): return f'<div class="fg-sws {cls}" aria-hidden="true">' + "".join(f'<i style="background:{h}"></i>' for h in hexes) + "</div>"
@@ -39,11 +39,9 @@ def sws(cls, *hexes): return f'<div class="fg-sws {cls}" aria-hidden="true">' + 
 def html(r, ver):
     g = f"{r}assets/furniture/guide/"
     def img(k, w, h, alt): return f'<img src="{g}{k}.webp" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async">'
-    hero = f"""<div class="fg-hero"><canvas class="fg-dots" data-mark="{MARK}" aria-hidden="true"></canvas>
-  <h3 class="fg-title">{line("The home")}{line("of furniture")}</h3></div>"""
-    prism = (("Leading principle", "Inviting action"), ("Positioning", "Trust to find"), ("Strategic objective", "Become a household name in furniture"))
-    idea = band(head("Inviting action", "Furniture.com is the home of furniture, trusted as the place to find. The ‘F’ mark visualizes this by suggesting a reaching movement (trust to find) and invites action. The visual direction makes use of iconography that truly represents furniture.")
-        + '<div class="fg-grid is-3">' + "".join(f'<div class="fg-card fg-note"><h4><i></i>{a}</h4><p>{b}</p></div>' for a, b in prism) + "</div>")
+    # slide 17: its title and text, nothing else; the mark is the deck's own vector
+    hero = f"""<div class="fg-hero"><div class="fg-lead"><h3 class="fg-title">{line("Inviting action")}</h3>
+  <p data-split>Furniture.com is the home of furniture, trusted as the place to find. The ‘F’ mark visualizes this by suggesting a reaching movement (trust to find) and invites action. The visual direction makes use of iconography that truly represents furniture.</p></div>{mark("fg-sign")}</div>"""
     lg = band(head("Logo", "Single line logo", "Recognizable ‘F’ + dot as the brand mark", "The ‘F’ visualizes a reaching movement; inviting action", "A matching word mark in both style and weight")
         + f'<div class="fg-card fg-pane is-wide is-white">{logo("fg-logo")}</div>', "is-gray")
     # the violet pillow (2) is in the social stories, so that color is shown without its photo
@@ -51,7 +49,7 @@ def html(r, ver):
     col = band(head("Color", "The color palette is drawn from the world of interior design", "Black and white forming a solid base", "A set of bright tones that are vibrant and provide the brand with energy",
                     "A smaller set of soft tones to adjust the tone where necessary or to provide a neutral yet warm base")
         + f'<h4 class="fg-sub">Drawing from the world of interior design</h4><div class="fg-fabs">{fabs}</div>'
-        + '<h4 class="fg-sub">Primary colors</h4>' + sws("is-p", "#010101", "#FFFFFF")
+        + '<h4 class="fg-sub">Primary colors</h4>' + sws("is-p", "#111111", "#FFFFFF")
         + '<h4 class="fg-sub">Secondary colors: vibrant tones</h4>' + sws("is-v", *VIVID)
         + '<h4 class="fg-sub">Secondary colors: soft tones</h4>' + sws("is-s", *SOFT)
         + '<h4 class="fg-sub">Website specific colors</h4><div class="fg-web">'
@@ -80,12 +78,12 @@ def html(r, ver):
         + strip("People interacting with furniture", 817, 688, [("ppl2", "Woman standing by a bookcase"), ("ppl3", "Two children on a patterned rug"), ("ppl5", "Child lying on a bed"), ("ppl6", "Man leaning back on a sofa")]), "is-gray")
     seq = "".join(f'<span class="fg-f" style="background:{b};color:{c}">{icon(k)}</span>' for k, (b, c) in zip(["sofa", "lamp", "armchair", "sideboard", "pendant"], pals))
     mo = band(head("Motion", "The logo animation evolves around reaching out and showing the broad range of products by transforming into the brand’s colorful iconography.")
-        + f'<div class="fg-stage"><div class="fg-morph">{seq}<span class="fg-f is-mark on">{mark()}</span></div><button type="button" class="fg-play">Play again</button></div>')
+        + f'<div class="fg-stage"><button type="button" class="fg-morph" aria-label="Logo animation">{seq}<span class="fg-f is-mark on">{mark()}</span></button></div>')
     return f"""<section class="sec fg" aria-label="Furniture.com brand guidelines">
 <link rel="stylesheet" href="{r}css/furniture-guide.css?v={ver}">
 <h2 class="sec-h">Brand guidelines</h2>
 <div class="fg-site">
-{hero}{idea}{lg}{col}{ty}{ic}{ph}{work(r)}{mo}
+{hero}{lg}{col}{ty}{ic}{ph}{work(r)}{mo}
 </div>
 <script src="{r}js/furniture-guide.js?v={ver}" defer></script>
 </section>"""
@@ -105,7 +103,7 @@ def work(r):
     phones = "".join(f'<div class="fw-story"><div class="fw-phone"><div class="fw-screen" tabindex="0" role="group" aria-label="Story {i}, swipe or tap for the next screen">'
                      + "".join(f'<img src="{a}story-{n}.webp" width="814" height="1664" alt="{esc(t)}" loading="lazy" decoding="async">' for n, t in st)
                      + '</div></div><div class="fw-dots">' + "".join(f'<button type="button" aria-label="Screen {k}"{" aria-current=true" if k == 1 else ""}></button>' for k in range(1, len(st) + 1)) + "</div></div>" for i, st in enumerate(STORIES, 1))
-    return f"""<div class="fg-band fw"><div class="fg-head"><h3 class="fg-h" data-split>Touchpoints</h3><i class="fg-rule" aria-hidden="true"></i></div>
+    return f"""<div class="fg-band fw"><div class="fg-head"><h3 class="fg-h" data-split>Touchpoints</h3></div>
 <div class="fg-strip"><div class="fw-promos">{promos}</div>
 <dialog class="fw-big" aria-label="Campaign piece, enlarged"><img alt=""><button type="button" class="fw-x" aria-label="Close">×</button></dialog></div>
 <div class="fg-strip"><h4>Socials</h4><div class="fw-phones">{phones}</div></div></div>"""

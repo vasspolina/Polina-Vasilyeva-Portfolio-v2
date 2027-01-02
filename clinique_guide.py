@@ -16,8 +16,8 @@ BODY = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
  <p class="cg-title"><span>New. clinique iD</span></p>
 </div>
 
-<div class="cg-ch"><h3>logo</h3><div class="cg-split cg-logo"> <div class="cg-half"><div class="cg-c" role="img" aria-label="Clinique C icon"><svg viewBox="-2 -2 168 379" aria-hidden="true"><use href="#cg-c" width="164" height="375"/></svg><i></i></div></div>
- <div class="cg-half cg-ink"><div class="cg-lock" role="img" aria-label="Clinique logo"></div></div>
+<div class="cg-ch"><h3>logo</h3><div class="cg-split cg-logo"> <div class="cg-half"><svg class="cg-c" role="img" aria-label="Clinique C icon"><use href="#cg-c"/></svg></div>
+ <div class="cg-half cg-ink"><svg class="cg-lock" role="img" aria-label="Clinique logo"><use href="#cg-lockup"/></svg></div>
 </div></div>
 
 <div class="cg-ch"><h3>hydrate + treat</h3><div class="cg-split cg-blend">
@@ -38,7 +38,7 @@ BODY = """<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 </div></div>
 
 <div class="cg-ch"><h3>layout</h3><div class="cg-layout"> <div class="cg-ctl"><div class="cg-opts" data-set="care"></div><div class="cg-ratios" role="group" aria-label="Format"><button type="button" data-r="16/9" aria-pressed="true">16:9</button><button type="button" data-r="1/1">1:1</button><button type="button" data-r="9/16">9:16</button></div></div>
- <div class="cg-bench"><div class="cg-ad"><div class="cg-ad-tex"><div class="cg-ad-copy"><b></b><span></span></div></div><div class="cg-ad-pack"><div class="cg-bottle"></div></div></div></div>
+ <div class="cg-bench"><div class="cg-ad"><div class="cg-ad-tex"><div class="cg-ad-copy"><b></b><span></span></div></div><div class="cg-ad-pack"><div class="cg-bottle"></div></div><button type="button" class="cg-next" aria-label="Next skin concern"></button></div></div>
 </div></div>
 
 <div class="cg-ch cg-shots"><h3>art direction</h3>

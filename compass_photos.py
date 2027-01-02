@@ -17,7 +17,7 @@ SET = {"5": dict(wb=0, ev=.85, sh=.4, up=0), "12": dict(wb=0, sat=.8, sh=.35), "
        "441": dict(wb=0, hi=.45, sh=.15, con=.2, sat=.9, up=0), "brochure": dict(wb=.6, ev=-.12, hi=.6, sh=.1, con=.26, sat=.88, up=0), "erez": dict(wb=0, ev=.1, hi=.4, sh=.3, sat=.88, up=0)}
 OUT = dict(wb=0, ev=.04, sh=.25, hi=.25, sat=.84, up=0)  # the listing ads: houses and people outdoors
 SET |= {f"la-{k}": OUT for k in ("josh", "ives", "hollywood", "norris", "lumber", "corwith", "east1", "east2", "east5", "east6", "dc1", "barn", "glen")}
-SET |= {"la-anja": {**OUT, "hi": .4}, "la-dc4": {**OUT, "sat": .68}, "la-barn": {**OUT, "sat": .76}, "la-east7": dict(up=0), "la-dc3": dict(sat=.78)}
+SET |= {"la-anja": {**OUT, "hi": .4}, "la-dc4": {**OUT, "sat": .68}, "la-barn": {**OUT, "sat": .76}, "la-east7": dict(up=0), "la-dc3": dict(sat=.78), "la-queens": dict(wb=.3, ev=.1, sh=.1, hi=.2, con=0, sat=.88)}
 
 def upright(im):
     """Turns near-vertical edges truly vertical with one keystone correction, then crops to the filled frame."""

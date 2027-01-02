@@ -69,6 +69,13 @@
     s.addEventListener("pointerleave", () => home(true));
   });
 
+  /* Willow and Wu: the title on each of the three comes up letter by letter when it is in view */
+  if (!still) $$(".wi-series").forEach(w => {
+    w.classList.add("wi-anim");
+    const t = new IntersectionObserver(es => { if (es[0].isIntersecting) w.classList.add("is-up"); }, { threshold: .4 }), o = new IntersectionObserver(es => { if (!es[0].isIntersecting) w.classList.remove("is-up"); });
+    t.observe($(".wi-over", w)); o.observe(w);
+  });
+
   /* Körber: the semantic colours re-point themselves in every mode */
   $$("[data-modes]").forEach(p => {
     const li = $$(".ko-sem li", p).map(l => [l, JSON.parse(l.dataset.v)]);

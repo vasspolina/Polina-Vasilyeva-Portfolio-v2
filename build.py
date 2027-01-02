@@ -36,7 +36,7 @@ import chess_guide  # the chess.irl posters, films and live guidelines
 import dada_page  # the Dada specimen, posters, wallpapers and neon
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
 import prattfolio_shapes  # the shapes of the Prattfolio cover, floating under it
-import campus_banners  # the campus banners with the seal: a section of their own above Prattfolio
+import campus_banners  # the campus banners with the seal: a project of their own above the website
 import holiday_card  # the Pratt holiday card, its spheres moving
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
 import sedelnikov_book  # the two stripes and the photobook on the Sasha Sedelnikov page
@@ -184,7 +184,7 @@ def header(root, current):
         for k, n in [("all", "All Work")] + CATS)
     first = root + img(CAT_COVER["all"], 1200)
     return f"""<header class="site-header">
-  <a class="logo" href="{root}index.html" aria-label="{esc(D.NAME)}, home">PV.</a>
+  <a class="logo" href="{root}index.html" aria-label="{esc(D.NAME)}, home">PV</a>
   <nav class="nav" aria-label="Primary">
     <ul class="nav-pill">
       <li class="has-menu"><a href="{root}work.html"{cur('work')}><span>Work</span></a></li>
@@ -393,7 +393,7 @@ SECTIONS = {
     "chobani": [("Website", "site"), ("Website", [], "hide"), ("Design library", [], "chlib"),
                 # the modules play live in the prototype's Impact page, desktop and phone, in place of flat screens
                 ("Modules", R(0, 8), "live", "impact.html")],
-    "pratt": [("Website", "site"), ("Campus signage", [16, 13, 18], "banners"), ("Brand guidelines", "ident"), ("Campus banners", "seals"), ("Publications and advertising", [5, 14, 15, 12, 17, 19, 20, 23, 24, 25, 26]),
+    "pratt": [("Website", "site"), ("Campus signage", [16, 13, 18], "banners"), ("Brand guidelines", "ident"), ("Publications and advertising", [5, 14, 15, 12, 17, 19, 20, 23, 24, 25, 26]),
               ("Young Alumni", "yalumni")],
     "bts-advocaten": [("Website", "site"), ("Brand book", "bguide")],
     "van-meekren": [("Website", "site"), ("Brand book", "mguide")],
@@ -815,7 +815,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("chposters", "chmotion", "chguide", "site", "seals", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "fadaa", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault", "sbook") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("chposters", "chmotion", "chguide", "site", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "fadaa", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault", "sbook") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: print(f"{p['slug']}: figs {rest} are in no section, so not on the page")
     out, first = [], True
@@ -832,8 +832,6 @@ for i, p in enumerate(P):
             out.append(site_html(p["slug"], p["name"], r, note, f"{title}, live prototype", f"{title.lower()} prototype")); continue
         if isinstance(idx, str) and idx in chess_guide.PART:
             out.append(chess_guide.PART[idx](r, VER)); continue
-        if idx == "seals":
-            out.append(campus_banners.section(title, r)); continue
         if idx == "guide":
             out.append(site_html(p["slug"], p["name"], r, "guidelines.html", title, "brand guidelines")); continue
         if idx == "brief":
@@ -912,6 +910,8 @@ for i, p in enumerate(P):
         hero = logo_hero_html(p["slug"], r).replace("</section>", f'<h1 class="vh">{esc(p["name"])}, {esc(meta_parts[-1])}</h1></section>')
     else:
         hero = f'<section class="case-hero">\n  {h1}\n</section>'
+    if p["slug"] == "pratt":  # two projects on one page: the campus banners first, then the website under its own title
+        hero = campus_banners.project(r, esc(role)) + "\n" + hero.replace('class="case-hero"', 'class="case-hero case-second"').replace("<h1", "<h2").replace("</h1>", "</h2>")
     if p["slug"] == "spiritual-labour":
         write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + spiritual_page.html(r, VER, p, prv, nxt) + footer(r)); continue
     write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + f"""<main id="main" class="page project">
@@ -939,5 +939,5 @@ for w in ("Regular", "Medium"):
         f = TTFont(os.path.join(SRC, "fonts", f"PPTelegraf-{w}.otf")); f.flavor = "woff2"; f.save(dst)
 open(os.path.join(OUT, "favicon.svg"), "w").write(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#000"/>'
-    '<text x="32" y="43" font-family="Helvetica,Arial" font-weight="700" font-size="28" fill="#f7f7f7" text-anchor="middle" letter-spacing="-2">PV.</text></svg>')
+    '<text x="32" y="42" font-family="Helvetica,Arial" font-weight="700" font-size="28" fill="#f7f7f7" text-anchor="middle">PV</text></svg>')
 print("built", len(P), "projects")

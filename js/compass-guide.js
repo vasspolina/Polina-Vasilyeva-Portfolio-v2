@@ -28,6 +28,29 @@
   $$(".cg-band[data-tone]").forEach(b => toggle(b, "tone"));
   $$(".cg-face").forEach(f => toggle(f, "face"));
 
+  /* the colors: they rise once as they come into view; a click copies the value */
+  const tints = site.querySelector(".cg-color"), say = site.querySelector(".cg-say");
+  if (!still && "IntersectionObserver" in window) {
+    tints.classList.add("is-waiting");
+    const seen = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      seen.disconnect(); tints.classList.add("is-rising", "is-in"); tints.classList.remove("is-waiting");
+      setTimeout(() => tints.classList.remove("is-rising", "is-in"), 1200);
+    }, { threshold: .25 });
+    seen.observe(tints);
+  }
+  const copy = async t => {
+    try { await navigator.clipboard.writeText(t); return true; } catch {
+      const a = document.createElement("textarea"), was = document.activeElement; a.value = t; a.style.cssText = "position:fixed;opacity:0";
+      document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} a.remove(); was && was.focus({ preventScroll: true }); return ok;
+    }
+  };
+  $$(".cg-tint").forEach(b => { let wait = 0; b.addEventListener("click", async () => {
+    if (!await copy(b.dataset.hex)) return;
+    $$(".cg-tint").forEach(o => o.classList.toggle("is-copied", o === b)); say.textContent = "Copied " + b.dataset.hex;
+    clearTimeout(wait); wait = setTimeout(() => { b.classList.remove("is-copied"); say.textContent = ""; }, 1400);
+  }); });
+
   /* the wordmark: the needle in its O points at the pointer, and goes back to its place */
   $$(".cg-ground").forEach(g => {
     const word = g.querySelector(".cg-word"), nd = g.querySelector(".cg-turns"), [cx, cy] = (word.dataset.c || "716.52 540").split(" ").map(Number); let a = 0;

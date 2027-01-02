@@ -70,10 +70,10 @@ def until(L, M):
     return L[:-1]
 since = lambda L, M: until(L[::-1], M)[::-1]      # and from there to its end
 d_ = lambda L: "M"+"L".join(f"{x:.2f} {y:.2f}" for x, y in L)
-def black(name, box, at, solids, bold, fine, art):
+def black(name, box, at, solids, bold, fine, art, col="blk", ink="#fff"):
     """at: where the middle and top of the object lie in the picture its artwork was measured on."""
-    x, y, w, h = box; pen = lambda L, sw: f'<path fill="none" stroke="#fff" stroke-width="{sw}" d="{"".join(d_(l) for l in L)}"/>'
-    f = flat(f"ya-{name}.svg", box, '<g stroke-linejoin="round" stroke-linecap="butt">'+"".join(f'<path fill="{COL["blk"]}" d="{d_(l)}Z"/>' for l in solids)+pen(bold, 1.9)+pen(fine, 1.3)+f'</g><g transform="translate({-at[0]} {-at[1]})">{art}</g>')
+    x, y, w, h = box; pen = lambda L, sw: f'<path fill="none" stroke="{ink}" stroke-width="{sw}" d="{"".join(d_(l) for l in L)}"/>'
+    f = flat(f"ya-{name}.svg", box, '<g stroke-linejoin="round" stroke-linecap="butt">'+"".join(f'<path fill="{COL[col]}" d="{d_(l)}Z"/>' for l in solids)+pen(bold, 1.9)+pen(fine, 1.3)+f'</g><g transform="translate({-at[0]} {-at[1]})">{art}</g>')
     N = json.load(open(OUT+"ya.json")); N[name] = {"w": round(w), "h": round(h)}; json.dump(N, open(OUT+"ya.json", "w"), indent=1); return f
 
 def middle(L):
@@ -85,7 +85,7 @@ def middle(L):
         for g in rings(ABC[c][1]):
             for a, b in g: X.append(x+q*sx*(a-w/2)-z*sy*(b-350)); Y.append(y+z*sx*(a-w/2)+q*sy*(b-350))
     return (min(X)+max(X))/2, (min(Y)+max(Y))/2
-def shirt():
+def shirt(name="shirt", print_=None, col="blk", ink="#fff"):
     """A boxy T-shirt of heavy cotton: narrow bound collar, short wide sleeves. Its proportions are measured on a photograph of the Uniqlo U crew neck."""
     tip, inn, pit, hem = (330, 268), (211, 349), (183, 331), (190, 690)
     neck, rib = bez((85, 0), ((81, 50), (46, 91), (0, 91))), bez((104, 8), ((98, 70), (57, 114), (0, 114)))
@@ -95,9 +95,9 @@ def shirt():
     foot = lambda d: bez((0, 694-d), ((70, 694-d), (140, 693-d), (hem[0]-d*.02, hem[1]-d))); half = top+edge[1:]+under[1:]+side[1:]+foot(0)[::-1]
     seam = bez((175, 45), ((160, 120), (166, 240), pit)); lift = lambda d: beside(edge[::-1], d)
     cuff = lambda d: since(until(lift(d), top), under)
-    front = neck[::-1]+half; body = lambda P: P+mir(P)[::-1]; x, y = middle(A["shirt"])
-    return black("shirt", (-332, -2, 664, 698), (x, y-292), [body(back[::-1]+half), body(front)], [whole(neck)],
-                 [whole(rib), whole(until(tape, neck)), whole(foot(15)), whole(foot(19))]+both(seam, cuff(14), cuff(18)), "".join(shirt_l(l[1]) if l[0] == "L" else letter(*l) for l in A["shirt"]))
+    front = neck[::-1]+half; body = lambda P: P+mir(P)[::-1]; x, y = middle(A["shirt"]) if print_ is None else (0, 292)
+    return black(name, (-332, -2, 664, 698), (x, y-292), [body(back[::-1]+half), body(front)], [whole(neck)],
+                 [whole(rib), whole(until(tape, neck)), whole(foot(15)), whole(foot(19))]+both(seam, cuff(14), cuff(18)), "".join(shirt_l(l[1]) if l[0] == "L" else letter(*l) for l in A["shirt"]) if print_ is None else print_, col, ink)
 
 def ribbon(mid, w):
     """A band along a line; w(t) is its width from one end, 0, to the other, 1: narrower where the webbing turns away."""
@@ -125,7 +125,7 @@ def strew(box, n, B, keep, size, seed, cols=("nav", "wht", "yel", "org", "blu"))
 def clipped(i, P, art): return f'<clipPath id="{i}"><path d="{d_(P)}Z"/></clipPath><g clip-path="url(#{i})">{art}</g>'
 def note(name, w, h): N = json.load(open(OUT+"ya.json")); N[name] = {"w": round(w), "h": round(h)}; json.dump(N, open(OUT+"ya.json", "w"), indent=1)
 
-def tote():
+def tote(file="tote", print_=None):
     """The bars run over the whole bag and up its handles. Shape and proportions are measured on a photograph of Uniqlo's cotton tote, 45 x 42 cm with a
     gusset of 11: corners cut below, two soft straps sewn in under the hem, lying crossed. Origin: the middle of the opening."""
     w, h = 200, 384; bag = bez((-w, 0), ((-90, 1.5), (90, 1.5), (w, 1)), ((w+1.5, 110), (w+1, 230), (w, h-48)), (w-46, h-1), ((80, h+2), (-80, h+2), (-w+48, h)), (-w-.5, h-50), ((-w-2, 230), (-w-1, 110), (-w, 0)))
@@ -138,7 +138,7 @@ def tote():
     L = shape('d="M256.3 456.8h6.4v31.8h16v6.2h-22.4z"', COL["org"]); I = shape('d="M385.9 456.2h6.4v38h-6.4z"', COL["org"])
     bars = lambda B, *c: "".join(bar(*b, 5) for b in B if b[0] in c)
     name = f'<g transform="translate({dx} {dy})">'+"".join({"L": L, "I": I}.get(l[0]) or letter(*l) for l in A["tote"])+"</g>"
-    art = bars(B, "nav", "wht")+name+bars(B, "yel", "org", "blu")
+    art = bars(B, "nav", "wht")+name+bars(B, "yel", "org", "blu") if print_ is None else print_
     def strap(P, seed):
         import cv2, numpy as np
         Q = np.array(P, np.float32); on = lambda x, y: cv2.pointPolygonTest(Q, (x, y), False) >= 0
@@ -147,7 +147,7 @@ def tote():
     thin = lambda Q: f'<path fill="none" stroke="#fff" stroke-width="1.2" d="{"".join(d_(q) for q in Q)}"/>'
     hem = bez((-w-.6, 21), ((-90, 22.5), (90, 22.5), (w+.4, 22)))
     s = solid(behind)+clipped("t2", behind, strap(behind, 4))+solid(front)+clipped("t1", front, strap(front, 7))+solid(bag)+clipped("t0", bag, art)+thin([hem])
-    box = (-w-4, -226, 2*w+8, h+230); note("tote", box[2], box[3]); return flat("ya-tote.svg", box, f'<g stroke-linejoin="round">{s}</g>')
+    box = (-w-4, -226, 2*w+8, h+230); note(file, box[2], box[3]); return flat(f"ya-{file}.svg", box, f'<g stroke-linejoin="round">{s}</g>')
 
 def pens():
     """Two ball pens, black and yellow, with the bars only: 14 cm long, 1.1 across; button, clip, barrel and point."""
@@ -200,14 +200,15 @@ def backdrop():
 
 def html(r, ver):
     """The Young Alumni section of the Pratt page."""
-    import young_alumni_print, young_alumni_guide      # they draw with the letters of this file
+    import young_alumni_print, young_alumni_guide, young_alumni_stickers      # they draw with the letters of this file
     N = json.load(open(OUT+"ya.json")); src = lambda n: f"{r}{OUT}ya-{n}.svg?v={ver}"
     alt = {"backdrop": "Line drawing of the Young Alumni backdrop, a yellow sheet scattered with black, white and orange bars, hung on a black telescopic stand and seen from the front left",
-           "shirt": "The black T-shirt, laid flat, Young Alumni across the chest in overlapping, turned coloured letters",
-           "tote": "The black tote bag, laid flat, Young Alumni among coloured bars scattered over the whole bag and its handles",
+           "tee": "A yellow T-shirt, laid flat, the round cat sticker printed across the chest",
+           "bag": "The black tote bag, laid flat, covered with the six Young Alumni stickers, coloured bars on its handles",
+           "scarf": "A knitted scarf with coloured fringes: the cat, the pigeon, Young Alumni in turned letters, the lobster and the sea lion",
            "pens": "Two ball pens, one black and one yellow, scattered with the coloured bars"}
     fig = lambda n, c: f'<figure class="{c}"><img src="{src(n)}" width="{N[n]["w"]}" height="{N[n]["h"]}" alt="{alt[n]}" loading="lazy" decoding="async"></figure>'
-    return (young_alumni_guide.html(r, ver)+f'<section class="sec flow flow-row flow-set" aria-label="Young Alumni, pieces">{young_alumni_print.html(r, ver)}<div class="ya-wide ya-stand">{fig("backdrop", "ya-fig")}</div><div class="ya-things">{"".join(fig(n, "ya-fig") for n in ("shirt", "tote", "pens"))}</div></section>')
+    return (young_alumni_guide.html(r, ver)+f'<section class="sec flow flow-row flow-set" aria-label="Young Alumni, pieces">{young_alumni_print.html(r, ver)}<div class="ya-wide ya-stand">{fig("backdrop", "ya-fig")}</div>{young_alumni_stickers.html(r, ver)}<div class="ya-things">{"".join(fig(n, "ya-fig") for n in ("tee", "bag", "pens"))}</div><div class="ya-scarf">{fig("scarf", "ya-fig")}</div></section>')
 
 if __name__ == "__main__":
     print(pattern()); backdrop(); print(shirt(), tote(), pens())
