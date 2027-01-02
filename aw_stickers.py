@@ -50,6 +50,7 @@ CSS = """.turn{animation:t 120s linear infinite}@keyframes t{to{transform:rotate
 .lid{animation:l 5.2s steps(1) infinite}@keyframes l{0%,92%{opacity:0}93%,97%{opacity:1}98%,100%{opacity:0}}
 .step{animation:s 2.4s steps(1) infinite}@keyframes s{0%{transform:none}50%{transform:rotate(11.25deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}"""
+BOB = ".bob{animation:b 6s ease-in-out infinite}@keyframes b{50%{transform:translateY(-7px)}}\n"
 S = {}
 def label(n, x, y, w, h, alt, body): S[n] = (x, y, w, h, alt, body)
 
@@ -87,35 +88,50 @@ label("fresh", -308, -308, 616, 616, "Round bottle cap: 100% Fresh! twice round 
       + ring("100% Fresh!", 271, 60, W, False, .05) + ring("100% Fresh!", 271, 60, W, True, .05)
       + both(at(245, 0, sc(1.15, flower()))) + at(0, 6, sc(1.25, cow(R, True))))
 
-# ---------- 2  the poster: a woman with a great deal of hair ----------
-def woman():
-    """About 0, 0 at the chin; shoulders run off below."""
-    # hair: a beehive in rolls
-    o = P("M-94-60C-134-78-138-126-116-150C-140-180-130-226-96-240C-108-272-86-310-52-310C-46-330-24-338 0-338C24-338 46-330 52-310C86-310 108-272 96-240C130-226 140-180 116-150C138-126 134-78 94-60C100-20 92 14 74 30H-74C-92 14-100-20-94-60z", B, W, 7)
-    o += P("M-116-150C-66-194 66-194 116-150M-114-182C-62-222 62-222 114-182M-92-212C-50-252 50-252 92-212M-96-240C-54-276 54-276 96-240M-84-266C-46-302 46-302 84-266M-52-310C-26-322 26-322 52-310", "none", W, 3)
-    # neck, shoulders and the ribbed tank
-    body = "M-30-16V44C-34 62-84 66-120 84C-152 100-166 140-170 190H170C166 140 152 100 120 84C84 66 34 62 30 44V-16z"
-    trim = "M-50 50C-50 126 50 126 50 50M-78 56C-72 116-98 142-112 190M78 56C72 116 98 142 112 190"
-    o += P(body, W) + f'<clipPath id="w"><path d="{body}"/></clipPath><g clip-path="url(#w)">' + P("M-78 56C-72 116-98 142-112 190H112C98 142 72 116 78 56H50C50 126-50 126-50 56z", B)
-    o += P("".join(f"M{u} 60V190" for u in range(-98, 99, 14)), "none", W, 2.4) + P("M-130 40H-78C-72 116-98 142-112 190H-130zM130 40H78C72 116 98 142 112 190H130zM-50 40V50C-50 126 50 126 50 50V40z", W) + P(trim, "none", R, 7) + "</g>" + P(body, "none", B)
-    o += P("M-30 14C-14 30 14 30 30 14V-20H-30z", B)
-    # face
-    o += P("M-64-92C-64-132-38-150 0-150C38-150 64-132 64-92C64-40 40 6 0 6C-40 6-64-40-64-92z", W, B)
-    o += P("M-66-96C-60-128-34-130 0-144C34-130 60-128 66-96C74-150 46-166 0-166C-46-166-74-150-66-96z", B)
-    e = P("M-50-78C-42-92-22-92-14-76C-24-68-42-68-50-78z", W, B, 2.6) + P("M-50-78C-42-92-22-92-14-76z", B) + P("M-50-79L-60-83M-46-84L-55-91M-39-88L-45-96", "none", B, 2.6)
-    o += both(e + P("M-52-104C-42-112-28-112-17-105", "none", B, 5)) + circ(-30, -75, 5, B) + circ(34, -75, 5, B)
-    o += P("M-9-92C-4-76-8-56-12-44C-10-36 2-34 10-40", "none", B, 3)
-    o += P("M-22-18C-14-26-6-28 0-24C6-28 14-26 22-18C14-6-14-6-22-18z", R) + P("M-22-18C-8-15 8-15 22-18", "none", W, 2.4) + circ(28, -36, 3, B)
-    o += both(circ(-72, -36, 15, "none", R, 5.5))
-    return o
+# ---------- 2  the poster: three fish packed in a tomato tin ----------
+def fish(n, back=B, fin=R):
+    """Standing on its tail, nose at 0, 0, back to the right; the tail is down in the tin."""
+    body = "M-7 3C-28 24-49 66-51 118C-53 190-42 260-30 340H30C42 260 53 190 51 118C49 66 30 24 9 0C4-5-2-4-7 3z"
+    line = "M9 0C8 26-6 40-4 66C-2 84 12 92 12 118C12 190 6 260 4 340"
+    o = P("M44 132C66 146 80 172 82 204C70 206 58 214 46 228z", fin, W, 5) + P("M50 152L72 184M50 172L68 196M49 192L60 206", "none", W, 2.4)
+    o += P(body, W, W, 11) + f'<clipPath id="{n}"><path d="{body}"/></clipPath><g clip-path="url(#{n})">' + P(line + "H70V0z", back)
+    o += P("".join(f"M56 {y}C42 {y + 2} 40 {y + 15} 29 {y + 15}C22 {y + 15} 20 {y + 9} 14 {y + 9}" for y in range(122, 330, 15)), "none", W, 4)
+    o += P("".join(f"M{x - 7} {y}a7 7 0 0 0 14 0" for j, y in enumerate(range(138, 330, 11)) for x in range(-59 + 7 * (j % 2), 9, 14)), "none", back, 2)
+    o += "</g>" + P("M-50 112C-30 132 24 130 50 104", "none", W, 11) + P("M-50 112C-30 132 24 130 50 104", "none", fin, 5) + P("M-44 96C-26 112 8 112 24 100", "none", back, 2.6)
+    o += P(body, "none", back, 4.5) + P("M-7 3C-4 12-8 22-19 30", "none", back, 4)
+    o += P("M-22 142C-42 156-44 184-34 206C-18 196-10 168-22 142z", fin, W, 4) + P("M-24 156L-32 190M-20 160L-24 184", "none", W, 2)
+    return o + circ(2, 62, 15, W, back, 4) + circ(2, 60, 8, back) + circ(5, 57, 2.6, W)
+CALYX = "M0-27C6-36 16-40 28-38C23-31 19-28 14-26C24-24 31-17 33-8C22-9 14-13 8-19C8-10 5-3 0 3C-5-3-8-10-8-19C-14-13-22-9-33-8C-31-17-24-24-14-26C-19-28-23-31-28-38C-16-40-6-36 0-27z"
+def tomato():
+    return (P("M0-26C14-36 47-34 51-2C54 28 28 42 0 42C-28 42-54 28-51-2C-47-34-14-36 0-26z", R, W, 4.5) + P("M-38 6C-36 19-28 27-17 31M-39-8V-6", "none", W, 4)
+            + P(CALYX, B, W, 3) + P("M0-27C-1-35 2-41 8-45", "none", W, 9.5) + P("M0-27C-1-35 2-41 8-45", "none", B, 5))
+def half():
+    """The same tomato, cut across."""
+    seed = '<ellipse cy="-25" rx="2.3" ry="4.2" fill="%s"/>' % R
+    cell = P("M-3.500-9C-15-15-18-27-11-32C-5-36 5-36 11-32C18-27 15-15 3.500-9z", W) + at(-6, 0, seed) + at(6, 0, seed) + at(0, 8, seed)
+    return circ(0, 0, 44, R, W, 4.5) + "".join(at(0, 0, cell, i * 72) for i in range(5))
+def tin():
+    """About the middle of its mouth: 290 wide, 144 deep."""
+    w, e, h = 145, 25, 144
+    band = lambda y1, y2, f: f'<path fill="{f}" d="M{-w} {y1}A{w} {e} 0 0 0 {w} {y1}V{y2}A{w} {e} 0 0 1 {-w} {y2}z"/>'
+    hoop = lambda y, c, t: P(f"M{-w} {y}A{w} {e} 0 0 0 {w} {y}", "none", c, t)
+    o = band(0, h, W) + "".join(hoop(y, B, 3) for y in (11, 18, 25, h - 20, h - 13)) + band(33, h - 27, B) + hoop(40, R, 5) + hoop(h - 34, R, 5)
+    o += '<clipPath id="n">' + band(44, h - 38, W) + '</clipPath>'
+    o += at(0, 99, sc(.84, tomato())) + "".join(at(x, 92, f'<g transform="scale(.64 .8)">{half()}</g>') for x in (-84, 84))
+    return o + P(f"M{-w} 0V{h}A{w} {e} 0 0 0 {w} {h}V0", "none", B, 5) + hoop(0, W, 13) + hoop(0, B, 5)
+def packed():
+    """Three in a tin: the two outside lean out, the middle one is red and breathes a little higher."""
+    back = f'<ellipse rx="145" ry="25" fill="{B}"/>' + P("M-145 0A145 25 0 0 1 145 0", "none", W, 13) + P("M-145 0A145 25 0 0 1 145 0", "none", B, 5)
+    hide = '<clipPath id="o"><path d="M-260-400H260V0H145A145 25 0 0 1-145 0H-260z"/></clipPath>'
+    return hide + back + '<g clip-path="url(#o)">' + at(-98, -196, fish("f1"), -11) + at(98, -196, mir(fish("f2")), 11) + f'<g class="bob">{at(0, -240, fish("f3", R, B))}</g></g>' + tin()
 pw, ph, f = 540, 660, 20
 # the words are exactly as wide as the round 3 below them, 24 from the frame on the right and at the foot
 z3 = 20
 for _ in range(6): _, lo, hi = A._run("SERVINGS", "Bold", z3); z3 *= 137 / (hi - lo)
-label("valu", 0, 0, pw, ph, "Label like a comic cover: Val-u packed, 3 servings per package, a woman with a tall beehive in a blue ribbed tank",
+label("valu", 0, 0, pw, ph, "Label like a comic cover: Val-u packed, 3 servings per package, three fish standing packed in an open tin with tomatoes on its label",
       rect(0, 0, pw, ph, B) + rect(f, f, pw - 2 * f, ph - 2 * f, W) + f'<clipPath id="a"><path d="M{f} {f}H{pw - f}V{ph - f}H{f}z"/></clipPath><g clip-path="url(#a)">'
       + f'<ellipse cx="270" cy="176" rx="310" ry="152" fill="{R}"/>' + ct("VAL-U", 270, 118, 448, c=W)
-      + at(196, 486, sc(.86, woman()))
+      + at(191.5, 448, packed())
       + "".join(ct(t, 359, 398 + i * 27, cap=z3 * CAP, c=R, a="s") for i, t in enumerate(("SERVINGS", "PER", "PACKAGE"))) + "</g>"
       + at(0, 0, f'<path fill="{B}" d="M344 232L500 212V270L344 290z"/>' + ct("PACKED", 422, 251, 128, c=W, rot=-7.3))
       + circ(427.5, 547.5, 66, W, R, 5) + circ(427.5, 547.5, 57, "none", R, 2.5) + ct("3", 427.5, 547.5, cap=70, c=R))
@@ -134,31 +150,29 @@ label("fiber", 0, 0, w, h, "Label shaped like a spool of blue thread with red en
       # the loose end, looped over the right flange
       + '<clipPath id="f"><path d="M584 0H640V340H500V264H584z"/></clipPath><g clip-path="url(#f)">' + "".join(P("M540 250C550 284 590 262 610 270C630 278 626 308 611 308C594 308 598 284 606 264C613 246 618 230 612 210", "none", c, t) for c, t in ((W, 10), (B, 5))) + "</g>")
 
-# ---------- 4  size M: a strongman, the M across his tank ----------
-def strongman():
-    """Both arms up; 0, 0 is the pit of the neck, the waist runs off below."""
-    limb = "M22-62V-48C34-32 58-32 78-30C96-32 108-24 114-12C118-46 146-54 154-28C152-52 142-72 128-88L160-98C188-66 202-22 192 10C184 34 150 46 104 46C98 90 84 130 82 230H0V-62z"
-    fist = '<rect x="-26" y="-23" width="52" height="43" rx="16" ' + f'fill="{W}" stroke="{B}" stroke-width="5"/>' + P("M-12-21V-5M1-21V-5M14-21V-5M-24 2H2A6.500 6.500 0 0 1 2 15H-10", "none", B, 3.5)
-    arm = P(limb, W, B, 5) + P("M114-12C118 0 116 12 108 20M154-28C156-18 162-10 170-8", "none", B, 4)
-    arm += at(139, -117, fist, -16) + P("M127.500-84.900L165-96.500", "none", B, 14, ' style="stroke-linecap:butt"') + P("M130-85.700L162.500-95.700", "none", R, 7, ' style="stroke-linecap:butt"')
-    o = both(arm) + P("M-19.500-62H19.500V-46L40-30V40H-40V-30L-19.500-46z", W)
-    # the ribbed tank
-    tank = "M-62-44C-62 20-84 40-94 62L-106 88V232H106V88L94 62C84 40 62 20 62-44H38C38 34-38 34-38-44z"
-    neck = "M-38-44C-38 34 38 34 38-44M-62-44C-62 20-84 40-94 62L-106 88M62-44C62 20 84 40 94 62L106 88"
-    o += f'<clipPath id="q"><path d="{limb}"/><path d="{limb}" transform="scale(-1 1)"/></clipPath><clipPath id="k"><path d="{tank}"/></clipPath><g clip-path="url(#q)">' + P(tank, B) + '<g clip-path="url(#k)">' + P("".join(f"M{x} -40V232" for x in range(-77, 78, 11)), "none", W, 1.8) + "</g>"
-    o += P(neck, "none", W, 11) + P(neck, "none", R, 6) + "</g>" + both(P("M22-62V-48C34-32 58-32 78-30M104 46C98 90 84 130 82 230", "none", B, 5))
-    o += rect(-64.5, 57, 129, 94, B) + ct("M", 0, 104, cap=80, c=W)
-    # head
-    o += both(P("M50-112C64-122 72-108 66-96C62-84 54-82 48-86z", W, B, 5))
-    o += P("M-52-128C-54-170-30-188 0-188C30-188 54-170 52-128C52-78 34-44 0-44C-34-44-52-78-52-128z", W, B, 5)
-    o += P("M-55-118C-64-172-36-198 0-198C36-198 64-172 55-118C50-130 48-142 46-150C26-150 8-158 0-172C-8-158-26-150-46-150C-48-142-50-130-55-118z", B)
-    o += both(P("M14-133C22-141 34-141 42-134", "none", B, 6) + circ(27, -117, 6, B) + circ(37, -93, 8, R)
-              + P("M0-91C10-100 24-98 32-88C40-80 52-82 54-94C66-82 58-62 38-62C20-62 8-70 0-80z", B, W, 2.5))
-    o += P("M-4-120C-6-108-12-102-8-96C-4-92 4-92 8-96", "none", B, 4) + P("M-11-65C-6-58 6-58 11-65C6-68-6-68-11-65z", R)
-    return o + f'<path class="lid" fill="{W}" d="M-36-125h72v15h-72z"/>' + f'<path class="lid" fill="none" stroke="{B}" stroke-width="4" stroke-linecap="round" d="M-35-116Q-27-110-19-116M19-116Q27-110 35-116"/>'
+# ---------- 4  size M: a crab, as on the tins, the M on its own below ----------
+def crab():
+    """Both claws up; 0, 0 is the middle of the shell."""
+    def limb(d, t): return P(d, "none", W, t + 9) + P(d, "none", R, t)
+    # legs: two joints and a point, back pair first
+    o = ""
+    for (x, y), (kx, ky), (fx, fy) in (((62, 50), (112, 92), (96, 142)), ((84, 38), (146, 74), (142, 128)), ((98, 22), (172, 44), (182, 98))):
+        o += P(f"M{x} {y}L{kx} {ky}", "none", W, 29) + P(f"M{kx - 11} {ky - 3}L{fx} {fy}L{kx + 11} {ky + 3}z", R, W, 9) + P(f"M{x} {y}L{kx} {ky}", "none", R, 20) + P(f"M{kx - 11} {ky - 3}L{fx} {fy}L{kx + 11} {ky + 3}z", R) + circ(kx, ky, 3.4, W)
+    # arm and claw
+    o += limb("M92-14L148-30", 26) + limb("M148-30L142-66", 24) + P("M130-38C138-32 150-32 160-38", "none", W, 3.5)
+    claw = "M-15 2C-46-14-60-52-46-88C-38-110-20-124 4-130C-6-112-8-98-3-84L3-78L5-66L12-72L17-84L24-86C30-96 38-104 50-108C60-74 50-28 17 2z"
+    o += at(140, -70, P(claw, R, W, 9) + P(claw, R) + P("M-36-48C-40-66-36-84-26-96", "none", W, 5) + "".join(circ(x, y, r, W) for x, y, r in ((-14, -34, 3.4), (2, -26, 2.6), (14, -42, 3.4), (-4, -50, 2.6), (30, -60, 2.6))) + P("M-13-8C-4-2 8-2 15-8", "none", W, 3.5), -8)
+    # eye on its stalk
+    o += limb("M26-50L32-86", 11)
+    o = both(o) + "".join(circ(x, -94, 17, W) + circ(x + 2, -93, 9.5, B) + circ(x + 5, -97, 3, W) for x in (-33, 33))
+    o += "".join(f'<path class="lid" fill="{R}" stroke="{W}" stroke-width="4" d="M{x - 17}-94a17 17 0 0 1 34 0a17 17 0 0 1-34 0z"/>' for x in (-33, 33))
+    half = "L18-58L28-64L40-57L54-62L64-53L80-56L88-45L106-46L110-33L130-28C124 14 92 66 44 76C28 79 14 80 0 80"
+    shell = "M0-60" + half + "C-14 80-28 79-44 76C-92 66-124 14-130-28L-110-33L-106-46L-88-45L-80-56L-64-53L-54-62L-40-57L-28-64L-18-58z"
+    o += P(shell, R, W, 9) + P(shell, R) + both(P("M114-18C106 14 84 46 50 60", "none", W, 4) + "".join(circ(x, y, r, W) for x, y, r in ((96, -26, 4), (82, -36, 3), (84, -12, 3), (66, -40, 3.4), (78, 8, 3.4), (68, 26, 2.8))))
+    return o + P("M-15 66C-6 71 6 71 15 66", "none", W, 4) + both("".join(circ(x, y, z, W) for x, y, z in ((14, -38, 3), (40, -32, 2.6), (28, -18, 3.6), (52, -12, 3), (40, 8, 2.8)))) + circ(0, -22, 3.4, W) + P("M-30 24Q0 40 30 24", "none", W, 4)
 sizes = ("x-small", "small", "medium", "large", "x-large")
-label("m", -308, -308, 616, 616, "Round size sticker: a strongman with a curled moustache flexing both arms, the letter M across his blue ribbed tank, the five sizes running round it",
-      circ(0, 0, 300, W, R, 12) + circ(0, 0, 222, "none", B, 10) + f'<clipPath id="b"><circle r="217"/></clipPath><g clip-path="url(#b)">{circ(0, 0, 217, R)}{at(0, 10, strongman())}</g>'
+label("m", -308, -308, 616, 616, "Round size sticker: a red crab on blue with both claws raised, a large white letter M under it, the five sizes running round it",
+      circ(0, 0, 300, W, R, 12) + circ(0, 0, 227, B) + at(0, -30, sc(.74, crab())) + ct("M", 0, 143, cap=84, c=W)
       + "".join(at(0, 0, A.arc(s, 245, 41, B, False, .07), i * 72) for i, s in enumerate(sizes)))
 
 # ---------- 5  the letter a, a pack laid open ----------
@@ -211,7 +225,7 @@ def write():
     d = os.path.join(A.HERE, OUT); os.makedirs(d, exist_ok=True)
     for n, (x, y, w, h, _, s) in S.items():
         s = re.sub(r"\d+\.\d\d+", lambda m: f"{float(m.group()):.{1 if float(m.group()) > 20 else 3}f}", s)
-        open(d + n + ".svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w}" height="{h}">' + (f"<style>{CSS}</style>" if "class=" in s else "") + s + "</svg>")
+        open(d + n + ".svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w}" height="{h}">' + (f"<style>{BOB * ('bob' in s)}{CSS}</style>" if "class=" in s else "") + s + "</svg>")
 
 COLS = (("fiber", "fresh", "a"), ("taste", "valu", "brief"), ("day", "m", "three"))
 def html(r, ver):
