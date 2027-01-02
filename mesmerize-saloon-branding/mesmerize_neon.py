@@ -17,7 +17,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 
 FONT = '/Library/Fonts/PPPlayground-Thin.otf'
-GLYPHS = ['M.swsh', 'e', 's', 'm', 'e', 'r', 'i', 'z', 'e']
+GLYPHS = ['M.swsh', 'e', 's', 'm', 'e', 'r', 'i', 'z.ss04', 'e']
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('OUT', ROOT)
 DRAFT = 'draft' in sys.argv
@@ -25,8 +25,8 @@ DRAFT = 'draft' in sys.argv
 # ---------------------------------------------------------------- lettering
 
 # size, lean in degrees, lift, extra space after: the hand in the word
-HAND = [(1.10, 1, 0, -16), (1.10, -5, 6, 4), (.96, 5, -10, 16), (1.14, -3, 8, 8), (1.07, 6, -12, 4),
-        (1.16, -2, 10, 10), (1.02, 4, -4, 4), (1.18, -5, 6, 22), (1.22, 3, 4, 0)]
+HAND = [(1.10, 1, 0, -16), (1.10, -5, 6, 4), (.96, 5, -10, 16), (1.14, -3, 8, 8), (1.07, 4, -6, 44),
+        (1.14, -1, 4, 10), (1.06, 2, 2, 56), (1.14, 0, 4, -6), (1.18, 2, 4, 0)]
 TALL = 1.16                         # taller than the font, like a fast pen
 RISE = 15                           # degrees
 
@@ -61,7 +61,7 @@ def flatten():
             polys[i] = (polys[i] - c) @ R.T * size * [1, TALL] + c * [size, size * TALL] + [x, -lift]
         if g == 'i':                    # bring the dot down to the letter
             dot = min(range(first, len(polys)), key=lambda i: polys[i][:, 1].max())
-            polys[dot] = polys[dot] + [-12, 46]
+            polys[dot] = polys[dot] + [-34, 52]
         x += adv * size + gap
     return [wobble(p) for p in polys]
 
@@ -166,6 +166,7 @@ def sections(P):
     """Glass comes in lengths: each ends in a short stretch painted black.
     Returns lit lengths, black stretches and the places of the glass supports."""
     lit, black, posts = [], [], []
+    right = max(p[:, 0].max() for p in P)
     for p in P:
         c = np.vstack([p, p[:1]]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
         L = s[-1]; n = int(L / 2); t = np.linspace(0, L, n, endpoint=False)
@@ -178,7 +179,8 @@ def sections(P):
         for j in range(cuts):                               # the straightest, lowest spot in each part
             i = np.arange(j * n // cuts, (j + 1) * n // cuts)
             if j: i = i[i > at[-1] + 120]
-            at.append(int(i[np.argmin(bend[i] * 900 - q[i, 1] * .35)]))
+            at.append(int(i[np.argmin(bend[i] * 900 - q[i, 1] * .35
+                                      + 900 * (q[i, 0] > right - 190))]))   # never on the last stroke
         if not at: lit.append(np.vstack([q, q[:2]])); 
         for j, i in enumerate(at):
             e = at[(j + 1) % len(at)]; e += n if e <= i else 0
@@ -234,7 +236,7 @@ def scene():
     feet = lines([np.array([c, c + .1]) for c, _ in posts], 13)
     foot = cv2.GaussianBlur(np.roll(np.roll(feet, int(9*Q), 0), int(6*Q), 1), (0, 0), 5 * Q)
     amb *= 1 - .45 * foot; E *= 1 - .35 * cv2.GaussianBlur(feet, (0, 0), 3 * Q)
-    a_ = np.concatenate(P); loop = a_[a_[:, 1].argmin()]      # highest point, the swash of the M
+    a_ = np.concatenate(P); a_ = a_[a_[:, 0] < 0]; loop = a_[a_[:, 1].argmin()]      # highest point, the swash of the M
     # flex from the top edge of the sheet out of the picture
     cab = [np.stack([np.linspace(0, 1, 60)**2 * 0 + loop[0] + 4 * np.sin(np.linspace(0, 5, 60)),
                      np.linspace(-PH/2, loop[1], 60)], 1)]
