@@ -7,11 +7,21 @@ the inside of the neck and the waistband, sewn hems. Blue, red and white; black 
     import aw_labels; aw_labels.html("../", VER)
 """
 import json, math, os, random, re
-import aw_stickers as s, aw_flats as F
+import aw_stickers as s, aw_flats as F, aw_garments as Q
 A, R, B, W, K = s.A, s.R, s.B, s.W, "#111"
 at, sc, P, circ, rect, ct = s.at, s.sc, s.P, s.circ, s.rect, s.ct
 OUT = "assets/alexander-wang/labels/"
-G = F.G; LW, LH = 480, 600
+LW, LH = 480, 600
+def long_sleeve():
+    """The long sleeve for its label: a full length body, the sleeves as wide as an arm and hanging close beside it, both ending near one line."""
+    b, tip, pit, hem, cuff, inn = Q.bez, (116, 290), (106, 424), (110, 664), (214, 650), (165, 664)
+    neck, rib = b((50, 256), ((47, 288), (27, 311), (0, 311))), b((61, 260), ((57, 303), (33, 328), (0, 328)))
+    back, label = b((50, 256), ((36, 267), (18, 270), (0, 270))), b((0, 285), ((17, 285), (32, 283), (50, 273)))
+    out = b((61, 260), ((82, 267), (102, 272), tip), ((146, 330), (186, 500), cuff)); under = b(pit, ((120, 480), (150, 590), inn)); side = b(pit, ((101, 500), (103, 590), hem)); seam = b(tip, ((101, 320), (97, 376), pit))
+    n, m = (cuff[0] - inn[0], cuff[1] - inn[1]), math.dist(cuff, inn); f = lambda t, d=11: (inn[0] + n[0] * t + n[1] / m * d, inn[1] + n[1] * t - n[0] / m * d)
+    band = Q.since(Q.until([f(-.3), f(.5), f(1.3)], out), under); line = lambda d: Q.whole(b((0, hem[1] + 2 - d), ((40, hem[1] + 2 - d), (80, hem[1] + 1 - d), (hem[0] - d * .02, hem[1] - d))))
+    return [[Q.whole(neck), Q.whole(back), Q.whole(rib), line(0)] + Q.both([neck[0], rib[0]], out + [inn], under, side), [Q.whole(Q.until(label, neck))] + Q.both(seam), {"stitch": [line(11)] + Q.both(band)}]
+G = {**F.G, "long sleeve crewnecks": long_sleeve()}
 def off(p, L):
     """How far a point lies from a line."""
     d = 9e9
@@ -44,7 +54,7 @@ def garment(name, uid, cx, cy, w=None, h=None, black=False, rot=0, ground=None):
         L = math.dist(m0, m1); u = ((m1[0] - m0[0]) / L, (m1[1] - m0[1]) / L); n = (-u[1], u[0])
         for sg, seam, side, e in ((1, sr, a[10], "r"), (-1, sl, a[11], "l")):
             arm = [(sg * x1 * 1.2, y0 - 9), (seam[0][0], y0 - 9), *seam, *side, (sg * x1 * 1.2, y1)]
-            d = "".join(f"M{sg * (m0[0] + n[0] * v - u[0] * 60):.2f} {m0[1] + n[1] * v - u[1] * 60:.2f}L{sg * (m1[0] + n[0] * v + u[0] * 20):.2f} {m1[1] + n[1] * v + u[1] * 20:.2f}" for v in fan(-70, 70))
+            d = "".join(f"M{sg * (m0[0] + n[0] * v - u[0] * 60):.2f} {m0[1] + n[1] * v - u[1] * 60:.2f}L{sg * (m1[0] + n[0] * v + u[0] * 20):.2f} {m1[1] + n[1] * v + u[1] * 70:.2f}" for v in fan(-70, 70))
             o += f'<clipPath id="{uid}{e}" clip-path="url(#{c})"><path d="{poly([arm])}"/></clipPath>' + ribs(d, f' clip-path="url(#{uid}{e})"')
     else: o += ribs(up, f' clip-path="url(#{c})"')
     # bindings: plain cloth between an edge and the seam beside it
@@ -90,7 +100,7 @@ def rings(seed, n=26):
     q = random.Random(seed); o, L = "", []
     for _ in range(4000):
         x, y, r = q.uniform(0, LW), q.uniform(0, 436), q.choice((18, 24, 30))
-        if math.hypot((x - 240) / 196, (y - 226) / 214) < 1.06 or any(math.hypot(x - a, y - b) < r + c + 7 for a, b, c in L): continue
+        if math.hypot((x - 240) / 196, (y - 226) / 214) < 1.06 or math.hypot(abs(x - 240) - 146, y - 372) < r * .99 + 34 or any(math.hypot(x - a, y - b) < r + c + 7 for a, b, c in L): continue
         L.append((x, y, r)); o += circ(round(x), round(y), r * .68, "none", (W, R)[len(L) % 2], r * .62)
         if len(L) > n: break
     return o
@@ -111,7 +121,7 @@ edge = "".join(circ(x, y, 9, W) for x in (0, LW) for y in range(0, LH + 1, 30)) 
 put("boxer-briefs", "boxer briefs", 0, ground(B) + edge + rect(28, 28, 424, 544, R) + P("M28 28H452V572H28z", "none", W, 4) + garment("boxer briefs", "a", 240, 236, 320) + name("boxer briefs", 496, W, 380))
 put("boxer-briefs-black", "boxer briefs", 1, ground(W) + "".join(rect(i * 480 / 15, 0, 480 / 15, LH, R) for i in range(0, 15, 2)) + at(240, cy, f'<ellipse rx="208" ry="190" fill="{W}"/><ellipse rx="196" ry="178" fill="none" stroke="{R}" stroke-width="5"/>') + garment("boxer briefs", "a", 240, cy + 2, 282, black=True) + P("M24 462H456V588H24z", W, R, 6) + name("boxer briefs", 525, R, 380))
 put("short-sleeve-crewnecks", "short sleeve crewnecks", 0, ground(W) + clip("f", rect(0, 0, LW, 452, W), rays(240, cy, 24, R)) + circ(240, cy, 206, W) + circ(240, cy, 196, B) + garment("short sleeve crewnecks", "a", 240, cy + 4, None, 290) + rect(0, 452, LW, 148, B) + name("short sleeve crewnecks", 526, W) + P("M3 3H477V597H3z", "none", B, 6))
-put("long-sleeve-crewnecks", "long sleeve crewnecks", 0, ground(B) + rings(5) + garment("long sleeve crewnecks", "a", 240, cy, None, 350) + name("long sleeve crewnecks", 526, W))
+put("long-sleeve-crewnecks", "long sleeve crewnecks", 0, ground(B) + rings(5) + garment("long sleeve crewnecks", "a", 240, cy, None, 316) + name("long sleeve crewnecks", 526, W))
 put("classic-racer-tanks", "classic racer tanks", 0, ground(R) + P("M62 448V222A178 178 0 0 1 418 222V448z", B, W, 9) + garment("classic racer tanks", "a", 240, 250, None, 344) + rect(40, 444, 400, 9, W) + name("classic racer tanks", 528, W))
 wave = lambda y, c, v: P(f"M-20 {y}C110 {y + 120} 330 {y + 90} 500 {y - 60}", "none", c, v)
 put("classic-tanks", "classic tanks", 0, ground(B) + clip("f", rect(0, 0, LW, LH, W), wave(318, W, 92) + wave(318, R, 64)) + garment("classic tanks", "a", 240, cy, None, 356, rot=8) + name("classic tanks", 526, W))
