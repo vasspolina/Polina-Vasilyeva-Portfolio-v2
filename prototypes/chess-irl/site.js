@@ -10,6 +10,13 @@
   /* hero: the poster, as wide as the window */
   const hero = $(".hero"), LINES = [[["12/05/2026", 0, 1, 1], [" at ", 1, .74], ["7 PM", 0, 1]], [["A night of chess", 1, 1.22]], [["and deep listening", 1, 1.22]], [["Live music by  ", 1, .74], ["Anya Tran", 0, 1.36]], [["and  ", 1, .74], ["Daren Ho", 0, 1.36]], [["DJ sets by  ", 1, .74], ["Iggy Nuclear", 0, 1.36]], [["and  ", 1, .74], ["Sofiya V", 0, 1.36]], [["RSVP for the address", 0, 1]], [["Greenpoint, Brooklyn", 0, 1]]];
   let U = 125, at = [0, 0], turn = 0, busy = false;
+  /* before a night the site opens on its poster; once the night is over it opens on one large piece, and the poster appears on the same board with the scroll. ?today=2026-12-01 shows the other state */
+  const open = $(".open"), day = new URLSearchParams(location.search).get("today"), past = (day ? new Date(day) : new Date()) > new Date(open.dataset.until); open.classList.toggle("past", past);
+  const mix = (a, b, p) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p)).join(" ")})`, part = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+  const lit = $("#top .pc"); if (past) lit.insertAdjacentHTML("beforeend", `<img alt="" src="${img(lit.dataset.p, "w", .8)}">`);      // white as on the playing board, then shaded for the white poster
+  let Q = null, shown = 1;
+  const reveal = () => { if (!Q) return; const run = open.offsetHeight - hero.parentElement.offsetHeight; shown = past && run > 0 ? part(scrollY, 0, run * .92) : 1; const e = ease(shown), k = 1 + (Q.h / Q.H - 1) * e;
+    Q.el.style.transform = `translate(${Q.X + (Q.x - Q.X) * e}px, ${Q.Y + (Q.y - Q.Y) * e}px) scale(${k})`; $(".ground", hero).setAttribute("fill", mix("#6c78c6", "#f9f8f6", part(shown, .1, .75))); if (past) { lit.children[0].style.opacity = part(shown, .1, .4); lit.children[1].style.opacity = 1 - part(shown, .25, .75); } $$(".words", hero).forEach(w => w.setAttribute("opacity", part(shown, .45, .95))); };
   const fold = document.createElement("div"); fold.className = "fold"; document.body.append(fold);
   const lay = () => {
     /* everything stands inside the first screen: V is the window's height in the drawing's units; only the board runs on, to the end of its last square */
@@ -19,8 +26,9 @@
     const fit = Math.min(1, (V - pad - end - 24) / ((LINES.length - 1) * (ph ? 62.5 : 50) + 34)), fs = (ph ? 38 : 42) * fit, lead = (ph ? 62.5 : 50) * fit, top = V - pad - (LINES.length - 1) * lead;
     const t = `<g transform="translate(${x0} ${y0 - 13 * k}) scale(${k})">${D.title.map(d => `<path d="${d}"/>`).join("")}</g>`, no = `<g class="no" transform="translate(${ph ? 24 - 380 * k * 1.4 : W * .5 - 497 * k} ${y0 + (ph ? 20 : 12) - (ph ? 13 * k + 60 : 13 * k)}) scale(${ph ? k * 1.4 : k})">${D.no.map(d => `<path d="${d}"/>`).join("")}</g>`;
     const info = LINES.map((l, i) => `<text x="${x}" y="${top + i * lead}" text-anchor="end" xml:space="preserve">${l.map(([s, it, z, u]) => `<tspan font-size="${fs * z}"${it ? ' font-style="italic"' : ""}${u ? ' text-decoration="underline"' : ""}>${s}</tspan>`).join("")}</text>`).join("");
-    hero.innerHTML = `<defs><clipPath id="c"><path class="sh" d="${bd}"/></clipPath></defs><rect width="${W}" height="${H}" fill="#f9f8f6"/><path class="sh" fill="#a8b0da" d="${bd}"/><g fill="#a8b0da">${t}${no}<g fill="#7480c4">${info}</g></g><g clip-path="url(#c)" fill="#fff">${t}${no}${info}</g>`; at = [0, 0];
-    const nb = $(".no", hero).getBBox(), nm = $(".no", hero).transform.baseVal.consolidate().matrix, free = V - (ph ? nm.f + (nb.y + nb.height) * nm.d : end), q = Math.min(U * (ph ? 4.2 : 4.3), free * .95); root.style.setProperty("--qh", q / z + "px"); root.style.setProperty("--qy", (V - q - 6) / z + "px"); boards();
+    hero.innerHTML = `<defs><clipPath id="c"><path class="sh" d="${bd}"/></clipPath></defs><rect class="ground" width="${W}" height="${H}"/><path class="sh" fill="#a8b0da" d="${bd}"/><g class="words" fill="#a8b0da">${t}${no}<g fill="#7480c4">${info}</g></g><g class="words" clip-path="url(#c)" fill="#fff">${t}${no}${info}</g>`; at = [0, 0];
+    const nb = $(".no", hero).getBBox(), nm = $(".no", hero).transform.baseVal.consolidate().matrix, free = V - (ph ? nm.f + (nb.y + nb.height) * nm.d : end), q = Math.min(U * (ph ? 4.2 : 4.3), free * .95); const vw = root.clientWidth, vh = fold.offsetHeight, R = 840 / 1160, bar = ph ? $("header").offsetHeight : 0, BH = Math.min(vh - bar, vw * (ph ? 1.12 : 1) / R);
+    Q = { el: $("#top .pc"), h: q / z, x: ph ? 0 : vw / 20, y: (V - q - 6) / z, H: BH, X: (vw - BH * R) / 2, Y: ph ? bar + (vh - bar - BH) * .6 : vh - BH }; Q.el.style.height = BH + "px"; reveal(); boards();
   };
   const slide = () => { if (busy) return; busy = true; const a = at, [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][turn++ % 4], t0 = performance.now(), els = $$(".sh", hero); at = [a[0] + dx, a[1] + dy];
     const f = t => { const p = still ? 1 : Math.min(1, Math.max(0, (t - t0) / 1300)), e = ease(p); els.forEach(s => s.setAttribute("transform", `translate(${(a[0] + dx * e) * U} ${(a[1] + dy * e) * U})`)); p < 1 ? requestAnimationFrame(f) : busy = false; }; requestAnimationFrame(f); };
@@ -33,11 +41,11 @@
     L.forEach(([a, b, q, k]) => { const G = x.createRadialGradient(a * w, b * h, 0, a * w, b * h, q * w); G.addColorStop(0, k); G.addColorStop(1, k + "00"); x.fillStyle = G; x.fillRect(0, 0, w, h); });
     x.fillStyle = d; for (let i = 0; i * s < w; i++) for (let j = 0; j * s < h; j++) if ((i + j + off) % 2) x.fillRect(i * s, j * s, s + .5, s + .5);
   });
-  lay(); const size = () => root.clientWidth + " " + fold.offsetHeight; let was = size(); addEventListener("resize", () => { if (size() !== was) { was = size(); lay(); } }); document.fonts?.ready.then(lay);
-  const ink = () => { const s = $$("main section").findLast(s => s.getBoundingClientRect().top <= 40); if (s) root.style.setProperty("--ink", phone() && s.id === "top" ? "#34437a" : s.dataset.ink); }; addEventListener("scroll", ink, { passive: true }); ink();
+  lay(); const size = () => root.clientWidth + " " + fold.offsetHeight; let was = size(); addEventListener("resize", () => { if (size() !== was) { was = size(); lay(); ink(); } }); document.fonts?.ready.then(() => { lay(); ink(); });
+  const ink = () => { const s = $$("main section").findLast(s => s.getBoundingClientRect().top <= 40); if (s) $("header").style.color = s.id === "top" && shown < .45 ? "#0b0a14" : s.dataset.ink; }; addEventListener("scroll", () => { reveal(); ink(); }, { passive: true }); ink();
 
   /* links scroll this page only, also when it stands in a frame */
-  $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); scrollTo({ top: $(a.getAttribute("href")).offsetTop, behavior: still ? "auto" : "smooth" }); }));
+  $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); scrollTo({ top: a.hash === "#top" ? 0 : $(a.hash).offsetTop, behavior: still ? "auto" : "smooth" }); }));
 
   /* sound, off until asked for: every move is a slow glide between two tones */
   let au = null; const snd = $("#sound"); snd.addEventListener("click", () => { const on = snd.getAttribute("aria-pressed") !== "true"; snd.setAttribute("aria-pressed", on); if (on) { au ||= new AudioContext(); au.resume(); tone(27, 36); } });
