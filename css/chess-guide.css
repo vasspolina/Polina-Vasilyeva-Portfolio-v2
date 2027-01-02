@@ -22,7 +22,7 @@
 .ch-solos { padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
 .ch-book .ch-solo { container-type: inline-size; position: relative; overflow: hidden; aspect-ratio: 1; background: conic-gradient(var(--d) 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0) 0 0 / 40% 40%; } .ch-solo:nth-child(even) { --f: 1; background-position: 33.3334% 0 !important; }
 .ch-book .ch-solo:focus-visible { outline-offset: -6px; }
-.ch-solo i { position: absolute; width: 20%; height: 20%; background: radial-gradient(closest-side, var(--go) 12%, color-mix(in srgb, var(--go) 55%, transparent) 42%, transparent 78%); opacity: 0; transform: scale(.4); transition: opacity .5s, transform .7s cubic-bezier(.2, 0, .1, 1); } .ch-solo i.go { opacity: .9; transform: none; }
+.ch-solo i { position: absolute; width: 20%; height: 20%; background: var(--l); } .ch-solo i.d { background: var(--d); } .ch-solo i::after { content: ""; position: absolute; inset: 0; background: var(--go); opacity: 0; transition: opacity .5s; transition-delay: var(--wait, 0ms); } .ch-solo i.go::after { opacity: .6; }
 .ch-solo svg { position: absolute; left: 0; top: 0; width: 30cqw; aspect-ratio: 840 / 1160; overflow: visible; will-change: transform; transition: transform 1.1s cubic-bezier(.5, 0, .15, 1), opacity .5s; transform: translate(calc(20cqw * (var(--x, 2) + .5) - 50%), calc(20cqw * (var(--y, 3) + .98) - 88%)); } .ch-solo svg.is-out { opacity: 0; } .ch-solo svg.is-set { transition: opacity .5s; }
 .ch-solo .hz { fill: #fff; } .ch-solo .st-core { stop-color: var(--core); } .ch-solo .st-edge { stop-color: var(--edge-c); }
 /* posters drawn live: the board slides a square under letters that stay put, the piece's light swells slowly */

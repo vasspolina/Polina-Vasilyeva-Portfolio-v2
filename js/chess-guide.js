@@ -43,14 +43,14 @@
     if (p) cur = p; else if (moves(cur).includes(i)) { pos[cur] = [i % N, i / N | 0]; say.textContent = `${cur} ${b.getAttribute("aria-label")}`; } draw(); });
   /* a board for every piece: the squares it can reach light up from the piece outwards, then it goes to one of them */
   $$(".ch-solo").forEach((b, n) => {
-    const p = b.dataset.p, s = $("svg", b), [dirs, far] = RULE[p], lamps = Array.from({ length: 25 }, (_, i) => { const l = document.createElement("i"); l.style.left = i % 5 * 20 + "%"; l.style.top = (i / 5 | 0) * 20 + "%"; b.insertBefore(l, s); return l; });
+    const p = b.dataset.p, s = $("svg", b), [dirs, far] = RULE[p], lamps = Array.from({ length: 25 }, (_, i) => { const l = document.createElement("i"); if ((i % 5 + (i / 5 | 0) + n) % 2) l.className = "d"; l.style.left = i % 5 * 20 + "%"; l.style.top = (i / 5 | 0) * 20 + "%"; b.insertBefore(l, s); return l; });
     let x = 2, y = p === "pawn" ? 4 : 3, last = -1, busy = false;
     const reach = () => { const out = []; dirs.forEach(([dx, dy]) => { for (let i = 1; i <= far; i++) { const u = x + dx * i, v = y + dy * i; if (u < 0 || v < 0 || u > 4 || v > 4) break; out.push([u, v, i]); } }); return out; };
     const put = () => { s.style.setProperty("--x", x); s.style.setProperty("--y", y); };
-    const light = () => reach().forEach(([u, v, i]) => { const l = lamps[u + v * 5]; l.style.transitionDelay = `${i * 110}ms`; l.classList.add("go"); });
+    const light = () => reach().forEach(([u, v, i]) => { const l = lamps[u + v * 5]; l.style.setProperty("--wait", `${i * 110}ms`); l.classList.add("go"); });
     const go = () => {
       if (busy) return; busy = true; const to = reach().filter(([u, v]) => u + v * 5 !== last), t = to[Math.random() * to.length | 0];
-      lamps.forEach(l => { l.style.transitionDelay = "0ms"; l.classList.toggle("go", !!t && l === lamps[t[0] + t[1] * 5]); });
+      lamps.forEach(l => { l.style.setProperty("--wait", "0ms"); l.classList.toggle("go", !!t && l === lamps[t[0] + t[1] * 5]); });
       if (t) { last = x + y * 5; [x, y] = t; put(); setTimeout(() => { lamps.forEach(l => l.classList.remove("go")); light(); busy = false; }, 1100); return; }
       s.classList.add("is-out");                     // the pawn has crossed the board and starts again
       setTimeout(() => { s.classList.add("is-set"); y = 4; x = Math.random() * 5 | 0; put(); s.getBoundingClientRect(); s.classList.remove("is-out"); setTimeout(() => { s.classList.remove("is-set"); light(); busy = false; }, 550); }, 550);
