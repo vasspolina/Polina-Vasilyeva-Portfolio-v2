@@ -926,12 +926,10 @@ for i, p in enumerate(P):
     if p["slug"] == "spiritual-labour":
         write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + spiritual_page.html(r, VER, p, prv, nxt) + footer(r)); continue
     if p["slug"] == "willow-and-wu":
-        meta = (f'<dl class="case-meta"><div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div><div><dt>Year</dt><dd>{esc(YEARS.get(p["slug"], p["year"]))}</dd></div>'
-                f'<div><dt>Scope</dt><dd>{esc(meta_parts[-1])}</dd></div><div class="case-services"><dt>Services</dt><dd><ul>{services}</ul></dd></div></dl>')
         pn = (f'<nav class="case-pn" aria-label="More projects">\n  <a class="case-prev" href="{r}projects/{prv["slug"]}.html"><span>Prev:</span>{esc(prv["name"])}</a>\n'
               f'  <a class="case-next" href="{r}projects/{nxt["slug"]}.html"><span>Next:</span>{esc(nxt["name"])}</a>\n</nav>')
         write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work")
-              + willow_page.html(r, VER, p, art_figs(p["slug"], figs, r, "(max-width: 800px) 100vw, 60vw"), h1, meta, pn) + footer(r)); continue
+              + willow_page.html(r, VER, p, art_figs(p["slug"], figs, r, "(max-width: 800px) 100vw, 60vw"), pn) + footer(r)); continue
     write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + f"""<main id="main" class="page project">
 {hero}
 <dl class="case-meta">

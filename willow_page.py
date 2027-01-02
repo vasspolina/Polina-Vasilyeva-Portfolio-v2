@@ -1,5 +1,6 @@
-"""Willow and Wu, the page. The animation is one line stacked down the screen, typed in a falling diagonal, taken back,
-typed again, emptied from the left. The page is one wide column, the credits standing beside it.
+"""Willow and Wu, the page. It opens on one line stacked down the screen, typed in a falling diagonal, taken back, typed again, emptied
+from the left. Then the film titles, whose letters turn over in their slots, the poster in the middle of the page, a thin line with two short
+columns, the cards and the phone.
 
 Only the film's own lettering (identity_shapes.json) and its own stills; no colour added, no copy added. css/willow.css, js/willow.js.
 
@@ -24,23 +25,21 @@ def glyphs():
     out = [(q["d"], q["x"] - x1, q["y"] - 36.3, q["w"]) for q in one] + [(q["d"], q["x"] - x2 + end + gap, q["y"] - 332.7, q["w"]) for q in two]
     return [dict(d=d, x=round(x, 1), y=round(y, 1), w=w) for d, x, y, w in out]
 
-def html(r, ver, p, shots, h1, meta, nav):
+def html(r, ver, p, shots, nav):
     parts = ig.willow_parts(r, shots); G = glyphs()
     sym = '<svg class="wk-defs" width="0" height="0" aria-hidden="true">' + "".join(f'<symbol id="wk{i}" overflow="visible"><path fill-rule="evenodd" d="{g["d"]}"/></symbol>' for i, g in enumerate(G)) + "</svg>"
     data = json.dumps([[g["x"], g["y"], g["w"]] for g in G], separators=(",", ":"))
-    text = "".join(f'<p class="wk-lead">{esc(x)}</p>' for x in p["desc"])
+    text = "".join(f'<p>{esc(x)}</p>' for x in p["desc"])
     T = 'data-tone="#000000" data-ink="#FFFFFF"'
     return f"""<main id="main" class="page project wk">
 <link rel="stylesheet" href="{r}css/identity-guides.css?v={ver}"><link rel="stylesheet" href="{r}css/willow.css?v={ver}">
 {sym}
 <div class="wk-open" {T} data-wk="open" data-glyphs='{data}' aria-hidden="true"></div>
-<section class="wk-case">
-  <div class="wk-main">{h1}{text}
-    {parts["poster"]}
-  </div>
-  {meta}
-</section>
-<section class="idg idg-willow-and-wu" aria-label="Titles, cards and displays">{parts["titles"]}{parts["cards"]}{parts["street"]}</section>
+<h1 class="vh">{esc(p["name"])}</h1>
+<section class="idg idg-willow-and-wu" aria-label="Film titles">{parts["titles"]}</section>
+<section class="wk-sheet" aria-label="Poster">{parts["poster"]}</section>
+<section class="wk-note" aria-label="Overview">{text}</section>
+<section class="idg idg-willow-and-wu" aria-label="Cards and phone">{parts["cards"]}{parts["street"]}</section>
 {nav}
 <script src="{r}js/identity-guides.js?v={ver}" defer></script><script src="{r}js/willow.js?v={ver}" defer></script>
 </main>

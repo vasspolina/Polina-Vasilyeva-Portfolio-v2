@@ -47,18 +47,44 @@
         const v = t - t4; L.show(v < 0 ? 0 : v < 4.2 ? Math.floor(v * 13) : N - Math.floor((v - 4.2) * 18), v > 0 && v < 4.9);
       }, t1 - .2];
     },
-    /* the movie titles: the title is typed in the middle of the screen; it steps up, and the credits come under it line by line */
+    /* the film titles: every letter turns over in its own slot. WILLOW and AND WU slide apart,
+       and the credits roll through the gap between them one at a time; the cast takes turns in one place */
     reel(h) {
-      const W = h.clientWidth, H = h.clientHeight, s = svg(h, W, H), TW = G[5][0] + G[5][2];
-      const cw = Math.min(W, H * 1.15), ch = cw * 297 / 1882, th = Math.min(H * .66, LH(W)), tw = th / 549.5 * TW, block = th + H * .09 + ch, y0 = (H - th) / 2, y1 = (H - block) / 2;
-      const g = el("g", {}, s), L = lockup(g, (W - tw) / 2, 0, tw), cy = (H + block) / 2 - ch, cut = [0, 73, 148, 223, 297], id = "wkc", defs = el("defs", {}, s);
-      const clips = cut.slice(1).map((b, i) => el("rect", { x: (W - cw) / 2, y: cy + cut[i] / 297 * ch, height: (b - cut[i]) / 297 * ch, width: 0 }, el("clipPath", { id: id + i }, defs)));
-      clips.forEach((_, i) => el("image", { href: h.dataset.credits, x: (W - cw) / 2, y: cy, width: cw, height: ch, "clip-path": `url(#${id + i})` }, s));
-      return [11, t => {
-        const v = t < 9.6 ? Math.floor((t - .3) * 8) : N - Math.floor((t - 9.6) * 16);
-        L.show(v, t > .3 && v > 0 && v < N); g.setAttribute("transform", `translate(0 ${mix(y0, y1, io((t - 2.6) / 1))})`);
-        clips.forEach((c, i) => c.setAttribute("width", cw * (t > 9.6 ? 1 - io((t - 9.6 - i * .08) / .6) : io((t - 3.5 - i * .28) / 1))));
-      }, 8];
+      const W = h.clientWidth, H = h.clientHeight, s = svg(h, W, H), TW = [G[5][0] + G[5][2], LINE - G[6][0]], small = W < 800;
+      if (still) { const th = Math.min(H * .6, LH(W)), cw = Math.min(W, H * 1.15), ch = cw * 297 / 1882, y = (H - th * 1.12 - ch) / 2; lockup(s, (W - th / 549.5 * TW[0]) / 2, y, th / 549.5 * TW[0]).show(N, false); el("image", { href: h.dataset.credits, x: (W - cw) / 2, y: y + th * 1.12, width: cw, height: ch }, s); return [1, () => {}, 0]; }
+      const defs = el("defs", {}, s), slot = (id, y, hh) => { el("rect", { x: -400, width: 30000, y, height: hh }, el("clipPath", { id }, defs)); return `url(#${id})`; };
+      const z = Math.min(H * (small ? .27 : .34) / CAP, W * .8 / TW[0]), S = CAP * 1.16, set = (n, y) => n.setAttribute("transform", `translate(0 ${y.toFixed(1)})`);
+      const T = JSON.parse(h.dataset.type), hold = [2.3, 2.7, 5.7, 2.6, 2.5], t1 = 2, at = hold.map((_, k) => t1 + hold.slice(0, k).reduce((a, b) => a + b, 0)), t2 = at[4] + hold[4], t3 = t2 + 2.2;
+      const rows = [[0, 6], [6, N]].map(([a, b], r) => {
+        const g = el("g", {}, s), c = el("g", { "clip-path": slot("wkr" + r, -7, CAP + 14) }, g), w = TW[r] * z, mid = (W - TW[0] * z) / 2, y0 = (H - LH(TW[0] * z)) / 2 + r * 296.4 * z;
+        const us = G.slice(a, b).map((q, i) => [0, 1].map(() => el("use", { href: "#wk" + (a + i), x: q[0] - G[a][0], y: q[1] }, el("g", {}, c))).map(u => u.parentNode));
+        return t => {
+          let x = mid; at.forEach((v, k) => x = mix(x, (k + r) % 2 ? W - w : 0, io((t - v) / .9))); x = mix(x, mid, io((t - t2) / .9));
+          const y = mix(y0, r ? H - CAP * z : 0, io((t - t1) / .9) - io((t - t2) / .9));
+          g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${z})`);
+          us.forEach(([p, q], i) => {
+            const d = (a + i) * .035, turn = v => io((t - v - d) / .75), f = [...at, t2].reduce((n, v) => n + turn(v), 0) % 1, e = turn(.2), o = turn(t3);
+            set(p, e < 1 ? S * (1 - e) : o ? -S * o : -S * f); q.style.display = f && e >= 1 && !o ? "" : "none"; set(q, S * (1 - f));
+          });
+        };
+      });
+      /* a credit: letters and spaces as set on the poster, a thousand units to the size */
+      const gap = H - CAP * z * 2, sp = 228, one = Math.max(...T.c.map(([r, n]) => r[0] + sp + Math.max(...n.map(v => v[0])))), two = Math.max(...T.c.flatMap(([r, n]) => [r[0], ...n.map(v => v[0])]));
+      const k = Math.min(W / (small ? two : one), gap * (small ? .3 : .42) / 800), cs = slot("wkc", -260, 1100), D = 1120;
+      const run = ([w, ls], x, y, from, to) => {
+        const g = el("g", { transform: `translate(${x} ${y}) scale(${k} ${-k})`, "clip-path": cs }, s), ps = ls.map(([c, dx]) => el("path", { d: T.g[c], transform: `translate(${dx} 0)` }, el("g", {}, g)).parentNode);
+        return t => {
+          const on = t > from && t < to + 1.3; g.style.display = on ? "" : "none"; if (!on) return;
+          ps.forEach((p, i) => set(p, -D * (1 - io((t - from - i * .022) / .65)) + D * io((t - to - i * .022) / .65)));
+        };
+      };
+      const runs = T.c.flatMap(([role, names], i) => {
+        const a = at[i] + .3, end = at[i] + hold[i] - .25, right = i % 2, base = H / 2 + 800 * k / 2, lead = 1080 * k / 2, each = (end - a) / names.length;
+        const x = w => right ? W - w * k : 0;
+        return [run(role, small ? x(role[0]) : x(role[0] + sp + names[0][0]), small ? base - lead : base, a, end),
+          ...names.map((n, j) => run(n, small ? x(n[0]) : x(role[0] + sp + n[0]) + (role[0] + sp) * k, small ? base + lead : base, a + .12 + j * each, j < names.length - 1 ? a + (j + 1) * each : end))];
+      });
+      return [t3 + 1.5, t => { rows.forEach(f => f(t)); runs.forEach(f => f(t)); }, 0];
     },
     /* the phone: an Instagram ad in three parts. The poster builds; the title is typed three times down the page; the other two stills, with the credits.
        Every still has the shape of the main poster's pictures, 1911 by 658 */

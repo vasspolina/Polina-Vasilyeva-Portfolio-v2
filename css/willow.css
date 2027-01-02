@@ -5,17 +5,19 @@
 /* the opening: one line stacked down the screen */
 .wk-open { position: relative; height: 100vh; height: 100svh; min-height: 440px; margin-inline: calc(var(--pad) * -1); overflow: hidden; background: #000; color: #fff; }
 
-/* one wide column, the credits standing beside it */
-.wk-case { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); column-gap: 12%; align-items: start; padding-block: clamp(72px, 13vh, 150px) clamp(96px, 18vh, 200px); }
-.wk-main { display: grid; gap: clamp(36px, 6vh, 64px); }
-.wk-main .case-h { margin: 0; text-wrap: balance; } .wk-lead { margin: 0; font-size: clamp(22px, 2.5vw, 38px); line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
-.wk-case .case-meta { position: sticky; top: 104px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0; padding: 0; border: 0; font-size: 15px; } .wk-case .case-meta ul { columns: 1; }
-.wk-main figure { margin: 0; } .wk-main figure img { display: block; width: 100%; height: auto; } .wk-main figcaption { padding-top: 12px; font-size: 14px; line-height: 1.25; }
+/* the poster: in the middle, whole on the screen; a hairline marks the edge of the black sheet */
+.wk-sheet { padding-block: clamp(24px, 5vh, 56px) clamp(96px, 16vh, 180px); }
+.wk-poster { --fit: calc((100vh - 148px) * .7069); --fit: calc((100svh - 148px) * .7069); width: min(100%, 38vw, var(--fit)); margin: 0 auto; } .wk-poster img { display: block; width: 100%; height: auto; outline: 1px solid #4a4a4a; }
 
-/* the movie titles, one stage (js/willow.js, reel) */
+/* a thin line, two short columns */
+.wk-note { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); border-top: 1px solid #fff; padding-top: 22px; margin-bottom: clamp(64px, 12vh, 140px); }
+.wk-note p { margin: 0; max-width: 26em; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.22; letter-spacing: -.01em; text-wrap: balance; }
+
+/* the film titles, one stage (js/willow.js, reel) */
 .wk-reel { position: relative; width: 100%; height: min(56.25vw, 86vh); height: min(56.25vw, 86svh); color: #fff; } .wk-reel svg { overflow: visible; }
 
 @media (max-width: 800px) {
-  .wk-reel { height: 92vw; }
-  .wk-case { grid-template-columns: minmax(0, 1fr); row-gap: 48px; } .wk-case .case-meta { position: static; grid-template-columns: 1fr 1fr; order: 0; }
+  .wk-reel { height: 112vw; }
+  .wk-poster { width: min(100%, var(--fit)); }
+  .wk-note { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
 }
