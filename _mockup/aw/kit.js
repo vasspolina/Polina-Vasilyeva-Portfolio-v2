@@ -43,15 +43,15 @@ export function plate(w,d,t=.03,r=.05){const s=new T.Shape(),x=w/2,z=d/2;s.moveT
 const tri=(...p)=>{const u=p.flatMap(()=>[0,0]);return geo(p.flatMap(v=>[v.x,v.y,v.z]),u,p.length===3?[0,1,2]:[0,1,2,0,2,3])};
 const white=card(null);
 export function carton(map,roof,o={}){             // 3.75 square, crease at 7.75, 10.5 to the sealed edge
-  const g=new T.Group(),w=3.75,h=7.75,R=2.2,m=card(map,o.mat),wm=card(null,o.mat),e=.012;
+  const g=new T.Group(),w=3.75,h=7.75,R=2.2,m=card(map,o.mat),wm=card(null,o.mat),e=.012,gm=o.gable?card(null,{...o.mat,color:o.gable}):wm,fm=o.fin?card(o.fin,o.mat):wm;
   g.add(mesh(wrap(w,w,h,.06,.055,3),m));
   const x=w/2-e,z=w/2-e,A=V(-x,h,z),B=V(x,h,z),C=V(x,h+R,.05),D=V(-x,h+R,.05);
   const nl=V(0,z,R).normalize(),f=sheet(30,24,(u,v)=>{const k=Math.sin(u*Math.PI)**.6*Math.sin(v*Math.PI)**.7*.05*(1+.5*wob(u*4,v*3,5)),q=A.clone().lerp(B,u).lerp(D.clone().lerp(C,u),v).addScaledVector(nl,k);return[q.x,q.y,q.z,u,v]});
   g.add(mesh(f,roof?card(roof,o.mat):wm)); const b=mesh(f,wm);b.rotation.y=Math.PI;g.add(b);
   for(const s of[1,-1]){const F=V(s*x,h,z),K=V(s*x,h,-z),t=V(s*x,h+R,.05),t2=V(s*x,h+R,-.05),c=V(s*(x-1.45),h+R*.93,0);
-    g.add(mesh(tri(F,K,c),wm),mesh(tri(F,c,t),wm),mesh(tri(K,t2,c),wm))}
+    g.add(mesh(tri(F,K,c),gm),mesh(tri(F,c,t),wm),mesh(tri(K,t2,c),wm))}
   // sealed edge: two boards pressed together
-  for(const s of[1,-1]){const q=new T.BoxGeometry(w-2*e,.55,.034,48,14,1),P=q.attributes.position;for(let i=0;i<P.count;i++){const X=P.getX(i),Y=P.getY(i)+.275;P.setZ(i,P.getZ(i)+s*(.018+(Y>.44?.012:0))+.03*(Y/.55)*Math.sin(X*1.5+.6)+.007*Math.sin(Y*48)*(Y>.1&&Y<.42?1:0))}q.computeVertexNormals();q.translate(0,h+R+.265,0);g.add(mesh(q,wm))}
+  for(const s of[1,-1]){const q=new T.BoxGeometry(w-2*e,.55,.034,48,14,1),P=q.attributes.position;for(let i=0;i<P.count;i++){const X=P.getX(i),Y=P.getY(i)+.275;P.setZ(i,P.getZ(i)+s*(.018+(Y>.44?.012:0))+.03*(Y/.55)*Math.sin(X*1.5+.6)+.007*Math.sin(Y*48)*(Y>.1&&Y<.42?1:0))}q.computeVertexNormals();q.translate(0,h+R+.265,0);g.add(mesh(q,fm))}
   return g}
 // closed top: the wall turns over a soft fold into one flat board, so no gap can open along an edge
 export function cap(w,d,h,r,e=.04){const p=[],t=[],ix=[],R=[];for(let k=0;k<=6;k++){const a=k/6*Math.PI/2;R.push([e*(1-Math.cos(a)),h+e*Math.sin(a)])}R.push([e+.02,h+e]);
@@ -59,9 +59,9 @@ export function cap(w,d,h,r,e=.04){const p=[],t=[],ix=[],R=[];for(let k=0;k<=6;k
   for(let j=0;j<R.length-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N,f=c+1;ix.push(a,b,f,a,f,c)}
   const c=p.length/3,q=(R.length-1)*N;p.push(0,h+e,0);t.push(.5,.5);for(let i=0;i<N-1;i++)ix.push(q+i,q+i+1,c);return geo(p,t,ix)}
 export function box(map,w,d,h,o={}){               // straight tuck, shut: the lid folds over flush with the front
-  const g=new T.Group();g.add(mesh(wrap(w,d,h,.055,.085,2),card(map,{...o.mat,normalScale:new T.Vector2(.35,.35)})),mesh(cap(w,d,h,.055),card(null,o.mat)));return g}
+  const g=new T.Group();g.add(mesh(wrap(w,d,h,.055,.085,2),card(map,{...o.mat,normalScale:new T.Vector2(.35,.35)})),mesh(cap(w,d,h,.055),card(o.top||null,o.mat)));return g}
 export function brick(map,w,d,h,o={}){             // small folded box, shut clean: plain sides, the lid flush with the front
-  const g=new T.Group(),wm=card(null,o.mat);g.add(mesh(wrap(w,d,h,.09,.075,6),card(map,o.mat)),mesh(cap(w,d,h,.09,.05),wm));return g}
+  const g=new T.Group(),wm=card(null,o.mat);g.add(mesh(wrap(w,d,h,.09,.075,6),card(map,o.mat)),mesh(cap(w,d,h,.09,.05),o.top?card(o.top,o.mat):wm));return g}
 // ---------- bags: two flat sheets sealed at the edge and blown up, solved as cloth ----------
 export function bag({w=8,h=9.5,nx=110,top=1.15,bot=.18,side=.2,P=.02,it=520,seed=3,bend=.12,fill=null,cap=9,crease=1}){
   const ny=Math.round(nx*h/w),N=(nx+1)*(ny+1),dx=w/nx,dy=h/ny,X=new Float32Array(N*3),Q=new Float32Array(N*3),I=new Float32Array(N*3),id=(i,j)=>j*(nx+1)+i;

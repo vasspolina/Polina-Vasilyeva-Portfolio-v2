@@ -3,8 +3,8 @@ import cv2, glob, os, sys
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); O = os.path.join(H, "../../assets/alexander-wang/guide")
-WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band", "underbrief", "underboxer", "xbag", "xscale")   # packs cut from their backdrop's own light: true white around a real shadow
-FINE = ("hero", "label", "carton", "cartons", "box", "brick", "xred", "xshelf", "xcrate", "xbag", "xwhite", "xscale", "care")   # rendered at 300 samples or more, print at full resolution
+WHITE = ("carton", "box", "brick", "pouch", "cartons", "label", "band", "underbrief", "underboxer", "xbag", "xscale", "xscale2", "xmilk")   # packs cut from their backdrop's own light: true white around a real shadow
+FINE = ("hero", "label", "carton", "cartons", "box", "brick", "xred", "xshelf", "xcrate", "xbag", "xwhite", "xscale", "xscale2", "xmilk", "care")   # rendered at 300 samples or more, print at full resolution
 GAIN = {"carton": 1.05, "box": 1.05, "brick": 1.05, "pouch": 1.04}
 def on_white(a, f, n):
     """Divide the backdrop by the same shot without the pack (<name>-plate), keep the pack's own tones (<name>-mask)."""
@@ -16,7 +16,7 @@ def on_white(a, f, n):
     if n.startswith("under"): v = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / (h * .08), 0, 1); e = e * (v * v * (3 - 2 * v))[:, None, None]
     if n == "xbag": v = np.clip((np.arange(h) / h - .58) / .2, 0, 1); e = e * (v * v * (3 - 2 * v))[:, None, None]   # a floor shadow only, clean white behind the handles
     s = 1 - (1 - s) * e   # the shadow dies away before the edge of the picture, so it sits on the page
-    if n == "xscale": v = np.clip((np.arange(h) / h - .5) / .3, 0, 1); s = 1 - (1 - s) * (v * v * (3 - 2 * v))[:, None, None]   # shadows on the surface only
+    if n in ("xscale", "xscale2", "xmilk"): v = np.clip((np.arange(h) / h - .5) / .3, 0, 1); s = 1 - (1 - s) * (v * v * (3 - 2 * v))[:, None, None]   # shadows on the surface only
     pack = a.astype(np.float32) * GAIN.get(n, 1)
     return pack * m + 255 * s * (1 - m), m
 def finish(a, m=1, grain=1.5, seed=4):
@@ -34,7 +34,7 @@ for f in sorted(glob.glob(os.path.join(H, "../out/aw-*.png"))):
     a[dead] = med[dead]
     if n in FINE: a = cv2.fastNlMeansDenoisingColored(a, None, 1.1, 2, 3, 9)   # sampled long enough to need only a touch
     else: a = cv2.fastNlMeansDenoisingColored(a, None, 2.2 if n in ("care", "band", "briefs", "underbrief", "underboxer") else 3.2, 4, 5, 13)
-    if n == "xscale":   # white board: half the red bounce off, grain smoothed, print left sharp
+    if n in ("xscale", "xscale2", "xmilk"):   # white board: half the red bounce off, grain smoothed, print left sharp
         x = a.astype(np.float32); hi, lo = x.max(2, keepdims=True), x.min(2, keepdims=True); hsoft = cv2.GaussianBlur(np.clip((78 - (hi - lo)) / 26, 0, 1) * np.clip((lo - 95) / 45, 0, 1), (0, 0), 1.1)[..., None]
         y = cv2.bilateralFilter(cv2.bilateralFilter(a, 9, 20, 5), 9, 16, 5).astype(np.float32); g = y.max(2, keepdims=True) * .55 + y.mean(2, keepdims=True) * .45
         a = np.clip(x * (1 - hsoft) + (y * .42 + g * .58) * hsoft, 0, 255).astype(np.uint8)

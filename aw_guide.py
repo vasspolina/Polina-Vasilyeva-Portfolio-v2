@@ -7,7 +7,7 @@ Interaction: js/aw-guide.js. The section is complete without it.
     import aw_guide; aw_guide.html("../", VER)
 """
 import os, re
-import aw_art, aw_axo, aw_expansion, aw_packs
+import aw_art, aw_axo, aw_expansion, aw_packs, aw_stickers
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/"
 COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
@@ -74,9 +74,6 @@ def html(r, ver, campaign=""):
     forms = "".join(f'<figure>{shot(r, n, 1440, 1800, a, "(max-width: 900px) 78vw, 34vw", ver)}<figcaption><b>{t}</b>{u and span(u)}{s and span(s)}</figcaption></figure>' for n, t, u, s, a in FORMATS)
     picks = "".join(f'<button type="button" data-p="{n.replace(" ", "-")}" data-f="{f}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (n, t, f) in enumerate(PACKS))
     stick = lambda k, l: "".join(f'<button type="button" data-{k}="{n}" aria-pressed="{"true" if i == 0 else "false"}">{svg(r, "st-" + n, "Sticker: " + n)}</button>' for i, n in enumerate(l))
-    stickers = "".join(f'<div class="is-{c}">{svg(r, "sticker-" + n, a)}</div>' for n, c, a in (
-        ("fresh", "round", "Round blue sticker: packed with 100% Fresh! good taste"), ("fresh-gray", "round", "Round gray sticker: packed with 100% Fresh! good taste"), ("m", "round", "Round size sticker: M inside a red and a blue ring"), ("boxed", "round", "Square sticker: the letter a over bodywear in a red box"),
-        ("valu", "wide", "Blue arrow sticker: Val-u packed"), ("valu-red", "wide", "Red arrow sticker: Val-u packed"), ("product", "wide", "Product sticker: micro ribbed classic brief, x-small, black"), ("count", "wide", "Red label sticker: 3, white, size M")))
     tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
     flats = "".join(f'<figure>{svg(r, "flat-" + n, f"Line drawing: {t.lower()} in {c}, a red and a blue stripe")}<figcaption>{t}<span>{c}</span></figcaption></figure>' for n, t, c in FLATS)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
@@ -98,8 +95,8 @@ def html(r, ver, campaign=""):
 <div class="aw-ch"><h3>Packaging</h3>{aw_axo.packs(r, ver)}
   <div class="aw-net">{svg(r, "net", "Milk carton dieline: four sides 3 3/4 inches wide and 7 3/4 inches tall, gable roof, half inch sealed edge")}</div>
   <div class="aw-wide">{shot(r, "cartons", 3000, 2000, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
-{aw_packs.html(r, ver)}
 {aw_expansion.html(r, ver)}
+{aw_packs.html(r, ver)}
 <div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
   <div class="aw-labels">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", "(max-width: 900px) 94vw, 60vw", ver)}{shot(r, "care", 1680, 2100, "Care label sewn into a side seam: size, fiber content, wash symbols and care instructions", "(max-width: 900px) 94vw, 33vw", ver)}</div></div>
 <div class="aw-ch"><h3>Display units</h3>{aw_axo.cases(r, ver)}<div class="aw-units">{units("case")}</div>{aw_axo.stands(r, ver)}<div class="aw-units">{units("tiers", "tray")}</div></div>
@@ -108,7 +105,7 @@ def html(r, ver, campaign=""):
   <div class="aw-stage" data-f="carton"><div class="aw-pack">{svg(r, "pack-briefs", "Classic briefs, milk carton", "aw-front", False)}{svg(r, "st-x-small", "", "aw-s1")}{svg(r, "st-white", "", "aw-s2")}</div></div>
   <div class="aw-opts"><p>Size</p><div role="group" aria-label="Size">{stick("s", ("x-small", "small"))}</div><p>Color</p><div role="group" aria-label="Color">{stick("k", ("white", "black"))}</div>
   </div></div></div>
-<div class="aw-ch"><h3>Stickers</h3><div class="aw-stickers">{stickers}</div></div>
+<div class="aw-ch"><h3>Stickers</h3>{aw_stickers.html(r, ver)}</div>
 <div class="aw-ch"><h3>Illustration</h3>
   <div class="aw-band"><div>{svg(r, "flat-waistband", "Line drawing of the waistband close up: a red stripe over a blue one, alexanderwang woven under them")}<span aria-hidden="true"><b>1</b><b>2</b></span></div>
     <ol><li><b>1</b><i style="background:{COLORS[0][1]}"></i>{COLORS[0][0]}</li><li><b>2</b><i style="background:{COLORS[1][1]}"></i>{COLORS[1][0]}</li></ol></div>
