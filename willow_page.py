@@ -1,28 +1,21 @@
-"""Willow and Wu, the page. Three references, in Polina's words: the animation of Holographik's Filecoin (one line stacked down the
-screen, typed in a falling diagonal, taken back, typed again, emptied from the left), and the pages of GT Cinetype (a wall of square
-moving frames, pictures edge to edge) and of Grilli Type's Wild Rift (one wide column, the credits standing beside it).
+"""Willow and Wu, the page. Two references, in Polina's words: the animation of Holographik's Filecoin (one line stacked down the
+screen, typed in a falling diagonal, taken back, typed again, emptied from the left), and the page of Grilli Type's Wild Rift (one wide column, the
+credits standing beside it).
 
 Only the film's own lettering (identity_shapes.json) and its own stills; no colour added, no copy added. css/willow.css, js/willow.js.
 
     python3 willow_page.py       writes the stills, assets/willow-and-wu/film-*.webp
 """
-import json, os, re
+import json, os
 from html import escape as esc
 import identity_guides as ig
 HERE = os.path.dirname(os.path.abspath(__file__)); A = "assets/willow-and-wu/"
-STILLS = {"girl": (1911, 658, "Young woman behind her video camera"), "man": (1911, 687, "Man at his desk, in front of green curtains"),
-          "desk": (955, 652, "She reads a page aloud at the desk, he listens"), "tunnel": (956, 696, "The two walk through a tunnel towards the river")}
 
 def stills():
     import willow_series as ws
     for n, im in (("girl", ws.GIRL), ("man", ws.MAN), ("desk", ws.DESK), ("tunnel", ws.TUNNEL)):
         for w in (960, im.width): im.resize((w, round(im.height * w / im.width)), ws.Image.LANCZOS).save(os.path.join(HERE, A, f"film-{n}-{w if w != im.width else 'full'}.webp"), quality=90, method=6) if w <= im.width else None
         print(n, im.size)
-
-def still(r, n, sizes, lazy=True):
-    w, h, alt = STILLS[n]; full = f"{r}{A}film-{n}-full.webp"
-    ss = f' srcset="{r}{A}film-{n}-960.webp 960w, {full} {w}w" sizes="{sizes}"' if w > 1000 else ""
-    return f'<img src="{full}"{ss} width="{w}" height="{h}" alt="{esc(alt)}"{" loading=lazy" if lazy else ""} decoding="async">'
 
 def glyphs():
     """The eleven letters on one line: x from the left of the line, y from the top of the capitals."""
@@ -36,11 +29,6 @@ def html(r, ver, p, shots, h1, meta, nav):
     parts = ig.willow_parts(r, shots); G = glyphs()
     sym = '<svg class="wk-defs" width="0" height="0" aria-hidden="true">' + "".join(f'<symbol id="wk{i}" overflow="visible"><path fill-rule="evenodd" d="{g["d"]}"/></symbol>' for i, g in enumerate(G)) + "</svg>"
     data = json.dumps([[g["x"], g["y"], g["w"]] for g in G], separators=(",", ":"))
-    sz = "(max-width: 800px) 50vw, 34vw"
-    tile = lambda kind, inner="", cls="": f'<div class="wk-t {cls}" data-wk="{kind}">{inner}</div>'
-    wall = (tile("title", still(r, "girl", "100vw")) + tile("stack", cls="is-k") + tile("", still(r, "tunnel", sz))
-            + tile("draw", cls="is-w") + tile("title", still(r, "desk", sz)) + tile("letters", cls="is-k")
-            + tile("", still(r, "man", "100vw"), "is-man") + tile("echo", cls="is-w") + tile("leave", cls="is-k"))
     text = "".join(f'<p class="wk-lead">{esc(x)}</p>' for x in p["desc"])
     T = 'data-tone="#000000" data-ink="#FFFFFF"'
     return f"""<main id="main" class="page project wk">
@@ -53,7 +41,6 @@ def html(r, ver, p, shots, h1, meta, nav):
   </div>
   {meta}
 </section>
-<section class="wk-wall" aria-label="Title in motion and stills from the film">{wall}</section>
 <section class="idg idg-willow-and-wu" aria-label="Titles, cards and displays">{parts["titles"]}{parts["cards"]}{parts["street"]}</section>
 {nav}
 <script src="{r}js/identity-guides.js?v={ver}" defer></script><script src="{r}js/willow.js?v={ver}" defer></script>

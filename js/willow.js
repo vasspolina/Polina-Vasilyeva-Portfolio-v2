@@ -3,7 +3,7 @@
   const NS = "http://www.w3.org/2000/svg", still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const G = JSON.parse(document.querySelector("[data-glyphs]").dataset.glyphs), N = G.length, CAP = 253.1, LINE = G[N - 1][0] + G[N - 1][2];
   const el = (n, at, to) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); to && to.append(e); return e; };
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = v => 1 - (1 - clamp(v)) ** 3;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const svg = (h, w, H) => { h.querySelector(".wk-s")?.remove(); return el("svg", { class: "wk-s", viewBox: `0 0 ${w} ${H}`, "aria-hidden": "true" }, h); };
 
   /* letters a to b of the line; show(from, to, cursor) */
@@ -46,35 +46,6 @@
         }
         const v = t - t4; L.show(v < 0 ? 0 : v < 4.2 ? Math.floor(v * 13) : N - Math.floor((v - 4.2) * 18), v > 0 && v < 4.9);
       }, t1 - .2];
-    },
-    /* over a still: the title, typed under the faces */
-    title(h) { const s = svg(h, 100, 100), L = lockup(s, 6, 94 - LH(37), 37); return [7, t => L.show(t < 5.6 ? Math.floor((t - .6) * 9) : N - Math.floor((t - 5.6) * 16), t > .6 && t < 6.4), 4]; },
-    /* WILLOW / AND WU, twice: typed in a falling diagonal, then emptied from the left */
-    stack(h) {
-      const s = svg(h, 100, 100), R = 4, z = 88 / (CAP + 296.4 * (R - 1)), rows = [...Array(R)].map((_, i) => word(s, 6, 6 + i * 296.4 * z, z, i % 2 * 6, i % 2 ? N : 6));
-      return [5, t => rows.forEach((w, i) => { const v = (t - .1 - i * .22) * 9, n = w.n; t < 3.2 ? w.show(0, clamp(Math.floor(v), 0, n), v > 0 && v < n) : w.show(clamp(Math.floor((t - 3.2 - (R - 1 - i) * .18) * 9), 0, n), n, false); }), 2.6];
-    },
-    /* W, drawn by its edge, then filled */
-    draw(h) {
-      const s = svg(h, 100, 100), z = 76 / CAP, g = el("g", { transform: `translate(${50 - G[0][2] * z / 2} 12) scale(${z})` }, s), d = document.querySelector("#wk0 path").getAttribute("d");
-      const p = el("path", { d, fill: "none", "stroke-width": 1.5, pathLength: 1, "stroke-dasharray": 1 }, g), f = el("path", { d, fill: "currentColor" }, g);
-      p.style.vectorEffect = "none"; p.setAttribute("stroke-width", 2.4);
-      return [6, t => { p.setAttribute("stroke-dashoffset", 1 - ease(t / 2.4)); f.style.display = t > 2.6 && t < 5.4 ? "" : "none"; p.style.display = t < 5.4 ? "" : "none"; }, 3];
-    },
-    /* one letter at a time, in reading order */
-    letters(h) {
-      const s = svg(h, 100, 100), z = 76 / CAP, us = G.map((q, i) => el("use", { href: "#wk" + i, transform: `translate(${50 - q[2] * z / 2} ${12 + q[1] * z}) scale(${z})` }, s));
-      return [N * .42, t => us.forEach((u, i) => u.style.display = i === Math.min(N - 1, Math.floor(t / .42)) ? "" : "none"), 0];
-    },
-    /* the edges of a W, apart, closing into one */
-    echo(h) {
-      const s = svg(h, 100, 100), z = 76 / CAP, K = 5, us = [...Array(K)].map(() => el("use", { href: "#wk9", fill: "none", stroke: "currentColor", "stroke-width": 2.4 }, s));
-      return [5, t => { const o = 4 * (1 - ease((t - .5) / 1.6) + ease((t - 3.6) / 1.2)); us.forEach((u, i) => u.setAttribute("transform", `translate(${50 - G[9][2] * z / 2 + (i - (K - 1) / 2) * o} 12) scale(${z})`)); }, 0];
-    },
-    /* the lines empty from the left, and come back */
-    leave(h) {
-      const s = svg(h, 100, 100), z = 88 / LINE, R = 6, rows = [...Array(R)].map((_, i) => word(s, 6, 6 + i * (88 - CAP * z) / (R - 1), z));
-      return [5.4, t => rows.forEach((w, i) => { const v = (t - .1 - i * .12) * 13; t < 3.2 ? w.show(0, clamp(Math.floor(v), 0, N), v > 0 && v < N) : w.show(clamp(Math.floor((t - 3.2 - (R - 1 - i) * .12) * 13), 0, N), N, false); }), 2.6];
     },
     /* the movie titles: the title is typed in the middle of the screen; it steps up, and the credits come under it line by line */
     reel(h) {
@@ -122,7 +93,7 @@
     }
   };
 
-  const parts = [...document.querySelectorAll("[data-wk]")].filter(h => make[h.dataset.wk]).map((h, i) => ({ h, t: h.dataset.wk === "title" ? i * .7 : 0, on: false, w: 0 }));
+  const parts = [...document.querySelectorAll("[data-wk]")].filter(h => make[h.dataset.wk]).map(h => ({ h, t: 0, on: false, w: 0 }));
   const set = p => { p.w = p.h.clientWidth; [p.len, p.draw, p.rest] = make[p.h.dataset.wk](p.h); p.draw(still ? p.rest : p.t %= p.len); };
   parts.forEach(set);
   addEventListener("resize", () => parts.forEach(p => { if (/open|reel/.test(p.h.dataset.wk) && (p.h.clientWidth !== p.w || innerWidth > 800)) set(p); }));
