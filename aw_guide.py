@@ -7,7 +7,7 @@ Interaction: js/aw-guide.js. The section is complete without it.
     import aw_guide; aw_guide.html("../", VER)
 """
 import os, re
-import aw_art, aw_axo, aw_expansion, aw_packs, aw_stickers, aw_diecut
+import aw_art, aw_axo, aw_expansion, aw_packs, aw_stickers, aw_diecut, aw_logos
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/"
 COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
@@ -57,13 +57,6 @@ def html(r, ver, campaign=""):
     """campaign: figures of the campaign pictures, made by build.art_figs."""
     global VER; VER = ver
     full, half = "(max-width: 900px) 94vw, 92vw", "(max-width: 900px) 94vw, 46vw"
-    logos = "".join(f'<div class="aw-cell is-{g}{" is-a" if n.startswith("amark") else " is-b" if n.startswith("bodywear") else ""}">{svg(r, n, a)}</div>' for g, n, a in (
-        # white and color take turns like a chessboard: odd tiles white, even tiles red, blue or black
-        ("white", "lockup", "alexanderwang bodywear logo, red over blue"), ("red", "amark-white", "The letter a over bodywear, white on red"), ("white", "bodywear", "The word bodywear on its own, red"),
-        ("blue", "lockup-white", "alexanderwang bodywear logo, white on blue"), ("white", "amark", "The letter a over bodywear, red over blue"), ("black", "amark-white", "The letter a over bodywear, white on black"),
-        ("white", "amark-red", "The letter a over bodywear, all red"), ("red", "lockup-white", "alexanderwang bodywear logo, white on red"), ("white", "amark-blue", "The letter a over bodywear, all blue"),
-        ("black", "lockup-white", "alexanderwang bodywear logo, white on black"), ("white", "bodywear-blue", "The word bodywear on its own, blue"), ("blue", "amark-white", "The letter a over bodywear, white on blue"),
-        ("white", "lockup-blue", "alexanderwang bodywear logo, all blue"), ("red", "bodywear-white", "The word bodywear on its own, white on red"), ("white", "lockup-red", "alexanderwang bodywear logo, all red")))
     cols = "".join(f'<button type="button" class="aw-c" style="--c:{h}" data-hex="{h}" aria-label="Copy {n}, {h}"><i></i><b>{n}</b><span>{h}</span></button>' for n, h in COLORS)
     weights = "".join(f'<button type="button" data-w="{w}" aria-pressed="{"true" if w == 700 else "false"}" style="font-weight:{w}">{n}</button>' for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
     slog = "".join(svg(r, f"slogan-{i + 1}", t) for i, t in enumerate(aw_art.SLOGANS))
@@ -83,7 +76,7 @@ def html(r, ver, campaign=""):
 <h2 class="sec-h">Identity and packaging</h2>
 <div class="aw-book">
 <div class="aw-hero">{svg(r, "lockup", "alexanderwang bodywear", "", False)}</div>
-<div class="aw-ch"><h3>Logo</h3><div class="aw-logos">{logos}</div></div>
+<div class="aw-ch"><h3>Logo</h3>{aw_logos.html(r, ver)}</div>
 <div class="aw-ch"><h3>Color</h3><div class="aw-cols">{cols}</div><p class="aw-say" role="status">Select a color to copy it</p></div>
 <div class="aw-ch"><h3>Type</h3><div class="aw-type"><div class="aw-w" role="group" aria-label="Weight">{weights}</div>
   <p class="aw-try" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="AW Chinatown Grotesque, type to try it">micro ribbed</p>
