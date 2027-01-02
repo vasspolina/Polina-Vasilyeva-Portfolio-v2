@@ -10,13 +10,17 @@
   /* hero: the poster, as wide as the window */
   const hero = $(".hero"), LINES = [[["12/05/2026", 0, 1, 1], [" at ", 1, .74], ["7 PM", 0, 1]], [["A night of chess", 1, 1.22]], [["and deep listening", 1, 1.22]], [["Live music by  ", 1, .74], ["Anya Tran", 0, 1.36]], [["and  ", 1, .74], ["Daren Ho", 0, 1.36]], [["DJ sets by  ", 1, .74], ["Iggy Nuclear", 0, 1.36]], [["and  ", 1, .74], ["Sofiya V", 0, 1.36]], [["RSVP for the address", 0, 1]], [["Greenpoint, Brooklyn", 0, 1]]];
   let U = 125, at = [0, 0], turn = 0, busy = false;
+  const fold = document.createElement("div"); fold.className = "fold"; document.body.append(fold);
   const lay = () => {
-    const n = phone() ? 6 : 12, rows = phone() ? 9 : 7, W = n * U, H = rows * U; root.style.setProperty("--hr", rows); hero.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    /* everything stands inside the first screen: V is the window's height in the drawing's units; only the board runs on, to the end of its last square */
+    const ph = phone(), n = ph ? 6 : 12, W = n * U, z = W / root.clientWidth, V = fold.offsetHeight * z, rows = Math.ceil(V / U - .02), H = rows * U; root.style.setProperty("--hr", rows); hero.setAttribute("viewBox", `0 0 ${W} ${H}`);
     let bd = ""; for (let r = -2; r < rows + 2; r++) for (let c = -2; c < n + 2; c++) if ((r + c) % 2) bd += `M${c * U} ${r * U}h${U}v${U}h${-U}z`;
-    const k = W * .955 / 879, y0 = phone() ? 62 : 66, x0 = (W - 879 * k) / 2 - 58 * k, fs = phone() ? 38 : 42, lead = phone() ? 62.5 : 50, x = W - (phone() ? 28 : 40), top = H - (LINES.length - 1) * lead - (phone() ? 26 : 36);
-    const t = `<g transform="translate(${x0} ${y0 - 13 * k}) scale(${k})">${D.title.map(d => `<path d="${d}"/>`).join("")}</g>`, no = `<g transform="translate(${phone() ? 24 - 380 * k * 1.4 : W * .5 - 497 * k} ${y0 + (phone() ? 20 : 12) - (phone() ? 13 * k + 60 : 13 * k)}) scale(${phone() ? k * 1.4 : k})">${D.no.map(d => `<path d="${d}"/>`).join("")}</g>`;
+    const y0 = $("header").offsetHeight * z + 4, k = Math.min(W * .955 / 879, (V - y0) * .46 / 181), x0 = W * .0225 - 58 * k, end = y0 + 182 * k, pad = ph ? 28 : 36, x = W - (ph ? 28 : 40);
+    const fit = Math.min(1, (V - pad - end - 24) / ((LINES.length - 1) * (ph ? 62.5 : 50) + 34)), fs = (ph ? 38 : 42) * fit, lead = (ph ? 62.5 : 50) * fit, top = V - pad - (LINES.length - 1) * lead;
+    const t = `<g transform="translate(${x0} ${y0 - 13 * k}) scale(${k})">${D.title.map(d => `<path d="${d}"/>`).join("")}</g>`, no = `<g class="no" transform="translate(${ph ? 24 - 380 * k * 1.4 : W * .5 - 497 * k} ${y0 + (ph ? 20 : 12) - (ph ? 13 * k + 60 : 13 * k)}) scale(${ph ? k * 1.4 : k})">${D.no.map(d => `<path d="${d}"/>`).join("")}</g>`;
     const info = LINES.map((l, i) => `<text x="${x}" y="${top + i * lead}" text-anchor="end" xml:space="preserve">${l.map(([s, it, z, u]) => `<tspan font-size="${fs * z}"${it ? ' font-style="italic"' : ""}${u ? ' text-decoration="underline"' : ""}>${s}</tspan>`).join("")}</text>`).join("");
-    hero.innerHTML = `<defs><clipPath id="c"><path class="sh" d="${bd}"/></clipPath></defs><rect width="${W}" height="${H}" fill="#f9f8f6"/><path class="sh" fill="#a8b0da" d="${bd}"/><g fill="#a8b0da">${t}${no}<g fill="#7480c4">${info}</g></g><g clip-path="url(#c)" fill="#fff">${t}${no}${info}</g>`; at = [0, 0]; boards();
+    hero.innerHTML = `<defs><clipPath id="c"><path class="sh" d="${bd}"/></clipPath></defs><rect width="${W}" height="${H}" fill="#f9f8f6"/><path class="sh" fill="#a8b0da" d="${bd}"/><g fill="#a8b0da">${t}${no}<g fill="#7480c4">${info}</g></g><g clip-path="url(#c)" fill="#fff">${t}${no}${info}</g>`; at = [0, 0];
+    const nb = $(".no", hero).getBBox(), nm = $(".no", hero).transform.baseVal.consolidate().matrix, free = V - (ph ? nm.f + (nb.y + nb.height) * nm.d : end), q = Math.min(U * (ph ? 4.2 : 4.3), free * .95); root.style.setProperty("--qh", q / z + "px"); root.style.setProperty("--qy", (V - q - 6) / z + "px"); boards();
   };
   const slide = () => { if (busy) return; busy = true; const a = at, [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][turn++ % 4], t0 = performance.now(), els = $$(".sh", hero); at = [a[0] + dx, a[1] + dy];
     const f = t => { const p = still ? 1 : Math.min(1, Math.max(0, (t - t0) / 1300)), e = ease(p); els.forEach(s => s.setAttribute("transform", `translate(${(a[0] + dx * e) * U} ${(a[1] + dy * e) * U})`)); p < 1 ? requestAnimationFrame(f) : busy = false; }; requestAnimationFrame(f); };
@@ -29,7 +33,7 @@
     L.forEach(([a, b, q, k]) => { const G = x.createRadialGradient(a * w, b * h, 0, a * w, b * h, q * w); G.addColorStop(0, k); G.addColorStop(1, k + "00"); x.fillStyle = G; x.fillRect(0, 0, w, h); });
     x.fillStyle = d; for (let i = 0; i * s < w; i++) for (let j = 0; j * s < h; j++) if ((i + j + off) % 2) x.fillRect(i * s, j * s, s + .5, s + .5);
   });
-  lay(); let was = innerWidth; addEventListener("resize", () => { if (innerWidth !== was) { was = innerWidth; lay(); } });
+  lay(); const size = () => root.clientWidth + " " + fold.offsetHeight; let was = size(); addEventListener("resize", () => { if (size() !== was) { was = size(); lay(); } }); document.fonts?.ready.then(lay);
   const ink = () => { const s = $$("main section").findLast(s => s.getBoundingClientRect().top <= 40); if (s) root.style.setProperty("--ink", phone() && s.id === "top" ? "#34437a" : s.dataset.ink); }; addEventListener("scroll", ink, { passive: true }); ink();
 
   /* links scroll this page only, also when it stands in a frame */
@@ -63,13 +67,24 @@
   let G, men, sel = -1, wait = false, round = 0, lastM = null;
   const place = (e, s) => { e.style.setProperty("--x", s % 8); e.style.setProperty("--y", s >> 3); e.style.zIndex = (s >> 3) + 2; };
   const man = (p, s) => { const e = new Image(); e.alt = ""; e.src = img(KIND[p[1]], p[0], .72); place(e, s); bd.append(e); return e; };
-  const paint = () => { const L = sel < 0 || wait ? [] : legal(G).filter(m => m.s === sel), chk = safe(G, G.t) ? -1 : G.b.indexOf(G.t + "K"); sq.forEach((b, i) => { const p = G.b[i], go = L.some(m => m.to === i); b.classList.toggle("go", go); b.classList.toggle("chk", i === chk); b.classList.toggle("was", !!lastM && (lastM.s === i || lastM.to === i)); b.classList.toggle("has", p[0] === "w" && !wait); b.setAttribute("aria-label", "abcdefgh"[i % 8] + (8 - (i >> 3)) + (p ? ` ${p[0] === "w" ? "white" : "black"} ${KIND[p[1]]}` : "") + (go ? ", can move here" : "")); }); men.forEach((e, i) => e && e.classList.toggle("sel", i === sel)); };
+  const paint = () => { const L = sel < 0 || wait ? [] : legal(G).filter(m => m.s === sel), chk = safe(G, G.t) ? -1 : G.b.indexOf(G.t + "K"); sq.forEach((b, i) => { const p = G.b[i], go = L.some(m => m.to === i); b.classList.toggle("go", go); b.classList.toggle("take", go && !!p); b.classList.toggle("chk", i === chk); b.classList.toggle("was", !!lastM && (lastM.s === i || lastM.to === i)); b.classList.toggle("has", p[0] === "w" && !wait); b.setAttribute("aria-label", "abcdefgh"[i % 8] + (8 - (i >> 3)) + (p ? ` ${p[0] === "w" ? "white" : "black"} ${KIND[p[1]]}` : "") + (go ? ", can move here" : "")); }); men.forEach((e, i) => e && e.classList.toggle("sel", i === sel)); };
   const tell = () => { const L = legal(G), c = !safe(G, G.t), who = G.t === "w" ? "White" : "Black"; const few = G.b.filter(Boolean).every(p => p[1] === "K"); wait = !L.length || few || G.h >= 100; say.textContent = !L.length ? c ? `Checkmate, ${G.t === "w" ? "black" : "white"} wins` : "Stalemate" : wait ? "Draw" : `${who} to move${c ? ", check" : ""}`; return !wait; };
   const play = m => { const took = m.f === "e" ? m.to + (G.t === "w" ? 8 : -8) : m.to; if (men[took]) { const e = men[took]; e.classList.add("out"); setTimeout(() => e.remove(), 600); men[took] = null; } const shift = (a, b) => { men[b] = men[a]; men[a] = null; place(men[b], b); }; shift(m.s, m.to); if (m.f === "c") m.to > m.s ? shift(m.s + 3, m.s + 1) : shift(m.s - 4, m.s - 1); if (m.f === "q") { const e = men[m.to]; setTimeout(() => e.src = img("queen", e.dataset.c, .72), 500); e.dataset.c = G.t; } tone(m.s, m.to); G = move(G, m); lastM = m; sel = -1; };
   const start = () => { round++; bd.querySelectorAll("img").forEach(e => e.remove()); G = fresh(); men = G.b.map((p, s) => p ? man(p, s) : null); sel = -1; wait = false; lastM = null; tell(); paint(); };
-  bd.addEventListener("click", e => { const i = sq.indexOf(e.target.closest("button")); if (i < 0 || wait) return; const m = sel >= 0 && legal(G).find(m => m.s === sel && m.to === i);
-    if (m) { play(m); const on = tell(); wait = true; paint(); if (on) { const r = round; setTimeout(() => { if (r !== round) return; play(best(G)); wait = false; tell(); paint(); }, 900); } return; }
-    sel = G.b[i][0] === "w" && sel !== i ? i : -1; paint(); });
+  const go = m => { play(m); const on = tell(); wait = true; paint(); if (on) { const r = round; setTimeout(() => { if (r !== round) return; play(best(G)); wait = false; tell(); paint(); }, 900); } };
+  const can = (s, to) => s >= 0 && !wait && legal(G).find(m => m.s === s && m.to === to), own = s => s >= 0 && s < 64 && G.b[s][0] === "w";
+  /* a piece is taken by its body or by its head, which stands over the square above; it is dragged, or tapped and then its square tapped */
+  const spot = e => { const r = bd.getBoundingClientRect(), q = r.width / 8, x = (e.clientX - r.left) / q, y = (e.clientY - r.top) / q, i = x >= 0 && y >= 0 && x < 8 && y < 8 ? (x | 0) + (y | 0) * 8 : -1, head = i >= 0 && y % 1 > .78 && Math.abs(x % 1 - .5) < .3 && own(i + 8); return { q, i, s: head ? i + 8 : own(i) ? i : -1 }; };
+  let held = null, tapped = false;
+  const over = i => sq.forEach((b, j) => b.classList.toggle("over", j === i)), drop = e => { const { q, i } = spot(e), x = Math.round(held.s % 8 + (e.clientX - held.x) / q), y = Math.round((held.s >> 3) + (e.clientY - held.y) / q); return (x >= 0 && y >= 0 && x < 8 && y < 8 && can(held.s, x + y * 8)) || can(held.s, i); };
+  const letGo = () => { const h = held; held = null; over(-1); bd.classList.remove("hold"); if (h.on) { const e = men[h.s]; e.classList.remove("held"); e.classList.add("drop"); setTimeout(() => e.classList.remove("drop"), 250); place(e, h.s); } return h; };
+  bd.addEventListener("pointerdown", e => { tapped = true; if (wait || held || e.button) return; const { i, s } = spot(e), m = can(sel, i); if (!m && s < 0) { sel = -1; paint(); return; } held = { s, m, x: e.clientX, y: e.clientY, id: e.pointerId, again: sel === s, on: false }; bd.setPointerCapture(e.pointerId); if (!m) { sel = s; paint(); } });
+  bd.addEventListener("pointermove", e => { if (!held) { bd.classList.toggle("grab", !wait && spot(e).s >= 0); return; } if (e.pointerId !== held.id || held.s < 0) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; if (!held.on) { if (Math.hypot(dx, dy) < 5) return; held.on = true; held.m = null; sel = held.s; paint(); bd.classList.add("hold"); men[sel].classList.add("held"); }
+    const { q } = spot(e), p = men[held.s], m = drop(e); p.style.setProperty("--x", held.s % 8 + dx / q); p.style.setProperty("--y", (held.s >> 3) + dy / q); p.style.zIndex = 45; over(m ? m.to : -1); });
+  bd.addEventListener("pointerup", e => { setTimeout(() => tapped = false); if (!held || e.pointerId !== held.id) return; const to = held.on ? drop(e) : held.m, h = letGo(); if (to) return go(to); if (!h.on && h.again) sel = -1; paint(); });
+  bd.addEventListener("pointercancel", e => { tapped = false; if (held && e.pointerId === held.id) { letGo(); paint(); } });
+  /* keyboard: Enter on a piece, Enter on its square */
+  bd.addEventListener("click", e => { const i = sq.indexOf(e.target.closest("button")); if (tapped || i < 0 || wait) return; const m = can(sel, i); if (m) return go(m); sel = own(i) && sel !== i ? i : -1; paint(); });
   $("#new").addEventListener("click", start); start();
 
   /* the form answers on the page and sends nothing */
