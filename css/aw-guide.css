@@ -19,17 +19,9 @@
 .aw-labels { display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 8fr); gap: 10px; }   /* 3:2 beside 4:5, the same height */
 .aw-labels img { width: 100%; height: auto; border-radius: 0; }
 
-.aw-logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.aw-cell { aspect-ratio: 3 / 2; display: grid; place-items: center; overflow: hidden; }
-.aw-cell img { width: 62%; }
-.aw-cell.is-white { background: #fff; }
-.aw-cell.is-red { background: var(--red); } .aw-cell.is-a img { width: 34%; }
-.aw-cell.is-blue { background: var(--blue); } .aw-cell.is-black { background: #0d0d0d; }
-.aw-cell.is-b img { width: 48%; }
-/* each logo rises once into its tile from behind its own baseline, left to right (js/aw-guide.js adds .is-wait, then .is-in) */
-.aw-logos.is-wait img { clip-path: inset(0 0 101% 0); transform: translateY(101%); }
-.aw-logos.is-wait .is-in img { clip-path: inset(0 0 0 0); transform: none; transition: clip-path .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), transform .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s); }
-@media (prefers-reduced-motion: reduce), print { .aw-logos.is-wait img { clip-path: none !important; transform: none !important; transition: none !important; } }
+/* the logo: three rows of three, edge to edge, each with a part of a sticker (aw_logos.py); four in one column on phones */
+.aw-marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: calc((var(--in) + var(--pad)) * -1); }
+.aw-book .aw-marks img { border-radius: 0; }
 
 .aw-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .aw-c { display: flex; flex-direction: column; }
@@ -116,7 +108,7 @@
   .aw-net { overflow-x: auto; } .aw-net img { width: 780px; max-width: none; }
   .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }
 }
-@media (max-width: 560px) { .aw-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .aw-logos { grid-auto-flow: dense; } .aw-cell:nth-child(4n+3) { grid-column: 2; } .aw-cell:nth-child(4n+4) { grid-column: 1; } .aw-cell:last-child { grid-column: 1 / -1; aspect-ratio: 3; } .aw-cell:last-child img { width: 31%; } }   /* two across: every other row swaps, still a chessboard */
+@media (max-width: 560px) { .aw-marks { grid-template-columns: minmax(0, 1fr); } .aw-marks .is-wide { display: none; } }
 @media (prefers-reduced-motion: reduce) { .aw-book * { transition: none !important; } }
 
 /* the rest of the page (this file loads on it alone): pictures stand on the page, no gray ground */
@@ -132,4 +124,25 @@
   .stack-pair:not(.is-wide) .stack-frame img { max-height: calc(var(--svh) - 110px); }
 }
 .stack-pair:not(.is-wide) .stack-frame { display: block; aspect-ratio: auto; max-height: none; } .stack-pair:not(.is-wide) .stack-frame img { display: block; }
-@media (max-width: 400px) { .aw-ch > h3 { font-size: 8vw; } }   /* the longest chapter word stays on one line on a 320 px phone */
+/* phones */
+@media (max-width: 900px) {   /* swiped rows run off the edge of the screen, not off the text margin */
+  .aw-row, .aw-net, .aw-book .awx-scale, .aw-book .axo-scroll { --edge: calc(var(--in) + var(--pad)); margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); scroll-padding: var(--edge); scrollbar-width: none; }
+  .aw-rules span, .aw-book figcaption { text-wrap: pretty; }
+}
+@media (max-width: 560px) {
+  .aw-ch > h3 { font-size: calc((100vw - 2 * var(--pad) - 2 * var(--in)) * .088); white-space: nowrap; }   /* the longest title fills one line */
+  /* the colors lie flush across the whole screen like the waistband, name and number on the color itself */
+  .aw-cols { grid-template-columns: minmax(0, 1fr); gap: 0; margin-inline: calc((var(--in) + var(--pad)) * -1); }
+  .aw-c { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 16px; min-height: 132px; padding: 16px calc(var(--in) + var(--pad)); background: var(--c); color: #fff; }
+  .aw-c i { display: none; }
+  .aw-c[data-hex="#FFFFFF"] { color: var(--blue); box-shadow: inset 0 -1px #dcdcda; }
+  .aw-book .aw-c:focus-visible { outline-color: currentColor; outline-offset: -8px; }
+  .aw-small { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .aw-small p:nth-child(3), .aw-small p:nth-child(4) { font-size: 13px; letter-spacing: .015em; }
+  .aw-names p:nth-child(5) { --a: 14px; }
+  .aw-book .awp figcaption { font-size: 14px; }
+  .aw-book .axo-draw b { font-size: 13px; }
+  /* the pack stays in view while its style, size and color are chosen */
+  .aw-stage { position: sticky; top: 62px; z-index: 1; align-self: start; padding: 12px 0; }
+  .aw-pack { width: 74%; }
+}

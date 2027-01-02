@@ -29,7 +29,9 @@ def html(r, ver):
 
 if __name__ == "__main__":
     from PIL import Image
+    import numpy as np, aw_shelf
     for n, (f, (l, t, r, b), _) in SHOP.items():
         i = Image.open(f"{HERE}/{D}{f}.webp").convert("RGB"); i = i.crop((l, t, i.width - r, i.height - b))
+        i = Image.fromarray(aw_shelf.stock(n, np.array(i)))      # the two-ink packs on the shelves, one light grade
         for w in (700, 1200): i.resize((w, round(i.height * w / i.width)), Image.LANCZOS).save(f"{HERE}/{D}shop-{n}-{w}.webp", quality=88, method=6)
         print(n, i.size)

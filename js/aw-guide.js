@@ -5,18 +5,6 @@
   const $ = s => book.querySelector(s), $$ = s => [...book.querySelectorAll(s)];
   const one = (list, on) => list.forEach(x => x.setAttribute("aria-pressed", x === on));
 
-  const logos = $(".aw-logos");
-  if (logos && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      const show = () => e.target.classList.add("is-in");
-      e.target.querySelector("img").decode().then(show, show);   // never rise before the drawing is there
-    }), { threshold: .35 });
-    logos.classList.add("is-wait");
-    $$(".aw-cell").forEach((c, i) => { c.style.setProperty("--d", i % 3 * .09 + "s"); io.observe(c); });
-  }
-
   const say = $(".aw-say"), first = say.textContent; let t;
   $$(".aw-c").forEach(b => b.addEventListener("click", async () => {
     let ok = true; try { await navigator.clipboard.writeText(b.dataset.hex); } catch (e) { ok = false; }
