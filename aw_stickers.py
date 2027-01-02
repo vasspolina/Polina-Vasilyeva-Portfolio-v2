@@ -82,36 +82,55 @@ def woman():
     o += both(circ(-72, -36, 15, "none", R, 5.5))
     return o
 pw, ph, f = 540, 660, 20
+# the words are exactly as wide as the round 3 below them, 24 from the frame on the right and at the foot
+z3 = 20
+for _ in range(6): _, lo, hi = A._run("SERVINGS", "Bold", z3); z3 *= 137 / (hi - lo)
 label("valu", 0, 0, pw, ph, "Label like a comic cover: Val-u packed, 3 servings per package, a woman with a tall beehive in a blue ribbed tank",
       rect(0, 0, pw, ph, B) + rect(f, f, pw - 2 * f, ph - 2 * f, W) + f'<clipPath id="a"><path d="M{f} {f}H{pw - f}V{ph - f}H{f}z"/></clipPath><g clip-path="url(#a)">'
       + f'<ellipse cx="270" cy="176" rx="310" ry="152" fill="{R}"/>' + ct("VAL-U", 270, 118, 448, c=W)
       + at(196, 486, sc(.86, woman()))
-      + "".join(ct(t, 362, 394 + i * 29, cap=14.6, c=R, a="s") for i, t in enumerate(("SERVINGS", "PER", "PACKAGE"))) + "</g>"
+      + "".join(ct(t, 359, 398 + i * 27, cap=z3 * CAP, c=R, a="s") for i, t in enumerate(("SERVINGS", "PER", "PACKAGE"))) + "</g>"
       + at(0, 0, f'<path fill="{B}" d="M344 232L500 212V270L344 290z"/>' + ct("PACKED", 422, 251, 128, c=W, rot=-7.3))
-      + circ(426, 552, 66, W, R, 5) + circ(426, 552, 57, "none", R, 2.5) + ct("3", 426, 552, cap=70, c=R))
+      + circ(427.5, 547.5, 66, W, R, 5) + circ(427.5, 547.5, 57, "none", R, 2.5) + ct("3", 427.5, 547.5, cap=70, c=R))
 
-# ---------- 3  the wrapper with lightning ----------
-def bolt(k=1): return f'<g transform="scale({k} 1)">' + P("M0 0L-60 22L-50 29L-98 47L-87 55L-140 82L-70 57L-80 50L-34 33L-44 26z", W, R, 4, ' style="stroke-linejoin:miter"') + "</g>"
+# ---------- 3  a spool of cotton, the label is its paper band ----------
 w, h = 640, 340
-bar = lambda: rect(-268, -17, 536, 34, R) + slog("Treat Your Body Right!", 26, 0, 262)
-label("fiber", 0, 0, w, h, "Wrapper label: HI-FIBER micro ribbed cotton, 100%, Treat Your Body Right! on two red bars, lightning in the corners",
-      rect(0, 0, w, h, B) + rect(20, 20, w - 40, h - 40, W) + at(320, 72, bar(), 180) + at(320, 268, bar())
-      + at(606, 34, bolt()) + at(34, 34, bolt(-1)) + at(606, 306, f'<g transform="scale(1 -1)">{bolt()}</g>')
-      + ct("HI-FIBER", 384, 172, 372) + ct("micro ribbed", 202, 118, cap=18, c=R, a="s") + ct("cotton", 202, 226, cap=18, c=R, a="s")
-      + at(114, 172, f'<g class="step">{star(16, 66, 47, W, R, 4)}</g>' + ct("100%", 0, 0, 72)))
+wind = "".join(f"M{x} 20C{x + 5} 110 {x + 13} 230 {x + 18} 320" for x in range(28, 600, 9))
+flange = rect(0, 0, 56, h, R, ' rx="12"') + P("M44 14V326", "none", W, 3)
+label("fiber", 0, 0, w, h, "Label shaped like a spool of blue thread with red ends, HI-FIBER on its paper band: micro ribbed cotton, 100%, Treat Your Body Right!",
+      f'<clipPath id="e"><path d="M50 30Q320 14 590 30V310Q320 326 50 310z"/></clipPath><g clip-path="url(#e)">' + rect(50, 0, 540, h, B) + P(wind, "none", W, 2) + "</g>"
+      + rect(50, 76, 540, 188, W) + P("M50 85H590M50 255H590", "none", R, 5)
+      + ct("HI-FIBER", 320, 170, 464)
+      + ct("micro ribbed", 88, 115, cap=19, c=R, a="s") + ct("100%", 552, 115, cap=19, c=R, a="e")
+      + ct("cotton", 88, 226, cap=19, c=R, a="s") + slog("Treat Your Body Right!", 433, 226, 226, R)
+      + flange + at(640, 0, mir(flange))
+      # the loose end, looped over the right flange
+      + "".join(P("M566 284C590 262 622 262 624 286C626 310 598 312 600 290C602 262 622 244 614 214", "none", c, t) for c, t in ((W, 10), (B, 5))))
 
-# ---------- 4  size M: the tabby carries its own M ----------
-def cat():
-    o = P("M-128 176C-150 120-150 60-140 12L-150-116C-148-128-138-130-130-122L-66-62C-24-76 24-76 66-62L130-122C138-130 148-128 150-116L140 12C150 60 150 120 128 176C60 204-60 204-128 176z", B)
-    o += both(P("M-132-98L-126-26C-114-42-102-50-86-56z", R) + P("M-146 40C-126 36-112 40-100 50M-148 66C-128 60-114 62-102 70M-144 92C-126 86-116 86-106 90", "none", W, 5)
-              + P("M-88 30C-76 6-36 6-22 40C-42 56-74 54-88 30z", W) + f'<ellipse cx="-54" cy="31" rx="8" ry="19" fill="{R}"/>'
-              + f'<path class="lid" fill="{B}" stroke="{B}" stroke-width="3" d="M-88 30C-76 6-36 6-22 40C-42 56-74 54-88 30z"/>'
-              + P("M-4 104C-8 124-40 126-48 108", "none", W, 4.5) + "".join(circ(x, y, 2.6, W) for x, y in ((-40, 92), (-52, 100), (-28, 98)))
-              + P("M-66 98C-110 92-150 92-196 102M-66 106C-108 108-146 116-186 134M-64 114C-98 124-128 140-156 164", "none", W, 7) + P("M-66 98C-110 92-150 92-196 102M-66 106C-108 108-146 116-186 134M-64 114C-98 124-128 140-156 164", "none", R, 3))
-    return o + P("M-15 78C-8 73 8 73 15 78C14 90 6 97 0 99C-6 97-14 90-15 78z", R) + P("M0 99V106", "none", W, 4.5) + ct("M", 0, -24, cap=58, c=W) + P("M-10 150C-6 158 6 158 10 150", "none", W, 4.5)
+# ---------- 4  size M: a strongman, the M across his tank ----------
+def strongman():
+    """Both arms up; 0, 0 is the pit of the neck, the waist runs off below."""
+    arm = P("M20-44C34-30 58-32 78-30C96-32 108-24 114-12C118-46 146-54 154-28C152-52 142-72 128-88L160-98C188-66 202-22 192 10C184 34 150 46 104 46C98 90 84 130 82 230H0V-44z", W, B, 5)
+    arm += P("M114-12C118 0 116 12 108 20M154-28C156-18 162-10 170-8", "none", B, 4)
+    arm += P("M118-92C106-104 106-126 118-136C130-146 156-146 166-134C174-122 172-104 162-94C150-86 130-86 118-92z", W, B, 5) + P("M111-114C124-119 138-118 146-108M128-142L130-124M143-144L144-124M157-141L157-122", "none", B, 3.5)
+    arm += P("M126-84L160-95", "none", R, 9)
+    o = both(arm) + P("M-22-60H22V-40L36-36C36 30-36 30-36-36L-22-40z", W) + both(P("M22-52V-44", "none", B, 5))
+    # the ribbed tank
+    tank = "M-62-31C-62 20-84 40-94 62C-92 110-84 150-82 232H82C84 150 92 110 94 62C84 40 62 20 62-31L38-33C38 34-38 34-38-33z"
+    o += P(tank, B, B, 5) + f'<clipPath id="k"><path d="{tank}"/></clipPath><g clip-path="url(#k)">' + P("".join(f"M{x} -40V232" for x in range(-88, 89, 11)), "none", W, 1.8) + "</g>"
+    o += P("M-38-33C-38 34 38 34 38-33M-62-31C-62 20-84 40-94 62M62-31C62 20 84 40 94 62", "none", W, 11) + P("M-38-33C-38 34 38 34 38-33M-62-31C-62 20-84 40-94 62M62-31C62 20 84 40 94 62", "none", R, 6)
+    o += rect(-64.5, 57, 129, 94, B) + ct("M", 0, 104, cap=80, c=W)
+    # head
+    o += both(P("M50-112C64-122 72-108 66-96C62-84 54-82 48-86z", W, B, 5))
+    o += P("M-52-128C-54-170-30-188 0-188C30-188 54-170 52-128C52-78 34-44 0-44C-34-44-52-78-52-128z", W, B, 5)
+    o += P("M-55-118C-64-172-36-198 0-198C36-198 64-172 55-118C50-130 48-142 46-150C26-150 8-158 0-172C-8-158-26-150-46-150C-48-142-50-130-55-118z", B)
+    o += both(P("M14-133C22-141 34-141 42-134", "none", B, 6) + circ(27, -117, 6, B) + circ(37, -93, 8, R)
+              + P("M0-91C10-100 24-98 32-88C40-80 52-82 54-94C66-82 58-62 38-62C20-62 8-70 0-80z", B, W, 2.5))
+    o += P("M-4-120C-6-108-12-102-8-96C-4-92 4-92 8-96", "none", B, 4) + P("M-11-65C-6-58 6-58 11-65C6-68-6-68-11-65z", R)
+    return o + f'<path class="lid" fill="{W}" d="M-36-125h72v15h-72z"/>' + f'<path class="lid" fill="none" stroke="{B}" stroke-width="4" stroke-linecap="round" d="M-35-116Q-27-110-19-116M19-116Q27-110 35-116"/>'
 sizes = ("x-small", "small", "medium", "large", "x-large")
-label("m", -308, -308, 616, 616, "Round size sticker: a blue tabby cat with the letter M on its forehead, the five sizes running round it",
-      circ(0, 0, 300, W, R, 12) + circ(0, 0, 222, "none", B, 10) + f'<clipPath id="b"><circle r="217"/></clipPath><g clip-path="url(#b)">{at(0, 24, sc(1.16, cat()))}</g>'
+label("m", -308, -308, 616, 616, "Round size sticker: a strongman with a curled moustache flexing both arms, the letter M across his blue ribbed tank, the five sizes running round it",
+      circ(0, 0, 300, W, R, 12) + circ(0, 0, 222, "none", B, 10) + f'<clipPath id="b"><circle r="217"/></clipPath><g clip-path="url(#b)">{circ(0, 0, 217, R)}{at(0, 10, strongman())}</g>'
       + "".join(at(0, 0, A.arc(s, 245, 41, B, False, .07), i * 72) for i, s in enumerate(sizes)))
 
 # ---------- 5  the letter a, a pack laid open ----------
