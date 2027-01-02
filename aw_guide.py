@@ -7,7 +7,7 @@ Interaction: js/aw-guide.js. The section is complete without it.
     import aw_guide; aw_guide.html("../", VER)
 """
 import os, re
-import aw_art, aw_axo, aw_expansion, aw_packs, aw_stickers, aw_diecut, aw_logos
+import aw_art, aw_axo, aw_expansion, aw_packs, aw_stickers, aw_diecut, aw_logos, aw_labels, aw_tags, aw_ads
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/"
 COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
@@ -25,22 +25,6 @@ RULES = [("Don’t stay home", "Going outside only in bodywear: museum, supermar
          ("All about the packaging", "Similar to food commercial, uncanny. Large supermarket items or oversized packaging"),
          ("Workout in bodywear", "Funny workout postures, high heels, bright background, a little mean faces"),
          ("Colored hair", "Fluffy hair, very long hair, a lot of hair on the photo")]
-
-# The illustrations (aw_art.py, flat-*.svg): file, name, in which color.
-FLATS = [("v-neck-bralettes", "V-neck bralettes", "white"), ("briefs", "Classic briefs", "white"), ("briefs-black", "Classic briefs", "black"), ("v-neck-bralettes-black", "V-neck bralettes", "black"),
-         ("triangle-bralettes", "Triangle bralettes", "white"), ("thongs", "Classic thongs", "white"), ("boxer-briefs", "Classic boxer briefs", "white"), ("boxer-briefs-black", "Classic boxer briefs", "black"),
-         ("short-sleeve-crewnecks", "Short sleeve crewnecks", "white"), ("long-sleeve-crewnecks", "Long sleeve crewnecks", "white"), ("classic-racer-tanks", "Classic racer tanks", "white"), ("classic-tanks", "Classic tanks", "white")]
-
-# The Whenever. Wherever. posters, shown here instead of in the campaigns below.
-POSTERS = [("cookie", 2048, 2560, "Bodywear poster: a woman in a towel turban and white bodywear carries a tray with a cookie shaped like the letter a", "“Whenever. Wherever.”, SM and OOH campaign"),
-           ("splits", 1600, 2000, "Bodywear poster: a woman in a white tee and briefs does the splits on a round rug with a red vacuum cleaner", ""),
-           ("deckchair", 2048, 2560, "Bodywear poster: a woman in black bodywear lies on a striped deckchair holding a broken mirror", "Everyday activities, a cheeky twist"),
-           ("workout", 2048, 2560, "Bodywear poster: a woman in white bodywear lies on the floor with one leg raised", ""),
-           ("topiary", 980, 1225, "Bodywear poster: a man in black bodywear trims a hedge shaped like the letter a", ""),
-           ("pink", 2400, 3000, "Bodywear poster: a woman in pink bodywear leans back on a clear block", ""),
-           ("cooler", 2048, 2560, "Bodywear poster: a woman in a white tee and briefs drinks at a water cooler with goldfish in it", "“Whenever. Wherever.”, shot by Todd Oldham"),
-           ("gamer", 2048, 2560, "Bodywear poster: a person with very long hair in white bodywear plays a video game in an armchair", ""),
-           ("bubble", 1355, 1694, "Bodywear poster: a woman in black bodywear talks on the phone inside a clear bubble", "Art direction for SM and OOH")]
 
 VER = ""
 def span(s): return f"<span>{s}</span>"
@@ -67,10 +51,7 @@ def html(r, ver, campaign=""):
     forms = "".join(f'<figure>{shot(r, n, 1440, 1800, a, "(max-width: 900px) 78vw, 34vw", ver)}<figcaption><b>{t}</b>{u and span(u)}{s and span(s)}</figcaption></figure>' for n, t, u, s, a in FORMATS)
     picks = "".join(f'<button type="button" data-p="{n.replace(" ", "-")}" data-f="{f}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>' for i, (n, t, f) in enumerate(PACKS))
     stick = lambda k, l: "".join(f'<button type="button" data-{k}="{n}" aria-pressed="{"true" if i == 0 else "false"}">{svg(r, "st-" + n, "Sticker: " + n)}</button>' for i, n in enumerate(l))
-    tags = "".join(svg(r, n, a) for n, a in (("tag-front", "Hang tag front: bodywear logo, corner flash, micro ribbed"), ("tag-a", "Hang tag: white letter a over bodywear on red"), ("tag-back", "Hang tag back: Bodywear Facts and a barcode")))
-    flats = "".join(f'<figure>{svg(r, "flat-" + n, f"Line drawing: {t.lower()} in {c}, a red and a blue stripe")}<figcaption>{t}<span>{c}</span></figcaption></figure>' for n, t, c in FLATS)
     rules = "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in RULES)
-    posters = "".join(f'<figure><img src="{r}{D}guide/poster-{n}-{min(w, 1200)}.webp?v={VER}" srcset="' + ", ".join(f"{r}{D}guide/poster-{n}-{x}.webp?v={VER} {x}w" for x in sorted({700, min(w, 1200), w})) + f'" sizes="(max-width: 900px) 76vw, 29vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">{c and f"<figcaption>{c}</figcaption>"}</figure>' for n, w, h, a, c in POSTERS)
     units = lambda *names: "".join(f'<img class="is-{n}" src="{r}{D}guide/unit-{n}-1200.webp?v={ver}" srcset="' + ", ".join(f"{r}{D}guide/unit-{n}-{k}.webp?v={ver} {k}w" for k in (700, 1200, 2400)) + f'" sizes="(max-width: 900px) 94vw, {z}vw" width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">' for n, w, h, z, a in UNITS if n in names and os.path.exists(os.path.join(HERE, D, f"guide/unit-{n}-2400.webp")))
     return f"""<section class="sec aw" aria-label="Alexander Wang bodywear guidelines"><link rel="stylesheet" href="{r}css/aw-guide.css?v={ver}">
 <h2 class="sec-h">Identity and packaging</h2>
@@ -90,7 +71,7 @@ def html(r, ver, campaign=""):
   <div class="aw-wide">{shot(r, "cartons", 3000, 2000, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
 {aw_expansion.html(r, ver)}
 {aw_packs.html(r, ver)}
-<div class="aw-ch"><h3>Clothing tags</h3><div class="aw-tags">{tags}</div>
+<div class="aw-ch"><h3>Clothing tags</h3>{aw_tags.html(r, ver)}
   <div class="aw-labels">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", "(max-width: 900px) 94vw, 60vw", ver)}{shot(r, "care", 1680, 2100, "Care label sewn into a side seam: size, fiber content, wash symbols and care instructions", "(max-width: 900px) 94vw, 33vw", ver)}</div></div>
 <div class="aw-ch"><h3>Display units</h3>{aw_axo.cases(r, ver)}<div class="aw-units">{units("case")}</div>{aw_axo.stands(r, ver)}<div class="aw-units">{units("tiers", "tray")}</div></div>
 <div class="aw-ch"><h3>Products</h3><div class="aw-row aw-forms" tabindex="0" role="group" aria-label="Packaging formats, scroll sideways">{forms}</div>
@@ -102,8 +83,8 @@ def html(r, ver, campaign=""):
 <div class="aw-ch"><h3>Illustration</h3>
   <div class="aw-band"><div>{svg(r, "flat-waistband", "Line drawing of the waistband close up: a red stripe over a blue one, alexanderwang woven under them")}<span aria-hidden="true"><b>1</b><b>2</b></span></div>
     <ol><li><b>1</b><i style="background:{COLORS[0][1]}"></i>{COLORS[0][0]}</li><li><b>2</b><i style="background:{COLORS[1][1]}"></i>{COLORS[1][0]}</li></ol></div>
-  <div class="aw-flats">{flats}</div></div>
+  {aw_labels.html(r, ver)}</div>
 <div class="aw-ch"><h3>Art direction</h3><ol class="aw-rules">{rules}</ol>
-  <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. posters">{posters}</div>
+  <div class="aw-row aw-posters" tabindex="0" role="group" aria-label="Whenever. Wherever. ads, scroll sideways">{aw_ads.html(r, ver)}</div>
   <div class="aw-row aw-shots" tabindex="0" role="group" aria-label="Campaign pictures">{campaign}</div></div>
-</div><script src="{r}js/aw-guide.js?v={ver}" defer></script></section>"""
+</div><script src="{r}js/aw-guide.js?v={ver}" defer></script><script src="{r}js/aw-ads.js?v={ver}" defer></script></section>"""

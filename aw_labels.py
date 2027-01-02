@@ -1,0 +1,127 @@
+"""Alexander Wang bodywear: the Illustration chapter. Every garment drawn in full and set in its own label, as the stickers are.
+
+The garments are the ones on the packs (aw_garments.json), finished: micro rib down the body and along the sleeves, flat bindings,
+the inside of the neck and the waistband, sewn hems. Blue, red and white; black for the pieces in black.
+
+    python3 aw_labels.py        # writes assets/alexander-wang/labels/*.svg (needs the desktop fonts)
+    import aw_labels; aw_labels.html("../", VER)
+"""
+import json, math, os, random, re
+import aw_stickers as s, aw_flats as F
+A, R, B, W, K = s.A, s.R, s.B, s.W, "#111"
+at, sc, P, circ, rect, ct = s.at, s.sc, s.P, s.circ, s.rect, s.ct
+OUT = "assets/alexander-wang/labels/"
+G = F.G; LW, LH = 480, 600
+def off(p, L):
+    """How far a point lies from a line."""
+    d = 9e9
+    for (a, b), (c, e) in zip(L, L[1:]):
+        q = (c - a) ** 2 + (e - b) ** 2; t = max(0, min(1, ((p[0] - a) * (c - a) + (p[1] - b) * (e - b)) / q)) if q else 0
+        d = min(d, math.hypot(p[0] - a - t * (c - a), p[1] - b - t * (e - b)))
+    return d
+poly = lambda L, z="z": "".join("M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in l) + z for l in L)
+
+def garment(name, uid, cx, cy, w=None, h=None, black=False, rot=0, ground=None):
+    """The piece laid flat, its middle on cx, cy. ground: the color behind it, for the gap between straps."""
+    a, b, C = G[name]; X = [p[0] for l in a for p in l]; Y = [p[1] for l in a for p in l]; x0, x1, y0, y1 = min(X), max(X), min(Y), max(Y)
+    k = min(w / (x1 - x0) if w else 9e9, h / (y1 - y0) if h else 9e9); t = lambda v: f"{v / k:.3f}"      # t: a width on the sheet
+    cloth, ink, rib = (K, W, "#6a6a6a") if black else (W, B, "#8fb2e0")
+    line = lambda L, c, v, e="": f'<path fill="none" stroke="{c}" stroke-width="{t(v)}"{e} d="{poly(L, "")}"/>' if L else ""
+    body = C["body"] if "body" in C else [F.ring([a[i] for i in F.OUTER[name]])]
+    tee, top, pants = "crew" in name, "crew" in name or "tanks" in name, name in ("briefs", "thongs", "boxer briefs")
+    c = f"{uid}b"; o = f'<clipPath id="{c}"><path d="{poly(body)}"/></clipPath>'; gap = 5.4 / k
+    fan = lambda v0, v1: [v0 + (i + .5) * gap for i in range(int((v1 - v0) / gap))]
+    up = "".join(f"M{x:.2f} {y0:.1f}V{y1:.1f}" for x in (q for d in fan(0, x1) for q in (d, -d)))
+    ribs = lambda d, e="": f'<path fill="none" stroke="{rib}" stroke-width="{t(1.05)}"{e} d="{d}"/>'
+    if name == "triangle bralettes":       # the back straps first, then the front ones
+        o += line(a[15:], ink, 7.5) + line(a[15:], cloth, 3.4)
+        for l, m in ((a[7], a[9]), (a[8], a[10])): o += f'<path fill="{cloth}" stroke="{ink}" stroke-width="{t(2.4)}" d="{poly([l + m[::-1]])}"/>'
+    o += f'<path fill="{cloth}" d="{poly(body)}"/>'
+    if tee:        # the rib turns with each sleeve at its seam
+        sr, sl = b[1], b[2]; torso = [(sl[0][0], y0 - 9), *sl, *a[11], *a[3], *a[10][::-1], *sr[::-1], (sr[0][0], y0 - 9)]
+        o += f'<clipPath id="{uid}t" clip-path="url(#{c})"><path d="{poly([torso])}"/></clipPath>' + ribs(up, f' clip-path="url(#{uid}t)"')
+        cuff, inn = a[6][-2], a[6][-1]; tip, pit = sr[0], sr[-1]; m0 = ((tip[0] + pit[0]) / 2, (tip[1] + pit[1]) / 2); m1 = ((cuff[0] + inn[0]) / 2, (cuff[1] + inn[1]) / 2)
+        L = math.dist(m0, m1); u = ((m1[0] - m0[0]) / L, (m1[1] - m0[1]) / L); n = (-u[1], u[0])
+        for sg, seam, side, e in ((1, sr, a[10], "r"), (-1, sl, a[11], "l")):
+            arm = [(sg * x1 * 1.2, y0 - 9), (seam[0][0], y0 - 9), *seam, *side, (sg * x1 * 1.2, y1)]
+            d = "".join(f"M{sg * (m0[0] + n[0] * v - u[0] * 60):.2f} {m0[1] + n[1] * v - u[1] * 60:.2f}L{sg * (m1[0] + n[0] * v + u[0] * 20):.2f} {m1[1] + n[1] * v + u[1] * 20:.2f}" for v in fan(-70, 70))
+            o += f'<clipPath id="{uid}{e}" clip-path="url(#{c})"><path d="{poly([arm])}"/></clipPath>' + ribs(d, f' clip-path="url(#{uid}{e})"')
+    else: o += ribs(up, f' clip-path="url(#{c})"')
+    # bindings: plain cloth between an edge and the seam beside it
+    def bind(edge, seam):
+        v = sorted(off(p, edge) for p in seam)[len(seam) // 2]; return f'<path clip-path="url(#{c})" fill="none" stroke="{cloth}" stroke-width="{2 * v:.2f}" d="{poly([edge], "")}"/>'
+    if tee: o += bind(a[0], a[2])
+    elif "tanks" in name: o += bind(a[0], b[1]) + bind(a[5], b[2]) + bind(a[6], b[3])
+    elif name == "v-neck bralettes": o += bind(a[0], b[0]) + bind(a[5], b[2]) + bind(a[6], b[3])
+    elif name == "triangle bralettes": o += bind(a[3], b[2]) + bind(a[4], b[3]) + bind(a[0][:len(a[0]) // 2], b[1]) + bind(a[0][len(a[0]) // 2:], b[0])
+    elif name == "briefs": o += "".join(bind(a[i], b[j]) for i, j in ((6, 0), (7, 1), (8, 2), (9, 3)))
+    elif name == "thongs": o += bind(a[6], b[0]) + bind(a[7], b[1])
+    st = C["stitch"][1:] if "band" in C and len(C["stitch"]) > 1 else ([] if "word" in C else C["stitch"])
+    o += line(b[1:] if top else b, ink, 2) + line(st, ink, 1.9, f' stroke-dasharray="{t(6)} {t(4.4)}"')
+    if tee: o += line([a[2]], ink, 2)
+    if name == "briefs": o += line(a[6:8], ink, 2)
+    o += f'<path fill="none" stroke="{ink if not black else K}" stroke-width="{t(3.2)}" d="{poly(body)}"/>'
+    if top: o += f'<path fill="{R}" stroke="{ink}" stroke-width="{t(2.6)}" d="{poly([a[0] + a[1][::-1]])}"/>' + line([b[0]], W, 2.4)
+    if "word" in C:       # the elastic: dark inside at the back, white in front, its two stripes, its name
+        edge = K if black else B
+        band = C["band"] if "band" in C else [F.ring([a[1], a[5], a[2], a[6]])]
+        if pants: o += f'<path fill="{edge}" stroke="{edge}" stroke-width="{t(3)}" d="{poly(band[:1])}"/>'; band = band[1:]
+        o += f'<clipPath id="{uid}e"><path d="{poly(band)}"/></clipPath><path fill="{W}" d="{poly(band)}"/><g clip-path="url(#{uid}e)">' + line(C["red"], R, 2.9 * k) + line(C["blue"], B, 2.9 * k) + "</g>"
+        o += f'<path fill="none" stroke="{edge}" stroke-width="{t(3)}" d="{poly(band)}"/>'
+        wx, wy, ww, wc = C["word"]; z = 100; _, lo, hi = A._run("alexanderwang", "Bold", z); z *= ww * 1.12 / (hi - lo); g, lo, hi = A._run("alexanderwang", "Bold", z); q = (lo + hi) / 2
+        o += f'<path fill="{edge}" transform="translate({wx - q:.2f} {wy:.2f})" d="{A._bend(g, wc, q)}"/>'
+    return at(cx, cy, f'<g stroke-linejoin="round" stroke-linecap="butt" transform="scale({k:.4f}) translate({-(x0 + x1) / 2:.2f} {-(y0 + y1) / 2:.2f})">{o}</g>', rot)
+
+# ---------- frames ----------
+def name(g, y, c, width=412, cap=40, lead=1.42, c2=None):
+    """The name in two lines, both at one size; y, the middle of the block."""
+    L = A.SPLIT[g] if g in A.SPLIT else g.upper().split(" ", 1); z = cap / s.CAP
+    wide = max(A._run(l, "Bold", z)[2] - A._run(l, "Bold", z)[1] for l in L); cap = min(cap, cap * width / wide)
+    return "".join(ct(l, LW / 2, y + (i - (len(L) - 1) / 2) * cap * lead, cap=cap, c=(c2 or c) if i else c) for i, l in enumerate(L))
+ground = lambda c: rect(0, 0, LW, LH, c)
+def clip(u, d, body): return f'<clipPath id="{u}">{d}</clipPath><g clip-path="url(#{u})">{body}</g>'
+def rays(cx, cy, n, c, r=620, x=0):
+    h = math.pi / n / 2; return "".join(f'<path fill="{c}" d="M{cx} {cy}L{cx + r * math.cos(t - h):.1f} {cy + r * math.sin(t - h):.1f}L{cx + r * math.cos(t + h):.1f} {cy + r * math.sin(t + h):.1f}z"/>' for t in (2 * math.pi * i / n + h + x for i in range(n)))
+def scallop(cx, cy, r, n, c):
+    e = r * math.sin(math.pi / n) * 1.04; return f'<path fill="{c}" d="M' + "".join(f"{cx + r * math.cos(t):.1f} {cy + r * math.sin(t):.1f}A{e:.1f} {e:.1f} 0 0 1 " for t in (2 * math.pi * i / n for i in range(n))) + f'{cx + r} {cy}z"/>'
+inner = lambda c, m=14, v=4: f'<rect x="{m}" y="{m}" width="{LW - 2 * m}" height="{LH - 2 * m}" fill="none" stroke="{c}" stroke-width="{v}"/>'
+def rings(seed, n=26):
+    """Cereal, round the edge only."""
+    q = random.Random(seed); o, L = "", []
+    for _ in range(4000):
+        x, y, r = q.uniform(0, LW), q.uniform(0, 436), q.choice((18, 24, 30))
+        if math.hypot((x - 240) / 196, (y - 226) / 214) < 1.06 or any(math.hypot(x - a, y - b) < r + c + 7 for a, b, c in L): continue
+        L.append((x, y, r)); o += circ(round(x), round(y), r * .68, "none", (W, R)[len(L) % 2], r * .62)
+        if len(L) > n: break
+    return o
+def line(x0, sag):
+    return P(f"M-10 {x0}Q240 {x0 + 2 * sag} 490 {x0}", "none", W, 3.5)
+peg = lambda x, y, r=0: at(x, y, rect(-5.5, -15, 11, 36, R, ' rx="2.5"') + P("M-5.5-2h11", "none", W, 2.4), r)
+cy = 232
+
+L = {}   # file: garment, black, label
+def put(n, g, black, body): L[n] = (g, black, body)
+put("v-neck-bralettes", "v-neck bralettes", 0, ground(R) + s.at(240, cy, s.star(28, 214, 182, B)) + garment("v-neck bralettes", "a", 240, cy - 8, 284) + name("v-neck bralettes", 524, W))
+put("briefs", "briefs", 0, ground(B) + line(104, 20) + garment("briefs", "a", 240, 262, 330) + peg(108, 136, 4) + peg(372, 136, -4) + name("briefs", 524, W))
+put("briefs-black", "briefs", 1, ground(W) + clip("f", rect(0, 0, LW, 452, W), rays(240, cy, 20, R)) + circ(240, cy, 188, W) + garment("briefs", "a", 240, cy + 4, 296, black=True) + rect(0, 452, LW, 148, R) + name("briefs", 526, W) + P("M3 3H477V597H3z", "none", R, 6))
+put("v-neck-bralettes-black", "v-neck bralettes", 1, ground(B) + circ(240, cy, 204, W) + circ(240, cy, 190, "none", R, 9) + garment("v-neck bralettes", "a", 240, cy - 6, 262, black=True) + name("v-neck bralettes", 524, W))
+put("triangle-bralettes", "triangle bralettes", 0, ground(W) + "".join(rect(i * 480 / 11, 0, 480 / 11, LH, B) for i in range(0, 11, 2)) + circ(240, cy, 206, W) + circ(240, cy, 192, R) + garment("triangle bralettes", "a", 240, cy - 10, 268) + rect(0, 452, LW, 148, W) + rect(0, 452, LW, 9, B) + rect(0, 591, LW, 9, B) + name("triangle bralettes", 526, B, c2=R))
+put("thongs", "thongs", 0, P("M84 0H396L480 84V600H0V84z", R) + circ(240, 42, 15, W) + scallop(240, 266, 184, 26, W) + circ(240, 266, 174, B) + garment("thongs", "a", 240, 272, 286) + name("thongs", 530, W))
+edge = "".join(circ(x, y, 9, W) for x in (0, LW) for y in range(0, LH + 1, 30)) + "".join(circ(x, y, 9, W) for x in range(0, LW + 1, 30) for y in (0, LH))
+put("boxer-briefs", "boxer briefs", 0, ground(B) + edge + rect(28, 28, 424, 544, R) + P("M28 28H452V572H28z", "none", W, 4) + garment("boxer briefs", "a", 240, 236, 320) + name("boxer briefs", 496, W, 380))
+put("boxer-briefs-black", "boxer briefs", 1, ground(W) + "".join(rect(i * 480 / 15, 0, 480 / 15, LH, R) for i in range(0, 15, 2)) + at(240, cy, f'<ellipse rx="208" ry="190" fill="{W}"/><ellipse rx="196" ry="178" fill="none" stroke="{R}" stroke-width="5"/>') + garment("boxer briefs", "a", 240, cy + 2, 282, black=True) + P("M24 462H456V588H24z", W, R, 6) + name("boxer briefs", 525, R, 380))
+put("short-sleeve-crewnecks", "short sleeve crewnecks", 0, ground(W) + clip("f", rect(0, 0, LW, 452, W), rays(240, cy, 24, R)) + circ(240, cy, 206, W) + circ(240, cy, 196, B) + garment("short sleeve crewnecks", "a", 240, cy + 4, None, 290) + rect(0, 452, LW, 148, B) + name("short sleeve crewnecks", 526, W) + P("M3 3H477V597H3z", "none", B, 6))
+put("long-sleeve-crewnecks", "long sleeve crewnecks", 0, ground(B) + rings(5) + garment("long sleeve crewnecks", "a", 240, cy, None, 350) + name("long sleeve crewnecks", 526, W))
+put("classic-racer-tanks", "classic racer tanks", 0, ground(R) + P("M62 448V222A178 178 0 0 1 418 222V448z", B, W, 9) + garment("classic racer tanks", "a", 240, 250, None, 344) + rect(40, 444, 400, 9, W) + name("classic racer tanks", 528, W))
+wave = lambda y, c, v: P(f"M-20 {y}C110 {y + 120} 330 {y + 90} 500 {y - 60}", "none", c, v)
+put("classic-tanks", "classic tanks", 0, ground(B) + clip("f", rect(0, 0, LW, LH, W), wave(318, W, 92) + wave(318, R, 64)) + garment("classic tanks", "a", 240, cy, None, 356, rot=8) + name("classic tanks", 526, W))
+
+def write():
+    d = os.path.join(A.HERE, OUT); os.makedirs(d, exist_ok=True)
+    for n, (_, _, b) in L.items():
+        b = re.sub(r"-?\d+\.\d\d\d+", lambda m: f"{float(m.group()):.2f}", b)
+        open(f"{d}{n}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {LW} {LH}" width="{LW}" height="{LH}">{b}</svg>')
+def html(r, ver):
+    return '<div class="aw-flats">' + "".join(f'<img src="{r}{OUT}{n}.svg?v={ver}" width="{LW}" height="{LH}" alt="Label: {("classic " if g in ("briefs", "thongs", "boxer briefs") else "") + g} in {"black" if k else "white"}, ribbed, seams and hems drawn" loading="lazy" decoding="async">' for n, (g, k, _) in L.items()) + "</div>"
+if __name__ == "__main__":
+    write(); print({n: os.path.getsize(os.path.join(A.HERE, OUT, n + ".svg")) // 1024 for n in L})

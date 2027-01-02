@@ -49,8 +49,15 @@
 .aw-row::-webkit-scrollbar { display: none; }
 .aw-row > * { flex: none; scroll-snap-align: start; }
 .aw-forms figure { width: min(78vw, 34vw); }
-.aw-posters figure { width: 29vw; }
-.aw-posters img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; }
+.aw-posters figure { width: 38vw; }
+/* an ad: the picture, its line on a path, the waistband bar; live type on one 1080 x 1350 sheet (aw_ads.py, js/aw-ads.js) */
+.ad { position: relative; overflow: hidden; background: #f1f1f1; }
+.aw-book .ad img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; }
+.ad svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad text { font-family: "AWG", "Helvetica Neue", Arial, sans-serif; font-weight: 700; white-space: pre; user-select: none; }
+.ad .ad-copy { font-weight: 500; letter-spacing: .01em; }
+.ad-words path { animation: ad-hop 4.6s cubic-bezier(.4, 0, .3, 1) calc(var(--i) * .09s) infinite paused; } .ad.is-on .ad-words path { animation-play-state: running; }
+@keyframes ad-hop { 0%, 22%, 100% { translate: 0 0; } 10% { translate: 0 -34px; } }
 .aw-posters + .aw-shots { margin-top: clamp(28px, 4vw, 64px); }
 .aw-shots img { width: auto; height: min(43.5vw, calc(var(--svh) * 0.76)); border-radius: 0; }
 .aw-shots figcaption { width: 0; min-width: 100%; }
@@ -77,18 +84,22 @@
 .aw-stickers { display: grid; grid-template-columns: minmax(0, 1.018fr) minmax(0, .989fr) minmax(0, .993fr); gap: 4.1vw; }   /* widths that bring the three columns to one height with one gap */
 .aw-stickers > div { display: flex; flex-direction: column; justify-content: space-between; gap: 4.1vw; }
 .aw-cut { display: grid; grid-template-columns: 1fr 1fr; gap: 4.1vw; margin: clamp(48px, 6vw, 110px) calc((var(--in) + var(--pad)) * -1) 0; padding: clamp(48px, 7vw, 130px) calc(var(--in) + var(--pad)); background: var(--blue); }   /* die-cut, so the white edge needs a ground */
-.aw-tags { display: flex; justify-content: center; gap: clamp(16px, 5vw, 84px); padding: clamp(20px, 4vw, 64px) 0 clamp(44px, 7vw, 110px); }
-.aw-book .aw-tags img { flex: 0 1 270px; width: 0; min-width: 0; border-radius: 0; box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 1px 1px rgba(0,0,0,.07), 0 8px 18px -8px rgba(0,0,0,.24); }
+/* the clothing tags hang from the top of a blue field, each on its string (--s), and swing a little (aw_tags.py) */
+.aw-hang { --gap: 1.7vw; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap); align-items: start; margin: 0 calc((var(--in) + var(--pad)) * -1) clamp(40px, 6vw, 100px); padding: 0 calc(var(--in) + var(--pad)) clamp(40px, 5vw, 90px); background: var(--blue); overflow: hidden; }
+.aw-hang > div { position: relative; padding-top: calc(var(--s) * 100%); transform-origin: 50% 0; animation: aw-swing calc(5.2s + var(--d) * .43s) ease-in-out calc(var(--d) * -1.9s) infinite alternate; }
+.aw-hang > div::before { content: ""; position: absolute; left: calc(50% - 1px); top: 0; width: 2px; padding-top: calc(var(--s) * 100% + 1px); background: #fff; }
+.aw-book .aw-hang img { border-radius: 0; }
+@keyframes aw-swing { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
 .aw-units { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: end; }   /* renders on the page's own white */
 .aw-units img { width: 100%; height: auto; } .aw-units .is-case { grid-column: 1 / -1; width: min(100%, 860px); margin-inline: auto; }
 .aw-two { display: grid; grid-template-columns: 1.875fr 1fr; gap: 10px; padding-top: 10px; }
 .aw-two > img { height: 100%; object-fit: cover; }
-/* the illustrations: the waistband close up with its two stripes numbered, then every garment at one width */
+/* the illustrations: the waistband close up with its two stripes numbered, then every garment in its own label (aw_labels.py) */
 .aw-band { padding-bottom: clamp(48px, 7vw, 120px); } .aw-band > div { position: relative; padding: 0 1.6em; } .aw-band img { width: 100%; height: auto; border-radius: 0; }
 .aw-band > div b { position: absolute; font-size: 15px; line-height: 1; translate: 0 -50%; } .aw-band > div b:nth-child(1) { left: 0; top: 30%; color: var(--red); } .aw-band > div b:nth-child(2) { right: 0; top: 38.5%; }
 .aw-band ol { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 0; padding: 18px 1.6em 0; list-style: none; } .aw-band li { display: flex; align-items: center; gap: 10px; } .aw-band li i { width: 44px; height: 6px; }
-.aw-flats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(32px, 5vw, 88px) clamp(20px, 4vw, 72px); }
-.aw-flats img { width: 100%; height: auto; border-radius: 0; } .aw-flats figcaption { padding-top: 14px; text-align: center; } .aw-flats figcaption span { display: block; font-weight: 400; text-transform: capitalize; }
+.aw-flats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.5vw, 24px); }
+.aw-flats img { width: 100%; height: auto; border-radius: 0; }
 .aw-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; padding-bottom: clamp(36px, 4vw, 64px) !important; }
 .aw-rules b, .aw-rules span { display: block; } .aw-rules b { font-size: 20px; line-height: 1.2; padding-bottom: 8px; text-wrap: balance; } .aw-rules span { font-weight: 400; }
 
@@ -96,7 +107,7 @@
   .aw-labels { grid-template-columns: minmax(0, 1fr); }
   .aw-book { font-size: 16px; }
   .aw-forms figure { width: 76vw; }
-  .aw-posters figure { width: 76vw; } .aw-shots img { height: 112vw; }
+  .aw-posters figure { width: 82vw; } .aw-shots img { height: 112vw; }
   .aw-make { grid-template-columns: minmax(0, 1fr); }
   .aw-stage { order: -1; }
   .aw-cut { grid-template-columns: minmax(0, 1fr); gap: 36px; }
@@ -109,7 +120,7 @@
   .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }
 }
 @media (max-width: 560px) { .aw-marks { grid-template-columns: minmax(0, 1fr); } .aw-marks .is-wide { display: none; } }
-@media (prefers-reduced-motion: reduce) { .aw-book * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .aw-book * { transition: none !important; animation: none !important; } }
 
 /* the rest of the page (this file loads on it alone): pictures stand on the page, no gray ground */
 .stack-frame, .stack-full.is-group .stack-frame { background: none; padding: 0; width: 100%; overflow: visible; }
@@ -127,6 +138,7 @@
 /* phones */
 @media (max-width: 900px) {   /* swiped rows run off the edge of the screen, not off the text margin */
   .aw-row, .aw-net, .aw-book .awx-scale, .aw-book .axo-scroll { --edge: calc(var(--in) + var(--pad)); margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); scroll-padding: var(--edge); scrollbar-width: none; }
+  .aw-hang { --gap: 22px; grid-template-columns: repeat(6, 60vw); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: calc(var(--in) + var(--pad)); } .aw-hang > div { scroll-snap-align: start; } .aw-hang::-webkit-scrollbar { display: none; }
   .aw-rules span, .aw-book figcaption { text-wrap: pretty; }
 }
 @media (max-width: 560px) {

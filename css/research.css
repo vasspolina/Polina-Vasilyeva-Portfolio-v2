@@ -1,5 +1,5 @@
-/* Research: two studies from Open Studios at Yale, 2016. Black pages, short clips in one hand-scrolled row. */
-.rs video, .rs-row img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Research: two studies from Open Studios at Yale, 2016. Black pages, no carousels. */
+.rs video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rs-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 60px var(--gap); }
 .rs-card { display: block; }
 .rs-pic { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 4px; background: #000; }
@@ -12,21 +12,19 @@
 .rs-head p span, .rs-head h1 span { color: var(--muted); }
 .rs-head h1 { text-wrap: wrap; }
 
-/* the row runs to both edges of the window */
-.rs-gal { --h: min(68svh, 720px); margin: 0 calc(-1 * var(--pad)); }
-.rs-row { display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--pad); padding: 0 var(--pad); scrollbar-width: none; outline-offset: -3px; }
-.rs-row::-webkit-scrollbar { display: none; }
-.rs-row figure { flex: none; margin: 0; height: min(var(--h), calc((100vw - 2 * var(--pad)) / (var(--ar)))); aspect-ratio: var(--ar); align-self: center; scroll-snap-align: start; overflow: hidden; }
-.rs-bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px var(--pad) 0; }
-.rs-thumbs { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
-.rs-thumbs::-webkit-scrollbar { display: none; }
-.rs-thumbs button { flex: none; width: 64px; height: 48px; padding: 0; border: 0; background: none; overflow: hidden; opacity: .4; transition: opacity .25s var(--ease); }
-.rs-thumbs button:hover, .rs-thumbs button.is-on { opacity: 1; }
-.rs-thumbs img { width: 100%; height: 100%; object-fit: cover; }
-.rs-arrows { display: flex; gap: 4px; }
-.rs-arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 9px; background: var(--chip); color: var(--fg); transition: opacity .2s; }
-.rs-arrow svg { width: 16px; }
-.rs-arrow:disabled { opacity: .35; cursor: default; }
+/* every letter as a pose: three rows, three words, the painted letter over her */
+.rs-poses { display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: var(--gap); }
+.rs-poses figure, .rs-wall figure, .rs-poster { margin: 0; }
+.rs-poses figure { position: relative; grid-column: span 7; overflow: hidden; }
+@media (min-width: 701px) { .rs-poses figure:nth-child(n + 5):nth-child(-n + 11) { grid-column: span 4; } }
+.rs-poses img { display: block; width: 100%; height: auto; }
+.rs-poses svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; transition: opacity .25s var(--ease); }
+@media (hover: hover) { .rs-poses figure:hover svg { opacity: 0; } }   /* the pose without its letter */
+/* the clips of the film, all at once, each row one height */
+.rs-wall { display: grid; gap: var(--gap); }
+.rs-wall > div { display: flex; gap: var(--gap); }
+.rs-wall figure { flex: var(--ar) 1 0; min-width: 0; aspect-ratio: var(--ar); overflow: hidden; }
+.rs-poster { margin-top: clamp(90px, 11vw, 170px); } .rs-poster img { display: block; width: 100%; height: auto; }
 
 .rs-text { max-width: 820px; margin: clamp(90px, 11vw, 170px) 0 0; }
 .rs-text h2 { margin: 0 0 1.5em; font-size: clamp(24px, 2.3vw, 34px); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; text-wrap: pretty; }
@@ -54,6 +52,5 @@
 
 @media (max-width: 700px) {
   .rs-cards { grid-template-columns: 1fr; }
-  .rs-gal { --h: calc((100vw - 2 * var(--pad)) * 9 / 16); } /* one height, so wide clips do not float */
-  .rs-arrows { display: none; }
+  .rs-poses { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rs-poses figure { grid-column: auto; }
 }
