@@ -102,8 +102,8 @@
       const a = el("g", {}, L), b = el("g", {}, L), c = el("g", {}, L);
       const a1 = pic(a, "wa1", "film-girl-960.webp", top, [1911, 658, 0]), a2 = pic(a, "wa2", "film-man-960.webp", y3, [1911, 687, 1]), at = lockup(a, X, y2, W);
       const c1 = pic(c, "wa3", "film-desk-full.webp", top, [955, 652, .07]), c2 = pic(c, "wa4", "film-tunnel-full.webp", y3, [956, 696, 1]), ct = lockup(c, X, y2, W);
-      const cw = W * 1882 / 1911, cy = y3 + PH + 6, ch = cw * 297 / 1882, cut = [0, 73, 148, 223, 297];
-      const cr = cut.slice(1).map((v, i) => { const q = el("rect", { x: X - 2, y: cy + cut[i] / 297 * ch, width: 0, height: (v - cut[i]) / 297 * ch }, el("clipPath", { id: "wac" + i }, L)); el("image", { href: A + "credits-k.webp", x: X - 1.7, y: cy, width: cw, height: ch, "clip-path": `url(#wac${i})` }, c); return q; });
+      const cw = W * 1882 / 1878, cy = y3 + PH + 6, ch = cw * 297 / 1882, cut = [0, 73, 148, 223, 297];
+      const cr = cut.slice(1).map((v, i) => { const q = el("rect", { x: X - 2, y: cy + cut[i] / 297 * ch, width: 0, height: (v - cut[i]) / 297 * ch }, el("clipPath", { id: "wac" + i }, L)); el("image", { href: A + "credits-k.webp", x: X - W * 4 / 1878, y: cy, width: cw, height: ch, "clip-path": `url(#wac${i})` }, c); return q; });
       const R = 6, rows = [...Array(R)].map((_, i) => word(b, X, top + i * 296.4 * Z, Z, i % 2 * 6, i % 2 ? N : 6));
       return [D * 3, t => {
         const k = Math.floor(t / D), u = t - k * D, out = 1 - io((u - D + .55) / .5);

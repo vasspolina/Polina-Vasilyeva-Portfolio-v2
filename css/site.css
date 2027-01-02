@@ -518,7 +518,7 @@ main { padding: 0 var(--pad); }
   .case-hero { min-height: 0; padding-bottom: 60px; }
   .case-meta { grid-template-columns: 1fr 1fr; row-gap: 22px; }
   .case-meta ul { columns: 1; }
-  .case-pn { flex-direction: column; gap: 24px; }
+  .case-pn { gap: 20px; } .case-pn a { flex: 1 1 0; min-width: 0; font-size: clamp(22px, 6.6vw, 30px); }
 }
 @media (max-width: 900px) {
   .overview { grid-template-columns: 1fr; }
