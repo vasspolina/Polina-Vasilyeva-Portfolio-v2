@@ -1,6 +1,6 @@
-/* Willow and Wu: the title in motion. Every frame is a function of its own time, so each can stop, start and be drawn still. */
+/* Willow and Wu: the title in motion. Every frame is a function of its own time, so each can stop and start. It plays for everyone, also with Reduce Motion on: the motion is the work shown. */
 (() => {
-  const NS = "http://www.w3.org/2000/svg", still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NS = "http://www.w3.org/2000/svg";
   const G = JSON.parse(document.querySelector("[data-glyphs]").dataset.glyphs), N = G.length, CAP = 253.1, LINE = G[N - 1][0] + G[N - 1][2];
   const el = (n, at, to) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); to && to.append(e); return e; };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -51,7 +51,6 @@
        and the credits roll through the gap between them one at a time; the cast takes turns in one place */
     reel(h) {
       const W = h.clientWidth, H = h.clientHeight, s = svg(h, W, H), TW = [G[5][0] + G[5][2], LINE - G[6][0]], small = W < 800;
-      if (still) { const th = Math.min(H * .6, LH(W)), cw = Math.min(W, H * 1.15), ch = cw * 297 / 1882, y = (H - th * 1.12 - ch) / 2; lockup(s, (W - th / 549.5 * TW[0]) / 2, y, th / 549.5 * TW[0]).show(N, false); el("image", { href: h.dataset.credits, x: (W - cw) / 2, y: y + th * 1.12, width: cw, height: ch }, s); return [1, () => {}, 0]; }
       const defs = el("defs", {}, s), slot = (id, y, hh) => { el("rect", { x: -400, width: 30000, y, height: hh }, el("clipPath", { id }, defs)); return `url(#${id})`; };
       const z = Math.min(H * (small ? .27 : .34) / CAP, W * .8 / TW[0]), S = CAP * 1.16, set = (n, y) => n.setAttribute("transform", `translate(0 ${y.toFixed(1)})`);
       const T = JSON.parse(h.dataset.type), hold = [2.3, 2.7, 5.7, 2.6, 2.5], t1 = 2, at = hold.map((_, k) => t1 + hold.slice(0, k).reduce((a, b) => a + b, 0)), t2 = at[4] + hold[4], t3 = t2 + 2.2;
@@ -120,10 +119,9 @@
   };
 
   const parts = [...document.querySelectorAll("[data-wk]")].filter(h => make[h.dataset.wk]).map(h => ({ h, t: 0, on: false, w: 0 }));
-  const set = p => { p.w = p.h.clientWidth; [p.len, p.draw, p.rest] = make[p.h.dataset.wk](p.h); p.draw(still ? p.rest : p.t %= p.len); };
+  const set = p => { p.w = p.h.clientWidth; [p.len, p.draw, p.rest] = make[p.h.dataset.wk](p.h); p.draw(p.t %= p.len); };
   parts.forEach(set);
   addEventListener("resize", () => parts.forEach(p => { if (/open|reel/.test(p.h.dataset.wk) && (p.h.clientWidth !== p.w || innerWidth > 800)) set(p); }));
-  if (still) return;
   let last = 0, q = 0;
   const tick = now => {
     const dt = Math.min(.1, (now - last) / 1000); last = now; q = 0;
