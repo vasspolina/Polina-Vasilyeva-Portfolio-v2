@@ -36,7 +36,6 @@ def html(r, ver, p, shots, h1, meta, nav):
     parts = ig.willow_parts(r, shots); G = glyphs()
     sym = '<svg class="wk-defs" width="0" height="0" aria-hidden="true">' + "".join(f'<symbol id="wk{i}" overflow="visible"><path fill-rule="evenodd" d="{g["d"]}"/></symbol>' for i, g in enumerate(G)) + "</svg>"
     data = json.dumps([[g["x"], g["y"], g["w"]] for g in G], separators=(",", ":"))
-    big = lambda i: f'<svg viewBox="0 0 203.9 253.1" aria-hidden="true"><use href="#wk{i}" fill="currentColor"/></svg>'
     sz = "(max-width: 800px) 50vw, 34vw"
     tile = lambda kind, inner="", cls="": f'<div class="wk-t {cls}" data-wk="{kind}">{inner}</div>'
     wall = (tile("title", still(r, "girl", "100vw")) + tile("stack", cls="is-k") + tile("", still(r, "tunnel", sz))
@@ -50,14 +49,13 @@ def html(r, ver, p, shots, h1, meta, nav):
 <div class="wk-open" {T} data-wk="open" data-glyphs='{data}' aria-hidden="true"></div>
 <section class="wk-case">
   <div class="wk-main">{h1}{text}
-    <div class="wk-pair" aria-hidden="true"><div class="is-w">{big(0)}</div><div class="is-k">{big(9)}</div></div>
     {parts["poster"]}
   </div>
   {meta}
 </section>
 <section class="wk-wall" aria-label="Title in motion and stills from the film">{wall}</section>
-<section class="wk-sheet" aria-label="Stills and title">{still(r, "girl", "100vw")}<div class="wk-line" data-wk="line" role="img" aria-label="Willow and Wu"></div>{still(r, "man", "100vw")}</section>
-<section class="idg idg-willow-and-wu" aria-label="Posters, cards and displays">{parts["titles"]}{parts["series"]}{parts["cards"]}{parts["street"]}</section>
+<section class="wk-sheet" aria-label="Stills and title"><div class="wk-over">{still(r, "girl", "100vw")}<div class="wk-line is-burn" data-wk="line" aria-hidden="true"></div><div class="wk-line" data-wk="line" role="img" aria-label="Willow and Wu"></div></div>{still(r, "man", "100vw")}</section>
+<section class="idg idg-willow-and-wu" aria-label="Titles, cards and displays">{parts["titles"]}{parts["cards"]}{parts["street"]}</section>
 {nav}
 <script src="{r}js/identity-guides.js?v={ver}" defer></script><script src="{r}js/willow.js?v={ver}" defer></script>
 </main>
