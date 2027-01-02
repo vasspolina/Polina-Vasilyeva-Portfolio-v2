@@ -25,12 +25,6 @@
   const LH = w => w * 549.5 / (G[5][0] + G[5][2]);
 
   const mix = (a, b, v) => a + (b - a) * v, io = v => { v = clamp(v); return v < .5 ? 8 * v ** 4 : 1 - 8 * (1 - v) ** 4; };
-  /* R rows in a height H, top and height of each: the first fills it all, the rest push in and a swell runs down them */
-  const swell = (R, H, gap, t) => {
-    const w = [...Array(R)].map((_, i) => ease((t - .55 - i * .13) / .8) * (.1 + ((1 + Math.cos(2 * Math.PI * (i / R - (t - .9) / 2.3))) / 2) ** 3)); w[0] = mix(1, w[0], io(t - .5));
-    const g = w.map(v => gap * clamp(v * 10)), free = H - g.slice(1).reduce((a, v) => a + v, 0), sum = w.reduce((a, v) => a + v, 0), k = ease(t / .7); let y = 0;
-    return w.map((v, i) => { if (i) y += g[i]; const q = [y * k, v / sum * free * k]; y += v / sum * free; return q; });
-  };
 
   const make = {
     /* typed in a falling diagonal; AND WU is taken back and typed again; the rows empty from the left; the title, whole */
@@ -82,28 +76,20 @@
       const s = svg(h, 100, 100), z = 88 / LINE, R = 6, rows = [...Array(R)].map((_, i) => word(s, 6, 6 + i * (88 - CAP * z) / (R - 1), z));
       return [5.4, t => rows.forEach((w, i) => { const v = (t - .1 - i * .12) * 13; t < 3.2 ? w.show(0, clamp(Math.floor(v), 0, N), v > 0 && v < N) : w.show(clamp(Math.floor((t - 3.2 - (R - 1 - i) * .12) * 13), 0, N), N, false); }), 2.6];
     },
-    /* the movie titles: one WILLOW fills the screen, rows push in under it and a swell runs down them, two rows push the rest away
-       and become the title; it steps up, and the credits come under it line by line */
+    /* the movie titles: the title is typed in the middle of the screen; it steps up, and the credits come under it line by line */
     reel(h) {
-      const W = h.clientWidth, H = h.clientHeight, s = svg(h, W, H), R = 6, TW = G[5][0] + G[5][2], TH = 549.5, gap = H * .02;
-      const rows = [...Array(R)].map((_, i) => { const o = word(s, 0, 0, 1, i % 2 * 6, i % 2 ? N : 6); o.show(0, 9, false); return o; });
-     
-      /* the title set to a height: rows 2 and 3 are its lines, the others lie shut above and below */
-      const set = (top, hh) => { const z = Math.min(hh / TH, W / TW), y = top + (hh - TH * z) / 2; return rows.map((_, i) => i < 2 ? [0, 0, W] : i > 3 ? [H, 0, W] : [y + (i - 2) * 296.4 * z, CAP * z, TW * z]); };
-      const cw = Math.min(W, H * 1.15), ch = cw * 297 / 1882, big = set(0, H), th = Math.min(H * .66, W / TW * TH), block = th + H * .09 + ch, small = set((H - block) / 2, th);
-      const cy = (H + block) / 2 - ch, cut = [0, 73, 148, 223, 297], id = "wkc", defs = el("defs", {}, s);
+      const W = h.clientWidth, H = h.clientHeight, s = svg(h, W, H), TW = G[5][0] + G[5][2];
+      const cw = Math.min(W, H * 1.15), ch = cw * 297 / 1882, th = Math.min(H * .66, LH(W)), tw = th / 549.5 * TW, block = th + H * .09 + ch, y0 = (H - th) / 2, y1 = (H - block) / 2;
+      const g = el("g", {}, s), L = lockup(g, (W - tw) / 2, 0, tw), cy = (H + block) / 2 - ch, cut = [0, 73, 148, 223, 297], id = "wkc", defs = el("defs", {}, s);
       const clips = cut.slice(1).map((b, i) => el("rect", { x: (W - cw) / 2, y: cy + cut[i] / 297 * ch, height: (b - cut[i]) / 297 * ch, width: 0 }, el("clipPath", { id: id + i }, defs)));
-      const lines = clips.map((_, i) => el("image", { href: h.dataset.credits, x: (W - cw) / 2, y: cy, width: cw, height: ch, "clip-path": `url(#${id + i})` }, s));
-      const wave = t => swell(R, H, gap, t).map(q => [...q, W]);
-      const blend = (a, b, v) => a.map((q, i) => q.map((n, j) => mix(n, b[i][j], v)));
-      return [14, t => {
-        let P = t < 4.3 ? wave(t) : t < 6.8 ? blend(wave(Math.min(t, 5.6)), big, io((t - 4.3) / 1.3)) : blend(big, small, io((t - 6.8) / 1.1));
-        if (t > 12.4) P = P.map(([y, hh, w], i) => { const v = io((t - 12.4 - (i - 2) * .12) / .8); return [y, hh * (1 - v), w]; });
-        rows.forEach((o, i) => { const [y, hh, w] = P[i]; o.g.style.display = hh < .6 ? "none" : ""; o.g.setAttribute("transform", `translate(${(W - w) / 2} ${y}) scale(${w / TW} ${hh / CAP})`); });
-        clips.forEach((c, i) => c.setAttribute("width", cw * (t > 12.4 ? 1 - io((t - 12.4 - i * .08) / .6) : io((t - 7.6 - i * .28) / 1))));
-      }, 11];
+      clips.forEach((_, i) => el("image", { href: h.dataset.credits, x: (W - cw) / 2, y: cy, width: cw, height: ch, "clip-path": `url(#${id + i})` }, s));
+      return [11, t => {
+        const v = t < 9.6 ? Math.floor((t - .3) * 8) : N - Math.floor((t - 9.6) * 16);
+        L.show(v, t > .3 && v > 0 && v < N); g.setAttribute("transform", `translate(0 ${mix(y0, y1, io((t - 2.6) / 1))})`);
+        clips.forEach((c, i) => c.setAttribute("width", cw * (t > 9.6 ? 1 - io((t - 9.6 - i * .08) / .6) : io((t - 3.5 - i * .28) / 1))));
+      }, 8];
     },
-    /* the phone: an Instagram ad in three parts. The poster builds; the title swells; the other two stills, with the credits.
+    /* the phone: an Instagram ad in three parts. The poster builds; the title is typed three times down the page; the other two stills, with the credits.
        Every still has the shape of the main poster's pictures, 1911 by 658 */
     ad(h) {
       const s = h.querySelector(".wk-ad"); s.querySelector(".wk-live")?.remove();
@@ -121,21 +107,19 @@
       const c1 = pic(c, "wa3", "film-desk-full.webp", top, [955, 652, .07]), c2 = pic(c, "wa4", "film-tunnel-full.webp", y3, [956, 696, 1]), ct = lockup(c, X, y2, W);
       const cw = W * 1882 / 1911, cy = y3 + PH + 6, ch = cw * 297 / 1882, cut = [0, 73, 148, 223, 297];
       const cr = cut.slice(1).map((v, i) => { const q = el("rect", { x: X - 2, y: cy + cut[i] / 297 * ch, width: 0, height: (v - cut[i]) / 297 * ch }, el("clipPath", { id: "wac" + i }, L)); el("image", { href: A + "credits-k.webp", x: X - 1.7, y: cy, width: cw, height: ch, "clip-path": `url(#wac${i})` }, c); return q; });
-      const R = 6, rows = [...Array(R)].map((_, i) => { const o = word(b, 0, 0, 1, i % 2 * 6, i % 2 ? N : 6); o.show(0, 9, false); return o; }), TW = G[5][0] + G[5][2];
+      const R = 6, rows = [...Array(R)].map((_, i) => word(b, X, top + i * 296.4 * Z, Z, i % 2 * 6, i % 2 ? N : 6));
       return [D * 3, t => {
         const k = Math.floor(t / D), u = t - k * D, out = 1 - io((u - D + .55) / .5);
         bars.forEach(([r, w], i) => r.setAttribute("width", w * clamp(t / D - i)));
         [a, b, c].forEach((g, i) => g.style.display = i === k ? "" : "none");
-        if (k === 1) swell(R, 400, 6, u).forEach(([y, hh], i) => { hh *= out; y *= out; rows[i].g.style.display = hh < .5 ? "none" : ""; rows[i].g.setAttribute("transform", `translate(${X} ${top + y}) scale(${W / TW} ${hh / CAP})`); });
+        if (k === 1) rows.forEach((w, i) => { const v = (u - .1 - i * .2) * 9, n = w.n; u < 3.2 ? w.show(0, clamp(Math.floor(v), 0, n), v > 0 && v < n) : w.show(clamp(Math.floor((u - 3.2 - (R - 1 - i) * .1) * 11), 0, n), n, false); });
         else {
           const [p, q, l] = k ? [c1, c2, ct] : [a1, a2, at], v = u > D - .6 ? N - Math.floor((u - D + .6) * 24) : Math.floor((u - .6) * 11);
           p(io((u - .05) / .9) * out); q(io((u - 1.2) / .9) * out); l.show(clamp(v, 0, N), v > 0 && v < N);
           if (k) cr.forEach((r, i) => r.setAttribute("width", (cw + 4) * io((u - 1.9 - i * .16) / .7) * out));
         }
       }, D * 3 - .8];
-    },
-    /* once, as it arrives */
-    line(h) { const s = svg(h, LINE, 257), w = word(s, 0, 2, 1); return [Infinity, t => w.show(0, clamp(Math.floor((t - .3) * 10), 0, N), t > .3 && t < .3 + N / 10), 9]; }
+    }
   };
 
   const parts = [...document.querySelectorAll("[data-wk]")].filter(h => make[h.dataset.wk]).map((h, i) => ({ h, t: h.dataset.wk === "title" ? i * .7 : 0, on: false, w: 0 }));

@@ -18,13 +18,6 @@
 .wk-t { position: relative; aspect-ratio: 1; overflow: hidden; color: #fff; } .wk-t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 44% 50%; } .wk-t.is-man img { object-position: 50% 50%; }
 .wk-t [fill=none] { stroke: currentColor; vector-effect: non-scaling-stroke; }
 
-/* the main poster, opened across the page: still, title, still */
-.wk-sheet { margin: clamp(96px, 18vh, 200px) calc(var(--pad) * -1) 0; } .wk-sheet img { display: block; width: 100%; height: auto; }
-.wk-over { position: relative; isolation: isolate; }
-/* the title burned into the still: light parts blow out to white, dark parts stay seen through the letters */
-.wk-line { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); aspect-ratio: 1845 / 257; color: #fff; opacity: .3; } .wk-line svg { overflow: visible; }
-.wk-line.is-burn { color: #a6a6a6; opacity: 1; mix-blend-mode: color-dodge; }
-
 /* the movie titles, one stage (js/willow.js, reel) */
 .wk-reel { position: relative; width: 100%; height: min(56.25vw, 86vh); height: min(56.25vw, 86svh); color: #fff; } .wk-reel svg { overflow: visible; }
 
