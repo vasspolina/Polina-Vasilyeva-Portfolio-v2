@@ -277,7 +277,16 @@ def art(slug, r, shots, posters=""):
         st = json.load(open(os.path.join(HERE, "willow_street.json")))  # willow_street.py: the poster in the street, white line drawings straight on the black page
         fig = lambda k, cap: f'<figure style="--w:{st[k]["w"]};--h:{st[k]["h"]}">{st[k]["svg"].replace("{r}", r)}<figcaption>{cap}</figcaption></figure>'
         street = f'<div class="wi-pair">{fig("shelter", "Bus shelter")}{fig("window", "Window")}</div>{fig("wall", "Poster wall")}{fig("billboard", "Billboard")}'
+        A = r + "assets/willow-and-wu/"  # willow_series.py: one ink on one colour, after the film poster; the cards lie on the black page and can be moved (the table of the Literature Paper, css .wi-table)
+        pic = lambda n, ws, w, h, sz, alt: f'<img src="{A}{n}-1200.webp" srcset="{", ".join(f"{A}{n}-{x}.webp {x}w" for x in ws)}" sizes="{sz}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
+        series = "".join(f'<figure>{pic("series-" + n, (600, 1200, 1600, 2400), 2480, 3508, "(max-width: 800px) 90vw, 31vw", "Willow and Wu poster, " + a)}</figure>' for n, a in
+                         (("girl", "navy on peach: a young woman looking past her video camera"), ("lamp", "green on brass yellow: the desk lamp"), ("man", "red brown on jade: a man at his desk")))
+        cards = "".join(f'<figure class="wi-c{i}" tabindex="0" role="group" aria-label="{a}, drag to move it">{pic("card-" + n, (600, 1200, 1600), 2400, 1600, "(max-width: 800px) 66vw, 34vw", a)}</figure>' for i, (n, a) in enumerate(
+                        (("title-peach", "Card with the title, navy on peach"), ("still-b", "Card with the man at his desk"), ("title-brass", "Card with the title, green on brass yellow"),
+                         ("lamp", "Card with the desk lamp"), ("title-jade", "Card with the title, red brown on jade"), ("still-a", "Card with the woman and her camera"))))
         return (panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="wi-stack">{shots}</div>')
+                + panel("ip-art", tone, ink, f'<h3 class="ip-h">Poster series</h3><div class="wi-series">{series}</div>')
+                + panel("ip-art", tone, ink, f'<h3 class="ip-h">Cards</h3><div class="wi-table" data-table>{cards}</div>')
                 + panel("ip-art", tone, ink, f'<h3 class="ip-h">Street posters</h3><div class="wi-street">{street}</div>'))
     return panel("ip-art", tone, ink, f'{mast}<h3 class="ip-h"{lab}>{word}</h3><div class="ip-row" tabindex="0" role="group" aria-label="{name}, pictures">{shots}</div>{below}')
 

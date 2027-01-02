@@ -599,6 +599,32 @@
   ]
  },
  {
+  "slug": "chess-irl",
+  "name": "chess.irl",
+  "tags": [
+   "brand",
+   "social"
+  ],
+  "work": "Brand, Social",
+  "year": "2026",
+  "group": "Brand and campaign",
+  "cover": "chess-irl/poster-ra-1440.webp",
+  "desc": [
+   "People come to play chess while ambient, noise and experimental music is performed live.",
+   "One board for all sizes: eight squares across, with letters that change color from square to square and a blurred queen in front.",
+   "Winter blue belongs to №4. Other colors and other pieces are ready for other nights."
+  ],
+  "meta": "chess.irl, Posters and brand guidelines",
+  "figs": [
+   {
+    "src": "chess-irl/poster-ra-1440.webp",
+    "w": 1440,
+    "h": 2036,
+    "cap": "chess.irl №4, poster"
+   }
+  ]
+ },
+ {
   "slug": "haworth",
   "name": "Haworth",
   "tags": [

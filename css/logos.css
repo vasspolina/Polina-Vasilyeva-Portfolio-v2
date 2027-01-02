@@ -37,3 +37,6 @@
   .lg-needle { transform-box: fill-box; transform-origin: 50% 50%; } .play .lg-needle { animation: lg-needle 3.2s both; }
   @keyframes lg-needle { 0% { rotate: -128deg; animation-timing-function: cubic-bezier(.45, 0, .4, 1); } 30% { rotate: 38deg; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } 50% { rotate: -17deg; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } 68% { rotate: 7deg; animation-timing-function: cubic-bezier(.4, 0, .4, 1); } 84% { rotate: -2.5deg; animation-timing-function: cubic-bezier(.4, 0, .5, 1); } 100% { rotate: 0deg; } }
 }
+/* chess.irl: the tile is the board itself; it moves one square and the letters change color with it */
+.lg-chess-irl > svg { height: 100%; max-height: none; }
+@media (prefers-reduced-motion: no-preference) { .play .lg-chess-irl .lg-sq, .lg-chess-irl.play .lg-sq { animation: lg-sq 1.4s .2s both cubic-bezier(.65, 0, .2, 1); } @keyframes lg-sq { from { transform: translateX(-125px); } to { transform: none; } } }
