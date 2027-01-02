@@ -84,6 +84,7 @@
 .aw-net + .aw-wide { padding-top: 10px; }
 .aw-stickers { display: grid; grid-template-columns: minmax(0, 1.018fr) minmax(0, .989fr) minmax(0, .993fr); gap: 4.1vw; }   /* widths that bring the three columns to one height with one gap */
 .aw-stickers > div { display: flex; flex-direction: column; justify-content: space-between; gap: 4.1vw; }
+.aw-cut { display: grid; grid-template-columns: 1fr 1fr; gap: 4.1vw; margin: clamp(48px, 6vw, 110px) calc((var(--in) + var(--pad)) * -1) 0; padding: clamp(48px, 7vw, 130px) calc(var(--in) + var(--pad)); background: var(--blue); }   /* die-cut, so the white edge needs a ground */
 .aw-tags { display: flex; justify-content: center; gap: clamp(16px, 5vw, 84px); padding: clamp(20px, 4vw, 64px) 0 clamp(44px, 7vw, 110px); }
 .aw-book .aw-tags img { flex: 0 1 270px; width: 0; min-width: 0; border-radius: 0; box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 1px 1px rgba(0,0,0,.07), 0 8px 18px -8px rgba(0,0,0,.24); }
 .aw-units { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: end; }   /* renders on the page's own white */
@@ -106,6 +107,7 @@
   .aw-posters figure { width: 76vw; } .aw-shots img { height: 112vw; }
   .aw-make { grid-template-columns: minmax(0, 1fr); }
   .aw-stage { order: -1; }
+  .aw-cut { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .aw-stickers { grid-template-columns: minmax(0, 1fr); gap: 36px; } .aw-stickers > div { gap: 36px; }
   .aw-list { display: flex; flex-wrap: wrap; gap: 0 20px; } .aw-list button { padding: 10px 0; }
   .aw-units { grid-template-columns: minmax(0, 1fr); } .aw-units .is-tray { width: 76%; margin-inline: auto; }
