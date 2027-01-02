@@ -160,6 +160,7 @@ main { padding: 0 var(--pad); }
 .case-meta dd { margin: 0; }
 .case-meta ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: var(--gap); }
 .overview { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); border-top: 1px solid #000; padding-top: 22px; }
+.overview.is-bare { display: block; border: 0; padding-top: 0; }
 .overview .sec-h { border: 0; padding: 0; margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; }
 .overview-sub { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; color: var(--muted); }
 .overview-body { margin: 0; padding: 0 0 0 1.1em; font-size: 17px; line-height: 1.32; font-weight: 500; letter-spacing: -0.01em; }
