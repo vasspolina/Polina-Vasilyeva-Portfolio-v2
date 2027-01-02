@@ -12,32 +12,33 @@
   const U = 125;
   /* the site opens on the poster, then the game; once the night is over one large piece on a board of its own comes before them. ?today=2026-12-01 shows the other state */
   const open = $("#open"), day = new URLSearchParams(location.search).get("today"), past = (day ? new Date(day) : new Date()) > new Date(open.dataset.until); open.hidden = !past;
-  /* the large piece: dark, drawn as on the playing board, the queen on the first visit, then another one with every load; it glows from inside and pulses */
+  /* the large piece: dark, drawn as on the playing board, the queen on the first visit, then another one with every load; a mesh gradient that slowly spreads over the board and gathers back (mesh.js) */
   const layer = (p, cls, box, dev, fill, defs = "") => `<img class="${cls}" alt="" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="504" height="${504 * box.split(" ")[3] / box.split(" ")[2]}"><defs><filter id="f" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${dev}"/></filter>${defs}</defs><path filter="url(#f)" fill="${fill}" d="${D.pieces[p]}"/></svg>`)}">`;
   const light = (p, cls, y, r, core) => layer(p, cls, "-420 -620 840 1160", 22, "url(#r)", `<radialGradient id="r" gradientUnits="userSpaceOnUse" cx="0" cy="${y}" r="${r}"><stop offset="0" stop-color="${core}"/><stop offset=".4" stop-color="#6a57f0" stop-opacity=".8"/><stop offset="1" stop-color="#3a2fa0" stop-opacity="0"/></radialGradient>`);
   const figure = p => `<span>${layer(p, "shade", "-620 -820 1240 1560", 62, "#0b0a14")}<img alt="" src="${img(p, "b", .72)}">${light(p, "l1", 90, 400, "#8d7cff")}${light(p, "l2", 110, 250, "#d3cbff")}</span>`;
-  const one = $("#top .pc"), GAP = .88, BIG = 1.495; let fig;
+  const one = $("#top .pc"), GAP = .88, BIG = 1.495; let fig, mesh;
   if (past) { const key = "chess.irl opening"; let last = ""; try { last = localStorage.getItem(key) || ""; } catch {} const all = Object.keys(D.pieces).filter(p => !last.split(" ").includes(p)), piece = last ? all[Math.random() * all.length | 0] : "queen"; try { localStorage.setItem(key, piece); } catch {}
-    fig = document.createElement("i"); fig.className = "pc"; fig.innerHTML = figure(piece); open.append(fig); }
+    fig = document.createElement("i"); fig.className = "pc"; fig.innerHTML = figure(piece);
+    const cv = document.createElement("canvas"); open.append(cv); mesh = window.MESH?.(cv, D.pieces[piece], still); if (!mesh) cv.replaceWith(fig); }      // the still drawing only where the mesh cannot run
   const fold = document.createElement("div"); fold.className = "fold"; document.body.append(fold);
   const lay = () => {
     /* everything stands inside the first screen: V is the window's height in the drawing's units; only the board runs on, to the end of its last square */
     const ph = phone(), n = ph ? 6 : 12, W = n * U, z = W / root.clientWidth, V = fold.offsetHeight * z, rows = Math.ceil(V / U - .02), H = rows * U; root.style.setProperty("--hr", rows); hero.setAttribute("viewBox", `0 0 ${W} ${H}`);
     let bd = ""; for (let r = -2; r < rows + 2; r++) for (let c = -2; c < n + 2; c++) if ((r + c) % 2) bd += `M${c * U} ${r * U}h${U}v${U}h${-U}z`;
     const y0 = (ph ? 44 : 28 + 1.14 * Math.min(40, Math.max(26, innerWidth * .025))) * z + 4, k = Math.min(W * .955 / 879, (V - y0) * .46 / 181), x0 = W * .0225 - 58 * k, end = y0 + 182 * k, pad = ph ? 28 : 36, x = W - (ph ? 28 : 40);
-    const fit = Math.min(1, (V - pad - end - 24) / ((LINES.length - 1) * (ph ? 62.5 : 50) + 34)), fs = (ph ? 38 : 42) * fit, lead = (ph ? 62.5 : 50) * fit, top = V - pad - (LINES.length - 1) * lead;
+    const fit = Math.min(1, (V - pad - end - 24) / ((LINES.length - 1) * (ph ? 62.5 : 50) + 34)), fs = (ph ? 30.4 : 42) * fit, lead = (ph ? 62.5 : 50) * fit, top = V - pad - (LINES.length - 1) * lead;
     const t = `<g transform="translate(${x0} ${y0 - 13 * k}) scale(${k})">${D.title.map(d => `<path d="${d}"/>`).join("")}</g>`, no = `<g class="no" transform="translate(${ph ? 24 - 380 * k * 1.4 : W * .5 - 497 * k} ${y0 + (ph ? 20 : 12) - (ph ? 13 * k + 60 : 13 * k)}) scale(${ph ? k * 1.4 : k})">${D.no.map(d => `<path d="${d}"/>`).join("")}</g>`;
     const info = LINES.map((l, i) => `<text x="${x}" y="${top + i * lead}" text-anchor="end" xml:space="preserve">${l.map(([s, it, z, u]) => `<tspan font-size="${fs * z}"${it ? ' font-style="italic"' : ""}${u ? ' text-decoration="underline"' : ""}>${s}</tspan>`).join("")}</text>`).join("");
     hero.innerHTML = `<defs><clipPath id="c"><path d="${bd}"/></clipPath></defs><rect fill="#f9f8f6" width="${W}" height="${H}"/><path fill="#a8b0da" d="${bd}"/><g class="words" fill="#a8b0da">${t}${no}<g fill="#7480c4">${info}</g></g><g class="words" clip-path="url(#c)" fill="#fff">${t}${no}${info}</g>`;
     if (past) { const b = $("svg", open) || open.insertAdjacentElement("afterbegin", hero.cloneNode()); b.removeAttribute("role"); b.removeAttribute("aria-label"); b.setAttribute("viewBox", `0 0 ${W} ${H}`); b.innerHTML = `<rect fill="#6c78c6" width="${W}" height="${H}"/><path fill="#a8b0da" d="${bd}"/>`; }
     const nb = $(".no", hero).getBBox(), nm = $(".no", hero).transform.baseVal.consolidate().matrix, free = V - (ph ? nm.f + (nb.y + nb.height) * nm.d : end), q = Math.min(U * (ph ? 4.2 : 4.3), free * .95); const vw = root.clientWidth, vh = fold.offsetHeight, R = 840 / 1160, sq = vw / n, B0 = Math.min(sq * 2 / GAP / R, vh * .72), BH = B0 * BIG, foot = Math.round((vh + BH * .84) / 2 / sq) * sq;      // it stands in the middle, its foot on a line of the board
     const put = (f, h, x, y) => { f.style.height = h + "px"; f.style.transform = `translate(${x}px, ${y}px)`; };
-    put(one, q / z, ph ? 0 : vw / 20, (V - q - 6) / z); if (fig) put(fig, BH, (vw - BH * R) / 2, Math.min(foot, vh - 12) - BH * .895); boards();
+    put(one, q / z, ph ? 0 : vw / 20, (V - q - 6) / z); const by = Math.min(foot, vh - 12) - BH * .895; if (mesh) mesh.place(vw / 2, by + BH * 620 / 1160, BH / 1160); else if (fig) put(fig, BH, (vw - BH * R) / 2, by); boards();
   };
 
   /* boards behind the nights and the form, with the night poster's light */
   const PAL = { n4: ["#34437a", "rgb(7 9 12 / .6)", [[.08, .04, .6, "#9fb1f2"], [1, .4, .5, "#3d7bea"], [.3, 1.05, .6, "#9fb1f2"]]], s1: ["#2e2380", "#0b0a14", []], rsvp: ["#3d7bea", "rgb(10 24 78 / .62)", [[.75, .7, .6, "#9fb1f2"], [0, 0, .5, "#34437a"]]] };
-  const boards = () => $$("canvas").forEach(c => {
+  const boards = () => $$(".night canvas, #rsvp canvas").forEach(c => {
     const box = c.parentElement, [g, d, L] = PAL[box.id || box.classList[1]], w = box.clientWidth, h = box.clientHeight, r = Math.min(2, devicePixelRatio), s = innerWidth / (phone() ? 6 : 12), x = c.getContext("2d"), off = Math.round(box.offsetLeft / s); c.width = w * r; c.height = h * r; x.scale(r, r); x.fillStyle = g; x.fillRect(0, 0, w, h);
     L.forEach(([a, b, q, k]) => { const G = x.createRadialGradient(a * w, b * h, 0, a * w, b * h, q * w); G.addColorStop(0, k); G.addColorStop(1, k + "00"); x.fillStyle = G; x.fillRect(0, 0, w, h); });
     x.fillStyle = d; for (let i = 0; i * s < w; i++) for (let j = 0; j * s < h; j++) if ((i + j + off) % 2) x.fillRect(i * s, j * s, s + .5, s + .5);
@@ -45,6 +46,10 @@
   lay(); const size = () => root.clientWidth + " " + fold.offsetHeight; let was = size(); addEventListener("resize", () => { if (size() !== was) { was = size(); lay(); ink(); } }); document.fonts?.ready.then(() => { lay(); ink(); });
   const ink = () => { const s = $$("main section").findLast(s => s.getBoundingClientRect().top <= 40); if (s) $("header").style.color = s.dataset.ink; }; addEventListener("scroll", ink, { passive: true }); ink();
 
+  /* no bounce at the ends of the page (site.css). In a frame that would also hold the page around it, so a new turn of the wheel at an end goes there */
+  if (parent !== window) { let t = 0, out = false; addEventListener("wheel", e => {
+    const end = e.deltaY < 0 ? scrollY <= 0 : scrollY + innerHeight >= root.scrollHeight - 1; if (e.timeStamp - t > 160) out = end; t = e.timeStamp; if (!end) out = false;
+    if (out && !e.ctrlKey) try { parent.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 20 : 1), behavior: "instant" }); } catch {} }, { passive: true }); }
   /* links scroll this page only, also when it stands in a frame */
   $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); const b = $("#board"), mid = b.getBoundingClientRect(); scrollTo({ top: a.hash === "#top" ? 0 : a.hash === "#play" ? Math.max($("#play").offsetTop, scrollY + mid.top - (innerHeight - mid.height) / 2 - 20) : $(a.hash).offsetTop, behavior: still ? "auto" : "smooth" }); }));
 
