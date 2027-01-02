@@ -267,7 +267,8 @@ main { padding: 0 var(--pad); }
 /* ---------- footer ---------- */
 .site-footer { padding: 190px var(--pad) 30px; }
 .footer-touch { border-top: 1px solid #000; padding-top: 22px; }
-.footer-touch a { display: block; word-break: break-all; }
+.footer-touch a { display: block; white-space: nowrap; }
+@media (max-width: 640px) { .footer-touch a { font-size: min(36px, calc((100vw - 2 * var(--pad)) / 11)); } } /* the address stays on one line */
 .footer-cols { margin-top: 90px; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); font-size: 15px; font-weight: 500; line-height: 1.25; }
 .footer-cols p { margin: 0; }
 .footer-cols p:last-child { text-align: right; }
