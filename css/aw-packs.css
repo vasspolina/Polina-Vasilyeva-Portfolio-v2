@@ -9,3 +9,7 @@
 .awp-fold canvas { display: block; width: 100%; height: 100%; }
 @media (max-width: 760px) { .awp-fold { aspect-ratio: 1.7; } }
 @media (max-width: 760px) { .awp-row { flex-wrap: wrap; gap: 36px 16px; } .awp-row figure { flex: 1 1 calc(var(--w) * .2px); } }
+/* v3: the boxes in one ink (aw_packs3.py) */
+.awp3-flats { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 5vw, 96px) clamp(20px, 4vw, 80px); padding-top: clamp(50px, 7vw, 130px); }
+.awp3 img { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .awp3-flats { grid-template-columns: 1fr; } }

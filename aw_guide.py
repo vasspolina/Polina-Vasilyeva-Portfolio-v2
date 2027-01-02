@@ -7,7 +7,7 @@ Interaction: js/aw-guide.js. The section is complete without it.
     import aw_guide; aw_guide.html("../", VER)
 """
 import os, re
-import aw_art, aw_axo, aw_expansion, aw_packs, aw_stickers, aw_diecut, aw_logos, aw_labels, aw_tags, aw_ads
+import aw_art, aw_axo, aw_expansion, aw_packs, aw_packs3, aw_stickers, aw_diecut, aw_logos, aw_labels, aw_tags, aw_ads
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = "assets/alexander-wang/"
 COLORS = (("Waistband Red", "#E0271D"), ("Boxer Blue", "#0150B4"), ("Ribbed White", "#FFFFFF"))
@@ -71,6 +71,7 @@ def html(r, ver, campaign=""):
   <div class="aw-wide">{shot(r, "cartons", 3000, 2000, "Three milk cartons: classic thongs, classic briefs and classic boxer briefs", full, ver)}</div></div>
 {aw_expansion.html(r, ver)}
 {aw_packs.html(r, ver)}
+{aw_packs3.html(r, ver)}
 <div class="aw-ch"><h3>Clothing tags</h3>{aw_tags.html(r, ver)}
   <div class="aw-labels">{shot(r, "label", 3000, 2000, "Neck label with the bodywear logo and a size M tab, sewn into a white ribbed tank", "(max-width: 900px) 94vw, 60vw", ver)}{shot(r, "care", 1680, 2100, "Care label sewn into a side seam: size, fiber content, wash symbols and care instructions", "(max-width: 900px) 94vw, 33vw", ver)}</div></div>
 <div class="aw-ch"><h3>Display units</h3>{aw_axo.cases(r, ver)}<div class="aw-units">{units("case")}</div>{aw_axo.stands(r, ver)}<div class="aw-units">{units("tiers", "tray")}</div></div>
