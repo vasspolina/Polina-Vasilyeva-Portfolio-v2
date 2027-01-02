@@ -62,8 +62,8 @@ def html(r, ver):
   <div class="ig-steps" role="group" aria-label="Drop or mark">{steps}</div></div>
 <div class="ig-ch ig-full"><svg viewBox="-504.5 -88.7 1009 177.4" role="img" aria-label="Indoor Plant Care logo">{flat}<path fill="{GREEN}" d="{OL["word"]}"/></svg></div>
 <div class="ig-ch ig-motion"><h3>Logo animation</h3><div class="ig-mos">{motion}</div></div>
-<div class="ig-ch ig-forms"><h3>Logo variations</h3><div class="ig-fs" role="img" aria-label="Variations of the mark: drops on the mark's own grid, joined in different ways">{mark("ig-still", GREEN)}</div></div>
-<div class="ig-ch ig-field"><h3>Pattern</h3><div class="ig-fd" role="img" aria-label="Pattern of white drops on green, joining and parting">{mark("ig-still", "#fff")}</div></div>
+<div class="ig-ch ig-forms"><h3>Logo variations</h3><div class="ig-fs" role="img" aria-label="Variations of the mark: drops on the mark's own grid">{mark("ig-still", GREEN)}</div></div>
+<div class="ig-ch ig-field"><h3>Pattern</h3><div class="ig-fd" role="img" aria-label="Pattern of white drops on green, growing and shrinking">{mark("ig-still", "#fff")}</div></div>
 <div class="ig-ch"><h3>Color</h3><div class="ig-cols">{cols}</div><p class="ig-say" role="status">Select a color to copy it</p></div>
 <div class="ig-ch ig-type"><h3>Type</h3><p class="ig-name">PP Radio Grotesk Regular</p>
   <button type="button" class="ig-film" data-f="aa" aria-label="PP Radio Grotesk set large, pause or play">{film}</button></div>
