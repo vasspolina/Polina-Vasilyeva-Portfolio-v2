@@ -906,6 +906,7 @@ for i, p in enumerate(P):
     items = "".join(f"<li>{esc(x)}</li>" for x in p["desc"])
     overview = (f'<section class="sec overview"><div class="overview-head"><h2 class="sec-h">Overview</h2>'
                 f'<p class="overview-sub">{esc(sub)}</p></div><ul class="overview-body{" is-one" if len(p["desc"]) == 1 else ""}">{items}</ul></section>') if p["desc"] and p["slug"] not in NO_OVERVIEW else ""
+    if p["slug"] in SITE_WIDE: overview = re.sub(r'<div class="overview-head">.*?</div>', "", overview, flags=re.S).replace('class="sec overview"', 'class="sec overview is-bare" aria-label="Overview"')  # no titles on this page
     # Overview sits after the first piece of work, so the page opens on the work itself.
     # (a site prototype followed by its business cards or its banners counts as that first piece)
     lead = 2 if len(secs) > 1 and secs[0][1] == "site" and (secs[1][1] == "cards" or secs[1][-1] == "banners") else 1
