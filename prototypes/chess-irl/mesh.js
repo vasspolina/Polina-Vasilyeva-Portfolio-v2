@@ -1,4 +1,4 @@
-/* chess.irl: the large piece as a mesh gradient. Its colors drift; very slowly it spreads over the board and gathers back into the piece.
+/* chess.irl: the large piece as a mesh gradient. The colors are the beige poster's and drift; the site opens on them spread over the board, very slowly they gather into the piece and go out again.
    MESH(canvas, path) returns { place(x, y, k) } or null where WebGL 2 is missing: x, y is the middle of the piece in pixels, k pixels per unit of its drawing.
    ?spread=0..1 holds one moment, for checking. */
 window.MESH = (cv, path, still) => {
@@ -33,16 +33,16 @@ void main() {
   /* the mesh: colored points that pull at each other, wider apart as it spreads */
   vec2 m = q / mix(1., 1.9, s) + w * mix(.1, .34, s); float g = mix(7., 4.6, s), T = t * .16; vec3 c = vec3(0); float S = 0., z;
   #define P(x, y, r, e, b, f) z = f * exp(-g * dot(m - vec2(x, y), m - vec2(x, y))); c += z * vec3(r, e, b); S += z;
-  P(.10 * sin(T), .17 + .08 * cos(T * 1.3), .87, .84, 1., .85 + .1 * s)
-  P(-.20 + .10 * cos(T * .9), .02 + .12 * sin(T), .416, .341, .96, 1.1 + .5 * s)
-  P(.22 + .09 * sin(T * 1.1), .30 + .10 * cos(T * .8), .32, .25, .86, 1.1)
-  P(.06 + .16 * sin(T * .7), -.34 + .08 * cos(T), .17, .13, .55, 1.2)
-  P(-.34 + .08 * sin(T), .52 + .06 * cos(T), .10, .08, .38, 1.1)
-  P(.42 + .06 * cos(T), -.10 + .12 * sin(T * .8), .24, .48, .92, .9 * s)
-  P(-.44, -.42 + .10 * sin(T), .62, .69, .95, .9 * s)
+  P(.10 * sin(T), .17 + .08 * cos(T * 1.3), 1., 1., 1., 1. + .2 * s)
+  P(-.20 + .10 * cos(T * .9), .02 + .12 * sin(T), .71, .71, .64, 1.1 + .3 * s)
+  P(.22 + .09 * sin(T * 1.1), .30 + .10 * cos(T * .8), .93, .92, .87, 1.1)
+  P(.06 + .16 * sin(T * .7), -.34 + .08 * cos(T), .56, .56, .47, 1.1)
+  P(-.34 + .08 * sin(T), .52 + .06 * cos(T), .47, .47, .38, 1.)
+  P(.42 + .06 * cos(T), -.10 + .12 * sin(T * .8), .81, .81, .74, .9 * s)
+  P(-.44, -.42 + .10 * sin(T), .98, .97, .95, .9 * s)
   c /= S + 1e-5;
-  /* standing, it is dark and glows from inside, and the glow breathes */
-  vec2 v = (u - vec2(0, 105)) / (1. + .07 * sin(t * .55)) + w * 46.; float l = length(v * vec2(1.08, 1.)); vec3 b = mix(vec3(.80, .76, 1.), vec3(.43, .35, .93), smoothstep(0., 150., l)); b = mix(b, vec3(.19, .15, .55), smoothstep(110., 330., l)); b = mix(b, mix(vec3(.043, .039, .078), vec3(.15, .11, .58), smoothstep(0., .3, s)), smoothstep(250., 460., l));
+  /* standing, it is the beige poster's piece: white inside, darker to the edge, and the light breathes */
+  vec2 v = (u - vec2(0, 105)) / (1. + .07 * sin(t * .55)) + w * 46.; float l = length(v * vec2(1.08, 1.)); vec3 b = mix(vec3(1.), vec3(.93, .93, .90), smoothstep(40., 190., l)); b = mix(b, vec3(.71, .71, .64), smoothstep(150., 400., l)); b = mix(b, vec3(.62, .62, .54), smoothstep(380., 620., l));
   c = mix(b, c, smoothstep(.02, .6, s));
   a *= mix(1., smoothstep(0., 130., px.y), s);                                          // the menu stays readable
   c += (h(gl_FragCoord.xy * .013) - .5) / 128.; o = vec4(c * a, a);
@@ -53,9 +53,9 @@ void main() {
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, N, N, 0, gl.RG, gl.FLOAT, field());
   for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   const U = k => gl.getUniformLocation(pr, k), uS = U("size"), uM = U("mid"), uK = U("k"), uT = U("t"), uP = U("s"), hold = new URLSearchParams(location.search).get("spread");
-  let X = 0, Y = 0, K = 1, t = 0, last = 0, raf = 0, on = false;
+  let X = 0, Y = 0, K = 1, t = LOOP / 2, last = 0, raf = 0, on = false;
   const draw = () => {
-    const p = (t % LOOP) / LOOP, e = Math.max(0, (.5 - .5 * Math.cos(2 * Math.PI * p)) * 1.06 - .06), s = hold !== null ? +hold : still ? 0 : e * e * (3 - 2 * e);       // it stands a while, goes out, comes back
+    const p = (t % LOOP) / LOOP, e = Math.max(0, (.5 - .5 * Math.cos(2 * Math.PI * p)) * 1.06 - .06), s = hold !== null ? +hold : still ? 1 : e * e * (3 - 2 * e);       // t starts at the half: fully out, then it gathers, stands a while, goes out
     gl.uniform2f(uS, cv.width, cv.height); gl.uniform2f(uM, X, Y); gl.uniform1f(uK, K); gl.uniform1f(uT, t * 26 / LOOP); gl.uniform1f(uP, s); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = now => { t += Math.min(.1, (now - last) / 1000); last = now; draw(); raf = requestAnimationFrame(tick); };
