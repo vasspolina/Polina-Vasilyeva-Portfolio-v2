@@ -5,7 +5,7 @@
 * { box-sizing: border-box; } body { margin: 0; background: #f9f8f6; font: 400 clamp(22px, 2.125vw, 34px)/1.14 "CH", "Times New Roman", serif; letter-spacing: -.01em; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 h2, h3, p, ul { margin: 0; padding: 0; font: inherit; list-style: none; } a { color: inherit; text-decoration: none; } button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; } .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-header { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; padding: 14px 24px; color: var(--ink); transition: color .5s; } header nav { display: flex; gap: clamp(18px, 2.4vw, 38px); } header :is(a, button):hover, #sound[aria-pressed="true"] { font-style: italic; }
+header { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; padding: 14px 24px; font-size: clamp(26px, 2.5vw, 40px); color: var(--ink); transition: color .5s; } header nav { display: flex; gap: clamp(18px, 2.4vw, 38px); } header :is(a, button):hover, #sound[aria-pressed="true"] { font-style: italic; }
 section { position: relative; overflow: hidden; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pc { position: absolute; display: block; pointer-events: none; } .pc img { display: block; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) { .pc img { animation: swell 5.2s ease-in-out infinite alternate; transform-origin: 50% 85%; } } @keyframes swell { to { transform: scale(1.06); } }
@@ -25,7 +25,7 @@ section { position: relative; overflow: hidden; } canvas { position: absolute; i
 form { position: absolute; left: 24px; top: calc(var(--s) * .9); width: calc(var(--s) * 5.6); display: grid; gap: .7em; justify-items: start; } form h2 { font-size: 2.1em; line-height: 1; margin-bottom: .2em; } label { display: flex; width: 100%; align-items: baseline; gap: .5em; border-bottom: 1.5px solid; } label span { font-style: italic; } input { flex: 1; min-width: 0; font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; outline: 0; padding: .1em 0; } label:focus-within { border-bottom-width: 3px; margin-bottom: -1.5px; } form button { font-size: 1.5em; }
 .foot { position: absolute; left: 24px; bottom: 24px; }
 @media (max-width: 760px) {
-  :root { --n: 6; } header { padding: 10px 14px; font-size: 18px; } header nav { gap: 13px; }
+  :root { --n: 6; } header { padding: 10px 14px; font-size: 21px; } header nav { gap: 13px; }
   #nights { grid-template-columns: 1fr; } .night { height: calc(var(--s) * 9.5); } .night .tx { inset: 54px 14px 18px; } .night ul { margin: .6em 0 auto; } .night p { text-align: right; } .n4 .pc { width: calc(var(--s) * 3); left: -8px; } .s1 .pc { bottom: calc(var(--s) * 1.1); width: calc(var(--s) * 2); }
   #play { --q: 10.625vw; display: block; padding: 60px 0 40px; min-height: 0; } #board { margin-inline: auto; } .side { padding: 0 14px 36px; flex-direction: row; align-items: baseline; gap: 16px; } .side h2 { font-size: 1.7em; } .side button { margin-left: auto; }
   #rsvp { height: calc(var(--s) * 11); } form { left: 14px; top: 40px; width: calc(100vw - 28px); } .foot { left: 14px; bottom: 16px; } #rsvp .pc { left: calc(var(--s) * 3); width: calc(var(--s) * 3); }
