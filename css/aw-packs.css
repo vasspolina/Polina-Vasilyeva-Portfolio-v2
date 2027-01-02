@@ -1,0 +1,11 @@
+/* Alexander Wang: the two-ink packs (aw_packs.py) */
+.aw-ch.awp { padding-bottom: 0; }
+.awp-flats { display: grid; gap: clamp(40px, 5vw, 96px); }
+.awp-row { display: flex; align-items: flex-start; gap: clamp(14px, 1.7vw, 34px); }
+.awp-row figure { flex: var(--w) 1 0; min-width: 0; }
+.awp figcaption { padding-bottom: 1em; white-space: nowrap; font-size: clamp(11px, .9vw, 15px); line-height: 1.3; }
+.awp img { border-radius: 0; }
+.awp-pile { padding: clamp(50px, 7vw, 130px) 0 clamp(40px, 6vw, 110px); }
+.awp .fall { margin: 0 calc((var(--in) + var(--pad)) * -1); height: 100vh; height: 100svh; overflow: hidden; background: #e0271d; }   /* edge to edge */
+.awp .fall canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 760px) { .awp-row { flex-wrap: wrap; gap: 36px 16px; } .awp-row figure { flex: 1 1 calc(var(--w) * .2px); } }
