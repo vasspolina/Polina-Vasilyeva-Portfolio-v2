@@ -51,11 +51,19 @@ def poster(name, pic, cx):
 CW, CH = 2400, 1600; CM = round(CW*PX/W*.68)                            # the card: the same margin, measured on its short side
 def card_title():
     im = Image.new("RGB", (CW, CH), "white"); w = CW*TW/W; title(im, (CW-w)/2, (CH-w*556.8/884.9)/2, w); save(im, "card-title", (600, 1200, 1600))
-def card_pic(name, pic, cx, top=0.):
+def wide(im, pic, x, y, w, top=0.):
+    """A still in the shape of the main poster's pictures, 1911 by 658, always."""
+    h = round(w*658/1911); still(im, pic, x, y, w, h, .5, top, min(1, pic.width*658/1911/pic.height)); return h
+def poster_two():
+    """The main poster with the other two stills: same sheet, same shapes, same places."""
+    im = MAIN.copy(); im.paste((255, 255, 255), (PX-4, PY-4, PX+PW+4, PY+662)); im.paste((255, 255, 255), (PX-4, 2165, PX+PW+4, 2860))
+    wide(im, DESK, PX, PY, PW, .07); wide(im, TUNNEL, PX, 2198, PW, 1); save(im, "poster-two", (600, 1200, 1600))
+def card_pic(name, pic, top=0.):
     im = Image.new("RGB", (CW, CH), "white"); w = CW-2*CM; z = w/PW; c = MAIN.crop(CREDITS); c = c.resize((round(c.width*z), round(c.height*z)), Image.LANCZOS)
-    y = CH-CM-round(297*z)-round(8*z); im.paste(c, (CM-round((PX-CREDITS[0])*z), y)); still(im, pic, CM, CM, w, y-round(54*z)-CM, cx, top); save(im, "card-"+name, (600, 1200, 1600))
+    y = CH-CM-round(297*z)-round(8*z); im.paste(c, (CM-round((PX-CREDITS[0])*z), y)); wide(im, pic, CM, CM, w, top); save(im, "card-wide-"+name, (600, 1200, 1600))
 
 if __name__ == "__main__":
     poster("girl", GIRL, .35); poster("desk", DESK, .5); poster("man", MAN, .53)
-    card_title(); card_pic("still-a", GIRL, .42); card_pic("still-b", MAN, .55); card_pic("tunnel", TUNNEL, .5, .85)
+    card_title(); card_pic("girl", GIRL); card_pic("man", MAN, 1); card_pic("tunnel", TUNNEL, 1); poster_two()
+    c = MAIN.crop((PX-16, 2918, PX-16+1882, 2918+297)); c.save(os.path.join(D, "credits-k.webp"), quality=90, method=6)
     print("title on the sheet, per cent:", [round(v, 3) for v in (TX/W*100, TY/H*100, TW/W*100)], "picture", PW, PH)

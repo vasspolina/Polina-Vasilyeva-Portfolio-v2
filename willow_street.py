@@ -3,9 +3,9 @@
 The stands are built with the drawing engine (axo.py) in centimetres and turned a little towards the phone, in parallel projection;
 the phone is flat, straight from the front. Proportions of the stands come from front view photographs of real ones (Yellow Images
 mockups: two post stand 42775, stand on one pole 17478), set to an A0 poster; depths, plates and fixings are estimated. The phone is
-71.5 by 149.6 mm. No street, no people, no words beside them.
+71.5 by 149.6 mm; the ad on its screen is drawn by js/willow.js. No street, no people, no words beside them.
 
-    python3 willow_street.py       writes assets/willow-and-wu/phone-*.webp and willow_street.json, which identity_guides.py reads
+    python3 willow_street.py       writes willow_street.json, which identity_guides.py reads
 """
 import json, math, os, re
 from axo import *
@@ -45,7 +45,7 @@ def posts():
         I += [box(x-10, 0, -10, x+10, 1.2, 10, NIGHT, "plate"), extrude(rrect(8, 8, 1.2, 5, x, 0), 1.2, top, "xz", NIGHT, "post"), extrude(rrect(9, 9, 1.5, 5, x, 0), top, top+1.2, "xz", NIGHT, "cap")]
         I += [n for a in (-7.4, 7.4) for b in (-7.4, 7.4) for n in nut(x+a, 1.2, b)]
         for y in (42+13, 42+h-21): I.append(box(min(s*(w-.5), s*(px-4)), y, -2, max(s*(w-.5), s*(px-4)), y+8, 1.5, NIGHT, "arm"))
-    return out(V, I, sheet(V, "series-girl", at), "Poster stand on two posts with the Willow and Wu poster of the woman and her camera, line drawing")
+    return out(V, I, sheet(V, "poster", at), "Poster stand on two posts with the main Willow and Wu poster, line drawing")
 def pole():
     V = turned_view(K, "right"); w = PW/2+6.2; case, at, h = cabinet(0, 52); x = -w-4.5-4.2; top = 52+h+9; I = list(case)
     I += turned([(13, 0), (13, 1.4)], NIGHT, "flange", x)+[rod((x, 1.4, 0), (x, top, 0), 4.2, cls=NIGHT, name="pole")]+turned([(4.9, top), (4.9, top+1.4)], NIGHT, "cap", x)
@@ -53,16 +53,8 @@ def pole():
     I = [i for i in I if i.name != "pole"]; ys = (52+12, 52+h-20); cuts = [1.4, ys[0], ys[0]+8, ys[1], ys[1]+8, top]
     I += [rod((x, a, 0), (x, b, 0), 4.2, cls=NIGHT, name="pole") for a, b in zip(cuts[::2], cuts[1::2])]           # the pole runs on between its two clamps
     for y in ys: I += turned([(5.1, y), (5.1, y+8)], NIGHT, "clamp", x)+[box(x+5.1, y+1, -2, -w+.5, y+7, 1.5, NIGHT, "arm")]
-    return out(V, I, sheet(V, "series-man", at), "Poster sign on one pole with the Willow and Wu poster of the man at his desk, line drawing")
+    return out(V, I, sheet(V, "poster-two", at), "Poster sign on one pole with the Willow and Wu poster of the two at the desk and in the tunnel, line drawing")
 
-SW, SH = 1206, 2622                                                      # the screen, in its own pixels
-def screen():
-    """The main poster's order on a phone: still, title, still, credits, with its margins."""
-    import willow_series as S; from PIL import Image
-    im = Image.new("RGB", (SW, SH), "white"); z = SW/S.W; m = round(S.PX*z); w = SW-2*m; g = 190; tw = S.TW*z*1.12; th = tw*556.8/884.9; c = S.MAIN.crop(S.CREDITS); q = w/S.PW; c = c.resize((round(c.width*q), round(c.height*q)), Image.LANCZOS)
-    y = 300; h = round(w/1.439); S.still(im, S.DESK, m, y, w, h, .5); y += h+g; S.title(im, (SW-tw)/2, y, tw); y = round(y+th+g)
-    b = SH-290-c.height; S.still(im, S.TUNNEL, m, y, w, b-round(34*q)-y, .5, .85); im.paste(c, (m-round(16*q), b))
-    for v in (600, 1206): im.resize((v, round(SH*v/SW)), Image.LANCZOS).save(os.path.join(S.D, f"phone-{v}.webp"), quality=88, method=6)
 def squircle(x, y, w, h, r, e=2.5, n=14):
     """Corners that start slowly, as on the real one."""
     P = []; r *= 1.18
@@ -76,10 +68,10 @@ def phone():
     b = 2.7; sw, sh = w-2*b, h-2*b
     s = "".join(bar(-.65, y, l) for y, l in ((31.5, 7.2), (44.5, 11), (58.5, 11)))+bar(w-.1, 50, 18)
     s += L(squircle(0, 0, u(w), u(h), u(11.6)), "wb")+L(squircle(u(.9), u(.9), u(w-1.8), u(h-1.8), u(10.8)), sw=FINE)
-    s += f'<clipPath id="wi-scr"><path d="{squircle(u(b), u(b), u(sw), u(sh), u(9.1))}"/></clipPath><image x="{_n(u(b))}" y="{_n(u(b))}" width="{_n(u(sw))}" height="{_n(u(sh))}" preserveAspectRatio="xMidYMid slice" clip-path="url(#wi-scr)" href="{A}phone-1206.webp"/>'
+    s += f'<clipPath id="wi-scr"><path d="{squircle(u(b), u(b), u(sw), u(sh), u(9.1))}"/></clipPath><g class="wk-ad" clip-path="url(#wi-scr)"><rect x="{_n(u(b))}" y="{_n(u(b))}" width="{_n(u(sw))}" height="{_n(u(sh))}" fill="#fff"/></g>'
     iw, ih = 20.5, 5.9; s += f'<rect x="{_n(u((w-iw)/2))}" y="{_n(u(b+2.3))}" width="{_n(u(iw))}" height="{_n(u(ih))}" rx="{_n(u(ih/2))}" fill="#000"/><rect x="{_n(u((w-23)/2))}" y="{_n(u(h-b-2.6))}" width="{_n(u(23))}" height="{_n(u(.85))}" rx="{_n(u(.42))}" fill="#000"/>'
-    return {"w": round(u(w+2)), "h": round(u(h))+4, "svg": f'<svg viewBox="{_n(-u(1))} -2 {_n(u(w+2))} {_n(u(h)+4)}" role="img" aria-label="Phone from the front, on its screen the two at the desk, the title, the two in the tunnel and the credits" fill="none" stroke-linejoin="round" stroke-linecap="round">{s}</svg>'}
+    return {"w": round(u(w+2)), "h": round(u(h))+4, "svg": f'<svg viewBox="{_n(-u(1))} -2 {_n(u(w+2))} {_n(u(h)+4)}" role="img" data-wk="ad" data-a="{A}" aria-label="Phone from the front, on its screen an animated Instagram ad: stills from the film, the title Willow and Wu and the credits" fill="none" stroke-linejoin="round" stroke-linecap="round">{s}</svg>'}
 
 if __name__ == "__main__":
-    screen(); J = {f.__name__: f() for f in (posts, phone, pole)}; print({k: (v["w"], v["h"], len(v["svg"])//1024) for k, v in J.items()})
+    J = {f.__name__: f() for f in (posts, phone, pole)}; print({k: (v["w"], v["h"], len(v["svg"])//1024) for k, v in J.items()})
     json.dump(J, open(os.path.join(HERE, "willow_street.json"), "w"))

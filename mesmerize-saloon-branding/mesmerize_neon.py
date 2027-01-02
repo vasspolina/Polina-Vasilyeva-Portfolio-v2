@@ -197,14 +197,19 @@ def smooth(a, lo, hi):
     t = np.clip((a - lo) / (hi - lo), 0, 1); return t * t * (3 - 2 * t)
 
 
-def scene():
+def scene(groups=None, cable=None):
+    """groups: lit, black, supports, closed paths, open paths, colour. Without them, the sign."""
     global XY
     h, w = int(PH * Q), int(PW * Q)
     XY = np.meshgrid((np.arange(w) + .5) / Q - PW/2, (np.arange(h) + .5) / Q - PH/2)
     X, Y = [a.astype(np.float32) for a in XY]; XY = (X, Y)
-    paths, size = tube_paths(); k = SIGN_W / size[0]
-    P = [p * k for p in paths]
-    lit, black, posts = sections(P)
+    if groups is None:
+        paths, size = tube_paths(); k = SIGN_W / size[0]
+        P = [p * k for p in paths]
+        groups = [(*sections(P), P, [], WARM)]
+        a_ = np.concatenate(P); a_ = a_[a_[:, 0] < 0]; cable = a_[a_[:, 1].argmin()]  # highest point, the swash of the M
+    black, posts = [b for g in groups for b in g[1]], [p for g in groups for p in g[2]]
+    lit = [l for g in groups for l in g[0]]
 
     # rough plaster: trowelled ridges, grain, slow unevenness
     a = noise(5.5, 4.) - noise(10., 7.5) * .8
@@ -218,15 +223,17 @@ def scene():
 
     # light of the tube on the wall
     # (smooth, so it is worked out at a quarter of the size)
-    gl = cv2.GaussianBlur(lines(lit, TUBE), (0, 0), 1.5)
     c = 4 if Q == 1 else 2
-    small = cv2.resize(gl, (w // c, h // c), interpolation=cv2.INTER_AREA)
     KX, KY = [a * c for a in grid(h // c, w // c)]; r3 = (KX**2 + KY**2 + H_TUBE**2)**1.5
-    with ThreadPoolExecutor(3) as ex:
-        Ez, Ex, Ey = [cv2.resize(e, (w, h), interpolation=cv2.INTER_CUBIC) * c * c
-                      for e in ex.map(lambda k_: conv(small, k_), (H_TUBE / r3, KX / r3, KY / r3))]
-    # conv sums tube at p-k, so the direction to the light is -k
-    E = np.maximum(nz * Ez - nx * Ex - ny * Ey, 0) / Q**2
+    E = np.zeros((h, w, 3), np.float32)
+    for g in groups:
+        gl = cv2.GaussianBlur(lines(g[0], TUBE), (0, 0), 1.5)
+        small = cv2.resize(gl, (w // c, h // c), interpolation=cv2.INTER_AREA)
+        with ThreadPoolExecutor(3) as ex:
+            Ez, Ex, Ey = [cv2.resize(e, (w, h), interpolation=cv2.INTER_CUBIC) * c * c
+                          for e in ex.map(lambda k_: conv(small, k_), (H_TUBE / r3, KX / r3, KY / r3))]
+        # conv sums tube at p-k, so the direction to the light is -k
+        E += (np.maximum(nz * Ez - nx * Ex - ny * Ey, 0) / Q**2)[..., None] * g[5].astype(np.float32)
 
     # evening light from the street, upper left, soft
     L = np.array([-.42, -.62, .66]); L /= np.linalg.norm(L)
@@ -235,8 +242,8 @@ def scene():
     # feet of the supports on the wall
     feet = lines([np.array([c, c + .1]) for c, _ in posts], 13)
     foot = cv2.GaussianBlur(np.roll(np.roll(feet, int(9*Q), 0), int(6*Q), 1), (0, 0), 5 * Q)
-    amb *= 1 - .45 * foot; E *= 1 - .35 * cv2.GaussianBlur(feet, (0, 0), 3 * Q)
-    a_ = np.concatenate(P); a_ = a_[a_[:, 0] < 0]; loop = a_[a_[:, 1].argmin()]      # highest point, the swash of the M
+    amb *= 1 - .45 * foot; E *= (1 - .35 * cv2.GaussianBlur(feet, (0, 0), 3 * Q))[..., None]
+    loop = cable
     # flex from the top edge of the sheet out of the picture
     cab = [np.stack([np.linspace(0, 1, 60)**2 * 0 + loop[0] + 4 * np.sin(np.linspace(0, 5, 60)),
                      np.linspace(-PH/2, loop[1], 60)], 1)]
@@ -251,27 +258,31 @@ def scene():
     out = {}
     for on in (0, 1):
         light = amb[..., None] * cool * (.075 if on else .38)
-        if on: light = light + E[..., None] * WARM * .80
+        if on: light = light + E * .80
         col = wall * light
         c = open_line(6)[..., None]
         col = col * (1 - c) + c * (np.array([.5, .48, .45]) * (light.mean() * 1.1))
         out['wall%d' % on] = col.astype(np.float32)
         # the glass: round section, built from nested strokes
         T = np.zeros((h, w, 3), np.float32)
-        A = lines(P, TUBE, closed=True)
+        A = np.maximum.reduce([np.maximum(lines(g[3], TUBE, closed=True), lines(g[4], TUBE)) for g in groups])
         # clear wall of the tube first, then the gas inside it
-        for f, v in ((1, .16), (.84, .34), (.70, .9), (.45, 1.)):
-            m = lines(lit, TUBE * f)[..., None]; T = T * (1 - m) + m * v
-        if on: T = T * (WARM * np.array([1, 1.34, 3.6])) * 7.0
+        for g in groups:
+            gas = (WARM * np.array([1, 1.34, 3.6]) * 7.0 if g[5] is WARM else g[5] * np.array([1, 2.2, 2.1]) * 4.4) if on else 1.
+            for f, v in ((1, .16), (.84, .34), (.70, .9), (.45, 1.)):
+                m = lines(g[0], TUBE * f)[..., None]; T = T * (1 - m) + m * v * gas
+        if on: pass
         else:
             hi = cv2.GaussianBlur(lines([p + [-2.2, -2.4] for p in lit], 2.2), (0, 0), .7 * Q)[..., None]
             T = (T * .35 + .55) * np.array([.40, .415, .41]) * .62 * A[..., None] + hi * .36 * A[..., None]
             s = cv2.GaussianBlur(np.roll(np.roll(A, int(36*Q), 0), int(24*Q), 1), (0, 0), 8 * Q)
             out['wall0'] *= (1 - .40 * s)[..., None]
         # glass supports: a clear fork around the tube
-        fork = lines([np.array([c - n_ * 10, c + n_ * 10]) for c, n_ in posts], 4.5)[..., None]
-        fc = WARM * np.array([1, 1.15, 2]) * 1.5 if on else np.array([.34, .35, .35])
-        T = T * (1 - fork * .8) + fork * .8 * fc; A = np.maximum(A, fork[..., 0] * .75)
+        for g in groups:
+            fork = lines([np.array([c - n_ * 10, c + n_ * 10]) for c, n_ in g[2]], 4.5)[..., None]
+            lamp = WARM * np.array([1, 1.15, 2]) * 1.5 if g[5] is WARM else g[5] * .8
+            fc = lamp if on else np.array([.34, .35, .35])
+            T = T * (1 - fork * .8) + fork * .8 * fc; A = np.maximum(A, fork[..., 0] * .75)
         # painted joints
         b = lines(black, TUBE + 2.5)[..., None]
         bh = cv2.GaussianBlur(lines([p + [-2.5, -2.8] for p in black], 2), (0, 0), 1 * Q)[..., None]

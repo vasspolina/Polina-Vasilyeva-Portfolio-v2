@@ -4,7 +4,7 @@
 @font-face { font-family: "LG Mori"; src: url("../prototypes/van-meekren/fonts/PPMori-Extralight.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "LG Dada"; src: url("../fonts/Dada-Regular.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "LG Spirit"; src: url("../fonts/SpiritualLabour-Regular.woff2") format("woff2"); font-display: swap; }
-.lg { container-type: size; display: grid; place-items: center; width: 100%; height: 100%; background: var(--g); color: var(--k); overflow: hidden; transition: background .6s var(--ease), color .6s var(--ease); }
+.lg { container-type: size; display: grid; grid-template: 100% / 100%; place-items: center; width: 100%; height: 100%; background: var(--g); color: var(--k); overflow: hidden; transition: background .6s var(--ease), color .6s var(--ease); }
 .lg > svg { display: block; width: var(--w); max-height: 74%; overflow: visible; }
 .lg-t { font-weight: 400; line-height: 1; white-space: nowrap; display: block; } .lg-t span { display: inline-block; } .lg-t i { font-style: normal; }
 .is-apple { font: 600 11cqw/1 -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; letter-spacing: -.035em; }

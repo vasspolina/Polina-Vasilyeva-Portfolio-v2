@@ -11,7 +11,6 @@
 .wk-main { display: grid; gap: clamp(36px, 6vh, 64px); }
 .wk-main .case-h { margin: 0; text-wrap: balance; } .wk-lead { margin: 0; font-size: clamp(22px, 2.5vw, 38px); line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
 .wk-case .case-meta { position: sticky; top: 104px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0; padding: 0; border: 0; font-size: 15px; } .wk-case .case-meta ul { columns: 1; }
-.wk-pair { display: grid; grid-template-columns: 1fr 1fr; } .wk-pair div { display: grid; place-items: center; aspect-ratio: 4 / 5; } .wk-pair svg { width: 62%; overflow: visible; }
 .wk-main figure { margin: 0; } .wk-main figure img { display: block; width: 100%; height: auto; } .wk-main figcaption { padding-top: 12px; font-size: 14px; line-height: 1.25; }
 
 /* the wall: square frames, edge to edge, no gaps */
@@ -21,9 +20,16 @@
 
 /* the main poster, opened across the page: still, title, still */
 .wk-sheet { margin: clamp(96px, 18vh, 200px) calc(var(--pad) * -1) 0; } .wk-sheet img { display: block; width: 100%; height: auto; }
-.wk-line { position: relative; margin: clamp(40px, 7vw, 110px) var(--pad); aspect-ratio: 1845 / 257; color: #fff; } .wk-line svg { overflow: visible; }
+.wk-over { position: relative; isolation: isolate; }
+/* the title burned into the still: light parts blow out to white, dark parts stay seen through the letters */
+.wk-line { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); aspect-ratio: 1845 / 257; color: #fff; opacity: .3; } .wk-line svg { overflow: visible; }
+.wk-line.is-burn { color: #a6a6a6; opacity: 1; mix-blend-mode: color-dodge; }
+
+/* the movie titles, one stage (js/willow.js, reel) */
+.wk-reel { position: relative; width: 100%; height: min(56.25vw, 86vh); height: min(56.25vw, 86svh); color: #fff; } .wk-reel svg { overflow: visible; }
 
 @media (max-width: 800px) {
+  .wk-reel { height: 92vw; }
   .wk-case { grid-template-columns: minmax(0, 1fr); row-gap: 48px; } .wk-case .case-meta { position: static; grid-template-columns: 1fr 1fr; order: 0; }
   .wk-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wk-t:last-child { display: none; }
 }

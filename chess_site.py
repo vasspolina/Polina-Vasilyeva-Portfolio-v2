@@ -1,4 +1,4 @@
-"""chess.irl: the website prototype, prototypes/chess-irl/. One page: №4, nights, a game of chess, RSVP.
+"""chess.irl: the website prototype, prototypes/chess-irl/. One page: a game of chess, №4, nights, RSVP.
 
     python3 chess_site.py        # writes prototypes/chess-irl/index.html (site.css and site.js beside it are written by hand)
 
@@ -16,6 +16,7 @@ HTML = f"""<!doctype html>
 <link rel="stylesheet" href="site.css?v={V}"></head><body>
 <header><a href="#top">chess.irl</a><nav><a href="#nights">Nights</a><a href="#play">Play</a><a href="#rsvp">RSVP</a><button type="button" id="sound" aria-pressed="false">Sound</button></nav></header>
 <main>
+<section id="play" data-ink="#171f5c"><div class="side"><h2 class="vh">Play</h2><p class="vh" id="say" role="status">White to move</p><button type="button" id="new">New game</button></div><div id="board" role="group" aria-label="Chessboard, you play white"></div></section>
 <section id="open" data-until="2026-12-06T06:00-05:00" data-ink="#0b0a14" aria-hidden="true" hidden></section>
 <section id="top" data-ink="#34437a"><h1 class="vh">chess.irl №4, a night of chess and deep listening</h1><svg class="hero" role="img" aria-label="CHESS.IRL №4, the letters changing color from square to square"></svg><i class="pc" data-p="queen" data-c="ice"></i>
 <div class="vh">12/05/2026 at 7 PM. Live music by Anya Tran and Daren Ho. DJ sets by Iggy Nuclear and Sofiya V. RSVP for the address, Greenpoint, Brooklyn.</div></section>
@@ -23,7 +24,6 @@ HTML = f"""<!doctype html>
 {night("n4", [("queen", "glow")], "<span>№4</span> 12/05/2026 <em>at</em> 7 PM", "A little chess, a little séance", [("Anya Tran", "Theremin"), ("Daren Ho", "Electronics"), ("Iggy Nuclear", "DJ set"), ("Sofiya V", "DJ set")], "Greenpoint, Brooklyn")}
 {night("s1", [("king", "violet"), ("queen", "violet")], "<span>× Stop1</span> 10/21/2026 <em>at</em> 7 PM", "Takes two to tango", [(n, "") for n in ("Amelia Holt", "Sofiya V", "Kettle", "Rila", "Iggy Nuclear", "Conduit")], "Honey’s<br>93 Scott Avenue, Brooklyn<br><em>Chess and dancing, 21+</em>")}
 </section>
-<section id="play" data-ink="#171f5c"><div class="side"><h2>Play</h2><p id="say" role="status">White to move</p><button type="button" id="new">New game</button></div><div id="board" role="group" aria-label="Chessboard, you play white"></div></section>
 <section id="rsvp" data-ink="#ffffff"><canvas></canvas><i class="pc" data-p="knight" data-c="ice"></i>
 <form novalidate><h2>RSVP <em>for the address</em></h2><label><span>Name</span><input name="name" autocomplete="off" required></label><label><span>Email</span><input name="email" type="email" autocomplete="off" required></label><button>RSVP</button><p role="status"></p></form>
 <p class="foot">12/05/2026 <em>at</em> 7 PM<br>Greenpoint, Brooklyn<br>All levels welcome<br>Limited capacity</p></section>
