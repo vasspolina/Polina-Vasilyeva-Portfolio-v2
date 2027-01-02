@@ -268,7 +268,10 @@ if __name__ == '__main__':
         render('hand', (loops, lines), (nails, []), sz, 2760,
                {'front': ((3200, 2000), (0, 0, 0, 5200, 1.0, 0, 0)), 'side': ((2400, 1700), (26, -11, 0, 4200, .80, -40, 0))},
                m[m[:, 1].argmin()])
+    if 'nail' not in sys.argv and 'wide' not in sys.argv:       # phones
+        render('hand', (loops, lines), (nails, []), sz, 2440, {'tall': ((1600, 2400), (0, 0, 0, 5200, .615, 0, -40))},
+               m[m[:, 1].argmin()])
     if 'hand' not in sys.argv:
         a = np.vstack(nail)
         render('nail', ([], tip), (nail, spiral), nsz, 620,
-               {'front': ((2000, 2000), (0, 0, 0, 5200, 1.15, 0, 0))}, a[a[:, 1].argmin()])
+               {'front': ((3200, 2000), (0, 0, 0, 5200, 1.15, 0, 0))}, a[a[:, 1].argmin()])
