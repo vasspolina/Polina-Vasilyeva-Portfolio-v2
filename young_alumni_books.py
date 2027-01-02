@@ -6,6 +6,7 @@ After the alphabet books on Grilli Type's GT Eesti page; four ways of setting a 
 the right, a large figure over a rule, words that grow line by line, and an even block of capitals. Letters, drawings, colours and every
 word are the programme's own (young_alumni_stickers.py, young_alumni_print.py). A page is 600 x 800; one margin, one small size.
 """
+import young_alumni_geometric as geo
 import young_alumni_stickers as s
 from young_alumni_axo import COL, flat
 Y, O, B, N, W, K = (COL[k] for k in ("yel", "org", "blu", "nav", "wht", "blk"))
@@ -44,11 +45,12 @@ def wire():
         for e in (-3.6, 3.6):
             d = f"M{PW-20} {F(y+e+1)}C{PW-12} {F(y+e-5)} {PW+12} {F(y+e-5)} {PW+20} {F(y+e+1)}"; o += s.p(d, "none", "#5a5a5a", 5, ' stroke-linecap="round"')+s.p(d, "none", "#d9d9d9", 2.8, ' stroke-linecap="round"')
     return o
-def book(name, left, right):
-    """left, right: (ground, drawing)."""
-    o = ""
-    for i, (g, a) in enumerate((left, right)): o += f'<svg x="{i*PW}" width="{PW}" height="{PH}" viewBox="0 0 {PW} {PH}">{s.box(0, 0, PW, PH, g)}{a}</svg>'
-    return flat(f"ya-book-{name}.svg", (0, 0, 2*PW, PH), o+s.box(PW-1.5, 0, 3, PH, "#111")+wire())
+def book(name, left, right, set_=""):
+    """left, right: (ground, drawing); the drawing that is a character has a geometric twin, written beside it as ya-book-<name>-geo.svg."""
+    o = ""; art = lambda a: a if isinstance(a, str) else a[1 if set_ else 0]
+    for i, (g, a) in enumerate((left, right)): o += f'<svg x="{i*PW}" width="{PW}" height="{PH}" viewBox="0 0 {PW} {PH}">{s.box(0, 0, PW, PH, g)}{art(a)}</svg>'
+    if not set_: book(name, left, right, "-geo")
+    return flat(f"ya-book-{name}{set_}.svg", (0, 0, 2*PW, PH), o+s.box(PW-1.5, 0, 3, PH, "#111")+wire())
 put = lambda a, k, x=PW/2, y=PH/2, r=0: s.g(a, x, y, k, r)
 
 ALT = {"newyork": "Wire-bound spread: a large 24 and, in lines that step to the right, Young Alumni Meetup Series, October, One World Observatory, New York City; facing it the pigeon",
@@ -58,14 +60,19 @@ ALT = {"newyork": "Wire-bound spread: a large 24 and, in lines that step to the 
        "day": "Wire-bound spread: a large 29 over a rule, Alumni Day; facing it the cat in its mortarboard",
        "mentor": "Wire-bound spread: a mortarboard and a pencil; facing it Young Alumni Mentorship Program, Pratt Institute, in light capitals"}
 def make():
-    book("newyork", (W, steps_("24", ["YOUNG", "ALUMNI", "MEETUP", "SERIES"], ["OCTOBER", "ONE WORLD", "OBSERVATORY", "NEW YORK", "CITY"], O, N)), (W, put(s.pigeon(), 1.58, 226, 390)))
-    book("boston", (N, put(s.lobster(), 1.66, y=405)), (Y, block(["BOSTON", "NETWORK", "MIXER", "FEBRUARY", "28"], 72, 100, N)+notes(["The Ginger Man", "148 State Street", "Boston, MA 02109"], "nav")))
-    book("next", (O, fitted(["THE", "NEXT", "BIG", "THING"], 372, W)+s.small("is here.", M, PH-M, 46, "wht")), (W, put(s.rocket(), 1.86, 300, 392, 14)))
-    book("bay", (B, grown(["BAY", "AREA", "NETWORK", "HOLIDAY", "PARTY"], (44, 56, 70, 84, 116), W)+notes(["Thursday", "December 6, 2018", "Parallel 37", "The Ritz-Carlton"], "wht")), (Y, put(s.lion(), 1.72, 300, 466)))
-    book("day", (W, ruled("29", ["ALUMNI", "DAY"], O, N)), (B, put(s.cat(), 1.9, 292, 378)))
-    book("mentor", (O, put(s.board(N, Y, W), 2.05, 300, 335)+put(s.pencil(210, Y, K, W, B), 1.9, 300, 585, -5)), (W, block(["YOUNG", "ALUMNI", "MENTORSHIP", "PROGRAM", "PRATT", "INSTITUTE"], 54, 88, N, 0)))
+    book("newyork", (W, steps_("24", ["YOUNG", "ALUMNI", "MEETUP", "SERIES"], ["OCTOBER", "ONE WORLD", "OBSERVATORY", "NEW YORK", "CITY"], O, N)), (W, (put(s.pigeon(), 1.58, 226, 390), geo.PAGES["newyork"]())))
+    book("boston", (N, (put(s.lobster(), 1.66, y=405), geo.PAGES["boston"]())), (Y, block(["BOSTON", "NETWORK", "MIXER", "FEBRUARY", "28"], 72, 100, N)+notes(["The Ginger Man", "148 State Street", "Boston, MA 02109"], "nav")))
+    book("next", (O, fitted(["THE", "NEXT", "BIG", "THING"], 372, W)+s.small("is here.", M, PH-M, 46, "wht")), (W, (put(s.rocket(), 1.86, 300, 392, 14), geo.PAGES["next"]())))
+    book("bay", (B, grown(["BAY", "AREA", "NETWORK", "HOLIDAY", "PARTY"], (44, 56, 70, 84, 116), W)+notes(["Thursday", "December 6, 2018", "Parallel 37", "The Ritz-Carlton"], "wht")), (Y, (put(s.lion(), 1.72, 300, 466), geo.PAGES["bay"]())))
+    book("day", (W, ruled("29", ["ALUMNI", "DAY"], O, N)), (B, (put(s.cat(), 1.9, 292, 378), geo.PAGES["day"]())))
+    book("mentor", (O, (put(s.board(N, Y, W), 2.05, 300, 335)+put(s.pencil(210, Y, K, W, B), 1.9, 300, 585, -5), geo.PAGES["mentor"]())), (W, block(["YOUNG", "ALUMNI", "MENTORSHIP", "PROGRAM", "PRATT", "INSTITUTE"], 54, 88, N, 0)))
 def html(r, ver):
-    img = lambda n: f'<figure class="ya-fig"><img src="{r}assets/pratt/ya-book-{n}.svg?v={ver}" width="{2*PW}" height="{PH}" alt="{ALT[n]}" loading="lazy" decoding="async"></figure>'
-    return f'<div class="ya-books" data-tone="#111111" data-ink="#FFFFFF">{"".join(img(n) for n in ALT)}</div>'
+    """Both sets of drawings lie in the page; the switch shows one. It works without a script (radio buttons and css/site.css)."""
+    src = lambda n: f"{r}assets/pratt/ya-book-{n}.svg?v={ver}"
+    img = lambda n: (f'<figure class="ya-fig"><img class="is-drawn" src="{src(n)}" width="{2*PW}" height="{PH}" alt="{ALT[n]}" loading="lazy" decoding="async">'
+                     f'<img class="is-geo" src="{src(n+"-geo")}" width="{2*PW}" height="{PH}" alt="{ALT[n]}, built from circles, triangles and bars" loading="lazy" decoding="async"></figure>')
+    pick = "".join(f'<label><input type="radio" name="ya-set" value="{v}" aria-label="{a}"{k}><svg viewBox="-100 -100 200 200" aria-hidden="true"><clipPath id="ya-set-{v}"><circle r="100"/></clipPath><g clip-path="url(#ya-set-{v})">{m}</g></svg></label>'
+                   for v, a, k, m in zip(("geo", "drawn"), ("Geometric illustrations", "Drawn illustrations"), (" checked", ""), geo.button()[::-1]))
+    return f'<div class="ya-books" data-tone="#111111" data-ink="#FFFFFF"><div class="ya-set" role="radiogroup" aria-label="Illustrations">{pick}</div>{"".join(img(n) for n in ALT)}</div>'
 
 if __name__ == "__main__": make()

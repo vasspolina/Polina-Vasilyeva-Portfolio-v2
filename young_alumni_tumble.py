@@ -6,6 +6,7 @@ and the three words of the name in stepped sizes. After the way Grilli Type show
 Everything is in the letters' own units, capitals 700 high. Each piece is a drawing and the convex parts it is solid in.
 """
 import json, math
+import young_alumni_geometric as geo
 import young_alumni_stickers as s
 from young_alumni_axo import COL
 Y, O, B, N, W, K = (COL[k] for k in ("yel", "org", "blu", "nav", "wht", "blk"))
@@ -38,14 +39,13 @@ def hat():
 def pencil():
     k = 3.6; return s.g(s.pencil(210, Y, K, W, O), 0, 0, k), [[(-105*k, -50), (71*k, -50), (105*k, 0), (71*k, 50), (-105*k, 50)]]
 def burst(): return s.burst(0, 0, 215, 160, 14, O)+s.g(s.word("29", 0, 75, 150, W, BOLD, .5)), [oval(0, 0, 196, 196)]
-def disc(r, ground, art, x, y, q):
-    """A character's head in a disc; x, y: the middle of the head in its own drawing, q: what fits the disc."""
-    k = r/q; return s.clip(f"M{-r} 0a{r} {r} 0 1 0 {2*r} 0a{r} {r} 0 1 0 {-2*r} 0z", s.c(0, 0, r, ground)+s.g(art, -x*k, -y*k, k)), [oval(0, 0, r, r)]
-def dome(r, ground, art, x, y, q):
-    k = r/q; return s.clip(f"M{-r} 0A{r} {r} 0 0 1 {r} 0Z", s.p(f"M{-r} 0A{r} {r} 0 0 1 {r} 0Z", ground)+s.g(art, -x*k, -y*k, k)), [oval(0, 0, r, r, 14, 180, 360)]
+def head(n, r):
+    """A character's head, geometric: a disc, or half a one for the sea lion."""
+    d = f"M{-r} 0A{r} {r} 0 0 1 {r} 0Z" if n == "lion" else f"M{-r} 0a{r} {r} 0 1 0 {2*r} 0a{r} {r} 0 1 0 {-2*r} 0z"
+    return s.clip(d, s.g(geo.heads()[n], 0, 0, r/100)), [oval(0, 0, r, r, 14, 180, 360) if n == "lion" else oval(0, 0, r, r)]
 def things():
-    return [disc(330, W, s.cat(), 0, -38, 142), bar(820, O), ball(140, O), bar(560, W), sun(330, O), bar(400, Y), disc(270, Y, s.pigeon(), -32, -72, 86), bar(760, B), hat(),
-            dome(420, B, s.lion(), 14, 46, 205), bar(300, W), pencil(), burst(), bar(640, Y), ball(115, B), bar(480, O), sun(240, Y), bar(260, B)]
+    return [head("cat", 320), bar(820, O), ball(140, O), bar(560, W), sun(330, O), bar(400, Y), head("pigeon", 270), bar(760, B), hat(),
+            head("lion", 420), bar(300, W), pencil(), burst(), bar(640, Y), ball(115, B), bar(480, O), sun(240, Y), bar(260, B)]
 
 def html(r, ver):
     LEAD = 850; P = []; art = ""; back = ""; cols = {"YOUNG": (Y, O, B, W, O), "ALUMNI": (B, W, O, Y, B, O)}; wide = 0

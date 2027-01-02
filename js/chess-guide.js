@@ -19,8 +19,8 @@
   };
   const play = (el, fn) => { let on = false; seen(el, v => on = v, { threshold: .35 }); if (!still) setInterval(() => on && !document.hidden && fn(), 4200); };
   const logo = $(".ch-logo"), step = slider($$(".ch-step"), 125); logo.addEventListener("click", step); play(logo, step);
-  /* posters: one after another along the row, each in its own direction */
-  const row = $(".ch-set.is-four"), go = $$(".ch-live", row).map((p, i) => slider($$(".ch-sh", p), +p.dataset.u, i)); play(row, () => go.forEach((f, i) => setTimeout(f, i * 220)));
+  /* posters: one after another along the panel, each in its own direction */
+  const row = $(".ch-posters"), go = $$(".ch-live", row).map((p, i) => slider($$(".ch-sh", p), +p.dataset.u, i)); play(row, () => go.forEach((f, i) => setTimeout(f, i * 220)));
 
   /* pieces */
   const bd = $(".ch-board"), sqs = $(".ch-sqs"), P = $$(".ch-board > svg"), say = $(".ch-moves [role=status]");
@@ -41,5 +41,21 @@
   };
   sqs.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const i = [...sqs.children].indexOf(b), p = who(i % N, i / N | 0);
     if (p) cur = p; else if (moves(cur).includes(i)) { pos[cur] = [i % N, i / N | 0]; say.textContent = `${cur} ${b.getAttribute("aria-label")}`; } draw(); });
+  /* a board for every piece: the squares it can reach light up from the piece outwards, then it goes to one of them */
+  $$(".ch-solo").forEach((b, n) => {
+    const p = b.dataset.p, s = $("svg", b), [dirs, far] = RULE[p], lamps = Array.from({ length: 25 }, (_, i) => { const l = document.createElement("i"); l.style.left = i % 5 * 20 + "%"; l.style.top = (i / 5 | 0) * 20 + "%"; b.insertBefore(l, s); return l; });
+    let x = 2, y = p === "pawn" ? 4 : 3, last = -1, busy = false;
+    const reach = () => { const out = []; dirs.forEach(([dx, dy]) => { for (let i = 1; i <= far; i++) { const u = x + dx * i, v = y + dy * i; if (u < 0 || v < 0 || u > 4 || v > 4) break; out.push([u, v, i]); } }); return out; };
+    const put = () => { s.style.setProperty("--x", x); s.style.setProperty("--y", y); };
+    const light = () => reach().forEach(([u, v, i]) => { const l = lamps[u + v * 5]; l.style.transitionDelay = `${i * 110}ms`; l.classList.add("go"); });
+    const go = () => {
+      if (busy) return; busy = true; const to = reach().filter(([u, v]) => u + v * 5 !== last), t = to[Math.random() * to.length | 0];
+      lamps.forEach(l => { l.style.transitionDelay = "0ms"; l.classList.toggle("go", !!t && l === lamps[t[0] + t[1] * 5]); });
+      if (t) { last = x + y * 5; [x, y] = t; put(); setTimeout(() => { lamps.forEach(l => l.classList.remove("go")); light(); busy = false; }, 1100); return; }
+      s.classList.add("is-out");                     // the pawn has crossed the board and starts again
+      setTimeout(() => { s.classList.add("is-set"); y = 4; x = Math.random() * 5 | 0; put(); s.getBoundingClientRect(); s.classList.remove("is-out"); setTimeout(() => { s.classList.remove("is-set"); light(); busy = false; }, 550); }, 550);
+    };
+    put(); light(); b.addEventListener("click", go); play(b, () => setTimeout(go, n * 420));
+  });
   lay(); bd.classList.add("is-live"); addEventListener("resize", lay);
 })();
