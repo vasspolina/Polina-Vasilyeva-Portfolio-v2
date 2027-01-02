@@ -82,6 +82,38 @@ def garment(name, uid, cx, cy, w=None, h=None, black=False, rot=0, ground=None):
         o += f'<path fill="{edge}" transform="translate({wx - q:.2f} {wy:.2f})" d="{A._bend(g, wc, q)}"/>'
     return at(cx, cy, f'<g stroke-linejoin="round" stroke-linecap="butt" transform="scale({k:.4f}) translate({-(x0 + x1) / 2:.2f} {-(y0 + y1) / 2:.2f})">{o}</g>', rot)
 
+def tank(uid, cx, cy, h, racer=False, rot=0, edge=B):
+    """A tank with a body in it: the ribs follow the waist, the bindings are ribbed across, the inside of the back shows its own binding and label."""
+    b = Q.bez
+    if racer: top, tip, pit, low, back = (40, -165), (74, -160), (101, -30), -40, -124
+    else: top, tip, pit, low, back = (54, -165), (88, -159), (112, -46), -76, -132
+    neck = b(top, ((top[0] - 2, low - 52), (top[0] * .62, low), (0, low))); arm = b(tip, ((tip[0] - 11, -112), (tip[0] - 7, pit[1] - 18), pit)); rear = b(top, ((top[0] - 7, back - 12), (top[0] * .5, back), (0, back)))
+    w = pit[0]; side = b(pit, ((w - 9, 14), (w - 13, 66), (w + 1, 158))); hem = b((w + 1, 158), ((w * .66, 167), (w * .3, 170), (0, 170)))
+    half = neck[::-1] + arm + side[1:] + hem[1:]; body = half + [(-x, y) for x, y in half[::-1]]; k = h / 335; c, rib, bw = f"{uid}b", "#8fb2e0", 11.5
+    st = lambda L, col, v, e="": f'<path fill="none" stroke="{col}" stroke-width="{v}"{e} d="{poly(L, "")}"/>'
+    ribs = []
+    for i in range(1, 40):        # each rib keeps its share of the width, so they draw in at the waist
+        f = (i - .5) * 6 / w
+        if f > 1.02: break
+        l = [(x * f, y) for x, y in side]; l = [(l[0][0], -170)] + l + [(l[-1][0], 175)]; ribs += [l, Q.mir(l)]
+    def ticks(L):
+        o, run = "", 0
+        for (x, y), (u, v) in zip(L, L[1:]):
+            d = math.hypot(u - x, v - y); run += d
+            if run > 4.6 and d: run = 0; n = ((v - y) / d, -(u - x) / d); o += f"M{x:.2f} {y:.2f}l{n[0] * bw:.2f} {n[1] * bw:.2f}m{-2 * n[0] * bw:.2f} {-2 * n[1] * bw:.2f}L{x:.2f} {y:.2f}"
+        return o
+    edges = [Q.whole(neck), arm, Q.mir(arm)]
+    seams = [[p for p in L if p[1] > -164] for L in (Q.whole(Q.beside(neck, bw)), Q.beside(arm, -bw), Q.mir(Q.beside(arm, -bw)))]
+    o = f'<clipPath id="{c}"><path d="{poly([body])}"/></clipPath>'
+    hole = poly([Q.whole(neck) + Q.whole(rear)[::-1]]); o += f'<clipPath id="{uid}n"><path d="{hole}"/></clipPath><path fill="{R}" d="{hole}"/><g clip-path="url(#{uid}n)">' + st([Q.whole(rear)], W, 17) + st([Q.whole([(x, y + 8.5) for x, y in rear])], B, 1.8)
+    o += rect(-15, back + 8, 30, 13, W) + P(f"M-15 {back + 8}v13h30v-13", "none", B, 1.6) + P(f"M-9 {back + 14.5}h18", "none", B, 2.2) + "</g>"
+    o += f'<path fill="{W}" d="{poly([body])}"/><g clip-path="url(#{c})">' + st(ribs, rib, 1.1) + st(edges, W, 2 * bw) + f'<path fill="none" stroke="{rib}" stroke-width="1" d="{"".join(ticks(L) for L in edges)}"/>' + st(seams, B, 2)
+    line = lambda d: Q.whole([(x * (1 - d * .0006), y - d) for x, y in hem]); o += st([line(9), line(13)], B, 1.7, ' stroke-dasharray="5.4 3.8"')
+    for m in (1, -1):         # where the cloth gives: under the arm and at the waist
+        for x, y, u, v, q in ((w - 3, -20, w - 40, 8, 9), (w - 8, 44, w - 50, 58, 7), (w - 9, 70, w - 36, 74, 5)): o += f'<path fill="{B}" d="M{m * x} {y}Q{m * (x + u) / 2} {(y + v) / 2 + q} {m * u} {v}Q{m * (x + u) / 2} {(y + v) / 2 + q - 3.6} {m * x} {y - 2}z"/>'
+    o += "</g>" + f'<path fill="none" stroke="{edge}" stroke-width="3" d="{poly([body])}"/>' + st([Q.whole(rear)], B, 2.4)
+    return at(cx, cy, f'<g stroke-linejoin="round" transform="scale({k:.4f})">{o}</g>', rot)
+
 # ---------- frames ----------
 def name(g, y, c, width=412, cap=40, lead=1.42, c2=None):
     """The name in two lines, both at one size; y, the middle of the block."""
@@ -122,9 +154,21 @@ put("boxer-briefs", "boxer briefs", 0, ground(B) + edge + rect(28, 28, 424, 544,
 put("boxer-briefs-black", "boxer briefs", 1, ground(W) + "".join(rect(i * 480 / 15, 0, 480 / 15, LH, R) for i in range(0, 15, 2)) + at(240, cy, f'<ellipse rx="208" ry="190" fill="{W}"/><ellipse rx="196" ry="178" fill="none" stroke="{R}" stroke-width="5"/>') + garment("boxer briefs", "a", 240, cy + 2, 282, black=True) + P("M24 462H456V588H24z", W, R, 6) + name("boxer briefs", 525, R, 380))
 put("short-sleeve-crewnecks", "short sleeve crewnecks", 0, ground(W) + clip("f", rect(0, 0, LW, 452, W), rays(240, cy, 24, R)) + circ(240, cy, 206, W) + circ(240, cy, 196, B) + garment("short sleeve crewnecks", "a", 240, cy + 4, None, 290) + rect(0, 452, LW, 148, B) + name("short sleeve crewnecks", 526, W) + P("M3 3H477V597H3z", "none", B, 6))
 put("long-sleeve-crewnecks", "long sleeve crewnecks", 0, ground(B) + rings(5) + garment("long sleeve crewnecks", "a", 240, cy, None, 316) + name("long sleeve crewnecks", 526, W))
-put("classic-racer-tanks", "classic racer tanks", 0, ground(R) + P("M62 448V222A178 178 0 0 1 418 222V448z", B, W, 9) + garment("classic racer tanks", "a", 240, 250, None, 344) + rect(40, 444, 400, 9, W) + name("classic racer tanks", 528, W))
-wave = lambda y, c, v: P(f"M-20 {y}C110 {y + 120} 330 {y + 90} 500 {y - 60}", "none", c, v)
-put("classic-tanks", "classic tanks", 0, ground(B) + clip("f", rect(0, 0, LW, LH, W), wave(318, W, 92) + wave(318, R, 64)) + garment("classic tanks", "a", 240, cy, None, 356, rot=8) + name("classic tanks", 526, W))
+# the racer on a running track, in the middle of its lanes
+lane = lambda d, f, c="none", v=0: P(f"M{240 - 132 - d} 178V178A{132 + d} {132 + d} 0 0 1 {372 + d} 178V286A{132 + d} {132 + d} 0 0 1 {108 - d} 286z", f, c, v)
+def track():
+    o = "".join(lane(d, R, W, 6) for d in range(168, 0, -28)) + lane(0, B, W, 10)
+    return o + "".join(rect(372 + 5 + i * 11.6, 236 + j * 11.6, 11.6, 11.6, (W, B)[(i + j) % 2]) for i in range(11) for j in range(3))
+put("classic-racer-tanks", "classic racer tanks", 0, ground(R) + clip("f", rect(0, 0, LW, 462, W), track()) + tank("a", 240, 230, 284, racer=True) + rect(0, 458, LW, 142, R) + rect(0, 454, LW, 6, W) + name("classic racer tanks", 530, W))
+# the tank as a sail; the hull is the waistband, the sea is the one on its pack
+def boat():
+    hull = "M92 340H388C380 372 362 396 336 404H144C118 396 100 372 92 340z"; z = 30; g, lo, hi = A._run("alexanderwang", "Bold", z); z *= 196 / (hi - lo); g, lo, hi = A._run("alexanderwang", "Bold", z)
+    o = circ(240, 236, 154, W) + circ(240, 236, 144, R) + rect(236.5, 12, 7, 332, W) + P("M243 13L300 27L243 42z", W)
+    o += P("M240 20L124 64L96 340M240 20L356 64L384 340", "none", W, 2.6) + tank("a", 240, 198, 258) + rect(118, 62, 244, 9, W, ' rx="4.5"') + P("M118 71h244", "none", B, 2) + "".join(P(f"M{x} 59v15", "none", B, 3.4) for x in (192, 205, 275, 288))
+    o += f'<clipPath id="h"><path d="{hull}"/></clipPath><path fill="{W}" d="{hull}"/><g clip-path="url(#h)">' + rect(80, 347, 320, 5, R) + rect(80, 355, 320, 5, B) + f'<path fill="{B}" transform="translate({240 - (lo + hi) / 2:.2f} 383)" d="{A._bend(g, 0, 240)}"/></g>' + P(hull, "none", B, 3)
+    def sea(y, x, c, v=11, n=40): return P(f"M{x - n} {y}" + "".join(f"q{n / 2} {v * 1.7} {n} 0" for _ in range(15)) + "V470H-60z", c, W, 5)
+    return o + sea(394, -14, B) + sea(412, -34, R) + sea(432, -14, B)
+put("classic-tanks", "classic tanks", 0, ground(B) + boat() + rect(0, 456, LW, 144, B) + name("classic tanks", 526, W))
 
 def write():
     d = os.path.join(A.HERE, OUT); os.makedirs(d, exist_ok=True)
