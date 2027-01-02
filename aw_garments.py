@@ -79,7 +79,7 @@ def vneck():
     cup = since(until(bez((275, 290), ((205, 305), (146, 400), (130, 505))), row(508)), armb)
     return [whole(neck), row(508), row(581)] + both(edge, arm, side + [(296, 581)]), [whole(bind), [bind[-1], (0, 500)]] + both(armb, cup), {
         "stitch": [row(514)], "blue": [row(556)], "red": [row(568)], "band": [row(508) + [(297, 581)] + row(581)[::-1]], "word": (0, 537, 318, 8 / 297 ** 2),
-        "body": [closed(neck[::-1] + arm + side + [(296, 575)])]}
+        "body": [closed(neck[::-1] + arm + side + [(297, 540)])]}
 
 def triangle():
     row = lambda y, w=262: whole([(w * i / 60, y - 5 * (1 - (i / 60) ** 2)) for i in range(61)]); top = row(890)
@@ -100,8 +100,7 @@ def waist():
 def briefs():
     big, fine, more = waist(); F, K = bez((W, 2.84), ((4.4, 2.86), (2.9, 2.95), (2.2, 3.6)), ((1.35, 4.4), (.85, 6.6), (1.2, 8.85))), bez((W, 2.84), ((4.9, 3.95), (2.5, 7.0), (1.5, 8.85)))
     base = whole(bez((0, 9.0), ((.5, 9.0), (.9, 8.96), (1.2, 8.85)))); gus = whole(until(bez((0, 6.1), ((.4, 6.1), (.7, 6.07), (.8, 6.02))), beside(F, -.28)))
-    seat = since(beside(K, -.28), F); seat = seat[:next((i for i, p in enumerate(seat) if p[1] > 8.8), len(seat))]
-    seat = next((seat[:i + 1] + [cross(p, q, F)] for i, (p, q) in enumerate(zip(seat, seat[1:])) if i > 5 and cross(p, q, F)), seat)
+    seat = until(since(beside(K, -.28), F), [(0, 8.85), (W, 8.85)])      # right down to the hem
     return big + [base] + both([(W, 0), (W, 2.84)], F, K + [(1.2, 8.85)]), fine + both(until(since(beside(F, -.28), [(W, 0), (W, 9)]), base), seat), {
         **more, "stitch": more["stitch"] + [gus], "body": [closed([(W, 0), (W, 2.84)] + K + base[len(base) // 2:][::-1])]}
 def thongs():
@@ -125,13 +124,17 @@ def thin(l, e):
         if d[i] > e: keep.add(a + 1 + i); st += [(a, a + 1 + i), (a + 1 + i, b)]
     return [l[i] for i in sorted(keep)]
 
-if __name__ == "__main__":
+def build(e=.015, r=2):
+    """Every garment 200 wide; e, how far a thinned line may stray, r, decimals."""
     J = {}
     for n, f in GARMENTS.items():
         d = f(); X = [p[0] for l in d[0] for p in l]; k = 200 / (max(X) - min(X))      # 200 wide
-        fit = lambda part: [[[round(x * k, 2), round(y * k, 2)] for x, y in thin(l, .015 / k)] for l in part]
+        fit = lambda part: [[[round(x * k, r), round(y * k, r)] for x, y in thin(l, e / k)] for l in part]
         J[n] = [fit(d[0]), fit(d[1]), {m: [v[0] * k, v[1] * k, v[2] * k, v[3] / k] if m == "word" else fit(v) for m, v in d[2].items()}]
-    json.dump(J, open(os.path.join(HERE, "aw_garments.json"), "w"), separators=(",", ":"))
+    return J
+
+if __name__ == "__main__":
+    J = build(); json.dump(J, open(os.path.join(HERE, "aw_garments.json"), "w"), separators=(",", ":"))
     if sys.argv[1:]:
         import aw_art
         o = "".join(aw_art.garment(n, 200 + i % 5 * 400, 220 + i // 5 * 430, 330, 380, 1.8) for i, n in enumerate(J))

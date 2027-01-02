@@ -157,26 +157,29 @@ def _bend(d, c, x0):
         elif m == "V": n = [w for v in n for w in (x, v)]; m = "L"
         x, y = n[-2:]; o.append(m + " ".join(f"{u:.2f} {v + c * (u - x0) ** 2:.2f}" for u, v in zip(n[::2], n[1::2])))
     return "".join(o)
-def garment(name, cx, cy, width=None, height=None, sw=1.5, stroke=BLUE, black=False, word=True):
-    """The garment laid flat (aw_garments.py), its middle on cx, cy: lines in one ink, the two stripes in red and blue. black: the piece in black, its seams white."""
+def garment(name, cx, cy, width=None, height=None, sw=1.5, stroke=BLUE, black=False, word=True, fine=False):
+    """The garment laid flat (aw_garments.py), its middle on cx, cy: lines in one ink, the two stripes in red and blue. black: the piece in black, its seams white.
+    fine: every point of the curves, for the large drawings. The stripes lie under the outlines, so they end at the edge."""
     if not _worn: import json; _worn.update(json.load(open(os.path.join(HERE, "aw_garments.json"))))
-    A, B, C = _worn[name]; X, Y = [p[0] for l in A for p in l], [p[1] for l in A for p in l]; x, y = (min(X) + max(X)) / 2, (min(Y) + max(Y)) / 2
+    if fine and not _fine: import aw_garments; _fine.update(aw_garments.build(.001, 4))
+    A, B, C = (_fine if fine else _worn)[name]; X, Y = [p[0] for l in A for p in l], [p[1] for l in A for p in l]; x, y = (min(X) + max(X)) / 2, (min(Y) + max(Y)) / 2
     k = min(width / (max(X) - min(X)) if width else 9e9, height / (max(Y) - min(Y)) if height else 9e9)
     d = lambda L, z="": "".join("M" + "L".join(f"{cx + (u - x) * k:.2f} {cy + (v - y) * k:.2f}" for u, v in l) + z for l in L)
     p = lambda L, w, c, x="": f'<path stroke="{c}" stroke-width="{w:.2f}"{x} d="{d(L)}"/>' if L else ""
     ink = "#fff" if black else stroke; dash = f' stroke-dasharray="{sw * 2:.2f} {sw * 1.9:.2f}"'
     o = f'<path fill="{stroke}" stroke="{stroke}" stroke-width="{sw:.2f}" d="{d(C["body"], "z")}"/>' if black else ""
+    stripes = "".join(p(C.get(n), 2.1 * k, c, ' stroke-linecap="butt"') for c, n in ((RED, "red"), (BLUE, "blue")))
+    if fine and "band" not in C and "word" not in C: stripes = f'<clipPath id="neck"><path d="{d([A[0] + A[1][::-1]], "z")}"/></clipPath><g clip-path="url(#neck)">{stripes}</g>'      # the tape ends at the neck edge
+    if not black: o += (f'<path fill="#fff" d="{d(C["band"], "z")}"/>' if "band" in C else "") + stripes
     o += p(A, sw * (.8 if black else 1), ink) + p(B, sw * .7, ink) + p(C.get("stitch"), sw * .7, ink, dash)
     if black: o += f'<path fill="none" stroke="{stroke}" stroke-width="{sw:.2f}" d="{d(C["body"], "z")}"/>'
-    if "band" in C: o += f'<path fill="#fff" stroke="{stroke}" stroke-width="{sw:.2f}" d="{d(C["band"], "z")}"/>'
-    if "band" in C and not black: o += p(C["stitch"][:1], sw * .7, ink, dash)
-    for c, n in ((RED, "red"), (BLUE, "blue")): o += p(C.get(n), 2.1 * k, c, ' stroke-linecap="butt"')
+    if black and "band" in C: o += f'<path fill="#fff" d="{d(C["band"], "z")}"/>' + stripes + f'<path stroke="{stroke}" stroke-width="{sw:.2f}" d="{d(C["band"], "z")}"/>'
     if word and "word" in C:
         wx, wy, w, c = C["word"]; X0, Y0 = cx + (wx - x) * k, cy + (wy - y) * k; size = 186 * w * k / 1920; _, lo, hi = _run("alexanderwang", "Bold", 186.0, 0)
         g, lo, hi = _run("alexanderwang", "Bold", size, (1920 - (hi - lo)) / 12 / 186.0); q = (lo + hi) / 2
         o += f'<path fill="{stroke}" stroke="none" transform="translate({X0 - q:.2f} {Y0:.2f})" d="{_bend(g, c / k, q)}"/>'
     return f'<g fill="none" stroke-linejoin="round" stroke-linecap="round">{o}</g>'
-_worn = {}
+_worn, _fine = {}, {}
 
 # ---------- shared pieces ----------
 def rules(x0, x1, y, h=2.2, gap=3.2):
@@ -477,8 +480,8 @@ def facade():
 def assets(d):
     os.makedirs(d, exist_ok=True)
     import re
-    def put(n, vb, body):
-        body = re.sub(r"\d+\.\d\d+", lambda m: f"{float(m.group()):.{1 if float(m.group()) > 20 else 2}f}", body)
+    def put(n, vb, body, fine=False):
+        body = re.sub(r"\d+\.\d\d+", lambda m: f"{float(m.group()):.{1 if float(m.group()) > 20 and not fine else 2}f}", body)
         open(os.path.join(d, n + ".svg"), "w").write(body if body.startswith("<svg") else f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{body}</svg>')
     for n, a, b in (("", RED, BLUE), ("-white", "#fff", "#fff"), ("-red", RED, RED), ("-blue", BLUE, BLUE)):
         put("lockup" + n, "0 0 1000 198", lockup(500, 0, 1000, a, b)); put("amark" + n, "0 0 1000 1166", amark(500, 0, 1000, a, b))
@@ -503,8 +506,8 @@ def assets(d):
     for g in SPLIT:
         for b in (False, True):
             if b and "body" not in _worn[g][2]: continue
-            put("flat-" + g.replace(" ", "-") + ("-black" if b else ""), "0 0 400 400", garment(g, 200, 200, 330, 340, 1.5, "#111", b))
-    put("flat-waistband", "0 0 1440 300", garment("briefs", 720, 13 + (_worn["briefs"][0][0][0][1] - min(q[1] for l in _worn["briefs"][0] for q in l)) * 7 + (max(q[1] for l in _worn["briefs"][0] for q in l) - _worn["briefs"][0][0][0][1]) * 3.5 - 0, 1400, None, 2.4, "#111"))
+            put("flat-" + g.replace(" ", "-") + ("-black" if b else ""), "0 0 400 400", garment(g, 200, 200, 330, 340, 1.5, "#111", b, fine=True), True)
+    put("flat-waistband", "0 0 1440 300", garment("briefs", 720, 13 + (_worn["briefs"][0][0][0][1] - min(q[1] for l in _worn["briefs"][0] for q in l)) * 7 + (max(q[1] for l in _worn["briefs"][0] for q in l) - _worn["briefs"][0][0][0][1]) * 3.5 - 0, 1400, None, 2.4, "#111", fine=True), True)
     for i, t in enumerate(SLOGANS):
         _, lo, hi = _run(t, "Slogan", 100, None, 1, .2); put(f"slogan-{i + 1}", f"0 0 {hi - lo:.0f} 104", text(t, 0, 78, 100, "Slogan", RED, "s", None, 1, .2))
 
