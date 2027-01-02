@@ -231,6 +231,9 @@
      (.on-page), so the ground runs edge to edge and turns slowly from one section's colour to the next. */
   const BANDS = ".vg-hero, .vg-band, .vg-book, .vu-wall, .vs-ch, .fg-hero, .fg-band, .hb-top, .hb-band, .hb-motion, .cg-band, .cg-cover, .fl-ch, .fl-book, "
     + ".va-logo > div, .va-event, .va-price, .em-row, .si-title, .si-wall, .si-draw, svg.si-lb, .acg-ground, .acg-pillars, .dd-cover, .fd-stage, .fd-signs, .fd-strat";
+  // the guides' stylesheets sit in the page body and can land after this script: read no colour before they have
+  const sheets = $$('link[rel="stylesheet"]').filter(l => !l.sheet).map(l => new Promise(ok => { l.addEventListener("load", ok); l.addEventListener("error", ok); }));
+  const tones = () => {
   $$(BANDS).filter(b => !b.dataset.tone).map(b => [b, getComputedStyle(b).backgroundColor, getComputedStyle(b).color]).forEach(([b, g, k]) => {
     const m = g.match(/[\d.]+/g).map(Number);
     if (m[3] === 0) return;
@@ -253,6 +256,8 @@
     const ask = () => q || (q = requestAnimationFrame(read));
     addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("tone", ask); read();
   }
+  };
+  if (sheets.length) Promise.all(sheets).then(tones); else tones();
   /* Logo tiles play as they arrive and again under the pointer; in the hero, each time their slide comes up */
   const lgs = $$(".card .lg");
   const play = e => { e.classList.remove("play"); void e.offsetWidth; e.classList.add("play"); };

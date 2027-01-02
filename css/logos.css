@@ -13,7 +13,11 @@
 .is-dada { font: 400 34cqw/1 "LG Dada", sans-serif; } .is-spirit { font: 400 17cqw/.95 "LG Spirit", sans-serif; text-align: center; } .is-spirit span { display: block; }
 .lg-poster { position: relative; display: block; width: 100%; height: 100%; } .lg-poster svg { position: absolute; inset: 0; margin: auto; height: 100%; width: auto; max-width: 100%; aspect-ratio: 1839 / 2600; background: #fff; overflow: visible; }
 /* a poster cover stands on gray, with room around the sheet; a moving one uses the whole tile */
-.card-media:has(.is-poster) { background: #e2e2e2; padding: 4%; } .lg-poster.is-live img { visibility: hidden; }
+.card-media:has(.is-poster) { position: relative; background: #e2e2e2; }
+/* placed against the tile, not by a percentage of its height: Safari let that height run past the tile and cut the poster */
+.card-media > :is(.is-poster, .lg-poster) { position: absolute; top: 4%; left: 4%; width: 92%; height: 92%; }
+@media (max-width: 599px) { .grid .card .card-media { aspect-ratio: 1; max-height: none; } }   /* one column: square tiles */
+.lg-poster.is-live img { visibility: hidden; }
 .lg-clinique path, .lg-clinique use { fill: currentColor; }
 .lg-form { fill: #fff; stroke: #000; stroke-width: 4; transition: fill .6s; } .lg-line { fill: #ff0; stroke: #000; stroke-width: 4; } .lg-edge { fill: none; stroke: #000; stroke-width: 4; }
 @media all {
