@@ -51,6 +51,7 @@
 .rs-rel .section-head a:hover { color: var(--fg); }
 
 @media (max-width: 700px) {
+  .rs-wall > div { flex-direction: column; } .rs-wall figure { flex: none; }
   .rs-cards { grid-template-columns: 1fr; }
   .rs-poses { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rs-poses figure { grid-column: auto; }
 }

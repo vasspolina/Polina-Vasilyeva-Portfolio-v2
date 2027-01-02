@@ -1,6 +1,6 @@
 """The Research section: the index and its two pages, both from Open Studios at Yale School of Art, 2016.
 
-The words are Polina's own, from the 2017 website and portfolio. The clips are cut by research_clips.sh;
+The words are Polina's own, from the 2017 website and portfolio. The clips are cut by research_clips.sh, those of the Open Studios film by research_open.py;
 research_lettering.json is the finished lettering traced from the poster, with an outline around each letter.
 """
 import json, os
@@ -16,13 +16,13 @@ PAGES = [
          text=["These letters were written by Ouliana Ermolova, the interpreter. She interpreted the components of each letter form by following my gestures as I articulated the serifs, stems, apertures, ascenders and descenders of each letter.",
                "The video documentation of this design process became a video invitation for the Open Studios event. The writing became a logo of the event and was used as its poster."]),
     dict(slug="open-studios", name="Open Studios", kind="Film", film="221669234",
-         cover="open-3", rows=((1, 2), (4, 3), (6, 7, 9), (5, 8), (11, 10)),
-         alt={"open-1": "An artist plays a theremin in the studio", "open-2": "An artist combs the side of the head with one hand, plastic bags hanging behind",
+         cover="open-3", rows=((1, 2), (3,), (4, 8), (6,), (7, 10), (11,)),
+         alt={"open-1": "An artist plays a theremin in the studio", "open-2": "An artist pulls on one ear, plastic bags hanging behind",
               "open-3": "An artist walks up in a clear plastic coat, opens it and bows", "open-4": "An artist climbs in the gap between two concrete walls",
-              "open-5": "An artist unpacks a tower of wooden boxes", "open-6": "An artist folds one arm over the head in a crowded studio",
+              "open-6": "An artist throws both arms over the head and looks out between the hands, in a crowded studio",
               "open-7": "An artist waves a hand in front of wire sculptures", "open-8": "An artist unrolls a red and blue textile",
-              "open-9": "An artist climbs in the light between two walls", "open-10": "An artist smiles at the camera",
-              "open-11": "An artist opens a small blue bead"},
+              "open-10": "An artist smiles at the camera",
+              "open-11": "An artist unwraps something small and blue, and holds it out on an open hand"},
          lead="The creative direction of the film was the word open.",
          text=["Each artist took a different approach with respect to their studio practices, however they all worked within the framework that I established around the word “open”.",
                "The commercial functioned as a vehicle to introduce student artists to visitors of the Open Studio weekend at Yale School of Art and to establish the concept of “open” in relationship to that event.",
