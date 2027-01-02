@@ -14,7 +14,7 @@ EMAILS = {
     50: ("Email design, with marketing team", [
         ("b049-1-1071", "boot", (0, 60, 1071, 1473), "Heel of a black leather boot, alexanderwang on the sole", ["always put your best foot forward"], "shop shoes"),
         ("drop05-1500", "lanyard", (0, 100, 1500, 1880), "Three pouches on a logo lanyard: crystal, black and pink", ["the elite pouch lanyard: good things come in threes"], "shop bags"),
-        ("src-sale", "sale", (0, 0, 1500, 1866), "SALE in chrome digital-clock lettering", ["the email that actually finds you well.", "up to 30% off starts today."], "shop private sale"),
+        ("src-sale", "sale", (0, 0, 1500, 1866), "SALE in white clock lettering on a store front of lit tubes, blue, violet and pink light running down them", ["the email that actually finds you well.", "up to 30% off starts today."], "shop private sale"),
         ("email-crystal-580", "crystal", (6, 33, 572, 741), "Crystal mesh bag on a black leather seat", [], "shop bags"),
         ("src-sisters", "sisters", (0, 0, 1500, 2586), "SISTERS film poster: three faces over the title in red on black, excellence runs in the family", ["sisters: an alexanderwang film written and directed", "by pavel brenner", "", "now playing on IGTV, Youtube and alexanderwang.com"], "watch now"),
         ("email-nightswim-580", "nightswim", (42, 34, 572, 539), "A woman in a blue shirt and top holds a long brush across her shoulders", ["july 2021 active stretch tailoring:", "power suit meets wetsuit"], "shop night swim"),
@@ -30,7 +30,7 @@ def cut(src):
     import cv2, numpy as np
     for _, ems in EMAILS.values():
         for f, n, box, *_ in ems:
-            if not f: continue
+            if not f or n == "sale": continue      # the sale sign is drawn: aw_sale.py
             p = f"{src}/{f}.png" if f.startswith("src-") else f"{HERE}/{D}{f}.webp"
             im = Image.open(p).convert("RGB").crop(box)
             if im.width < 700:
@@ -48,7 +48,7 @@ def row(k):
         mark = re.sub(r"^<svg ", '<svg class="em-mark" role="img" aria-label="alexanderwang" ', open(f"{HERE}/{D}guide/wordmark-black.svg").read())
         for _, n, box, alt, copy, link in ems:
             w, h = size(box) if box else (0, 0)
-            top = (f'<img src="{r}{D}mail-{n}.webp?v={ver}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">' if box
+            top = (f'<img src="{r}{D}mail-{n}.{"svg" if n == "sale" else "webp"}?v={ver}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">' if box
                    else '<p class="em-door"><b>vault is open</b><b>archive sale</b></p>')
             line = f'<p>{"<br>".join(copy)}</p>' if copy else ""
             out += f'<article class="em">{mark}{top}<div class="em-txt">{line}<p class="em-go">{link}</p></div></article>'
