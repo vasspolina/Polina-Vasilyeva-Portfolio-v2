@@ -205,9 +205,9 @@ label("three", 0, 0, w, h, "Wrapper label: 3 white, size M, three white briefs p
       + "".join(at(x, Y(x), F.solid("briefs", 0, 40, 108, None, W, B, R, 1.8, word=False) + peg(-46, 2) + peg(46, 2), math.degrees(math.atan(-24 * (x - 320) / 244 ** 2))) for x in (164, 320, 476)))
 
 # ---------- 8  the rooster, for the cereal box ----------
-def rooster():
-    """Crowing to the right; the eye is about 0, 0."""
-    o = P("M-58-34C-96-44-112-84-92-108C-84-92-74-86-62-86C-76-120-58-152-28-156C-34-136-28-118-16-108C-16-140 12-164 44-154C30-142 26-124 32-108C46-126 72-130 88-114C68-106 60-84 58-62z", R)
+def rooster(comb=R, line=None):
+    """Crowing to the right; the eye is about 0, 0. On red the comb is white with a blue line, like the beak."""
+    o = P("M-58-34C-96-44-112-84-92-108C-84-92-74-86-62-86C-76-120-58-152-28-156C-34-136-28-118-16-108C-16-140 12-164 44-154C30-142 26-124 32-108C46-126 72-130 88-114C68-106 60-84 58-62z", comb, *((line, 4) if line else ()))
     o += P("M44-10L146-62C150-34 128-4 92 10L60 14z", W, B, 4) + P("M60 14L92 10C118 22 128 44 118 66C96 66 64 52 44 30z", W, B, 4) + P("M50 12C78 14 94 27 99 43C80 43 62 36 46 24z", R)
     o += P("M58-62C34-84-34-76-58-34C-84 16-96 86-150 150L-150 260H150C132 200 100 150 70 110C52 84 44 58 46 32C60 22 66 4 60-18C66-34 66-50 58-62z", B)
     # the hackle: one feather, fanned

@@ -37,7 +37,7 @@ S = {  # name: ground, drawing, alt
  "swan": (W, at(300, 372, sc(.98, swan())) + lock(300, 325, 250, B, B), "alexanderwang bodywear logo, all blue, under a blue swan"),
  "cap": (B, at(300, 200, cap()) + mark(300, 84, 198, B, B), "The letter a over bodywear, all blue, inside a red bottle cap"),
  "fish": (W, "".join(at(x, y, sc(1.16, s.fish(f"g{i}", *c)), r) for i, (x, y, r, c) in enumerate(((262, 84, 90, (B, R)), (338, 316, -90, (R, B))))) + A.bodywear(300, 212, 300, R), "The word bodywear on its own, red, between two fish"),
- "rooster": (R, at(152, 196, sc(1.18, s.rooster())) + A.bodywear(442, 205, 250, W), "The word bodywear on its own, white on red, crowed by a blue rooster"),
+ "rooster": (R, at(148, 212, sc(1.06, s.rooster(W, B))) + A.bodywear(442, 205, 250, W), "The word bodywear on its own, white on red, crowed by a blue rooster"),
 }
 PHONE = ("crab", "line", "cow", "rooster")
 def write():
