@@ -33,7 +33,10 @@ KEYS = ("paper", "sq", "on", "off", "edge", "core", "haze")
 def board(x0, y0, cols, rows, s=125):
     """The dark squares as one path; the poster's own board has its first dark square at 125, 0."""
     return "".join(f"M{x0+c*s} {y0+r*s}h{s}v{s}h{-s}z" for r in range(rows) for c in range(cols) if (round((x0 + c*s)/s) + round((y0 + r*s)/s)) % 2)
-def letters(cls): return f'<g class="{cls}">' + "".join(f'<path d="{d}"/>' for d in A["title"] + A["no"]) + "</g>"
+def letters(cls, no=""):
+    """Title and number; no moves the number, which the tall sheet sets a little to the right."""
+    p = lambda L: "".join(f'<path d="{d}"/>' for d in L)
+    return f'<g class="{cls}">{p(A["title"])}' + (f'<g transform="{no}">{p(A["no"])}</g>' if no else p(A["no"])) + "</g>"
 def blur(i): return (f'<filter id="{i}-h" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="40"/></filter>'
                      f'<filter id="{i}-f" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="24"/></filter>'
                      f'<radialGradient id="{i}-r" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="560" gradientTransform="translate(0 70) scale(.78 1)"><stop offset=".12" class="st-core"/><stop offset=".78" class="st-edge"/></radialGradient>')
@@ -51,7 +54,7 @@ def live(i, colors, k, alt, tall=False, ground="", css="", glow=""):
     w, h, u, clip = 900 if tall else 1000, 1200 if tall else 1000, 112.5 if tall else 125, f"{i}-c"
     # a board longer than the sheet by two squares on every side
     bp = "".join(f"M{c*u:g} {r*u-(75 if tall else 0):g}h{u}v{u}h-{u}z" for r in range(-2, 14) for c in range(-2, 10) if (r + c) % 2)
-    at = ("scale(.9)", "translate(0 292.6) scale(.9)", "translate(249.9 717.6) scale(.6443)") if tall else ("scale(1)", "scale(1)", "translate(219.2 676.3) scale(.5008)")
+    at = ("translate(33.8 2) scale(.841)", "translate(0 292.6) scale(.9)", "translate(250.5 729) scale(.59)") if tall else ("scale(1)", "scale(1)", "translate(219.2 676.3) scale(.5008)")
     # the clip stays on the board's own grid, so the letters are scaled inside it
     two = lambda t, f: f'<g transform="{t}">{f("off")}</g><g clip-path="url(#{clip})"><g transform="{t}">{f("on")}</g></g>'
     info = {"off": [], "on": []}
@@ -59,7 +62,7 @@ def live(i, colors, k, alt, tall=False, ground="", css="", glow=""):
     box = f'viewBox="0 0 {w} {h}" aria-hidden="true"'
     return (f'<div class="ch-live" data-u="{u}" style="--a:{w/h:g};{";".join(f"--{n}:{v}" for n, v in zip(KEYS, colors))}{css}" role="img" aria-label="{_h.escape(alt)}">{ground}'
             f'<svg {box}><defs><clipPath id="{clip}"><path class="ch-sh" d="{bp}"/></clipPath></defs><rect class="pp" width="{w}" height="{h}"/><path class="sq ch-sh" d="{bp}"/>{glow}'
-            f'{two(at[0], letters)}<g class="ch-info">{two(at[1], lambda c: "".join(info[c]))}</g></svg>'
+            f'{two(at[0], lambda c: letters(c, "translate(11 0)" if tall else ""))}<g class="ch-info">{two(at[1], lambda c: "".join(info[c]))}</g></svg>'
             f'<svg class="ch-pc" {box}><defs>{blur(i)}</defs><g transform="{at[2]}">{piece(i, k)}</g></svg></div>')
 
 def pics(r, L):
@@ -75,7 +78,7 @@ def posters(r, ver):
              ("poster-square", 1000, 1000, "Square poster for chess.irl №4"), ("poster-story", 1080, 1920, "Story poster for chess.irl №4")]
     more = [live("cn", NIGHT, "queen", "Night version of the poster: a glowing queen on dark blue squares over blue light", True,
                  ground=f'<img src="{r}assets/chess-irl/night-ground.svg" alt="" width="900" height="1200" loading="lazy" decoding="async">', css=";--ion:#c2ccf8;--ioff:rgb(7 9 12 / .9)",
-                 glow='<defs><radialGradient id="cn-g"><stop offset="0" stop-color="#c2ccf8" stop-opacity=".34"/><stop offset=".5" stop-color="#c2ccf8" stop-opacity=".17"/><stop offset="1" stop-color="#c2ccf8" stop-opacity="0"/></radialGradient></defs><circle cx="720" cy="850" r="400" fill="url(#cn-g)"/>'),
+                 glow='<defs><radialGradient id="cn-g"><stop offset="0" stop-color="#e8e4d8" stop-opacity=".34"/><stop offset=".5" stop-color="#e8e4d8" stop-opacity=".17"/><stop offset="1" stop-color="#e8e4d8" stop-opacity="0"/></radialGradient></defs><circle cx="720" cy="850" r="400" fill="url(#cn-g)"/>'),
             live("cv", VIOLET, "rook", "Violet version of the poster: a glowing rook on a black and violet chessboard"),
             live("cg", GRAY, "queen", "Gray version of the poster", True),
             live("cb", BW, "queen", "Black and white version of the poster", True)]
