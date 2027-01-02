@@ -6,7 +6,7 @@
    Without JS or WebGL, or with reduced motion, the cards stay as they are. */
 (() => {
   const CARDS = {   // write: seconds from the first touch to the last; soft: how long a point takes to clear; fresh: the wet light just behind the fingertip, on glass
-    drop12: { write: 10.3, soft: .05, fresh: 0 }, drop13: { write: 12.8, soft: .06, fresh: .16 }, drop14: { write: 3.7, soft: .13, fresh: 0 } };
+    drop12: { write: 10.3, soft: .05, fresh: 0 }, drop13: { write: 12.8, soft: .06, fresh: .16 }, drop14: { write: 4.8, soft: .13, fresh: 0 } };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const REST = 3.5, OUT = 1.4, GAP = .6, FIRST = 1;   // the first time, the title rests only FIRST seconds
   const clamp = v => Math.min(1, Math.max(0, v)), ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -37,7 +37,7 @@
   }), { rootMargin: "60px" });
 
   async function start(img, n, i) {
-    const dir = img.getAttribute("src").replace(/[^/]+$/, ""), pics = await Promise.all([img.currentSrc || img.src, `${dir}${n}-plate.webp?v=3`, `${dir}${n}-order.png?v=3`].map(load));
+    const dir = img.getAttribute("src").replace(/[^/]+$/, ""), pics = await Promise.all([img.currentSrc || img.src, `${dir}${n}-plate.webp?v=4`, `${dir}${n}-order.png?v=4`].map(load));
     const cv = document.createElement("canvas"), gl = cv.getContext("webgl", { premultipliedAlpha: false, antialias: false }); if (!gl) return;
     cv.width = Math.min(pics[0].naturalWidth, 1200); cv.height = Math.round(cv.width * pics[0].naturalHeight / pics[0].naturalWidth); cv.setAttribute("aria-hidden", "true");
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }, pr = gl.createProgram();
