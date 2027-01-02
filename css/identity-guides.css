@@ -280,5 +280,6 @@
 .idg-ya .yt-pile { padding: 0; display: block; min-height: 0; height: min(var(--svh), max(108vw, 400px)); } .yt-pile svg { width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .yt { cursor: grab; } .is-held .yt { cursor: grabbing; }
 .idg-ya .yt-steps { height: auto; min-height: 0; grid-template: auto / repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); align-items: start; padding-block: clamp(72px, 9vw, 130px); } .yt-steps svg { width: 100%; height: auto; }
+@media (max-width: 900px) { .tones .idg-ya .yt-pile { background: #111; } } /* lower than the screen: it keeps its own ground, or the blue letters would go */
 @media (max-width: 700px) { .idg-ya .yt-steps { grid-template-columns: minmax(0, 1fr); gap: 56px; } }
 @media (prefers-reduced-motion: reduce) { .yb, .idg-ya .ya-name { transition: none; } }

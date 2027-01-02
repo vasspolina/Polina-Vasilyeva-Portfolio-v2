@@ -77,7 +77,7 @@
   };
   const lay = () => {
     const w = panel.clientWidth, h = panel.clientHeight; if (!w || !h || w === W && Math.abs(h - H) < 90) return;
-    W = w; H = h; k = Math.min(W * .92 / D.w, H * .29 / 700); G = H * 2.2; held = null; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    W = w; H = h; k = Math.min(W * .92 / D.w, H * .235 / 700); G = H * 2.2; held = null; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     B = D.b.map((d, i) => body(d, els[i])); B.push(wall(W / 2, H + 400, W * 2, 400), wall(-400, 0, 400, H * 9), wall(W + 400, 0, 400, H * 9)); stand();
     if (still) { drop(); for (let i = 0; i < 1500 && calm < .5; i++) step(1 / 120); show(); }
   };

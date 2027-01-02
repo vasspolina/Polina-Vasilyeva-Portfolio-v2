@@ -27,7 +27,7 @@ def ruled(fig, L, col, ink):
     y -= 2; o += s.box(M, y-16, MX, 16, ink); h = min(h, y-16-34-M); return o+line(fig, M, y-50, h, col)
 def grown(L, hs, col, top=M, gap=.24):
     o = ""; y = top
-    for t, h in zip(L, hs): y += h; o += line(t, M, y, h, col); y += h*gap
+    for t, h in zip(L, hs): y += h; o += line(t, M, y, h, col); y += max(h*gap, 19)
     return o
 def fitted(L, w, col, gap=22):
     o = ""; y = M
@@ -58,7 +58,7 @@ ALT = {"newyork": "Wire-bound spread: a large 24 and, in lines that step to the 
        "day": "Wire-bound spread: a large 29 over a rule, Alumni Day; facing it the cat in its mortarboard",
        "mentor": "Wire-bound spread: a mortarboard and a pencil; facing it Young Alumni Mentorship Program, Pratt Institute, in light capitals"}
 def make():
-    book("newyork", (W, steps_("24", ["YOUNG", "ALUMNI", "MEETUP", "SERIES"], ["OCTOBER", "ONE WORLD", "OBSERVATORY", "NEW YORK", "CITY"], O, N)), (W, put(s.pigeon(), 1.85, 262, 385)))
+    book("newyork", (W, steps_("24", ["YOUNG", "ALUMNI", "MEETUP", "SERIES"], ["OCTOBER", "ONE WORLD", "OBSERVATORY", "NEW YORK", "CITY"], O, N)), (W, put(s.pigeon(), 1.58, 226, 390)))
     book("boston", (N, put(s.lobster(), 1.66, y=405)), (Y, block(["BOSTON", "NETWORK", "MIXER", "FEBRUARY", "28"], 72, 100, N)+notes(["The Ginger Man", "148 State Street", "Boston, MA 02109"], "nav")))
     book("next", (O, fitted(["THE", "NEXT", "BIG", "THING"], 372, W)+s.small("is here.", M, PH-M, 46, "wht")), (W, put(s.rocket(), 1.86, 300, 392, 14)))
     book("bay", (B, grown(["BAY", "AREA", "NETWORK", "HOLIDAY", "PARTY"], (44, 56, 70, 84, 116), W)+notes(["Thursday", "December 6, 2018", "Parallel 37", "The Ritz-Carlton"], "wht")), (Y, put(s.lion(), 1.72, 300, 466)))
