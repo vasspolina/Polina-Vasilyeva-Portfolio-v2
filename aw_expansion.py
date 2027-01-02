@@ -11,6 +11,8 @@ D = "assets/alexander-wang/guide/"
 SHOTS = {"xred": (2400, 1350, "Cereal box, folded box, zip bag and milk carton on a tray, all in red with the artwork pressed in red"),
          "xshelf": (2400, 1350, "Five red folded boxes in a row, alexanderwang running across all of them in white"),
          "xscale": (4144, 1120, "To scale on one surface: large blue bag, small red bag, milk carton, tray with a cereal box, folded box, zip bag and carton, and a blue crate of eight cartons"),
+         "xmilk": (2984, 806, "To scale on one surface: small red bag, large blue bag, two milk cartons, a red tray with a folded box on top of a cereal box, a second folded box, zip bag and carton, and a blue crate of eight cartons"),
+         "xscale2": (2984, 806, "The second packaging to scale: red bag with the letter a in a blue burst, striped bag, striped milk carton, a blue tray with a crewnecks box, v-neck and triangle bralettes boxes and a tanks bag, and a red crate of eight cartons"),
          "xwhite": (1440, 1800, "White folded boxes stacked in a tower, alexanderwang and bodywear pressed in white over a red and a blue line")}
 
 # ---------- artwork ----------
@@ -45,13 +47,15 @@ def textures(d):
     print("textures", len(o))
 
 # ---------- page ----------
+def scale(r, ver, n):
+    """A line-up, every thing at one scale; on small screens it scrolls sideways."""
+    w, h, a = SHOTS[n]; b = f"{r}{D}{n}"
+    img = (f'<img src="{b}-1200.webp?v={ver}" srcset="{b}-700.webp?v={ver} 700w, {b}-1200.webp?v={ver} 1200w, {b}-{w}.webp?v={ver} {w}w" sizes="(max-width: 900px) 1000px, 94vw" '
+           f'width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">')
+    return f'<div class="awx-scale" tabindex="0" role="group" aria-label="Sizes side by side, scroll sideways"><div>{img}</div></div>'
 def html(r, ver):
-    def shot(n, sizes):
-        w, h, a = SHOTS[n]; b = f"{r}{D}{n}"
-        return (f'<img src="{b}-1200.webp?v={ver}" srcset="{b}-700.webp?v={ver} 700w, {b}-1200.webp?v={ver} 1200w, {b}-{w}.webp?v={ver} {w}w" sizes="{sizes}" '
-                f'width="{w}" height="{h}" alt="{a}" loading="lazy" decoding="async">')
     return f"""<div class="aw-ch awx"><link rel="stylesheet" href="{r}css/aw-expansion.css?v={ver}"><h3>Milk run</h3>
-  <div class="awx-scale" tabindex="0" role="group" aria-label="Sizes side by side, scroll sideways"><div>{shot("xscale", "(max-width: 900px) 1000px, 94vw")}</div></div></div>"""
+  {scale(r, ver, "xmilk")}</div>"""
 
 if __name__ == "__main__":
     textures(os.path.join(HERE, "_mockup/aw/tex"))

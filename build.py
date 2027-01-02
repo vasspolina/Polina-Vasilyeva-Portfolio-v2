@@ -36,6 +36,7 @@ import chess_guide  # the chess.irl posters, films and live guidelines
 import dada_page  # the Dada specimen, posters, wallpapers and neon
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
 import prattfolio_shapes  # the shapes of the Prattfolio cover, floating under it
+import willow_page  # the Willow and Wu page, whole: the title in motion, the wall, the posters
 import campus_banners  # the campus banners with the seal: a project of their own above the website
 import holiday_card  # the Pratt holiday card, its spheres moving
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
@@ -147,8 +148,8 @@ for _k, _src in CAT_COVER.items():
 # pages on a coloured ground: white posters and white print need it to show their edges
 PAGE_BG = {"sasha-sedelnikov": ("#fff7b0", "#5c5415"),  # the light yellow behind the posters, top to bottom
            "isaac-howell": ("#dcdcdc", "#666"), "compass": ("#1f1e1d", "#a5a4a3"),
-           "sarah-crowner": ("#1f1e1d", "#a5a4a3")}
-ON_BLACK = {"compass", "sarah-crowner"}  # black from top to bottom, white type
+           "sarah-crowner": ("#1f1e1d", "#a5a4a3"), "willow-and-wu": ("#000", "#a5a4a3")}
+ON_BLACK = {"compass", "sarah-crowner", "willow-and-wu"}  # black from top to bottom, white type
 
 def page_bg(slug):
     if slug not in PAGE_BG: return ""
@@ -867,6 +868,7 @@ for i, p in enumerate(P):
             out.append(vault_guide.html(r, VER)); continue
         if idx == "sguide":
             out.append(flagship_guide.html(r, VER)); continue
+        if idx == "ident" and p["slug"] == "willow-and-wu": continue  # willow_page.py lays the whole page out
         if idx == "ident":
             out.append(identity_guides.html(p["slug"], r, VER, art_figs(p["slug"], figs, r, "(max-width: 800px) 86vw, " + ("17vw" if p["slug"] == "wsj" else "60vw")) if p["slug"] in ART else "",
                        art_figs(p["slug"], figs, r, "(max-width: 800px) 94vw, 50vw", idx=POSTERS[p["slug"]]) if p["slug"] in POSTERS else "")); continue
@@ -921,6 +923,13 @@ for i, p in enumerate(P):
         hero = campus_banners.project(r, esc(role)) + "\n" + hero.replace('class="case-hero"', 'class="case-hero case-second"').replace("<h1", "<h2").replace("</h1>", "</h2>")
     if p["slug"] == "spiritual-labour":
         write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + spiritual_page.html(r, VER, p, prv, nxt) + footer(r)); continue
+    if p["slug"] == "willow-and-wu":
+        meta = (f'<dl class="case-meta"><div><dt>Client</dt><dd>{esc(meta_parts[0])}</dd></div><div><dt>Year</dt><dd>{esc(YEARS.get(p["slug"], p["year"]))}</dd></div>'
+                f'<div><dt>Scope</dt><dd>{esc(meta_parts[-1])}</dd></div><div class="case-services"><dt>Services</dt><dd><ul>{services}</ul></dd></div></dl>')
+        pn = (f'<nav class="case-pn" aria-label="More projects">\n  <a class="case-prev" href="{r}projects/{prv["slug"]}.html"><span>Prev:</span>{esc(prv["name"])}</a>\n'
+              f'  <a class="case-next" href="{r}projects/{nxt["slug"]}.html"><span>Next:</span>{esc(nxt["name"])}</a>\n</nav>')
+        write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work")
+              + willow_page.html(r, VER, p, art_figs(p["slug"], figs, r, "(max-width: 800px) 100vw, 60vw"), h1, meta, pn) + footer(r)); continue
     write(f"projects/{p['slug']}.html", head(f"{p['name']}, {D.NAME}", r, p["meta"], page_bg(p["slug"])) + header(r, "work") + f"""<main id="main" class="page project">
 {hero}
 <dl class="case-meta">

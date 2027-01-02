@@ -242,21 +242,15 @@ def crown(r):
         for j, (k, n, g) in enumerate(cols)) + '</div>', [], "data-totem")
     return "Brand guidelines", cover + tot
 
-# ---------------------------------------------------------------- Willow and Wu
-def willow(r):
-    w = S["willow"]
-    ti = panel("wi-title", "#000000", "#FFFFFF", f'<div class="wi-bars">{pieces(w, "is-read", "Willow and Wu")}</div>')
-    return "Film identity", ti
-
 # ---------------------------------------------------------------- art direction, the last chapter of each
 KO_PICS = [("warehouse-hero", "Automated warehouse with blue and yellow racking"), ("pharma-hero", "Vials moving along a filling line"), ("contact", "Engineer standing in front of a machine"),
            ("pharma-help", "Two people at work in a laboratory"), ("ecosystem", "Production floor"), ("warehouse-crate", "Crate on an automated line")]
 ART = {"wsj": ("#701900", "#FFFFFF"), "koerber": ("#FBFAF9", "#00050D"), "pratt": ("#CCDFDB", "#000000"), "lenka-ilic": ("#FFFFFF", "#000000"),
-       "literature-paper": ("#FFFFFF", "#000000"), "sarah-crowner": ("#F3EDE1", "#0E3A64"), "willow-and-wu": ("#000000", "#FFFFFF")}
+       "literature-paper": ("#FFFFFF", "#000000"), "sarah-crowner": ("#F3EDE1", "#0E3A64")}
 def art(slug, r, shots, posters=""):
     """shots: figures made by build.art_figs; Körber's come from its website."""
     tone, ink = ART[slug]
-    name = {"literature-paper": "Publication design", "willow-and-wu": "Visual identity"}.get(slug, "Art direction")
+    name = {"literature-paper": "Publication design"}.get(slug, "Art direction")
     if slug == "koerber":
         shots = "".join(f'<figure><img src="{r}prototypes/koerber/img/{n}.webp" alt="{esc(a)}" loading="lazy" decoding="async"></figure>' for n, a in KO_PICS)
     word = "".join(map(pratt_glyph, "ART DIRECTION")) if slug == "pratt" else name
@@ -270,28 +264,32 @@ def art(slug, r, shots, posters=""):
         shots = re.sub(r"<figcaption>.*?</figcaption>", "", shots)
         shots = re.sub(r'<figure[^>]*>(?=<img[^>]*?alt="([^"]*)")', lambda m: f'<figure class="li-p{next(n)}" tabindex="0" role="group" aria-label="{m[1]}, drag to move it">', shots)
         return panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="li-table" data-table>{shots}</div>{below}')
-    if slug == "willow-and-wu":  # the poster, and under it the movie titles, two cards: the title from its vector, the credits from the print file (assets/willow-and-wu/credits.webp), so both stay sharp
-        ti = pieces(S["willow"], "", "Willow and Wu", "wi-t").replace('viewBox="0 0 1000 618.4"', 'viewBox="46.4 32.8 884.9 556.8"')
-        cr = f'<img src="{r}assets/willow-and-wu/credits.webp" width="1882" height="297" alt="Directed by Kathy Meng; written by Harry Bacon and Kathy Meng; cast: Aolan Guo, Yves Yan, Waley Wang, Rachel Lu, Moon Eldridge; produced by Sam Stulin, Jenna You; executive producer: Nic Murphy" loading="lazy" decoding="async">'
-        shots = re.sub(r'<figure><img[^>]*?alt="Movie titles"[^>]*>', lambda m: f'<figure class="wi-titles"><div class="wi-cards"><div>{ti}</div><div>{cr}</div></div>', shots)
-        st = json.load(open(os.path.join(HERE, "willow_street.json")))  # willow_street.py: two stands and the phone between them; no heading, no captions
-        street = "".join(f'<figure style="--w:{st[k]["w"]};--h:{st[k]["h"]}">{st[k]["svg"].replace("{r}", r)}</figure>' for k in ("posts", "phone", "pole"))
-        A = r + "assets/willow-and-wu/"  # willow_series.py: white paper, black type, stills from the film, the main poster's margins; the cards lie on the black page and can be moved (the table of the Literature Paper, css .wi-table)
-        pic = lambda n, ws, w, h, sz, alt: f'<img src="{A}{n}-1200.webp" srcset="{", ".join(f"{A}{n}-{x}.webp {x}w" for x in ws)}" sizes="{sz}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
-        over = lambda k: pieces(S["willow"], "wi-over", "Willow and Wu").replace('viewBox="0 0 1000 618.4"', 'viewBox="46.4 32.8 884.9 556.8"').replace("<svg ", f'<svg style="--k:{k}" ', 1)   # the title is live and comes up letter by letter
-        series = "".join(f'<figure>{pic("series-" + n + "-open", (600, 1200, 1600), 2480, 3508, "(max-width: 800px) 90vw, 31vw", a)}{over(k)}</figure>' for k, (n, a) in enumerate(
-                         (("girl", "Poster with a young woman looking past her video camera"), ("desk", "Poster with the two at the desk: she reads, the man listens"), ("man", "Poster with the man at his desk"))))
-        cards = "".join(f'<figure class="wi-c{i}" tabindex="0" role="group" aria-label="{a}, drag to move it">{pic("card-" + n, (600, 1200, 1600), 2400, 1600, "(max-width: 800px) 66vw, 34vw", a)}</figure>' for i, (n, a) in enumerate(
-                        (("title", "Card with the title"), ("still-b", "Card with the man at his desk"), ("title", "Card with the title"),
-                         ("tunnel", "Card with the two walking through a tunnel"), ("title", "Card with the title"), ("still-a", "Card with the woman and her camera"))))
-        return (panel("ip-art", tone, ink, f'<h3 class="ip-h">{word}</h3><div class="wi-stack">{shots}</div>')
-                + panel("ip-art", tone, ink, f'<div class="wi-series">{series}</div>')
-                + panel("ip-art", tone, ink, f'<h3 class="ip-h">Cards</h3><div class="wi-table" data-table>{cards}</div>')
-                + panel("ip-art", tone, ink, f'<div class="wi-street">{street}</div>'))
     return panel("ip-art", tone, ink, f'{mast}<h3 class="ip-h"{lab}>{word}</h3><div class="ip-row" tabindex="0" role="group" aria-label="{name}, pictures">{shots}</div>{below}')
 
+def willow_parts(r, shots):
+    """The pieces willow_page.py lays out. shots: the poster and the movie titles, figures made by build.art_figs."""
+    tone, ink = "#000000", "#FFFFFF"
+    ti = pieces(S["willow"], "", "Willow and Wu", "wi-t").replace('viewBox="0 0 1000 618.4"', 'viewBox="46.4 32.8 884.9 556.8"')
+    cr = f'<img src="{r}assets/willow-and-wu/credits.webp" width="1882" height="297" alt="Directed by Kathy Meng; written by Harry Bacon and Kathy Meng; cast: Aolan Guo, Yves Yan, Waley Wang, Rachel Lu, Moon Eldridge; produced by Sam Stulin, Jenna You; executive producer: Nic Murphy" loading="lazy" decoding="async">'
+    shots = re.sub(r'<figure><img[^>]*?alt="Movie titles"[^>]*>', lambda m: f'<figure class="wi-titles"><div class="wi-cards"><div>{ti}</div><div>{cr}</div></div>', shots)
+    st = json.load(open(os.path.join(HERE, "willow_street.json")))  # willow_street.py: two stands and the phone between them; no heading, no captions
+    street = "".join(f'<figure style="--w:{st[k]["w"]};--h:{st[k]["h"]}">{st[k]["svg"].replace("{r}", r)}</figure>' for k in ("posts", "phone", "pole"))
+    A = r + "assets/willow-and-wu/"  # willow_series.py: white paper, black type, stills from the film, the main poster's margins; the cards lie on the black page and can be moved (the table of the Literature Paper, css .wi-table)
+    pic = lambda n, ws, w, h, sz, alt: f'<img src="{A}{n}-1200.webp" srcset="{", ".join(f"{A}{n}-{x}.webp {x}w" for x in ws)}" sizes="{sz}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
+    over = lambda k: pieces(S["willow"], "wi-over", "Willow and Wu").replace('viewBox="0 0 1000 618.4"', 'viewBox="46.4 32.8 884.9 556.8"').replace("<svg ", f'<svg style="--k:{k}" ', 1)   # the title is live and comes up letter by letter
+    series = "".join(f'<figure>{pic("series-" + n + "-open", (600, 1200, 1600), 2480, 3508, "(max-width: 800px) 90vw, 31vw", a)}{over(k)}</figure>' for k, (n, a) in enumerate(
+                     (("girl", "Poster with a young woman looking past her video camera"), ("desk", "Poster with the two at the desk: she reads, the man listens"), ("man", "Poster with the man at his desk"))))
+    cards = "".join(f'<figure class="wi-c{i}" tabindex="0" role="group" aria-label="{a}, drag to move it">{pic("card-" + n, (600, 1200, 1600), 2400, 1600, "(max-width: 800px) 66vw, 34vw", a)}</figure>' for i, (n, a) in enumerate(
+                    (("title", "Card with the title"), ("still-b", "Card with the man at his desk"), ("title", "Card with the title"),
+                     ("tunnel", "Card with the two walking through a tunnel"), ("title", "Card with the title"), ("still-a", "Card with the woman and her camera"))))
+    poster, titles = re.findall(r"<figure.*?</figure>", shots, re.S)[:2]
+    return {"poster": poster, "titles": panel("ip-art", tone, ink, f'<div class="wi-stack">{titles}</div>'),
+            "series": panel("ip-art", tone, ink, f'<div class="wi-series">{series}</div>'),
+            "cards": panel("ip-art", tone, ink, f'<h3 class="ip-h">Cards</h3><div class="wi-table" data-table>{cards}</div>'),
+            "street": panel("ip-art", tone, ink, f'<div class="wi-street">{street}</div>')}
+
 def html(slug, r, ver, shots="", posters=""):
-    fn = {"wsj": wsj, "koerber": koerber, "pratt": pratt, "lenka-ilic": lenka, "literature-paper": lit, "sarah-crowner": crown, "willow-and-wu": willow}[slug]
+    fn = {"wsj": wsj, "koerber": koerber, "pratt": pratt, "lenka-ilic": lenka, "literature-paper": lit, "sarah-crowner": crown}[slug]
     if slug == "lenka-ilic": (title, body), posters = lenka(r, posters), ""  # its extra pictures are the mark on the metal
     else: title, body = fn(r)
     return f"""<section class="sec idg idg-{slug}" aria-label="{esc(title)}"><link rel="stylesheet" href="{r}css/identity-guides.css?v={ver}">

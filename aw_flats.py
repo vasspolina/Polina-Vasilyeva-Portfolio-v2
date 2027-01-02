@@ -113,13 +113,17 @@ def facts(x, y, w, size, step, c):
 P = {}
 def panel(n, w, h, *s): P[n] = (w, h, "".join(s))
 
-def oval(s1, s2, cx, cy, rx, ry, rot, w1, w2, cap=78):
-    return at(cx, cy, at(-12, 10, burst(rx + 62, ry + 62, 26, 34, B)) + ell(rx, ry, W) + (ct(s1, 0, -cap * .68, w1, cap, R) + ct(s2, 0, cap * .68, w2, cap, B) if s2 else ct(s1, 0, 0, w1, cap, B)), rot)
+def oval(s1, s2, cx, cy, rx, ry, rot, w1, w2, cap=78, rim=46, deep=28, gap=.3):
+    """A white oval in a whole burst, every point inside the panel; two lines are set close, gap in capitals of the second."""
+    fit = lambda s, w: min(cap, CAP * 100 * w / (A._run(s, "Bold", 100)[2] - A._run(s, "Bold", 100)[1]))
+    if s2: a, b = fit(s1, w1), fit(s2, w2); t = a + b + b * gap; words = ct(s1, 0, (a - t) / 2, w1, cap, R) + ct(s2, 0, (t - b) / 2, w2, cap, B)
+    else: words = ct(s1, 0, 0, w1, cap, B)
+    return at(cx, cy, burst(rx + rim, ry + rim, 26, deep, B) + ell(rx, ry, W) + words, rot)
 # V-neck bralettes, 5.45 x 2.7 x 6.5
-panel("v-front", 545, 650, rect(0, 0, 545, 650, R), oval("V-NECK", "BRALETTES", 272, 204, 236, 128, -14, 320, 372, 74), solid("v-neck bralettes", 272, 466, 262, None, B, W, R, 3.4, (W, 16)), ct("MICRO RIBBED", 272, 613, 400, None, W))
+panel("v-front", 545, 650, rect(0, 0, 545, 650, R), oval("V-NECK", "BRALETTES", 272.5, 184, 208, 112, -14, 290, 340, 66), solid("v-neck bralettes", 272.5, 468, 236, None, B, W, R, 3.4, (W, 16)), ct("MICRO RIBBED", 272, 613, 400, None, W))
 panel("v-side", 270, 650, rect(0, 0, 270, 650, R), ct("MICRO RIBBED", 74, 325, 560, 60, W, -90), ct("3 SERVINGS PER PACKAGE", 140, 325, 560, 40, W, -90), rect(180, 0, 90, 650, B), ct("HI-FIBER", 225, 325, 560, 54, W, -90))
-panel("v-top", 545, 270, rect(0, 0, 545, 270, R), oval("bodywear", "", 272, 138, 232, 76, -8, 370, None, 60))
-panel("v-bottom", 545, 270, rect(0, 0, 545, 270, R), oval("VAL-U", "PACKED", 272, 128, 220, 92, -8, 260, 330, 56))
+panel("v-top", 545, 270, rect(0, 0, 545, 270, R), oval("bodywear", "", 272.5, 135, 206, 74, -8, 330, None, 56))
+panel("v-bottom", 545, 270, rect(0, 0, 545, 270, R), oval("VAL-U", "PACKED", 272.5, 135, 206, 74, -8, 250, 280, 48))
 
 # long sleeve crewnecks, 9.75 x 8.25 x 2.69, lying
 star = lambda x, y, c, r=52: at(x, y, burst(r, r, 12, r * .22, c) + ct("100%", 0, 0, r * 1.36, None, W), -12)
@@ -192,8 +196,8 @@ def rings(w, h, seed, keep, n=150, inks=(R, W), sizes=(17, 24, 32, 44)):
             for u, v in pts: o += f'<circle cx="{u:.1f}" cy="{v:.1f}" r="{z * .68:.1f}" fill="none" stroke="{c}" stroke-width="{z * .64:.1f}"/>'
             break
     return o
-half = lambda: ct("Classic", 412.5, 112, 330, None, W) + rect(44, 176, 737, 152, W) + ct("Racer Tanks", 412.5, 252, 668, None, R) + ct("micro ribbed", 412.5, 388, 430, None, W)
-panel("r-front", 825, 975, rect(0, 0, 825, 975, B), rings(825, 975, 11, ((240, 62, 585, 170), (44, 176, 781, 328), (190, 350, 635, 432))), half(), at(825, 975, half(), 180))
+half = lambda: A.lockup(412.5, 34, 450, W, W) + ct("Classic", 412.5, 178, 262, None, W) + rect(44, 222, 737, 138, W) + ct("Racer Tanks", 412.5, 291, 648, None, R) + ct("micro ribbed", 412.5, 405, 400, None, W)
+panel("r-front", 825, 975, rect(0, 0, 825, 975, B), rings(825, 975, 11, ((172, 18, 653, 136), (264, 136, 561, 222), (44, 222, 781, 360), (200, 372, 625, 440))), half(), at(825, 975, half(), 180))
 col = lambda: ct("Classic", 134.5, 50, 150, None, B) + ct("Racer Tanks", 134.5, 96, 221, None, R) + solid("classic racer tanks", 134.5, 246, None, 230, B, W, R, 2.8) + ct("3 servings per package", 134.5, 398, 221, None, R) + ct("100% cotton", 134.5, 434, 221, None, B)
 panel("r-side", 269, 975, rect(0, 0, 269, 975, W), col(), at(269, 975, col(), 180))
 panel("r-top", 825, 269, rect(0, 0, 825, 269, B), A.lockup(412.5, 62, 620, W, W))
@@ -281,7 +285,7 @@ class Scene:
         s.add(r, o, lay)
     def svg(s, x0, y0, x1, y1, bg=None):
         d = "".join(f'<clipPath id="k-{n}"><path d="M0 0H{P[n][0]}V{P[n][1]}H0z"/></clipPath><g id="{n}" clip-path="url(#k-{n})">{P[n][2]}</g>' for n in s.used)
-        body = "".join(a for _, _, a in sorted(s.items, key=lambda i: (i[0], i[1])))
+        body = "".join(a for _, _, a in sorted(s.items, key=lambda i: i[1] + i[0] * 300))
         return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}" width="{x1 - x0}" height="{y1 - y0}"><defs>{d}</defs>' + (rect(x0, y0, x1 - x0, y1 - y0, bg) if bg else "") + body + "</svg>"
 
 V = dict(front="v-front", right="v-side", left="v-side", top="v-top"); T = dict(front="t-front", right="t-right", left="t-left", top="t-top")
@@ -301,13 +305,13 @@ def pile():
     # middle
     s.box(-1500, 260, -32, 975, 269, 825, L, edge=B); s.box(-1470, 240, -20, 975, 269, 825, L, 269, B, 0.1)
     s.box(-420, 200, 30, 545, 650, 270, T); s.box(230, 330, 30, 545, 650, 270, T)
-    s.box(1180, 220, 34, 800, 40, 950, K, edge=B); s.box(1230, 200, 20, 800, 40, 950, K, 40, B, .1)
-    s.box(2330, 330, -24, 545, 650, 270, V)
+    s.box(1230, -50, 34, 800, 40, 950, K, edge=B); s.box(1280, -70, 20, 800, 40, 950, K, 40, B, .1)
+    s.box(2440, 300, -24, 545, 650, 270, V)
     # front
     s.box(-2400, 1000, 26, 760, 16, 1060, GT); s.box(-2330, 1010, 12, 760, 16, 1060, GT, 16, W, .1)
     s.carton(-1240, 1330, 32); s.carton(-760, 1480, 32)
     s.box(240, 1500, -24, 825, 269, 975, {**RL, "right": ("r-side", -90), "left": ("r-side", 90)})
-    s.box(1310, 1480, 26, 545, 650, 270, V); s.box(1960, 1300, 26, 545, 650, 270, V)
+    s.box(1290, 1660, 26, 545, 650, 270, V); s.box(1990, 1500, 26, 545, 650, 270, V)
     return s
 
 def shelf():
@@ -347,6 +351,38 @@ def tumble():
     return json.dumps({"panels": out, "packs": packs}, separators=(",", ":"))
 panel("b-gable", 375, 225, rect(0, 0, 375, 225, R))
 
+# ---------- opening and folding: js/aw-fold.js ----------
+panel("l-left", 269, 825, at(269, 0, P["l-end"][2], 90)); panel("l-right", 269, 825, at(0, 825, P["l-end"][2], -90))
+FOLD = (("v-front", "v-side", "v-side", "v-top", "v-bottom"), ("l-front", "l-left", "l-right", "l-wall", "l-wall"), ("t-front", "t-left", "t-right", "t-top", "t-bottom", "t-back"),
+        ("r-front", "r-side", "r-side", "r-top", "r-top"), ("s-front", "s-side", "s-side", "s-top", "s-top"))
+def folds():
+    """Panels of five boxes: front, left, right, top, bottom, and the back where it is printed. Every panel carries its own hairline."""
+    out = {}
+    for n in dict.fromkeys(n for p in FOLD for n in p):
+        w, h, s = P[n]; c = B if n.startswith(("l-", "r-side")) else W
+        out[n] = [w, h, re.sub(r"(\d\.\d)\d+", r"\1", s) + rect(2, 2, w - 4, h - 4, "none", f' stroke="{c}" stroke-width="4"')]
+    return json.dumps({"panels": out, "packs": FOLD}, separators=(",", ":"))
+
+# ---------- textures for the line-up in 3D (_mockup/aw/lineup.js, xscale2) ----------
+def textures(d):
+    def wrap(name, *ps):
+        x = 0; o = ""
+        for n in ps: o += put(n, x, 0); x += P[n][0]
+        sv(name, x, P[ps[0]][1], o)
+    sv = lambda name, w, h, o: open(os.path.join(d, f"v2-{name}.svg"), "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{o}</svg>')
+    lid = lambda name, n: sv(name, *P[n][:2], f'<g transform="translate(0 {P[n][1]}) scale(1 -1)">{P[n][2]}</g>')   # the lid's v runs toward the viewer
+    wrap("carton", "b-front", "b-side", "b-front", "b-side"); wrap("roof", "b-roof"); wrap("fin", "b-fin"); wrap("pouch", "k-front")
+    wrap("vneck", "v-front", "v-side", "v-front", "v-side"); lid("vneck-top", "v-top"); wrap("tri", "t-front", "t-right", "t-back", "t-left"); lid("tri-top", "t-top")
+    for k, a in (("crew", "s"), ("racer", "r")): wrap(k, a + "-front", a + "-side", a + "-front", a + "-side"); lid(k + "-top", a + "-top")
+    # shopping bags: the a in a whole burst; the striped bag with its tilted label
+    w, e, h = 1100, 480, 1300
+    face = rect(0, 0, w, h, R) + at(w / 2, 700, burst(480, 480, 30, 58, B) + circ(0, 0, 372, W) + A.amark(0, -232, 400), -8)
+    sv("bag", 2 * (w + e), h, rect(0, 0, 2 * (w + e), h, R) + "".join(at(x, 0, face) + at(x + w, 0, A.lockup(e / 2, h * .86, e * .62, W, W)) for x in (0, w + e)))
+    w, e, h = 700, 340, 820; st = lambda x, n, t, f: "".join(rect(x + i * t, 0, t + .5, h, R) for i in range(f, n, 2))
+    face = st(0, 11, w / 11, 0) + at(w / 2, 470, rect(-250, -150, 500, 300, W, f' stroke="{R}" stroke-width="10"') + ct("VAL-U", 0, -58, 400, 84, R) + ct("PACKED", 0, 62, 400, 84, B), -9)
+    sv("bag-s", 2 * (w + e), h, rect(0, 0, 2 * (w + e), h, W) + "".join(at(x, 0, face) + st(x + w, 5, e / 5, 1) for x in (0, w + e)))
+    sv("crate", 820, 230, rect(0, 0, 820, 230, "#d3140d") + A.lockup(410, 42, 700, W, W))
+
 def page(F):
     lab = {"v-neck-bralettes": "Bralettes", "long-sleeve-crewnecks": "Cereal Box", "triangle-bralettes": "Bralettes", "classic-tanks": "Polybag", "classic-briefs": "1/2 Gallon Milk Carton", "boxer-briefs": "Polybag", "classic-thongs": "Clothing tag", "classic-racer-tanks": "Cereal Box"}
     alt = {"v-neck-bralettes": "V-neck bralettes box laid open, white oval in a blue burst on red", "long-sleeve-crewnecks": "Long sleeve crewnecks box laid open, VAL-U on four walls, a crewneck and boxer briefs jumping", "triangle-bralettes": "Triangle bralettes box laid open, white on red",
@@ -367,17 +403,17 @@ figure {{ margin: 0; }} img {{ display: block; width: 100%; height: auto; }}
 figcaption {{ padding-bottom: 1em; white-space: nowrap; }}
 .pile {{ padding: clamp(20px, 3vw, 60px) clamp(12px, 2vw, 40px) clamp(40px, 6vw, 110px); }}
 @media (max-width: 760px) {{ .row {{ flex-wrap: wrap; gap: 36px 16px; }} .row figure {{ flex: 1 1 calc(var(--w) * .2px); }} }}
-.fall {{ background: {R}; height: 100vh; height: 100svh; overflow: hidden; }} .fall canvas {{ display: block; width: 100%; height: 100%; }}
+.awp-fold {{ aspect-ratio: 3.1; margin: 0 clamp(12px, 2vw, 40px) clamp(40px, 6vw, 110px); }} .awp-fold canvas {{ display: block; width: 100%; height: 100%; }}
 </style></head><body><h1>Alexander Wang bodywear packs</h1>
 <main><section class="flats" aria-label="Packs laid open"><div class="row">{"".join(map(fig, k[:4]))}</div><div class="row">{"".join(map(fig, k[4:]))}</div></section>
 <section class="pile" aria-label="Packs folded"><img src="../assets/alexander-wang/flats/pile.svg?v={ver("pile")}" alt="All the packs folded and piled together in red, blue and white"></section>
-<section class="fall" data-src="../assets/alexander-wang/flats/" data-v="{int(os.path.getmtime(os.path.join(OUT, "fall.json")))}" role="img" aria-label="Bodywear packs fall into a heap on a red ground"><canvas></canvas><noscript><img src="../assets/alexander-wang/flats/shelf.svg?v={ver("shelf")}" alt=""></noscript></section></main><script src="../js/aw-flats.js?v={int(os.path.getmtime(os.path.join(HERE, "js/aw-flats.js")))}" defer></script></body></html>
+<section class="awp-fold" data-src="../assets/alexander-wang/flats/" data-v="{int(os.path.getmtime(os.path.join(OUT, "folds.json")))}" role="img" aria-label="Five boxes stand in a row; one after another opens out flat and folds shut again"><canvas></canvas></section></main><script src="../js/aw-fold.js?v={int(os.path.getmtime(os.path.join(HERE, "js/aw-fold.js")))}" defer></script></body></html>
 """
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); F = flats(); wr = lambda n, s: open(os.path.join(OUT, n + ".svg"), "w").write(s)
     for n, (w, h, s) in F.items(): wr(n, sheet(w, h, s))
     wr("pile", pile().svg(-2920, -1680, 2860, 1440)); wr("shelf", shelf().svg(-2900, -1560, 2900, 900, R))
-    open(os.path.join(OUT, "packs.json"), "w").write(tumble())
+    open(os.path.join(OUT, "packs.json"), "w").write(tumble()); open(os.path.join(OUT, "folds.json"), "w").write(folds()); textures(os.path.join(HERE, "_mockup/aw/tex"))
     open(os.path.join(HERE, "projects/alexander-wang-packs.html"), "w").write(page(F))
     print({f: os.path.getsize(os.path.join(OUT, f)) // 1024 for f in sorted(os.listdir(OUT))})

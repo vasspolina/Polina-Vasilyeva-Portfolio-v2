@@ -31,14 +31,14 @@ function crateWall(w,h,t,plate){const s=new T.Shape(),r=.14;const rr=(p,x,y,a,b,
   rr(s,-w/2,0,w,h,r);const cell=1.06,gap=.26,n=Math.floor((w-1.1)/(cell+gap)),x0=-(n*(cell+gap)-gap)/2,rows=3,y0=.62;
   for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const x=x0+i*(cell+gap),y=y0+j*(cell+gap);if(plate&&Math.abs(x+cell/2)<plate/2+.5)continue;s.holes.push(rr(new T.Path(),x,y,cell,cell,.16))}
   const g=new T.ExtrudeGeometry(s,{depth:t,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:3,curveSegments:8});g.translate(0,0,-t/2);return g}
-export async function crate(w,d,h){const g=new T.Group(),t=.2,m=new T.MeshPhysicalMaterial({color:BLUE,roughness:.36,clearcoat:.15,clearcoatRoughness:.3});
+export async function crate(w,d,h,col=BLUE,art='x-crate'){const g=new T.Group(),t=.2,m=new T.MeshPhysicalMaterial({color:col,roughness:.36,clearcoat:.15,clearcoatRoughness:.3});
   for(const s of[1,-1]){g.add(put(mesh(crateWall(w,h,t,8.6),m),0,0,s*d/2,s>0?0:Math.PI));g.add(put(mesh(crateWall(d,h,t,0),m),s*w/2,0,0,s*Math.PI/2))}
   const rim=(L,x,z,ry)=>{const b=mesh(new T.CapsuleGeometry(.17,L,6,16).rotateZ(Math.PI/2),m);g.add(put(b,x,h-.02,z,ry))};
   for(const s of[1,-1]){rim(w,0,s*(d/2+.03),0);rim(d,s*(w/2+.03),0,Math.PI/2);for(const q of[1,-1]){const c=mesh(new T.CapsuleGeometry(.24,h-.5,6,20),m);g.add(put(c,s*w/2,h/2,q*d/2))}}
   const b=mesh(new T.BoxGeometry(w,.2,d),m);b.position.y=.16;g.add(b);
-  const lt=await tex('x-crate',3000),pl=new T.PlaneGeometry(8.2,2.3),lm=new T.MeshPhysicalMaterial({map:lt,roughness:.36,clearcoat:.15,clearcoatRoughness:.3});g.add(put(mesh(pl,lm),0,2.42,d/2+t/2+.0365));return g}
+  const lt=await tex(art,3000),pl=new T.PlaneGeometry(8.2,2.3),lm=new T.MeshPhysicalMaterial({map:lt,roughness:.36,clearcoat:.15,clearcoatRoughness:.3});g.add(put(mesh(pl,lm),0,2.42,d/2+t/2+.0365));return g}
 // paper shopper: folded flat once and opened, so the panels keep their creases, a turned hem at the mouth, twisted cord through punched holes
-export async function shopper(name,c,w,d,h,sd=1){const g=new T.Group(),m=await press(name,c,{w:4096,soft:1,ink:'#fcfbf9',up:-.0001}),pm=K.card(null,{normalScale:new T.Vector2(.55,.55),...m,roughnessMap:null,roughness:.5}),im=K.card(null,board(c,{roughness:.75}));
+export async function shopper(name,c,w,d,h,sd=1,printed=false){const g=new T.Group(),m=printed?{map:await tex(name,4096),color:'#ffffff'}:await press(name,c,{w:4096,soft:1,ink:'#fcfbf9',up:-.0001}),pm=K.card(null,{normalScale:new T.Vector2(.55,.55),...m,roughnessMap:null,roughness:.5}),im=K.card(null,board(c,{roughness:.75}));
   const per=2*(w+d),f1=field(sd+11),f2=field(sd+31),cr=(q,a,r)=>a*Math.exp(-((q/r)**2)),foot=d*.62,hem=h-1.75;
   // how far a wide panel stands off its flat: air in the middle, slow buckles, a tug at each cord, the pressed folds
   const wv=(x,y,s)=>{const u=x/(w/2),v=y/h,e=Math.max(0,1-u*u);let z=.20*e*Math.sin(Math.PI*Math.min(1,v*1.08))+.13*f1(x*.21+s,y*.17)*Math.sqrt(e)*sm(0,.25,v)+.03*f2(x*.7+s,y*.6)*e;

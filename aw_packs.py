@@ -1,9 +1,10 @@
-"""Alexander Wang page: the two-ink packs under Packaging, laid flat, folded, and falling into a heap on red.
+"""Alexander Wang page: Packaging v2, the two-ink packs in a line-up, laid flat, folding up, and grouped.
 
 The art is drawn by aw_flats.py; this only places it, so the site builds without the brand fonts.
     import aw_packs; aw_packs.html("../", VER)
 """
 import os, re
+import aw_expansion
 DIR = "assets/alexander-wang/flats/"; HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = ((("v-neck-bralettes", "Bralettes", "V-neck bralettes box laid open, white oval in a blue burst on red"),
          ("long-sleeve-crewnecks", "Cereal Box", "Long sleeve crewnecks box laid open, VAL-U on four walls, a crewneck and boxer briefs dancing"),
@@ -20,8 +21,9 @@ def img(r, ver, n, alt):
 def html(r, ver):
     fig = lambda n, l, a: f'<figure style="--w:{size(n)[0]}"><figcaption>{l}</figcaption>{img(r, ver, n, a)}</figure>'
     rows = "".join('<div class="awp-row">' + "".join(fig(*x) for x in row) + "</div>" for row in ROWS)
-    return f"""<div class="aw-ch awp"><link rel="stylesheet" href="{r}css/aw-packs.css?v={ver}"><h3>Val-u packed</h3>
+    return f"""<div class="aw-ch awp"><link rel="stylesheet" href="{r}css/aw-packs.css?v={ver}"><h3>Packaging v2</h3>
+  {aw_expansion.scale(r, ver, "xscale2")}
   <div class="awp-flats">{rows}</div>
+  <div class="awp-fold" data-src="{r}{DIR}" data-v="{ver}" role="img" aria-label="Boxes stand in a row; one after another opens out flat and folds shut again"><canvas></canvas></div>
   <div class="awp-pile">{img(r, ver, "pile", "All the packs folded and grouped, in red, blue and white")}</div>
-  <div class="fall" data-src="{r}{DIR}" data-v="{ver}" role="img" aria-label="Bodywear packs fall into a heap on a red ground"><canvas></canvas><noscript>{img(r, ver, "shelf", "")}</noscript></div>
-  <script src="{r}js/aw-flats.js?v={ver}" defer></script></div>"""
+  <script src="{r}js/aw-fold.js?v={ver}" defer></script></div>"""
