@@ -21,7 +21,7 @@ def img(r, ver, n, alt):
 def html(r, ver):
     fig = lambda n, l, a: f'<figure style="--w:{size(n)[0]}"><figcaption>{l}</figcaption>{img(r, ver, n, a)}</figure>'
     rows = "".join('<div class="awp-row">' + "".join(fig(*x) for x in row) + "</div>" for row in ROWS)
-    return f"""<div class="aw-ch awp"><link rel="stylesheet" href="{r}css/aw-packs.css?v={ver}"><h3>Packaging v2</h3>
+    return f"""<div class="aw-ch awp"><link rel="stylesheet" href="{r}css/aw-packs.css?v={ver}"><h3>Val-u packed</h3>
   {aw_expansion.scale(r, ver, "xscale2")}
   <div class="awp-flats">{rows}</div>
   <div class="awp-fold" data-src="{r}{DIR}" data-v="{ver}" role="img" aria-label="Boxes stand in a row; one after another opens out flat and folds shut again"><canvas></canvas></div>
