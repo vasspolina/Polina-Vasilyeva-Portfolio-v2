@@ -12,11 +12,11 @@
   const U = 125;
   /* the site opens on the poster, then the game; once the night is over one large piece on a board of its own comes before them. ?today=2026-12-01 shows the other state */
   const open = $("#open"), day = new URLSearchParams(location.search).get("today"), past = (day ? new Date(day) : new Date()) > new Date(open.dataset.until); open.hidden = !past;
-  /* the large piece in the beige poster's colors, the queen on the first visit, then another one with every load; the site opens on the mesh gradient spread over the board, which slowly gathers into the piece and goes out again (mesh.js) */
+  /* the large piece in the beige poster's colors, always the queen; the site opens on the mesh gradient spread over the board, which gathers into her, stands and goes out again (mesh.js) */
   const layer = (p, cls, box, dev, fill, defs = "") => `<img class="${cls}" alt="" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="504" height="${504 * box.split(" ")[3] / box.split(" ")[2]}"><defs><filter id="f" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${dev}"/></filter>${defs}</defs><path filter="url(#f)" fill="${fill}" d="${D.pieces[p]}"/></svg>`)}">`;
   const figure = p => `<span>${layer(p, "shade", "-620 -820 1240 1560", 40, "#ffffff")}${layer(p, "", "-420 -620 840 1160", 24, "url(#r)", `<radialGradient id="r" gradientUnits="userSpaceOnUse" cx="0" cy="70" r="500"><stop offset=".12" stop-color="#ffffff"/><stop offset=".78" stop-color="#b5b5a3"/></radialGradient>`)}</span>`;
-  const one = $("#top .pc"), GAP = .88, BIG = 1.495; let fig, mesh;
-  if (past) { const key = "chess.irl opening"; let last = ""; try { last = localStorage.getItem(key) || ""; } catch {} const all = Object.keys(D.pieces).filter(p => !last.split(" ").includes(p)), piece = last ? all[Math.random() * all.length | 0] : "queen"; try { localStorage.setItem(key, piece); } catch {}
+  const one = $("#top .pc"), GAP = .88, BIG = 1.95; let fig, mesh;
+  if (past) { const piece = "queen";
     fig = document.createElement("i"); fig.className = "pc"; fig.innerHTML = figure(piece);
     const cv = document.createElement("canvas"); open.append(cv); mesh = window.MESH?.(cv, D.pieces[piece], still); if (!mesh) cv.replaceWith(fig); }      // the still drawing only where the mesh cannot run
   const fold = document.createElement("div"); fold.className = "fold"; document.body.append(fold);
@@ -30,7 +30,7 @@
     const info = LINES.map((l, i) => `<text x="${x}" y="${top + i * lead}" text-anchor="end" xml:space="preserve">${l.map(([s, it, z, u]) => `<tspan font-size="${fs * z}"${it ? ' font-style="italic"' : ""}${u ? ' text-decoration="underline"' : ""}>${s}</tspan>`).join("")}</text>`).join("");
     hero.innerHTML = `<defs><clipPath id="c"><path d="${bd}"/></clipPath></defs><rect fill="#f9f8f6" y="${-up * U}" width="${W}" height="${H1}"/><path fill="#cfcfbc" d="${bd}"/><g class="words" fill="#cfcfbc">${t}${no}<g fill="#8a8a74">${info}</g></g><g class="words" clip-path="url(#c)" fill="#fff">${t}${no}${info}</g>`;
     if (past) { const b = $("svg", open) || open.insertAdjacentElement("afterbegin", hero.cloneNode()); b.removeAttribute("role"); b.removeAttribute("aria-label"); b.setAttribute("viewBox", `0 0 ${W} ${H + od * U}`); b.innerHTML = `<rect fill="#f9f8f6" width="${W}" height="${H + od * U}"/><path fill="#cfcfbc" d="${bd}"/>`; }
-    const nb = $(".no", hero).getBBox(), nm = $(".no", hero).transform.baseVal.consolidate().matrix, free = V - (ph ? nm.f + (nb.y + nb.height) * nm.d : end), q = Math.min(U * (ph ? 4.2 : 4.3), free * .95); const vw = root.clientWidth, vh = fold.offsetHeight, R = 840 / 1160, sq = vw / n, B0 = Math.min(sq * 2 / GAP / R, vh * .72), BH = B0 * BIG, foot = Math.round((vh + BH * .84) / 2 / sq) * sq;      // it stands in the middle, its foot on a line of the board
+    const nb = $(".no", hero).getBBox(), nm = $(".no", hero).transform.baseVal.consolidate().matrix, free = V - (ph ? nm.f + (nb.y + nb.height) * nm.d : end), q = Math.min(U * (ph ? 4.2 : 4.3), free * .95); const vw = root.clientWidth, vh = fold.offsetHeight, R = 840 / 1160, sq = vw / n, B0 = Math.min(sq * 2 / GAP / R, vh * .72), BH = Math.min(B0 * BIG, vh * .9), foot = Math.round((vh + BH * .84) / 2 / sq) * sq;      // it stands in the middle, its foot on a line of the board
     const put = (f, h, x, y) => { f.style.height = h + "px"; f.style.transform = `translate(${x}px, ${y}px)`; };
     put(one, q / z, ph ? 0 : vw / 20, (V - q - 6) / z + up * sq); const by = Math.min(foot, vh - 12) - BH * .895; if (mesh) mesh.place(vw / 2, by + BH * 620 / 1160, BH / 1160); else if (fig) put(fig, BH, (vw - BH * R) / 2, by); boards();
   };
@@ -43,8 +43,9 @@
   /* boards behind the nights and the form, with the night poster's light */
   const PAL = { n4: ["#34437a", "rgb(7 9 12 / .6)", [[.08, .04, .6, "#9fb1f2"], [1, .4, .5, "#3d7bea"], [.3, 1.05, .6, "#9fb1f2"]]], s1: ["#2e2380", "#0b0a14", []], rsvp: ["#3d7bea", "rgb(10 24 78 / .62)", [[.75, .7, .6, "#9fb1f2"], [0, 0, .5, "#34437a"]]] };
   const boards = () => $$(".night canvas, #rsvp canvas").forEach(c => {
-    const box = c.parentElement, [g, d, L] = PAL[box.id || box.classList[1]], w = box.clientWidth, h = box.clientHeight, r = Math.min(2, devicePixelRatio), s = innerWidth / (phone() ? 6 : 12), x = c.getContext("2d"), off = Math.round(box.offsetLeft / s); c.width = w * r; c.height = h * r; x.scale(r, r); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    L.forEach(([a, b, q, k]) => { const G = x.createRadialGradient(a * w, b * h, 0, a * w, b * h, q * w); G.addColorStop(0, k); G.addColorStop(1, k + "00"); x.fillStyle = G; x.fillRect(0, 0, w, h); });
+    const box = c.parentElement, [g, d, L] = PAL[box.id || box.classList[1]], w = box.clientWidth, h = box.clientHeight, r = Math.min(2, devicePixelRatio), s = innerWidth / (phone() ? 6 : 12), x = c.getContext("2d"), row = !phone() && box.id !== "rsvp" ? 1 : 0, off = Math.round(box.offsetLeft / s) + row, lit = b => row * s + b * (h - 2 * row * s);      // row: the one added above and below a night's poster, whose squares and light stay where they were
+     c.width = w * r; c.height = h * r; x.scale(r, r); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    L.forEach(([a, b, q, k]) => { const G = x.createRadialGradient(a * w, lit(b), 0, a * w, lit(b), q * w); G.addColorStop(0, k); G.addColorStop(1, k + "00"); x.fillStyle = G; x.fillRect(0, 0, w, h); });
     x.fillStyle = d; for (let i = 0; i * s < w; i++) for (let j = 0; j * s < h; j++) if ((i + j + off) % 2) x.fillRect(i * s, j * s, s + .5, s + .5);
   });
   lay(); const size = () => root.clientWidth + " " + fold.offsetHeight; let was = size(); addEventListener("resize", () => { if (size() !== was) { was = size(); lay(); ink(); } }); document.fonts?.ready.then(() => { lay(); ink(); });

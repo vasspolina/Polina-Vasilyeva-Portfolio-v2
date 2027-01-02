@@ -1,9 +1,9 @@
-/* chess.irl: the large piece as a mesh gradient. The colors are the beige poster's and drift; the site opens on them spread over the board, very slowly they gather into the piece and go out again.
+/* chess.irl: the large piece as a mesh gradient. The colors are the beige poster's and drift; the site opens on them spread over the board, they gather into the piece, stand and go out again.
    MESH(canvas, path) returns { place(x, y, k) } or null where WebGL 2 is missing: x, y is the middle of the piece in pixels, k pixels per unit of its drawing.
    ?spread=0..1 holds one moment, for checking. */
 window.MESH = (cv, path, still) => {
   const gl = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;
-  const LOOP = 48, N = 320, BOX = 1000;                 // seconds for one way out and back, the drift and the pulse keep its pace; size of the distance map, which covers -BOX..BOX
+  const LOOP = 16, MOVE = 4, STAND = 6, N = 320, BOX = 1000;      // seconds: one whole round, gathering (and going out again), standing; size of the distance map, which covers -BOX..BOX
   /* distance to the outline, so that the shape can grow evenly and melt */
   const field = () => {
     const c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d", { willReadFrequently: true }); x.setTransform(N / 2 / BOX, 0, 0, N / 2 / BOX, N / 2, N / 2); x.fill(new Path2D(path));
@@ -24,7 +24,7 @@ float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); r
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y) * 2. - 1.; }
 float dist(vec2 u) { vec2 c = clamp(u, -985., 985.); return texture(map, c / 2000. + .5).r + length(u - c); }
 void main() {
-  vec2 px = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), u = (px - mid) / k, q = u / 620.;
+  vec2 px = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) * 2., u = (px - mid) / k, q = u / 620.;
   /* slow currents: none while the piece stands, strong when it is out */
   vec2 w = vec2(n(q * .9 + vec2(t * .05, 3.)), n(q * .9 + vec2(7., -t * .045))); w += .5 * vec2(n(q * 1.9 + w + 11.), n(q * 1.9 - w + 23. + t * .03));
   float d = dist(u + w * 330. * s), reach = s * (560. + 420. * n(q * .8 + vec2(-t * .03, t * .04) + 5.));
@@ -45,7 +45,7 @@ void main() {
   vec2 v = (u - vec2(0, 105)) / (1. + .07 * sin(t * .55)) + w * 46.; float l = length(v * vec2(1.08, 1.)); vec3 b = mix(vec3(1.), vec3(.93, .93, .90), smoothstep(40., 190., l)); b = mix(b, vec3(.71, .71, .64), smoothstep(150., 400., l)); b = mix(b, vec3(.62, .62, .54), smoothstep(380., 620., l));
   c = mix(b, c, smoothstep(.02, .6, s));
   a *= mix(1., smoothstep(0., 130., px.y), s);                                          // the menu stays readable
-  c += (h(gl_FragCoord.xy * .013) - .5) / 128.; o = vec4(c * a, a);
+  c += (h(gl_FragCoord.xy * .013) - .5) / 128.; float z0 = (1. - smoothstep(-20., 120., d)) * .75 * (1. - st) * (1. - a); o = vec4(c * a + z0, a + z0);      // the poster's white haze behind the standing piece
 }`;
   const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
@@ -53,12 +53,13 @@ void main() {
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, N, N, 0, gl.RG, gl.FLOAT, field());
   for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   const U = k => gl.getUniformLocation(pr, k), uS = U("size"), uM = U("mid"), uK = U("k"), uT = U("t"), uP = U("s"), hold = new URLSearchParams(location.search).get("spread");
-  let X = 0, Y = 0, K = 1, t = LOOP / 2, last = 0, raf = 0, on = false;
+  let X = 0, Y = 0, K = 1, t = 0, last = 0, raf = 0, on = false;
   const draw = () => {
-    const p = (t % LOOP) / LOOP, e = Math.max(0, (.5 - .5 * Math.cos(2 * Math.PI * p)) * 1.06 - .06), s = hold !== null ? +hold : still ? 1 : e * e * (3 - 2 * e);       // t starts at the half: fully out, then it gathers, stands a while, goes out
-    gl.uniform2f(uS, cv.width, cv.height); gl.uniform2f(uM, X, Y); gl.uniform1f(uK, K); gl.uniform1f(uT, t * 26 / LOOP); gl.uniform1f(uP, s); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const p = t % LOOP, e = Math.min(1, Math.max(0, p < MOVE + STAND ? 1 - p / MOVE : (p - MOVE - STAND) / MOVE)), s = hold !== null ? +hold : still ? 0 : e * e * (3 - 2 * e);       // it starts fully out, gathers, stands, goes out
+    gl.uniform2f(uS, cv.width, cv.height); gl.uniform2f(uM, X, Y); gl.uniform1f(uK, K); gl.uniform1f(uT, t); gl.uniform1f(uP, s); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const tick = now => { t += Math.min(.1, (now - last) / 1000); last = now; draw(); raf = requestAnimationFrame(tick); };
+  const tick = now => { t += Math.min(1.5, (now - last) / 1000);      // real time, also where few frames are drawn
+    last = now; draw(); raf = requestAnimationFrame(tick); };
   new IntersectionObserver(([e]) => { on = e.isIntersecting; cancelAnimationFrame(raf); if (on && !still) { last = performance.now(); raf = requestAnimationFrame(tick); } }).observe(cv);
-  return { place(x, y, k) { const w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } X = x; Y = y; K = k; draw(); } };      // everything is soft, so one pixel per pixel is enough
+  return { place(x, y, k) { const w = Math.ceil(cv.clientWidth / 2), h = Math.ceil(cv.clientHeight / 2); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } X = x; Y = y; K = k; draw(); } };      // everything is soft, so one pixel for two by two is enough, and quick
 };
