@@ -1,7 +1,6 @@
 /* the vault newsletter: the door lifts on one accessory at a time, then the walkthrough follows the link to the login */
 (function () {
   'use strict';
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var door = document.getElementById('door'), pic = door.querySelector('img');
   var pieces = ['pouch-crystal', 'flipflop-wedge', 'pouch-rainbow', 'flipflop-flat'], n = 0;
   pieces.forEach(function (p) { new Image().src = 'img/' + p + '.webp'; });

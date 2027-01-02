@@ -1,7 +1,7 @@
 /* Verizon Ultra: the four marks light up once, when the lockup is reached. */
 (() => {
   const root = document.querySelector(".vu"), lock = root && root.querySelector(".vu-lock");
-  if (!lock || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!lock || !("IntersectionObserver" in window)) return;
   root.classList.add("vu-live");
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { lock.classList.add("on"); io.disconnect(); } }, { rootMargin: "100000px 0px -20% 0px" });
   io.observe(lock);

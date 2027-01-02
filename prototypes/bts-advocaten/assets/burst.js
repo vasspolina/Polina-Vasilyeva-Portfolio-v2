@@ -1,7 +1,7 @@
 /* Front page: hairlines radiate from the wordmark. They rush out once, come to rest, and move again only when you do:
    the pointer pulls the centre and lengthens the lines it is near, the scroll drives them outward. */
 window.BTSBurst = (stage, word) => {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   const cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.className = "burst"; cv.setAttribute("aria-hidden", "true"); stage.prepend(cv);
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const N = 132, rays = Array.from({ length: N }, (_, i) => ({ a: (i + rnd() * .8) / N * Math.PI * 2, p: rnd(), l: .05 + rnd() * .13, s: .6 + rnd() * .8 }));

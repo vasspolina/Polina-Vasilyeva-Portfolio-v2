@@ -1,6 +1,6 @@
 /* Pratt Young Alumni posters: all four move at once, then rest. young_alumni_posters.py draws them. */
 (() => {
-  const root = document.querySelector(".ya-posters"); if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const root = document.querySelector(".ya-posters"); if (!root) return;
   const p = n => root.querySelector(`[data-yp="${n}"]`), clamp = v => Math.min(1, Math.max(0, v));
   const ease = v => v < .5 ? 8 * v ** 4 : 1 - 8 * (1 - v) ** 4, go = (t, a, d) => ease(clamp((t - a) / d));   // from a, for d seconds
   const pair = n => {

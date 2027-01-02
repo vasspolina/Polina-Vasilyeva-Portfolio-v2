@@ -1,5 +1,5 @@
 (function () {
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = false;
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
   // hero: photo settles and the headline rises once fonts are in

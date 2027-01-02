@@ -59,4 +59,3 @@ svg text { font-family: var(--sans); }
   .about { grid-template-columns: 1fr; gap: 12vw; } .about-list svg { margin: 0; }
   .big-in { place-items: start; } .big-in svg { width: max(100%, var(--m)); }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .patch g { animation: none; } }

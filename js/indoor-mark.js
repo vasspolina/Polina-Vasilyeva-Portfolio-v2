@@ -119,7 +119,7 @@ window.IndoorMark = (() => {
   };
 
   /* a canvas that follows its box, and only runs while on screen */
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   const stage = (box, draw, o = {}) => {
     const c = document.createElement("canvas"), g = c.getContext("2d"); c.setAttribute("aria-hidden", "true"); box.append(c);
     let w = 0, h = 0, t = 0, last = 0, seen = false, held = false, raf = 0;

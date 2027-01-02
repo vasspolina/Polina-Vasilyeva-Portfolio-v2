@@ -114,7 +114,6 @@
   .cg-axo:not(.is-iphone){overflow-x:auto}.cg-axo:not(.is-iphone) img{width:230%;max-width:none;max-height:none}.cg-axo.is-newspaper img{width:170%}
   .cg-flat img{width:200%;max-width:none}.cg-flat{scroll-snap-type:x proximity}
 }
-@media (prefers-reduced-motion:reduce){.cg-row,.cg-g,.cg-turns,.cg-site .cg-tint,.cg-tint span{transition:none}}
 
 /* print design: the photographed pieces, the mailer across, then each front with its back beside it */
 .cg-art{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(28px,3vw,48px) clamp(16px,2vw,32px);padding:clamp(28px,4vw,64px) var(--p) clamp(64px,8vw,120px)}

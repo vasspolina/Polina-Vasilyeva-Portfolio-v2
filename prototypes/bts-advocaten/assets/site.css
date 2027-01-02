@@ -213,4 +213,3 @@ a.u:hover { color: var(--red); }
 .front-w { position: relative; }
 @media (max-width: 760px) { .burst { -webkit-mask-image: linear-gradient(transparent 90px, #000 170px); mask-image: linear-gradient(transparent 90px, #000 170px); } }
 
-@media (prefers-reduced-motion: reduce) { .rule, .frame, .cross-v, .cross-h { transition: none; } html { scroll-behavior: auto; } }

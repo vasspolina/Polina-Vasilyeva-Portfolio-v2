@@ -5,7 +5,7 @@
    Runs only on screen; a click pauses. Without JS the pictures stay. */
 (() => {
   const box = document.querySelector(".si-letters");
-  if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!box) return;
   const RED = "#ee2c2f", INK = "#231f20", TAU = Math.PI * 2;
   const mix = (a, b, k) => a + (b - a) * k, clamp = v => Math.min(1, Math.max(0, v));
   const ease = v => { v = clamp(v); return v < .5 ? 8 * v ** 4 : 1 - 8 * (1 - v) ** 4; };

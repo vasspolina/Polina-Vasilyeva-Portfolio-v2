@@ -21,7 +21,7 @@ def art():
     d = "".join("M" + "L".join(f"{u:.1f} {v:.1f}" for u, v in segs(x0 + i * (LW + GAP), y0)[k]) + "z" for i, ch in enumerate("SALE") for k in SEG[ch])
     st = lambda *s: "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o, c, a in s)
     light = "".join(f'<stop offset="{i / 8:.3f}" stop-color="{c}"/>' for i, c in enumerate(LIGHT))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><style>.l{{animation:l 24s linear infinite}}@keyframes l{{to{{transform:translateY({H}px)}}}}@media (prefers-reduced-motion:reduce){{.l{{animation:none}}}}</style>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><style>.l{{animation:l 24s linear infinite}}@keyframes l{{to{{transform:translateY({H}px)}}}}</style>
 <defs><linearGradient id="l" x2="0" y2="1">{light}</linearGradient>
 <linearGradient id="t" x2="0" y2="1">{st((0, "#000", 1), (.12, "#000", .9), (.26, "#000", .42), (.4, "#000", 0))}{st((.38, "#fff", 0), (.46, "#fff", .5), (.5, "#fff", .95), (.54, "#fff", .5), (.62, "#fff", 0))}{st((.6, "#000", 0), (.74, "#000", .42), (.88, "#000", .9), (1, "#000", 1))}</linearGradient>
 <pattern id="p" width="{W}" height="{h:.4f}" patternUnits="userSpaceOnUse"><rect width="{W}" height="{h + .5:.2f}" fill="url(#t)"/></pattern>

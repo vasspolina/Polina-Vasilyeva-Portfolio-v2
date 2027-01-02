@@ -185,7 +185,6 @@
   .li-forms { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; } .li-forms svg { height: 17vh; max-width: 100%; } .cr-name { top: 34%; } .cr-name svg { width: 100%; }
   .idg-pratt .ip { padding-bottom: 96px; } .pr-lines { width: 100%; } .idg-pratt .ip-n { bottom: 80px; }
 }
-@media (prefers-reduced-motion: reduce) { .ip *, .ip *::before, .ip *::after { transition: none !important; animation: none !important; } }
 
 /* ---- art direction: as tall as its pictures, one row to scroll by hand; the heading is set in each identity's own lettering */
 .idg .ip-art { height: auto; min-height: 0; grid-template: none; grid-auto-rows: auto; gap: clamp(28px, 5vh, 56px); padding: 112px var(--pad) 64px; justify-items: stretch; }
@@ -270,4 +269,3 @@
 .idg-ya .yt-steps { height: auto; min-height: 0; grid-template: auto / repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); align-items: start; padding-block: clamp(72px, 9vw, 130px); } .yt-steps svg { width: 100%; height: auto; }
 @media (max-width: 900px) { .tones .idg-ya .yt-pile { background: #111; } } /* lower than the screen: it keeps its own ground, or the blue letters would go */
 @media (max-width: 700px) { .idg-ya .yt-steps { grid-template-columns: minmax(0, 1fr); gap: 56px; } }
-@media (prefers-reduced-motion: reduce) { .yb, .idg-ya .ya-name { transition: none; } }

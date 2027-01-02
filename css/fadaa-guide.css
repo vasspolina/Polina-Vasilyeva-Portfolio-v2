@@ -16,4 +16,3 @@
   .fd-stage { height: 62vw; } .fd-word { width: 70%; } .fd-sw { grid-template-columns: 1fr 1fr; } .fd-sw button { height: 64px; }
   .fd-signs { grid-template-columns: 1fr 1fr; } .fd-signs p { grid-column: 1 / -1; } .fd-strat { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .fd-stage { transition: none; } }

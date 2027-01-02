@@ -278,7 +278,7 @@ def intro_html(text):
         out = re.sub(r"\b" + re.escape(esc(word)) + r"\b", f'<a class="intro-link" href="{href}">{esc(word)}</a>', out, count=1)
     return out
 
-write("index.html", head(f"{D.NAME}, {D.ROLE}", "", extra=LOGO_CSS + research.css("", VER, False) + '\n<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ty")</script>') + header("", "home") + f"""<main id="main">
+write("index.html", head(f"{D.NAME}, {D.ROLE}", "", extra=LOGO_CSS + research.css("", VER, False) + '\n<script>document.documentElement.classList.add("ty")</script>') + header("", "home") + f"""<main id="main">
 <section class="hero">
   <h1 class="display hero-h">{intro_html(D.INTRO)}</h1>
   <div class="hero-stage" data-autoplay>

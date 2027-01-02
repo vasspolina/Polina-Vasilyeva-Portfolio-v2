@@ -185,7 +185,7 @@ def html(r, ver, site=""):
 <script>
 (() => {{
   const v = document.querySelector(".hb-motion video"); // the motion piece runs only while it is on screen
-  new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !matchMedia("(prefers-reduced-motion: reduce)").matches ? v.play().catch(() => {{}}) : v.pause()), {{ threshold: .2 }}).observe(v);
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? v.play().catch(() => {{}}) : v.pause()), {{ threshold: .2 }}).observe(v);
 
   // logo: each color pair wipes up over the last as the page scrolls
   const wipe = document.querySelector(".hb-wipe"), wl = [...wipe.querySelectorAll(".hb-wl")];
@@ -216,7 +216,7 @@ def html(r, ver, site=""):
   document.querySelectorAll(".hb-rail-w").forEach(w => {{
     const r = w.firstElementChild, bs = [...w.querySelectorAll("button")];
     const sync = () => {{ bs[0].disabled = r.scrollLeft < 4; bs[1].disabled = r.scrollLeft > r.scrollWidth - r.clientWidth - 4; }};
-    bs.forEach(b => b.addEventListener("click", () => r.scrollBy({{ left: b.dataset.d * (r.children[1].offsetLeft - r.children[0].offsetLeft), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }})));
+    bs.forEach(b => b.addEventListener("click", () => r.scrollBy({{ left: b.dataset.d * (r.children[1].offsetLeft - r.children[0].offsetLeft), behavior: "smooth" }})));
     r.addEventListener("scroll", sync, {{ passive: true }}); addEventListener("resize", sync); sync();
   }});
 

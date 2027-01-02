@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .bottle .glass{mix-blend-mode:multiply}
 .bottle .fill{clip-path:inset(29.600% 0 0 0)}
 .bottle.clear .fill{display:none}
-@media (prefers-reduced-motion:no-preference){
+@media all{
  .bottle.drop .cart{animation:drop .55s cubic-bezier(.3,.7,.2,1)}
  @keyframes drop{from{transform:translateY(-22%)}to{transform:none}}
  html{scroll-behavior:smooth}

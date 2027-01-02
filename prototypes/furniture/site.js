@@ -2,7 +2,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const D = JSON.parse($("#data").textContent), Q = new URLSearchParams(location.search);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, smooth = still ? "auto" : "smooth";
+  const still = false, smooth = still ? "auto" : "smooth";
   const mem = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
   const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const price = p => `<span class="price"><sup>$</sup>${p}<sup>.92</sup></span>`;

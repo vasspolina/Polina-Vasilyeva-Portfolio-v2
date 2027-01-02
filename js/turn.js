@@ -2,7 +2,7 @@
    direction. A folded sheet (data-panels) bends along its folds on the way. While it rests the plain picture is on
    the page, so the print stays sharp. A click turns it over at once; a click on the way stops it there, and the next one lets it go on. */
 (() => {
-  const REST = 1.4, TURN = 3.4, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const REST = 1.4, TURN = 3.4, still = false;
   const ease = v => (1 - Math.cos(Math.PI * v ** .75)) / 2, el = c => { const e = document.createElement("span"); e.className = c; return e; };
   document.querySelectorAll(".turn").forEach(root => {
     const sheet = root.querySelector(".turn-sheet"), pics = [...sheet.querySelectorAll("img")];

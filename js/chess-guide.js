@@ -1,7 +1,7 @@
 /* chess.irl page: films run on screen, the logo's board moves a square, one poster turns into the next and pieces go where the rules let them. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   const seen = (el, fn, o) => new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting, e.target)), o).observe(el);
   $$(".ch-films video").forEach(v => still ? v.controls = true : seen(v, on => on ? v.play().catch(() => {}) : v.pause(), { threshold: .15 }));
 

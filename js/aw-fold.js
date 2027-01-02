@@ -3,7 +3,7 @@
 (() => {
   const root = document.querySelector(".awp-fold"), cv = root && root.querySelector("canvas"); if (!cv) return;
   const gl = cv.getContext("webgl2", { antialias: true }); if (!gl) { root.hidden = true; return; }
-  const src = root.dataset.src + "folds.json?v=" + root.dataset.v, still = matchMedia("(prefers-reduced-motion: reduce)");
+  const src = root.dataset.src + "folds.json?v=" + root.dataset.v, still = { matches: false, addEventListener() {} };
   const MOVE = 1.9, EACH = 4.4, GAP = 1.5, YAW = .5, PITCH = .24;   // seconds, inches, radians
   let D, packs, buf, tex = {}, raf = 0, last = 0, now = 0, on = false, k = 1, mid = 0;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram();

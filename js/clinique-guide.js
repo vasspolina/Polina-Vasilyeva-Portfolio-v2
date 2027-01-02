@@ -61,7 +61,7 @@
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();load()}},{rootMargin:'600px'});io.observe(book)}else load();
   draw();
   // motion: each chapter arrives once as it comes into view; until a choice is made, the cartridges take turns by themselves
-  var auto=1,last=Date.now(),seen=[],still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var auto=1,last=Date.now(),seen=[],still=false;
   if(!still&&'IntersectionObserver' in window){
     book.classList.add('cg-live');
     var once=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('cg-in');once.unobserve(e.target)}})},{threshold:.12});

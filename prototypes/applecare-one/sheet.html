@@ -101,7 +101,6 @@ body{background:var(--ground);color:var(--ink);font-family:"PP Telegraf","Helvet
 /* the circle is outlined in blue, and the outline pulses so the tap is easy to find */
 .tap{border-color:#054eed}.tap::after{content:"";position:absolute;inset:-2px;border:3px solid #054eed;border-radius:50%;animation:tap-ring 1.4s ease-out infinite}
 @keyframes tap-ring{0%{transform:scale(1);opacity:1}70%,100%{transform:scale(1.75);opacity:0}}
-@media (prefers-reduced-motion:reduce){.tap::after{animation:none}}
 @keyframes press{50%{transform:scale(.78);background:rgba(120,120,128,.5)}}
 /* the hint for a step that scrolls: the finger presses low on the sheet and drags up, again and again */
 .tap.on.swipe{animation:swipe 1.6s ease-in-out infinite}
@@ -116,7 +115,6 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
   .stage{grid-template-columns:minmax(0,1fr);gap:32px;justify-items:center}
   .rail{width:100%;max-width:403px}
 }
-@media (prefers-reduced-motion:reduce){.page,.sheet,.tap{transition:none}.tap.on.press,.tap.on.swipe{animation:none}}
 </style>
 </head>
 <body>
@@ -241,7 +239,7 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
     var y = 0;
     if (at === "feats") y = $("feats").offsetTop - 30;
     if (at === "plans") y = $("plans").offsetTop - 40;
-    sc.scrollTo({ top: y, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+    sc.scrollTo({ top: y, behavior: smooth ? "smooth" : "auto" });
   }
   // put the screen in step k's state at once
   function apply(k) {
@@ -269,7 +267,7 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
     var p = spot(el); tap.style.left = p[0] + "px"; tap.style.top = p[1] + "px"; tap.classList.add("on");
   }
   function press() { tap.classList.remove("press"); void tap.offsetWidth; tap.classList.add("press"); }
-  var calm = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  var calm = function () { return false; };
 
   // guided mode: once the visitor has taken over (they tapped, or the case page says autoplay is over), the
   // finger suggests what moves the steps on from where they are: it presses the control every 1.6 s without

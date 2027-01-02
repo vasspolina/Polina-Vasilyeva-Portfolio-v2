@@ -6,7 +6,7 @@
   addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
 
   const inside = document.referrer.startsWith(new URL(".", location.href).href);   // coming back from another page of the site
-  const still = inside || location.hash || scrollY > 5 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = inside || location.hash || scrollY > 5 || false;
   word.style.visibility = "hidden";
   document.fonts.ready.then(() => {
     try {

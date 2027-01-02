@@ -66,7 +66,7 @@
 @keyframes cg-drift{from{transform:scale(1)}to{transform:scale(1.14) translate(-2%,1.5%)}}
 @keyframes cg-drift2{from{transform:scale(1.35)}to{transform:scale(1.52)}}
 @keyframes cg-float{from{transform:translateY(-1.6%)}to{transform:translateY(1.6%)}}
-@media (prefers-reduced-motion:no-preference){
+@media all{
  .cg-liquid::after,.cg-ad-tex::after{animation:cg-foil 12s linear infinite}
  .cg-title span,.cg-type p b,.cg-type dd b{animation:cg-holo 9s linear infinite}
  .cg-type p:nth-of-type(2) b{animation-delay:-3s}.cg-type p:nth-of-type(3) b{animation-delay:-6s}

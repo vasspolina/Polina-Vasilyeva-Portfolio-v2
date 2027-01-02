@@ -1,7 +1,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = false;
 
   /* Work mega menu: opens on hover of "Work" and stays while the pointer is in it */
   const nav = $(".nav");

@@ -3,7 +3,7 @@
 (() => {
   const ads = [...document.querySelectorAll(".ad")];
   if (!ads.length) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)"), SPEED = 62, COPY = 54, on = new Set();   // units a second, on an ad 1080 wide
+  const still = { matches: false, addEventListener() {} }, SPEED = 62, COPY = 54, on = new Set();   // units a second, on an ad 1080 wide
   const fit = ad => {
     const line = ad.querySelector(".ad-line"), copy = ad.querySelector(".ad-copy"), q = { ad, copy };
     q.turn = copy.getComputedTextLength() / 2;

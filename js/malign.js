@@ -135,7 +135,7 @@
       });
     };
 
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = false;
     let now = still ? FRONT : 0, prev = 0, raf = 0, seen = false, on = !still;
     const tick = ts => { now += Math.min(.05, Math.max(0, (ts - prev) / 1000)); prev = ts; draw(now); raf = requestAnimationFrame(tick); };
     const sync = () => {

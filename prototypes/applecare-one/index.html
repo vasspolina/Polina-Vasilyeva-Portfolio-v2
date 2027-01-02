@@ -72,7 +72,6 @@ body{background:var(--ground);color:var(--ink);font-family:"PP Telegraf","Helvet
 /* the circle is outlined in blue, and the outline pulses so the tap is easy to find */
 .tap{border-color:#054eed}.tap::after{content:"";position:absolute;inset:-2px;border:3px solid #054eed;border-radius:50%;animation:tap-ring 1.4s ease-out infinite}
 @keyframes tap-ring{0%{transform:scale(1);opacity:1}70%,100%{transform:scale(1.75);opacity:0}}
-@media (prefers-reduced-motion:reduce){.tap::after{animation:none}}
 /* guided mode: the circle holds still on the suggested control and only dips when it presses */
 .tap.on.guide{animation:none}
 .tap.on.guide.press{animation:tour-press .32s ease-out}
@@ -91,7 +90,6 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
   .rail{width:100%;max-width:402px}
   #phone{transform-origin:top center}
 }
-@media (prefers-reduced-motion:reduce){.screen .shot{transition:none;transform:none}.tap,.tap.on,.tap.on.press,.tap.on.guide.press,.hot.show{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -276,7 +274,7 @@ html.embed .stage{display:flex;justify-content:center;gap:0;max-width:none}
     var mk = mark(); if (mk) { tap.style.left = mk[0] + "%"; tap.style.top = mk[1] + "%"; }
     tap.classList.toggle("on", !!mk); tap.classList.remove("press");
   }
-  var calm = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  var calm = function () { return false; };
   function spot(el) {
     var r = el.getBoundingClientRect(), o = screen.getBoundingClientRect(), z = o.width / screen.offsetWidth;
     return [(r.left - o.left + r.width / 2) / z, (r.top - o.top + r.height / 2) / z];

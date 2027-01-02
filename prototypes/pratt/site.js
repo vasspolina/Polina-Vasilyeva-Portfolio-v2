@@ -1,7 +1,7 @@
 (function () {
   var root = document.documentElement;
   root.classList.add('js');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false;
 
   /* outlines stay 1.2px on screen when the portfolio shows this page scaled down in a frame */
   try {

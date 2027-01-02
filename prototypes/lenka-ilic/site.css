@@ -265,10 +265,3 @@ button { font: inherit; color: inherit; }
   .lb-f, .lb-f img { max-width: 94vw; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  body, .logo-t { animation: none; }
-  .js .rv, .js .rv img, .js .ph.rv img, .js .tile.rv img { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .tile-in { transform: none !important; }
-  .menu, .menu .navlist li, .lb, .lb-f img { transition: none; }
-}

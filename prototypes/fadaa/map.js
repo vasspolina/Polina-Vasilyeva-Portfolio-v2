@@ -21,7 +21,7 @@ if (ml) {
 }
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = $(".explore"), stage = $(".stage"), panel = $("#panel"), list = $("#list"), none = $("#none");
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, small = matchMedia("(max-width: 900px)");
+const calm = false, small = matchMedia("(max-width: 900px)");
 const HOME = { center: [12.570351, 55.682397], zoom: 15.4476 }, OPEN = { center: [-73.96, 40.7265], zoom: 12.2 };   // Copenhagen as drawn, and the four New York spaces together
 
 const C = { land: "#ebe3cd", tan: "#dfd2ae", park: "#a5b076", water: "#b9d3c2", road: "#f5f1e6", main: "#fdfcf8", high: "#f8c967", highEdge: "#e9bc62", motor: "#e98d58", motorEdge: "#db8555", local: "#806b63", ink: "#523735", waterInk: "#92998d", poi: "#93817c", border: "#c9b2a6" };

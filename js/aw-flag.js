@@ -20,7 +20,6 @@
     clearTimeout(t); t = setTimeout(() => { say.textContent = first; }, 2200);
   }));
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   /* The photo stays the photo: only light of the screens' own hue turns, at its own brightness and depth; tubes breathe a little. */
   const LOOP = 48, FRAME = 1000 / 30, FRAG = `precision highp float;

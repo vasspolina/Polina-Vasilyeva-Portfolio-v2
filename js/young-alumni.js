@@ -59,7 +59,7 @@
   });
 
   /* the name leaves its arrangement letter by letter and comes back to it; it waits while someone moves a letter or types */
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, ease = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+  const still = false, ease = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
   const REST = 1700, AWAY = 500, MOVE = 1000, STEP = 55, rnd = m => (Math.random() * 2 - 1) * m;
   let away = false, start = 0, plan = [], raf = 0;
   const go = (now, home) => {

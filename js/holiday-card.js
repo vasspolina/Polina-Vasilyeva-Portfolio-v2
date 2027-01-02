@@ -1,6 +1,5 @@
 /* Pratt President Holiday Card: the mirrored spheres come down on a spring into their printed places, then float there. */
 (() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.querySelectorAll(".hc").forEach(card => {
     const balls = [...card.querySelectorAll(".hc-ball")]; let raf = 0, t = -1, prev = 0, wide = card.clientWidth;
     const n = balls.length, set = () => balls.forEach((b, i) => {

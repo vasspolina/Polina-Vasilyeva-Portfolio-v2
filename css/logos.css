@@ -16,7 +16,7 @@
 .card-media:has(.is-poster) { background: #e2e2e2; padding: 4%; } .lg-poster.is-live img { visibility: hidden; }
 .lg-clinique path, .lg-clinique use { fill: currentColor; }
 .lg-form { fill: #fff; stroke: #000; stroke-width: 4; transition: fill .6s; } .lg-line { fill: #ff0; stroke: #000; stroke-width: 4; } .lg-edge { fill: none; stroke: #000; stroke-width: 4; }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .lg path, .lg-t span, .lg-t i { transform-box: fill-box; }
   .play .lg-up, .play .is-lenka span, .play .is-van span, .play .is-van i { animation: lg-up 1s both cubic-bezier(.2, .8, .1, 1); } .play .is-van i { animation-delay: .18s; }
   @keyframes lg-up { from { transform: translateY(110%); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-8% -2%); } }
@@ -39,4 +39,4 @@
 }
 /* chess.irl: the tile is the board itself; it moves one square and the letters change color with it */
 .lg-chess-irl > svg { height: 100%; max-height: none; }
-@media (prefers-reduced-motion: no-preference) { .play .lg-chess-irl .lg-sq, .lg-chess-irl.play .lg-sq { animation: lg-sq 1.4s .2s both cubic-bezier(.65, 0, .2, 1); } @keyframes lg-sq { from { transform: translateX(-125px); } to { transform: none; } } }
+@media all { .play .lg-chess-irl .lg-sq, .lg-chess-irl.play .lg-sq { animation: lg-sq 1.4s .2s both cubic-bezier(.65, 0, .2, 1); } @keyframes lg-sq { from { transform: translateX(-125px); } to { transform: none; } } }

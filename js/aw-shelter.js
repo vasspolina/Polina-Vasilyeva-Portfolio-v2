@@ -5,7 +5,7 @@
    The clock's colon blinks. Runs only on screen; a click pauses. Without JS, or with reduced motion, the photographs stay. */
 (() => {
   const all = [...document.querySelectorAll(".si-shelter")], box = document.querySelector(".si-letters");
-  if (!all.length || !box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!all.length || !box) return;
   const W = 640, H = 1200, PH = 692, STRIP = 210, FOOT = 1092, TX = 51.5, TW = 547, TAU = Math.PI * 2;
   const LOOP = 12, GO = 2.2, IN = 1.3, BACK = 8.4, CUT = .5;   // seconds: rest, out, hold with cuts, home
   const mix = (a, b, k) => a + (b - a) * k, clamp = v => Math.min(1, Math.max(0, v));

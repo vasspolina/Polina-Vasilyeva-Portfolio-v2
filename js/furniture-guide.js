@@ -3,7 +3,7 @@
   const site = document.querySelector(".fg-site");
   if (!site) return;
   const $$ = (s, r = site) => [...r.querySelectorAll(s)];
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
 
   // Headlines are cut where they wrap, rise out of a mask, then go back to plain text so they reflow.
   const rise = el => {

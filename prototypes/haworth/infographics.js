@@ -4,7 +4,7 @@
 (() => {
   const box = document.querySelector(".ig");
   if (!box) return;
-  const still = matchMedia("(prefers-reduced-motion:reduce)").matches || !("IntersectionObserver" in window);
+  const still = false || !("IntersectionObserver" in window);
   const $ = (s, el) => el.querySelector(s), $$ = (s, el) => [...el.querySelectorAll(s)];
   box.classList.add("ig-js");
 

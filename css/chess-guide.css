@@ -30,7 +30,7 @@
 .ch-live .pp { fill: var(--paper); } .ch-live .sq { fill: var(--sq); } .ch-live .on { fill: var(--on); } .ch-live .off { fill: var(--off); } .ch-live .hz { fill: var(--haze); } .ch-live .st-core { stop-color: var(--core); } .ch-live .st-edge { stop-color: var(--edge); }
 .ch-info text { font-family: "CH Serif", "Times New Roman", serif; } .ch-live .ch-info .on { fill: var(--ion, var(--on)); } .ch-live .ch-info .off { fill: var(--ioff, var(--off)); }
 .ch-pc { transform-origin: 27% 80%; will-change: transform, opacity; opacity: 0; transition: opacity 1.9s .7s ease-in-out; } .ch-pc.is-on { opacity: 1; transition: opacity 1.7s ease-in-out; }
-@media (prefers-reduced-motion: no-preference) { .ch-pc { animation: ch-swell 5.2s ease-in-out infinite alternate; } } @keyframes ch-swell { to { transform: scale(1.06); } }
+@media all { .ch-pc { animation: ch-swell 5.2s ease-in-out infinite alternate; } } @keyframes ch-swell { to { transform: scale(1.06); } }
 /* type */
 .ch-type { padding-top: clamp(60px, 8vw, 120px); } .ch-type > .ts + .ts { margin-top: clamp(36px, 5vw, 76px); } .ch-word { display: block; width: 100%; height: auto; margin-top: 18px; fill: currentColor; }
 @media (max-width: 760px) {

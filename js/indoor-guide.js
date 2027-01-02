@@ -2,7 +2,7 @@
 (() => {
   const book = document.querySelector(".ig-book");
   if (!book) return;
-  const $$ = s => [...book.querySelectorAll(s)], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $$ = s => [...book.querySelectorAll(s)], still = false;
   const press = (all, on) => all.forEach(b => b.setAttribute("aria-pressed", b === on));
 
   /* the drops lean away from the pointer, each about its own tip */

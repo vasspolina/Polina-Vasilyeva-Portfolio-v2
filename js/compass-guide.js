@@ -4,7 +4,7 @@
   const site = document.querySelector(".cg-site");
   if (!site) return;
   const $$ = (s, r = site) => [...r.querySelectorAll(s)];
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   site.classList.add("is-live");
 
   /* galleries: the arrows go back and forth, a click on the layout itself goes on; both run round */

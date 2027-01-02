@@ -5,7 +5,7 @@
    tap from then on (tour.guide). Reduced motion, or Pause pressed on a case page: no autoplay, only suggestions. */
 (function () {
   if (parent !== window || /[?&]embed/.test(location.search)) return;
-  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var calm = false;
   try { if (localStorage.getItem("pv-motion") === "off") calm = true; } catch (e) {}   // the case pages' Pause button
   var me = document.currentScript, T0 = (+(me && me.getAttribute("data-t")) || 3400) * 1.15;   // the site's slower tempo
   var tries = 0;

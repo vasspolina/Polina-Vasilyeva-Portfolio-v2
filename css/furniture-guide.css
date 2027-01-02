@@ -50,7 +50,6 @@
 @media(max-width:900px){.fg-intro{margin-left:0}.fg-icons{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.fg-face{aspect-ratio:auto;min-height:290px;padding-block:20px}.fg-site .is-2,.fg-site .is-3{grid-template-columns:minmax(0,1fr)}.is-6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fg-hier dl>div{grid-template-columns:1fr;gap:4px}.fg-icons{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px;font-size:13px}.fg-fabs{grid-template-columns:repeat(2,minmax(0,1fr))}.fg-fabs figcaption{font-size:14px}.fg-site .is-p,.fg-site .is-v,.fg-site .is-s{max-width:none}.fg-web{grid-template-columns:repeat(2,minmax(0,1fr))}.fg-web .is-grey{grid-column:1/-1}.fg-abc{font-size:3.95vw}.fg-hero{grid-template-columns:minmax(0,1fr);align-content:space-between;gap:48px}.fg-sign{order:-1;width:62%}}
-@media(prefers-reduced-motion:reduce){.fg-site *{transition:none!important}}
 /* the phone status bar takes the sand of the location strip */
 .site-phone .site-view{background:#ebe0d8}
 .fg-row{display:flex;gap:10px;overflow-x:auto;margin:0 calc(var(--p)*-1);padding:0 var(--p) 14px;scroll-snap-type:x proximity;scroll-padding-left:var(--p);scrollbar-width:thin}
@@ -74,4 +73,3 @@
 .fw-dots button{width:24px;height:24px;padding:0;border:0;background:radial-gradient(circle,#c4c5c8 3.5px,transparent 4px);cursor:pointer}.fw-dots button[aria-current]{background:radial-gradient(circle,#111 3.5px,transparent 4px)}
 .fw :focus-visible{outline:2px solid #6b59ff;outline-offset:3px}
 @media(max-width:600px){.fw-promos{grid-template-columns:1fr}.fw-dots button{width:18px}}
-@media(prefers-reduced-motion:reduce){.fw *,.fw-big[open]{transition:none!important;animation:none!important}}

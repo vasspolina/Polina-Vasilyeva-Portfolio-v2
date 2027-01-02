@@ -185,7 +185,7 @@ function rail(box, cards, label) {
   const step = d => {
     const at = r.scrollLeft + pad(), xs = cards.map(x => x.offsetLeft);
     const to = d > 0 ? xs.find(x => x > at + 4) : xs.filter(x => x < at - 4).pop();
-    r.scrollTo({ left: (to ?? (d > 0 ? r.scrollWidth : 0)) - pad(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    r.scrollTo({ left: (to ?? (d > 0 ? r.scrollWidth : 0)) - pad(), behavior: "smooth" });
   };
   prev.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1));
   const sync = () => { const max = r.scrollWidth - r.clientWidth; prev.disabled = r.scrollLeft < 4; next.disabled = r.scrollLeft > max - 4; nav.classList.toggle("is-idle", max < 4); };

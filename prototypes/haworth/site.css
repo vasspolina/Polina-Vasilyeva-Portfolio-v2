@@ -216,10 +216,4 @@ a:hover .zoom.in img{transform:scale(1.04)}
   .chips{grid-template-columns:repeat(2,1fr)}
   .p-feats strong{font-size:28px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .rv,.line>span,.hero-sub{opacity:1!important;transform:none!important}
-  .wipe img{clip-path:none!important}.wipe img,.hero-img{transform:none!important}
-  .quote .w{opacity:1}
-}
 .nw{white-space:nowrap}

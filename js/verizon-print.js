@@ -1,6 +1,5 @@
 /* Verizon, two pieces that run while they are on screen: the charcoal cards and the voice symbol. */
 (() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const clamp = v => Math.min(1, Math.max(0, v)), TAU = Math.PI * 2;
   const snap = v => v <= 0 ? 0 : v >= 1 ? 1 : v < .5 ? 16 * v ** 5 : 1 - 16 * (1 - v) ** 5;   // waits, then goes at once
   const out = v => 1 - (1 - clamp(v)) ** 4;

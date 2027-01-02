@@ -2,7 +2,7 @@
 // each line of type does the same, the small print arrives, the poster holds, then clears and starts again.
 (() => {
   const P = window.LP_POSTER, NS = "http://www.w3.org/2000/svg", W = 1839, H = 2600, D = 19000;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   const OUT = "cubic-bezier(.16,1,.3,1)", IN = "cubic-bezier(.7,0,.84,0)", HOLD = "steps(1,end)";
   const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
 

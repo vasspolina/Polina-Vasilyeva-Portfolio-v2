@@ -11,7 +11,7 @@ document.querySelectorAll("[data-film]").forEach(a => a.addEventListener("click"
 }));
 (() => {
   const card = document.querySelector(".si-title"), row = document.querySelector(".si-row");
-  if (!card || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (card) card.disabled = true; return; }
+  if (!card) { if (card) card.disabled = true; return; }
 
   // runs an endless list of [step, milliseconds] while its element is on screen
   function reel(el, steps, rest) {

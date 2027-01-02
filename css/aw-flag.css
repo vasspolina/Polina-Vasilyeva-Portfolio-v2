@@ -69,4 +69,3 @@
   .fl-logos, .fl-row, .fl-row.n4 { display: grid; grid-template-columns: minmax(0, 1fr); } .fl-row > .fl-ph { width: 100%; }
   .is-one > .fl-tubes { aspect-ratio: 3 / 2; } .fl-stops, .fl-g.is-tall .fl-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (prefers-reduced-motion: reduce) { .fl-book * { transition: none !important; animation: none !important; } }

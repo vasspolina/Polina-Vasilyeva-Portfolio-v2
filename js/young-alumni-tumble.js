@@ -3,7 +3,7 @@
 (() => {
   const panel = document.querySelector(".yt-pile"); if (!panel) return;
   const svg = panel.querySelector("svg"), D = JSON.parse(panel.querySelector(".yt-data").textContent), els = [...svg.querySelectorAll(".yt")];
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, name = D.b.filter(b => b.h).length;
+  const still = false, name = D.b.filter(b => b.h).length;
   let W = 0, H = 0, k = 1, G = 0, B = [], pairs = new Map(), held = null, phase = "name", clock = 0, calm = 0, raf = 0, last = 0, seed = 7;
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, cross = (a, b) => a[0] * b[1] - a[1] * b[0], turn = p => { let a = 0; p.forEach((v, i) => a += cross(v, p[(i + 1) % p.length])); return a; };
   const hull = P => { const S = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = Q => { const h = []; for (const p of Q) { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (p[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (p[0] - h[h.length - 2][0]) <= 0) h.pop(); h.push(p); } return h.slice(0, -1); }; return [...half(S), ...half(S.reverse())]; };

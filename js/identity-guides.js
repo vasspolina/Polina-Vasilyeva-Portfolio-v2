@@ -1,7 +1,7 @@
 /* Live brand guidelines: panel arrivals and the one thing each identity does. Page colour is in site.js (data-tone). */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   const panels = $$(".ip"), on = new Set(), beats = new Map();
   const io = new IntersectionObserver(es => es.forEach(e => {
     const p = e.target, v = e.isIntersecting;

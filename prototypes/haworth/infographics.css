@@ -76,7 +76,7 @@
 .ig-experience li p{font:400 17px/1.25 var(--sans);max-width:320px;color:inherit}
 
 /* each chart draws itself once, when it comes into view */
-@media (prefers-reduced-motion:no-preference){
+@media all{
   .ig-js .ig-col i,.ig-js .ig-benefits i,.ig-js .ig-bar i{transition:transform .7s cubic-bezier(.2,.75,.1,1)}
   .ig-js .ig-area svg{transition:transform .8s cubic-bezier(.2,.75,.1,1)}
   .ig-js .ig-experience .is-v{transition:stroke-dasharray .9s cubic-bezier(.2,.75,.1,1)}
@@ -102,7 +102,7 @@
 .ig-building.is-fill .ig-k{opacity:0}
 .ig-zone{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .is-live [role=button]:focus{outline:0}
-@media (prefers-reduced-motion:no-preference){
+@media all{
   .is-live .ig-part{transition:opacity .2s}
   .is-live path.ig-part{transition:transform .35s cubic-bezier(.2,.75,.1,1),opacity .2s}
   .ig-js .is-live .ig-col i,.ig-js .is-live .ig-bar i{transition:transform .7s cubic-bezier(.2,.75,.1,1) var(--d,0s),opacity .2s,background-color .2s}

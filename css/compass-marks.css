@@ -24,4 +24,3 @@
   .cms .cm-item { width: min(72vw, calc((var(--svh) - 190px) / 3)); }
   .cms .cm-item figcaption { margin-top: 6px; white-space: nowrap; }
 }
-@media (prefers-reduced-motion: reduce) { .cm path { animation: none; } }

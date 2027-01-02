@@ -1,7 +1,7 @@
 (() => {
   const V = window.LP_VEG, by = Object.fromEntries(V.map(v => [v.id, v])), $ = s => document.querySelector(s);
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
 
   // A form and its text. Every printed line keeps its own start, slope and length.
   let n = 0;

@@ -84,7 +84,6 @@ svg.si-lb { display: block; width: 100%; height: auto; background: #000; fill: v
   /* card and still alternate one under the other */
   .si-g.is-two img[src*="card-princess"] { order: 1; } .si-g.is-two img[src*="still-2"] { order: 2; } .si-g.is-two img[src*="card-mentor"], .si-g.is-two img[src*="still-mop"] { order: 3; }
 }
-@media (prefers-reduced-motion: reduce) { .si-title *, .si-fr * { transition: none !important; } }
 
 /* the posts and stories set live (js/aw-posts.js): the drawing lies over its own picture */
 /* the bus shelters play (js/aw-shelter.js): the drawing is laid into the glass by its four corners; the patch over the clock's colon blinks */

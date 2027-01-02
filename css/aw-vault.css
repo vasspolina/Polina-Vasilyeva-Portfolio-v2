@@ -69,4 +69,3 @@
   .va-fmt > div { --h: 78cqw; gap: 3cqw; }
   .va-price li { grid-template-columns: 1fr auto 3.7em; gap: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .va-book * { transition: none !important; } }

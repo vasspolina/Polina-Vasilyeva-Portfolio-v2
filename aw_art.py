@@ -468,7 +468,7 @@ def facade():
     stops = "".join(f'<stop offset="{i / (len(hues) - 1):.3f}" stop-color="{c}"/>' for i, c in enumerate(hues))
     css = (".t{fill:url(#t);animation:t 28s ease-in-out infinite}@keyframes t{0%,100%{opacity:1}50%{opacity:.42}}"
            f".w{{fill:url(#g);animation:w 40s linear infinite}}@keyframes w{{to{{transform:translateY(-{P}px)}}}}"
-           "@media (prefers-reduced-motion:reduce){.t,.w{animation:none}.w{transform:translateY(-250px)}}")
+           "")
     return (f'<style>{css}</style><defs>' + grad("t", ((0, "#0b0b0b"), (.1, "#0b0b0b"), (.26, "#4a4a4a"), (.45, "#f4f4f4"), (.6, "#8b8b8b"), (.85, "#2a2a2a"), (1, "#0b0b0b")))
             + f'<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="853" x2="0" y2="{853 + P}" spreadMethod="repeat">{stops}</linearGradient>'
             '<linearGradient id="e"><stop stop-opacity=".6"/><stop offset=".22" stop-opacity="0"/><stop offset=".78" stop-opacity="0"/><stop offset="1" stop-opacity=".6"/></linearGradient>'

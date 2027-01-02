@@ -1,6 +1,6 @@
 /* chess.irl website: boards on a grid of squares, letters that change color from square to square, blurred pieces, and a game of chess against the site. */
 (() => {
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], D = JSON.parse($("#d").textContent), still = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], D = JSON.parse($("#d").textContent), still = false, root = document.documentElement;
   const phone = () => innerWidth <= 760, ease = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
   /* pieces: edge, core, haze */
   const COL = { beige: ["#b5b5a3", "#fff", "#fff"], ice: ["#b9bbc6", "#fff", "#fff"], glow: ["#a3b4f4", "#f1f2ff", "#fff"], violet: ["#6a57f0", "#dcd6ff", "#2e2380"], w: ["#dfe3fa", "#fff", "#fff"], b: ["#0b0a14", "#3a2fa0", "#171250"] };

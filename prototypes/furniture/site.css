@@ -190,4 +190,3 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
   .buy{padding:76px 23px 0}.buy>.serif{font-size:17px}.buy h1{font-size:34px;line-height:1.08;margin:10px 0 16px}.pr{margin-bottom:34px}.pr .price{font-size:18px}.fin{width:49px;height:49px}.fins{gap:6px;padding-inline:3px}.a-fin .fin:first-child{display:none}
   .s-res{grid-template-columns:1fr 1fr}.s-form input{font-size:17px;height:44px}.panel{padding-top:18px}.s-form{padding-left:18px;gap:10px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}

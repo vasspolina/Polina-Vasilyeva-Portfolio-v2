@@ -49,7 +49,7 @@ def ring(s, out, size, c, under=False, track=.07):
 CSS = """.turn{animation:t 120s linear infinite}@keyframes t{to{transform:rotate(360deg)}}
 .lid{animation:l 5.2s steps(1) infinite}@keyframes l{0%,92%{opacity:0}93%,97%{opacity:1}98%,100%{opacity:0}}
 .step{animation:s 2.4s steps(1) infinite}@keyframes s{0%{transform:none}50%{transform:rotate(11.25deg)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}"""
+"""
 BOB = ".bob{animation:b 6s ease-in-out infinite}@keyframes b{50%{transform:translateY(-7px)}}\n"
 S = {}
 def label(n, x, y, w, h, alt, body): S[n] = (x, y, w, h, alt, body)

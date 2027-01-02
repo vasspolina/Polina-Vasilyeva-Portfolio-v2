@@ -33,9 +33,6 @@
 .chl .btn[disabled]{opacity:.4;pointer-events:none}
 .chl .ico{width:22px;height:22px;display:inline-grid;place-items:center;position:relative}
 .chl .ico svg{width:20px;height:20px}
-@media (prefers-reduced-motion:reduce){
-.chl *{animation:none!important;transition:none!important}
-}
 .chl .rcard{flex:0 0 auto;width:clamp(240px,22vw,360px);border-radius:0;overflow:hidden;display:flex;flex-direction:column;background:var(--green-900);color:#fff;scroll-snap-align:start;transition:transform .3s}
 .chl .rcard:hover{transform:translateY(-4px)}
 .chl .rcard .ph{aspect-ratio:1/1.12;overflow:hidden}

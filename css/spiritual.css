@@ -8,7 +8,7 @@
 .sl-line span { display: block; min-height: .84em; white-space: nowrap; } .sl-line span { margin-left: var(--l); }
 .sl-line.is-wrap span, .sl-line span.is-typed { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
 .sl-line.is-low { line-height: 1.1; }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   .sl-line span { animation: sl-rise 1.1s calc(var(--i) * 90ms) both cubic-bezier(.16, .84, .2, 1); }
 }
 @keyframes sl-rise { from { transform: translateY(105%); letter-spacing: .16em; } }

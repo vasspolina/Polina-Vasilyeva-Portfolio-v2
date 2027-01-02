@@ -3,7 +3,7 @@
 (() => {
   const root = document.querySelector(".fall"), cv = root && root.querySelector("canvas"); if (!cv) return;
   const gl = cv.getContext("webgl2", { antialias: true, alpha: false }); if (!gl) { root.classList.add("is-still"); return; }
-  const base = root.dataset.src, ver = "?v=" + root.dataset.v, still = matchMedia("(prefers-reduced-motion: reduce)");
+  const base = root.dataset.src, ver = "?v=" + root.dataset.v, still = { matches: false, addEventListener() {} };
   let D, T, Q, count, vao, tex = {}, t0 = 0, raf = 0, seen = false, ready = false;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram();

@@ -1,7 +1,7 @@
 (function () {
   var doc = document.documentElement;
   doc.classList.add('js');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false;
 
   // product info paragraphs reveal one by one
   document.querySelectorAll('.info').forEach(function (info) {

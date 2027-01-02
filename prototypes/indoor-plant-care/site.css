@@ -186,9 +186,3 @@ a.blue:hover,a.or:hover{color:var(--g)}
   .soc svg{width:24px;height:24px}
   .copy{margin-top:32px;font-size:20px;line-height:1.3;padding:12px 0 30px}
 }
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .track,.giant span{animation:none}
-  .js .rv{opacity:1;transform:none;transition:none}
-  .js .grow .ig-grow,.ig-lean{transform:none;transition:none}
-}

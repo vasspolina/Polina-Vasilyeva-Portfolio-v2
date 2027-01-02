@@ -219,7 +219,7 @@ def line(d, c=R, w=4.5, f="none", dash=""): return f'<path fill="{f}" stroke="{c
 # the few drawings that move do it in held steps, two or three drawings a second
 CSS = """.wave{transform-origin:-58px -92px;animation:w 1.5s steps(1) infinite}@keyframes w{0%,50%{transform:none}25%,75%{transform:rotate(-15deg)}}
 .pop{animation:p 2.4s steps(1) infinite}@keyframes p{0%{transform:translateY(var(--h)) scale(.9)}12%{transform:translateY(calc(var(--h)*.45)) rotate(-10deg)}24%{transform:none}44%{transform:translateY(-14px) rotate(12deg)}60%{transform:translateY(calc(var(--h)*.5)) rotate(20deg)}74%{transform:translateY(var(--h)) scale(.9)}}
-@media (prefers-reduced-motion:reduce){.wave,.pop{animation:none}}"""
+"""
 def sheet(w, h, s, m=4): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-m} {-m} {w + 2 * m} {h + 2 * m}" width="{w + 2 * m}" height="{h + 2 * m}">' + (f"<style>{CSS}</style>" if "class=" in s else "") + s + "</svg>"
 
 def flats():

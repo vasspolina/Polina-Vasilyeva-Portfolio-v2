@@ -2,7 +2,7 @@
    copied to a canvas over each still picture, and only while it is on screen. Each poster comes back to rest in between. */
 (() => {
   const here = document.currentScript.src;
-  const $$ = (q, r = document) => [...r.querySelectorAll(q)], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $$ = (q, r = document) => [...r.querySelectorAll(q)], calm = false;
   // switch, glyphs
   $$(".dd-sw").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); b.closest(".dd-tile").querySelector("[data-ss]").classList.toggle("is-n", on); });
   const one = document.querySelector(".dd-one span"), G = $$(".dd-g");

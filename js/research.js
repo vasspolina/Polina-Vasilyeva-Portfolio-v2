@@ -1,6 +1,6 @@
 /* Research: clips play only while they are on screen; the film runs the letters. */
 (() => {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
   const clips = [...document.querySelectorAll("video[data-play]")];
   const io = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => { if (on && !still && !v.held) play(v); else v.pause(); }), { threshold: .25 });

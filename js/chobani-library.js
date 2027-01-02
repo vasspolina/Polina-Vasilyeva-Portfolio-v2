@@ -2,7 +2,7 @@
 (function(){
   var lib=document.querySelector('.sec.chl'), over=document.querySelector('.chl-cart'); if(!lib||!over) return;
   var $=function(s){return over.querySelector(s)||lib.querySelector(s)}, $$=function(s,c){return Array.prototype.slice.call((c||lib).querySelectorAll(s))};
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, base=over.dataset.base;
+  var reduce=false, base=over.dataset.base;
 
   var P={
     'almond-coconut':{n:'Almond Coconut Chocolate',k:'Flip® · 6oz',p:2.29,i:'img/p-almond-coconut.webp'},

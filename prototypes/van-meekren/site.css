@@ -171,6 +171,5 @@ p,li{text-wrap:pretty}h1,h2{text-wrap:balance}
   .foot .m{display:block}
   .foot .m p+p{margin-top:24px}
 }
-@media (prefers-reduced-motion:reduce){.js .rv,.menu>*{opacity:1;transform:none;transition:none}.menu{transition:none}.js .side,.js .rail,.js .mhead,.js .foot{animation:none}.js .hero.rv img{transform:none;transition:none}}
 .mm{display:none}
 @media (max-width:768px){.dd{display:none!important}.mm{display:block}h1 .mm,h2 .mm,p .mm{display:inline}}

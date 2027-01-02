@@ -1,5 +1,5 @@
 (function(){
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false;
 
   // mobile menu
   var tg = document.querySelector('.menu-toggle'), mm = document.querySelector('.mobile-menu');

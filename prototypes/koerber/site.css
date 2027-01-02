@@ -441,7 +441,3 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .tail-grid .h1{font-size:34px}
   .tail-grid p{font-size:16px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .rv{opacity:1;transform:none}
-}

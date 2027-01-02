@@ -7,7 +7,6 @@
 (() => {
   const CARDS = {   // write: seconds from the first touch to the last; soft: how long a point takes to clear; fresh: the wet light just behind the fingertip, on glass
     drop12: { write: 10.3, soft: .05, fresh: 0 }, drop13: { write: 12.8, soft: .06, fresh: .16 }, drop14: { write: 4.8, soft: .13, fresh: 0 } };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const REST = 3.5, OUT = 1.4, GAP = .6, FIRST = 1;   // the first time, the title rests only FIRST seconds
   const clamp = v => Math.min(1, Math.max(0, v)), ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
   const load = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });

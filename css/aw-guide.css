@@ -120,7 +120,6 @@
   .aw-w { gap: 0 16px; font-size: 14px; } .aw-w button { padding: 12px 0; }
 }
 @media (max-width: 560px) { .aw-marks { grid-template-columns: minmax(0, 1fr); } .aw-marks .is-wide { display: none; } }
-@media (prefers-reduced-motion: reduce) { .aw-book * { transition: none !important; animation: none !important; } }
 
 /* the rest of the page (this file loads on it alone): pictures stand on the page, no gray ground */
 .stack-frame, .stack-full.is-group .stack-frame { background: none; padding: 0; width: 100%; overflow: visible; }

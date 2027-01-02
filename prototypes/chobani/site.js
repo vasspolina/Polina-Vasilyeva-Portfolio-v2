@@ -1,7 +1,7 @@
 /* Chobani prototype interactions */
 (function(){
   var $=function(s,c){return (c||document).querySelector(s)}, $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false;
 
   /* catalog for the cart */
   var P={

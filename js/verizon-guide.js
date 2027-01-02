@@ -3,7 +3,7 @@
   const site = document.querySelector(".vg-dots")?.closest(".vg-site"); // the design guidelines, not the other Verizon sections
   if (!site) return;
   const $$ = (s, r = site) => [...r.querySelectorAll(s)];
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
 
   /* ---- headlines and text rise line by line out of a mask ---- */
   // Words are measured where they wrap, grouped into lines, and put back as plain text once they

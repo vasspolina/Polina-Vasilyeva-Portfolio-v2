@@ -248,7 +248,6 @@
   .vg-lgs>.vg-rel{width:100%}
   .vg-lgs .vg-br b{left:auto;right:0;top:calc(100% + 10px);translate:none;text-align:right}
 }
-@media(prefers-reduced-motion:reduce){.vg-site *{transition:none!important}}
 
 /* line drawings of the packs (verizon_axo.py, css/axo.css) */
 .vg-axo.axo-row{width:min(100%,(var(--svh) - 200px)*1.8)}

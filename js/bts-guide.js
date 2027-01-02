@@ -7,7 +7,7 @@
   const stage = book.querySelector(".bg-stage"), grounds = $$(".bg-pick button");
   grounds.forEach(b => b.addEventListener("click", () => { stage.dataset.g = b.dataset.g; grounds.forEach(x => x.setAttribute("aria-pressed", x === b)); }));
 
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = false;
   if (!still && window.BTSMark) document.fonts.ready.then(() => {
     const m = BTSMark(stage.querySelector(".bg-word"), stage, "loop"), btn = book.querySelector(".bg-play"); let on = true, seen = false;
     const run = () => { on && seen ? m.play() : m.pause(); };
