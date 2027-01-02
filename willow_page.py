@@ -1,6 +1,6 @@
 """Willow and Wu, the page. It opens on one line stacked down the screen, typed in a falling diagonal, taken back, typed again, emptied
-from the left. Then the film titles, whose letters turn over in their slots, the poster in the middle of the page, a thin line with two short
-columns, the cards and the phone.
+from the left. Then the film titles, whose letters turn over in their slots, the poster in the middle of the page, a thin line with one
+sentence, the cards and the phone.
 
 Only the film's own lettering (identity_shapes.json) and its own stills; no colour added, no copy added. css/willow.css, js/willow.js.
 

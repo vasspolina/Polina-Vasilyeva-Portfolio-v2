@@ -9,9 +9,9 @@
 .wk-sheet { padding-block: clamp(24px, 5vh, 56px) clamp(96px, 16vh, 180px); }
 .wk-poster { --fit: calc((100vh - 148px) * .7069); --fit: calc((100svh - 148px) * .7069); width: min(100%, 38vw, var(--fit)); margin: 0 auto; } .wk-poster img { display: block; width: 100%; height: auto; outline: 1px solid #4a4a4a; }
 
-/* a thin line, two short columns */
-.wk-note { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); border-top: 1px solid #fff; padding-top: 22px; margin-bottom: clamp(64px, 12vh, 140px); }
-.wk-note p { margin: 0; max-width: 26em; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.22; letter-spacing: -.01em; text-wrap: balance; }
+/* a thin line and one sentence */
+.wk-note { border-top: 1px solid #fff; padding-top: 22px; margin-bottom: clamp(64px, 12vh, 140px); }
+.wk-note p { margin: 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.22; letter-spacing: -.01em; text-wrap: balance; }
 
 /* the film titles, one stage (js/willow.js, reel) */
 .wk-reel { position: relative; width: 100%; height: min(56.25vw, 86vh); height: min(56.25vw, 86svh); color: #fff; } .wk-reel svg { overflow: visible; }
@@ -19,5 +19,4 @@
 @media (max-width: 800px) {
   .wk-reel { height: 112vw; }
   .wk-poster { width: min(100%, var(--fit)); }
-  .wk-note { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
 }
