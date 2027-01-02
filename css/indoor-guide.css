@@ -10,8 +10,8 @@ body:has(.ig) { background: #fff; }
 .ig-ch { min-width: 0; border: 1.5px solid currentColor; border-radius: 40px; padding: 30px 28px 36px; }
 .ig-ch > h3 { font-size: 40px; line-height: 1.1; padding-bottom: 36px; }
 
-/* logo, first screen: one drop or four, the name arriving underneath word by word. Second screen: the full logo */
-.ig-logo, .ig-full { box-sizing: border-box; height: calc(var(--svh) - 16px); min-height: 480px; display: flex; flex-direction: column; }
+/* logo, first screen: one drop or four, the name arriving underneath word by word. The full logo at the foot of the same card */
+.ig-logo { box-sizing: border-box; height: calc(var(--svh) - 16px); min-height: 480px; display: flex; flex-direction: column; }
 .ig-stage { display: block; flex: 1 1 0; min-height: 0; width: 100%; -webkit-tap-highlight-color: transparent; }
 .ig-stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ig-all, .ig-d, .ig-grow, .ig-lean, .ig-word { transform-origin: 0 0; transform-box: view-box; }
@@ -23,8 +23,7 @@ body:has(.ig) { background: #fff; }
 .ig-word { transform: translate(-78.5px, 205px) scale(.8); }
 .ig-word path { transition: opacity .7s calc(var(--i) * .45s); }
 .ig-stage.is-bare .ig-word path { opacity: 0; }
-.ig-full { align-items: center; justify-content: center; }
-.ig-full svg { display: block; width: min(100%, calc(var(--svh) * 1.59)); height: auto; }
+.ig-full { display: block; flex: none; width: min(100%, 560px); height: auto; margin: 28px auto 0; }
 .ig-stage.is-seed .ig-grow { transform: scale(0); }
 .ig-stage.is-up .ig-grow { transition: transform 1s cubic-bezier(.2, .8, .2, 1); }
 .ig-steps { display: flex; justify-content: center; gap: 28px; }

@@ -59,8 +59,8 @@ def html(r, ver):
 <div class="ig-book">
 <div class="ig-ch ig-logo"><h3>Logo</h3>
   <button type="button" class="ig-stage" data-s="mark" aria-label="Indoor Plant Care mark, switch between one drop and four"><svg viewBox="-504.5 -270 1009 540" aria-hidden="true"><g class="ig-all">{drops}</g><g class="ig-word">{words}</g></svg></button>
-  <div class="ig-steps" role="group" aria-label="Drop or mark">{steps}</div></div>
-<div class="ig-ch ig-full"><svg viewBox="-504.5 -88.7 1009 177.4" role="img" aria-label="Indoor Plant Care logo">{flat}<path fill="{GREEN}" d="{OL["word"]}"/></svg></div>
+  <div class="ig-steps" role="group" aria-label="Drop or mark">{steps}</div>
+  <svg class="ig-full" viewBox="-504.5 -88.7 1009 177.4" role="img" aria-label="Indoor Plant Care logo">{flat}<path fill="{GREEN}" d="{OL["word"]}"/></svg></div>
 <div class="ig-ch ig-motion"><h3>Logo animation</h3><div class="ig-mos">{motion}</div></div>
 <div class="ig-ch ig-forms"><h3>Logo variations</h3><div class="ig-fs" role="img" aria-label="Variations of the mark: drops on the mark's own grid">{mark("ig-still", GREEN)}</div></div>
 <div class="ig-ch ig-field"><h3>Pattern</h3><div class="ig-fd" role="img" aria-label="Pattern of white drops on green, growing and shrinking">{mark("ig-still", "#fff")}</div></div>
