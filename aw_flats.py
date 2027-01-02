@@ -299,9 +299,11 @@ RL = dict(front="r-top", right=("r-side", 0), left=("r-side", 0), top="r-front")
 def pile():
     s = Scene(38)
     # back
-    for i, (x, z, a) in enumerate(((-2250, -900, 24), (-1560, -1120, 24))): s.box(x, z, a, 825, 975, 269, S)
-    s.box(-640, -1250, -18, 825, 975, 269, RT); s.box(160, -900, 20, 620, 1000, 180, X, edge=R); s.box(900, -1120, 20, 620, 1000, 180, X, edge=R)
-    for x, z, a in ((1620, -1150, -28), (2090, -1000, -28), (2560, -850, -28)): s.carton(x, z, a)
+    for i, (x, z, a) in enumerate(((-2580, -860, 24), (-1620, -1130, 24))): s.box(x, z, a, 825, 975, 269, S)
+    flat = {**RL, "right": ("r-side", -90), "left": ("r-side", 90)}         # a cereal box on its back
+    for i, (x, z, a) in enumerate(((-560, -1100, -20), (-550, -1110, 14), (-570, -1090, -12))): s.box(x, z, a, 825, 269, 975, flat, 269 * i, W, .1 * i)
+    s.box(420, -960, 20, 620, 1000, 180, X, edge=R); s.box(1130, -1150, 20, 620, 1000, 180, X, edge=R)
+    for x, z, a in ((1800, -1150, -28), (2280, -990, -28), (2760, -830, -28)): s.carton(x, z, a)
     # middle
     s.box(-1500, 260, -32, 975, 269, 825, L, edge=B); s.box(-1470, 240, -20, 975, 269, 825, L, 269, B, 0.1)
     s.box(-420, 200, 30, 545, 650, 270, T); s.box(230, 330, 30, 545, 650, 270, T)
@@ -310,8 +312,8 @@ def pile():
     # front
     s.box(-2400, 1000, 26, 760, 16, 1060, GT); s.box(-2330, 1010, 12, 760, 16, 1060, GT, 16, W, .1)
     s.carton(-1240, 1330, 32); s.carton(-760, 1480, 32)
-    s.box(240, 1500, -24, 825, 269, 975, {**RL, "right": ("r-side", -90), "left": ("r-side", 90)})
-    s.box(1290, 1660, 26, 545, 650, 270, V); s.box(1990, 1500, 26, 545, 650, 270, V)
+    s.box(220, 1880, -24, 825, 269, 975, flat); s.box(230, 1870, 12, 825, 269, 975, flat, 269, W, .1)
+    s.box(1340, 1700, 26, 545, 650, 270, V); s.box(2060, 1540, 26, 545, 650, 270, V)
     return s
 
 def shelf():
@@ -413,7 +415,7 @@ figcaption {{ padding-bottom: 1em; white-space: nowrap; }}
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True); F = flats(); wr = lambda n, s: open(os.path.join(OUT, n + ".svg"), "w").write(s)
     for n, (w, h, s) in F.items(): wr(n, sheet(w, h, s))
-    wr("pile", pile().svg(-2920, -1680, 2860, 1440)); wr("shelf", shelf().svg(-2900, -1560, 2900, 900, R))
+    wr("pile", pile().svg(-3120, -1760, 3080, 1680)); wr("shelf", shelf().svg(-2900, -1560, 2900, 900, R))
     open(os.path.join(OUT, "packs.json"), "w").write(tumble()); open(os.path.join(OUT, "folds.json"), "w").write(folds()); textures(os.path.join(HERE, "_mockup/aw/tex"))
     open(os.path.join(HERE, "projects/alexander-wang-packs.html"), "w").write(page(F))
     print({f: os.path.getsize(os.path.join(OUT, f)) // 1024 for f in sorted(os.listdir(OUT))})
