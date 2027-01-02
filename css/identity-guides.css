@@ -223,8 +223,8 @@
 .wi-table figure.is-held { cursor: grabbing; } .wi-table figure:focus-visible img { outline: 3px solid #fff; outline-offset: 3px; } .wi-table img { display: block; width: 100%; height: auto; pointer-events: none; }
 .wi-c0 { --x: 1.8; --y: 3.2; --w: 32; --r: -4deg; z-index: 2; } .wi-c1 { --x: 34.6; --y: 5.5; --w: 32; --r: 2deg; z-index: 1; } .wi-c2 { --x: 66.2; --y: 3; --w: 32; --r: -2deg; z-index: 3; }
 .wi-c3 { --x: 1.6; --y: 31; --w: 32; --r: 5deg; z-index: 1; } .wi-c4 { --x: 33.5; --y: 32.5; --w: 32; --r: -3deg; z-index: 4; } .wi-c5 { --x: 66; --y: 30; --w: 32; --r: 4deg; z-index: 2; }
-/* two stands and the phone between them (willow_street.py): one scale, standing on one line, white hairlines on the black page */
-.wi-street { display: flex; align-items: flex-end; justify-content: space-between; gap: 5%; width: min(100%, calc((var(--svh) - 170px) * 2.05)); margin-inline: auto; } .wi-street figure { margin: 0; flex: var(--w) 1 0; min-width: 0; }
+/* the phone alone (willow_street.py), in the middle, as tall as the screen allows; white hairlines on the black page */
+.wi-street figure { margin: 0 auto; width: min(100%, calc((var(--svh) - 170px) * var(--w) / var(--h))); }
 .wi-street svg { display: block; width: 100%; height: auto; overflow: visible; } .wi-street path[stroke="currentColor"] { vector-effect: non-scaling-stroke; } .wi-street :is(.wf, .wb) { fill: var(--bg); transition: fill .7s var(--ease), stroke .7s var(--ease); } .wi-street .wf { stroke: var(--bg); }
 .ip-posters { display: flex; flex-wrap: wrap; gap: 16px; padding-top: clamp(28px, 6vh, 72px); }
 .ip-posters figure { margin: 0; }
@@ -241,7 +241,7 @@
   .idg-wsj .ip-row { grid-template-columns: repeat(6, 72vw); overflow-x: auto; } .idg-wsj .ip-row img { width: 100%; max-width: none; max-height: none; }
   .wi-table { --u: 1vw; height: calc(282 * var(--u)); }
   .wi-c0 { --x: 4; --y: 4; --w: 64; --r: -4deg; } .wi-c1 { --x: 31; --y: 49.5; --w: 64; --r: 3deg; } .wi-c2 { --x: 5; --y: 96; --w: 64; --r: -3deg; } .wi-c3 { --x: 31; --y: 142; --w: 64; --r: 4deg; } .wi-c4 { --x: 4; --y: 189.5; --w: 64; --r: -4deg; } .wi-c5 { --x: 31; --y: 235; --w: 64; --r: 2deg; }
-  .wi-street { display: grid; justify-items: center; gap: 72px; } .wi-street figure { width: min(100%, calc(var(--w) * .84px)); }
+  .wi-street figure { width: min(100%, calc(var(--w) * .84px)); }
   .wi-stack figure { width: auto; } .wi-stack > figure > img { height: auto; width: 100%; }
   .li-table { --u: 1vw; height: calc(318 * var(--u)); }
   .li-p0 { --x: 27; --y: 127.2; --w: 46; --r: 6deg; } .li-p1 { --x: 3; --y: 6; --w: 91; --r: -5deg; } .li-p2 { --x: 5; --y: 66; --w: 91; --r: 4deg; } .li-p3 { --x: 5; --y: 189.8; --w: 91; --r: 4deg; } .li-p4 { --x: 4; --y: 254; --w: 91; --r: -5deg; }

@@ -20,7 +20,7 @@ TX, TW = 554, 1339; TH = TW*556.8/884.9                                 # its ti
 GAP = 220                                                               # picture to title, as on the main poster
 TY = 2918-GAP-TH; PH = round(TY-GAP-PY)
 
-def title(im, x, y, w):
+def title(im, x, y, w, ink=(0, 0, 0)):
     from fontTools.svgLib.path import parse_path
     from fontTools.pens.recordingPen import RecordingPen
     T = json.load(open(os.path.join(HERE, "identity_shapes.json")))["willow"]["p"]; x0, y0 = min(q["x"] for q in T), min(q["y"] for q in T); z = w/(max(q["x"]+q["w"] for q in T)-x0)
@@ -35,7 +35,7 @@ def title(im, x, y, w):
                 c = (1-t)**3*P[0]+3*(1-t)**2*t*P[1]+3*(1-t)*t*t*P[2]+t**3*P[3] if len(P) == 4 else (1-t)**2*P[0]+2*(1-t)*t*P[1]+t*t*P[2]
                 cs[-1] += [tuple(v) for v in c]; at = a[-1]
         cv2.fillPoly(m, [np.round((np.array(c)+(q["x"]-x0, q["y"]-y0))*z*S*256+np.array((x, y))*S*256).astype(np.int32) for c in cs], 255, cv2.LINE_AA, 8)
-    im.paste((0, 0, 0), (0, 0), Image.fromarray(m).resize(im.size, Image.LANCZOS))
+    im.paste(ink, (0, 0), Image.fromarray(m).resize(im.size, Image.LANCZOS))
 def still(im, pic, x, y, w, h, cx, top=0., k=1.):
     """The still fills its frame: cx is the middle of the piece, top where it starts (0 to 1 of what is left over), k how much of the height."""
     ph = pic.height*k; pw = ph*w/h
@@ -48,6 +48,13 @@ def save(im, name, sizes):
 def poster(name, pic, cx):
     im = Image.new("RGB", (W, H), "white"); still(im, pic, PX, PY, PW, PH, cx); im.paste(MAIN.crop(CREDITS), CREDITS[:2])
     save(im, "series-"+name+"-open", (600, 1200, 1600)); title(im, TX, TY, TW); save(im, "series-"+name, (600, 1200))   # -open: without the title, which the page sets letter by letter
+def poster_black():
+    """The main poster, black with white type: the same margin on all four sides, the title in the middle between the pictures."""
+    M = PX; w = W-2*M; im = Image.new("RGB", (W, H), "black"); c = 255-np.array(MAIN.crop(CREDITS).convert("L")); ys, xs = np.where(c > 128)
+    c = Image.fromarray(c).crop((int(xs.min()), int(ys.min()), int(xs.max())+1, int(ys.max())+1)); im.paste((255, 255, 255), (M, H-M-c.height), c)
+    a, b = (round(w*q.height/q.width) for q in (GIRL, MAN)); y2 = H-M-c.height-62-b
+    im.paste(GIRL.resize((w, a), Image.LANCZOS), (M, M)); im.paste(MAN.resize((w, b), Image.LANCZOS), (M, y2))
+    title(im, (W-TW)/2, (M+a+y2-TH)/2, TW, (255, 255, 255)); save(im, "poster-black", (600, 1200, 1600, 2480)); print("credits", c.size, "gaps", y2-M-a-TH)
 CW, CH = 2400, 1600; CM = round(CW*PX/W*.68)                            # the card: the same margin, measured on its short side
 def card_title():
     im = Image.new("RGB", (CW, CH), "white"); w = CW*TW/W; title(im, (CW-w)/2, (CH-w*556.8/884.9)/2, w); save(im, "card-title", (600, 1200, 1600))
@@ -64,6 +71,6 @@ def card_pic(name, pic, top=0.):
 
 if __name__ == "__main__":
     poster("girl", GIRL, .35); poster("desk", DESK, .5); poster("man", MAN, .53)
-    card_title(); card_pic("girl", GIRL); card_pic("man", MAN, 1); card_pic("tunnel", TUNNEL, 1); poster_two()
+    card_title(); card_pic("girl", GIRL); card_pic("man", MAN, 1); card_pic("tunnel", TUNNEL, 1); poster_two(); poster_black()
     c = MAIN.crop((PX-16, 2918, PX-16+1882, 2918+297)); c.save(os.path.join(D, "credits-k.webp"), quality=90, method=6)
     print("title on the sheet, per cent:", [round(v, 3) for v in (TX/W*100, TY/H*100, TW/W*100)], "picture", PW, PH)
