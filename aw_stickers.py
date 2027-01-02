@@ -32,6 +32,20 @@ def star(n, a, b, f, s="none", t=0, turn=0):
 sc = lambda k, s: f'<g transform="scale({k})">{s}</g>'
 def letter_a(h, c): return A.text("a", 0, h / 2, h / .565, "Bold", c, "m")
 
+def ring(s, out, size, c, under=False, track=.07):
+    """A word on a circle about 0, 0, set by its ink: the outermost point of any letter lies exactly at radius out. Letters are spaced at mid height, so over and under match."""
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    f, gs, cm, upm = A._font("Bold"); k = size / upm; sg = -1 if under else 1; L = []; x = 0
+    for ch in s:
+        g = gs[cm[ord(ch)]]; pen = DecomposingRecordingPen(gs); g.draw(pen); pts = [(p[0] * k, p[1] * k) for _, a in pen.value for p in a if p]
+        lo, hi = (min(p[0] for p in pts), max(p[0] for p in pts)) if pts else (0, g.width * k)
+        L.append((ch, x + (lo + hi) / 2, [(p[0] - (lo + hi) / 2, p[1]) for p in pts])); x += g.width * k + track * size
+    a, b = L[0][1] + min(p[0] for p in L[0][2]), L[-1][1] + max(p[0] for p in L[-1][2])
+    r = out - max(sg * p[1] for _, _, q in L for p in q)
+    for _ in range(8): r += out - max(math.hypot(p[0], r + sg * p[1]) for _, _, q in L for p in q)
+    m = r + sg * .28 * size
+    return "".join(at(r * math.sin(t), -sg * r * math.cos(t), A.text(ch, 0, 0, size, "Bold", c, "m"), sg * math.degrees(t)) for ch, u, q in L if q for t in [(u - (a + b) / 2) / m])
+
 CSS = """.turn{animation:t 120s linear infinite}@keyframes t{to{transform:rotate(360deg)}}
 .lid{animation:l 5.2s steps(1) infinite}@keyframes l{0%,92%{opacity:0}93%,97%{opacity:1}98%,100%{opacity:0}}
 .step{animation:s 2.4s steps(1) infinite}@keyframes s{0%{transform:none}50%{transform:rotate(11.25deg)}}
@@ -40,55 +54,56 @@ S = {}
 def label(n, x, y, w, h, alt, body): S[n] = (x, y, w, h, alt, body)
 
 # ---------- 1  the seal: a cow, for the milk carton ----------
-flower = lambda: "".join(at(0, 0, f'<circle cy="-12" r="8.5" fill="{W}" stroke="{B}" stroke-width="2.5"/>', i * 60) for i in range(6)) + circ(0, 0, 7.5, R, B, 2.5)
+flower = lambda: "".join(at(0, 0, f'<circle cy="-14" r="7" fill="{W}" stroke="{B}" stroke-width="1.9"/>', i * 60) for i in range(6)) + circ(0, 0, 7, R, B, 1.9)
+HEAD = "M0-88C38-88 62-70 61-38C60-8 46 18 46 46C46 78 26 92 0 92C-26 92-46 78-46 46C-46 18-60-8-61-38C-62-70-38-88 0-88z"
 def cow(patch=B, lick=False):
-    """Winking with a flower in its mouth; or, lick, both eyes open and the tongue out."""
-    o = both(P("M-50-34C-78-66-122-66-138-44C-124-14-84-2-54-10z", W, B) + P("M-66-31C-86-48-108-50-120-41C-108-26-86-18-66-20z", R)
-             + P("M-44-62C-66-74-72-98-58-122C-54-100-38-90-20-84z", W, B))
-    o += P("M0-88C38-88 62-70 61-38C60-8 46 18 46 46C46 78 26 92 0 92C-26 92-46 78-46 46C-46 18-60-8-61-38C-62-70-38-88 0-88z", W, B)
-    o += P("M-4-88C-42-88-62-70-61-38C-60-14-52 4-48 24C-26 22-10 4-8-22C-7-44 0-62-4-88z", patch)
-    o += P("M-24-92C-18-76-10-66 2-58C2-68 6-72 10-64C14-70 20-72 20-62C30-70 32-82 26-92C12-100-10-100-24-92z", patch, W, 2.5)
+    """Drawn about its own axis. Winking with a flower in its mouth; or, lick, both eyes open and the tongue out."""
+    k = "h2" if lick else "h1"
+    o = both(P("M-50-36C-74-68-118-70-140-46C-122-14-82-4-50-12z", W, B) + P("M-70-28C-84-47-106-51-123-43C-110-27-90-20-70-28z", R)
+             + P("M-44-62C-68-74-76-98-61-125C-56-103-40-92-20-87z", W, B))
+    o += P(HEAD, W) + f'<clipPath id="{k}"><path d="{HEAD}"/></clipPath><g clip-path="url(#{k})">' + P("M-80-110H0C0-76-4-48-8-22C-12 6-30 24-80 26z", patch) + "</g>" + P(HEAD, "none", B)
+    o += P("M-29-85C-20-101 20-101 29-85C29-73 24-63 15-56C14-62 12-66 8-70C7-60 4-52 0-46C-4-52-7-60-8-70C-12-66-14-62-15-56C-24-63-29-73-29-85z", patch, W, 3)
     o += P("M0 30C40 30 66 46 66 72C66 98 38 112 0 112C-38 112-66 98-66 72C-66 46-40 30 0 30z", R, W, 5)
-    o += both(P("M-34 60C-28 52-16 54-14 64C-18 72-30 70-34 60z", W)) + P("M-34 88C-18 98 18 98 34 88", "none", W, 3.5)
-    o += f'<ellipse cx="-30" cy="-20" rx="13" ry="16" fill="{W}"/>' + circ(-28, -17, 7.5, B) + circ(-25.5, -20.5, 2.4, W) + f'<path class="lid" fill="{B}" d="M-45-38h30v36h-30z"/>'
+    o += both(at(-25, 60, f'<ellipse rx="10" ry="6.5" fill="{W}"/>', 16))
+    smile = P("M-34 84C-20 96 20 96 34 84", "none", W, 3.5)
+    o += f'<ellipse cx="-30" cy="-20" rx="13" ry="16" fill="{W}"/>' + circ(-28, -17, 7.5, B) + circ(-25.5, -20.5, 2.4, W) + f'<path class="lid" fill="{patch}" d="M-45-38h30v36h-30z"/>'
     if lick:
         o += f'<ellipse cx="30" cy="-20" rx="13" ry="16" fill="{W}" stroke="{B}" stroke-width="3"/>' + circ(32, -17, 7.5, B) + circ(34.5, -20.5, 2.4, W) + f'<path class="lid" fill="{W}" d="M14-39h32v38h-32z"/><path class="lid" fill="none" stroke="{B}" stroke-width="3.5" stroke-linecap="round" d="M18-16Q30-8 42-16"/>'
-        return o + P("M8 94C6 118 12 136 28 136C44 136 48 116 42 88C32 93 20 95 8 94z", R, W, 4) + P("M26 97L28 119", "none", W, 3)
-    o += P("M18-16C24-26 38-26 44-16M44-16L52-20M40-21L46-29", "none", B, 3.5)
+        return o + P("M2 93V116C2 126 7 133 15 133C23 133 28 126 28 116V87.600C20 91.500 11 93 2 93z", R, W, 4) + smile + P("M15 100V117", "none", W, 3)
+    o += P("M18-16C24-26 38-26 44-16M41.500-20L50-24M36-23.500L41-31", "none", B, 3.5) + smile
     # the flower it is chewing
-    o += P("M30 91C54 96 72 90 84 72", "none", B, 3.5) + P("M58 93C62 106 74 110 84 104C80 94 70 90 58 93z", B)
-    return o + at(88, 62, flower())
+    stem = "M22 90.300C50 96 76 88 88 62"
+    return o + P("M62 90C67 102 79 107 92 102C86 91 74 86 62 90z", B) + P(stem, "none", W, 7.5) + P(stem, "none", B, 3.5) + at(90, 56, flower())
 ringa = "".join(at(262 * math.sin(t), -262 * math.cos(t), letter_a(25, W), math.degrees(t)) for t in (2 * math.pi * i / 24 for i in range(24)))
 label("taste", -308, -308, 616, 616, "Round seal: packed with good taste, a cow chewing a flower inside a ring of small letters a",
       circ(0, 0, 305, W, B, 4) + circ(0, 0, 262, "none", B, 50) + circ(0, 0, 228, "none", B, 2.5) + circ(0, 0, 220, "none", B, 2.5) + f'<g class="turn">{ringa}</g>'
-      + A.arc("packed with", 172, 50, R, False, .07) + A.arc("good taste", 207, 50, R, True, .07) + at(0, 10, sc(1.06, cow())))
+      + ring("packed with", 208, 48, R) + ring("good taste", 208, 48, R, True) + at(0, 10, sc(1.06, cow())))
 
 # ---------- 1b  its pair: a bottle cap, the cow with its tongue out ----------
 n, ro = 32, 286
 cap = "M" + "".join(f"{ro * math.cos(t):.1f} {ro * math.sin(t):.1f}A30.5 30.5 0 0 1 " for t in (2 * math.pi * i / n for i in range(n))) + f"{ro} 0z"
 label("fresh", -308, -308, 616, 616, "Round bottle cap: 100% Fresh! twice round a white cow with its tongue out on blue",
       P(cap, R) + circ(0, 0, 200, B, W, 8)
-      + A.arc("100% Fresh!", 223, 62, W, False, .06) + A.arc("100% Fresh!", 266.5, 62, W, True, .06)
+      + ring("100% Fresh!", 271, 60, W, False, .05) + ring("100% Fresh!", 271, 60, W, True, .05)
       + both(at(245, 0, sc(1.15, flower()))) + at(0, 6, sc(1.25, cow(R, True))))
 
 # ---------- 2  the poster: a woman with a great deal of hair ----------
 def woman():
     """About 0, 0 at the chin; shoulders run off below."""
     # hair: a beehive in rolls
-    o = P("M-92-60C-128-74-134-118-112-142C-138-170-128-214-98-230C-112-262-88-300-56-306C-46-336 30-344 48-312C86-310 112-272 98-240C132-226 140-178 116-150C138-122 132-76 94-60C100-20 92 14 74 30L-74 30C-92 14-98-20-92-60z", B, W, 7)
-    o += P("M-112-142C-70-190 62-196 116-150M-98-230C-56-270 58-278 98-240M-104-126C-60-172 56-176 106-134M-92-214C-50-252 52-260 92-224M-56-306C-30-318 26-320 48-312M-64-290C-30-304 30-306 60-296", "none", W, 3)
-    o += P("M-116-176C-60-218 62-224 120-184M-90-262C-50-292 50-296 88-266", "none", W, 3)
+    o = P("M-94-60C-134-78-138-126-116-150C-140-180-130-226-96-240C-108-272-86-310-52-310C-46-330-24-338 0-338C24-338 46-330 52-310C86-310 108-272 96-240C130-226 140-180 116-150C138-126 134-78 94-60C100-20 92 14 74 30H-74C-92 14-100-20-94-60z", B, W, 7)
+    o += P("M-116-150C-66-194 66-194 116-150M-114-182C-62-222 62-222 114-182M-92-212C-50-252 50-252 92-212M-96-240C-54-276 54-276 96-240M-84-266C-46-302 46-302 84-266M-52-310C-26-322 26-322 52-310", "none", W, 3)
     # neck, shoulders and the ribbed tank
-    o += P("M-30-16V44C-34 64-96 66-132 88C-156 104-166 140-170 190H170C166 140 156 104 132 88C96 66 34 64 30 44V-16z", W, B)
-    o += P("M-78 70C-74 118-98 142-112 190H112C98 142 74 118 78 70L50 62C44 122-44 122-50 62z", B, B)
-    o += P("".join(f"M{u} {y}L{u * 1.05:.0f} 190" for u, y in ((-84, 148), (-70, 120), (-56, 106), (-42, 117), (-28, 123), (-14, 126), (0, 127), (14, 126), (28, 123), (42, 117), (56, 106), (70, 120), (84, 148))), "none", W, 2.4)
-    o += P("M-50 62C-44 122 44 122 50 62M-78 70C-74 118-98 142-112 190M78 70C74 118 98 142 112 190", "none", R, 7)
-    o += P("M-30 14C-14 30 14 30 30 14V2H-30z", B)
+    body = "M-30-16V44C-34 62-84 66-120 84C-152 100-166 140-170 190H170C166 140 152 100 120 84C84 66 34 62 30 44V-16z"
+    trim = "M-50 50C-50 126 50 126 50 50M-78 56C-72 116-98 142-112 190M78 56C72 116 98 142 112 190"
+    o += P(body, W) + f'<clipPath id="w"><path d="{body}"/></clipPath><g clip-path="url(#w)">' + P("M-78 56C-72 116-98 142-112 190H112C98 142 72 116 78 56H50C50 126-50 126-50 56z", B)
+    o += P("".join(f"M{u} 60V190" for u in range(-98, 99, 14)), "none", W, 2.4) + P("M-130 40H-78C-72 116-98 142-112 190H-130zM130 40H78C72 116 98 142 112 190H130zM-50 40V50C-50 126 50 126 50 50V40z", W) + P(trim, "none", R, 7) + "</g>" + P(body, "none", B)
+    o += P("M-30 14C-14 30 14 30 30 14V-20H-30z", B)
     # face
     o += P("M-64-92C-64-132-38-150 0-150C38-150 64-132 64-92C64-40 40 6 0 6C-40 6-64-40-64-92z", W, B)
-    o += P("M-66-96C-60-128-34-134 4-154C12-132 52-126 66-96C74-150 46-166 0-166C-46-166-74-150-66-96z", B)
-    e = P("M-50-78C-42-92-22-92-14-76C-24-68-42-68-50-78z", W, B, 2.6) + P("M-50-78C-42-92-22-92-14-76z", B) + P("M-50-79L-61-85M-46-85L-56-94M-39-89L-45-99", "none", B, 3)
-    o += both(e + P("M-54-102L-16-97", "none", B, 5.5)) + circ(-30, -75, 5, B) + circ(34, -75, 5, B)
+    o += P("M-66-96C-60-128-34-130 0-144C34-130 60-128 66-96C74-150 46-166 0-166C-46-166-74-150-66-96z", B)
+    e = P("M-50-78C-42-92-22-92-14-76C-24-68-42-68-50-78z", W, B, 2.6) + P("M-50-78C-42-92-22-92-14-76z", B) + P("M-50-79L-60-83M-46-84L-55-91M-39-88L-45-96", "none", B, 2.6)
+    o += both(e + P("M-52-104C-42-112-28-112-17-105", "none", B, 5)) + circ(-30, -75, 5, B) + circ(34, -75, 5, B)
     o += P("M-9-92C-4-76-8-56-12-44C-10-36 2-34 10-40", "none", B, 3)
     o += P("M-22-18C-14-26-6-28 0-24C6-28 14-26 22-18C14-6-14-6-22-18z", R) + P("M-22-18C-8-15 8-15 22-18", "none", W, 2.4) + circ(28, -36, 3, B)
     o += both(circ(-72, -36, 15, "none", R, 5.5))
@@ -117,20 +132,21 @@ label("fiber", 0, 0, w, h, "Label shaped like a spool of blue thread with red en
       + ct("cotton", 88, 226, cap=19, c=R, a="s") + slog("Treat Your Body Right!", 433, 226, 226, R)
       + flange + at(640, 0, mir(flange))
       # the loose end, looped over the right flange
-      + "".join(P("M566 284C590 262 622 262 624 286C626 310 598 312 600 290C602 262 622 244 614 214", "none", c, t) for c, t in ((W, 10), (B, 5))))
+      + '<clipPath id="f"><path d="M584 0H640V340H500V264H584z"/></clipPath><g clip-path="url(#f)">' + "".join(P("M540 250C550 284 590 262 610 270C630 278 626 308 611 308C594 308 598 284 606 264C613 246 618 230 612 210", "none", c, t) for c, t in ((W, 10), (B, 5))) + "</g>")
 
 # ---------- 4  size M: a strongman, the M across his tank ----------
 def strongman():
     """Both arms up; 0, 0 is the pit of the neck, the waist runs off below."""
-    arm = P("M20-44C34-30 58-32 78-30C96-32 108-24 114-12C118-46 146-54 154-28C152-52 142-72 128-88L160-98C188-66 202-22 192 10C184 34 150 46 104 46C98 90 84 130 82 230H0V-44z", W, B, 5)
-    arm += P("M114-12C118 0 116 12 108 20M154-28C156-18 162-10 170-8", "none", B, 4)
-    arm += P("M118-92C106-104 106-126 118-136C130-146 156-146 166-134C174-122 172-104 162-94C150-86 130-86 118-92z", W, B, 5) + P("M111-114C124-119 138-118 146-108M128-142L130-124M143-144L144-124M157-141L157-122", "none", B, 3.5)
-    arm += P("M126-84L160-95", "none", R, 9)
-    o = both(arm) + P("M-22-60H22V-40L36-36C36 30-36 30-36-36L-22-40z", W) + both(P("M22-52V-44", "none", B, 5))
+    limb = "M22-62V-48C34-32 58-32 78-30C96-32 108-24 114-12C118-46 146-54 154-28C152-52 142-72 128-88L160-98C188-66 202-22 192 10C184 34 150 46 104 46C98 90 84 130 82 230H0V-62z"
+    fist = '<rect x="-26" y="-23" width="52" height="43" rx="16" ' + f'fill="{W}" stroke="{B}" stroke-width="5"/>' + P("M-12-21V-5M1-21V-5M14-21V-5M-24 2H2A6.500 6.500 0 0 1 2 15H-10", "none", B, 3.5)
+    arm = P(limb, W, B, 5) + P("M114-12C118 0 116 12 108 20M154-28C156-18 162-10 170-8", "none", B, 4)
+    arm += at(139, -117, fist, -16) + P("M127.500-84.900L165-96.500", "none", B, 14, ' style="stroke-linecap:butt"') + P("M130-85.700L162.500-95.700", "none", R, 7, ' style="stroke-linecap:butt"')
+    o = both(arm) + P("M-19.500-62H19.500V-46L40-30V40H-40V-30L-19.500-46z", W)
     # the ribbed tank
-    tank = "M-62-31C-62 20-84 40-94 62C-92 110-84 150-82 232H82C84 150 92 110 94 62C84 40 62 20 62-31L38-33C38 34-38 34-38-33z"
-    o += P(tank, B, B, 5) + f'<clipPath id="k"><path d="{tank}"/></clipPath><g clip-path="url(#k)">' + P("".join(f"M{x} -40V232" for x in range(-88, 89, 11)), "none", W, 1.8) + "</g>"
-    o += P("M-38-33C-38 34 38 34 38-33M-62-31C-62 20-84 40-94 62M62-31C62 20 84 40 94 62", "none", W, 11) + P("M-38-33C-38 34 38 34 38-33M-62-31C-62 20-84 40-94 62M62-31C62 20 84 40 94 62", "none", R, 6)
+    tank = "M-62-44C-62 20-84 40-94 62L-106 88V232H106V88L94 62C84 40 62 20 62-44H38C38 34-38 34-38-44z"
+    neck = "M-38-44C-38 34 38 34 38-44M-62-44C-62 20-84 40-94 62L-106 88M62-44C62 20 84 40 94 62L106 88"
+    o += f'<clipPath id="q"><path d="{limb}"/><path d="{limb}" transform="scale(-1 1)"/></clipPath><clipPath id="k"><path d="{tank}"/></clipPath><g clip-path="url(#q)">' + P(tank, B) + '<g clip-path="url(#k)">' + P("".join(f"M{x} -40V232" for x in range(-77, 78, 11)), "none", W, 1.8) + "</g>"
+    o += P(neck, "none", W, 11) + P(neck, "none", R, 6) + "</g>" + both(P("M22-62V-48C34-32 58-32 78-30M104 46C98 90 84 130 82 230", "none", B, 5))
     o += rect(-64.5, 57, 129, 94, B) + ct("M", 0, 104, cap=80, c=W)
     # head
     o += both(P("M50-112C64-122 72-108 66-96C62-84 54-82 48-86z", W, B, 5))
@@ -172,18 +188,18 @@ label("three", 0, 0, w, h, "Wrapper label: 3 white, size M, three white briefs p
       side() + at(640, 330, side(), 180) + rect(76, 0, 488, 330, R) + rect(76, 40, 488, 250, W) + rect(76, 156, 488, 134, B)
       + ct("3", 98, 98, cap=82, c=R, a="s") + ct("WHITE", 542, 98, 324, a="e")
       + P("M76 178Q320 202 564 178", "none", W, 3)
-      + "".join(F.solid("briefs", x, Y(x) + 40, 108, None, W, B, R, 1.8, word=False) + peg(x - 46, Y(x) + 2) + peg(x + 46, Y(x) + 2) for x in (164, 320, 476)))
+      + "".join(at(x, Y(x), F.solid("briefs", 0, 40, 108, None, W, B, R, 1.8, word=False) + peg(-46, 2) + peg(46, 2), math.degrees(math.atan(-24 * (x - 320) / 244 ** 2))) for x in (164, 320, 476)))
 
 # ---------- 8  the rooster, for the cereal box ----------
 def rooster():
     """Crowing to the right; the eye is about 0, 0."""
     o = P("M-58-34C-96-44-112-84-92-108C-84-92-74-86-62-86C-76-120-58-152-28-156C-34-136-28-118-16-108C-16-140 12-164 44-154C30-142 26-124 32-108C46-126 72-130 88-114C68-106 60-84 58-62z", R)
-    o += P("M44-10L146-62C150-34 128-4 92 10L60 14z", W, B, 4) + P("M60 14L92 10C118 22 128 44 118 66C96 66 64 52 44 30z", W, B, 4) + P("M62 16C78 18 92 28 98 42C82 40 66 32 56 24z", R)
+    o += P("M44-10L146-62C150-34 128-4 92 10L60 14z", W, B, 4) + P("M60 14L92 10C118 22 128 44 118 66C96 66 64 52 44 30z", W, B, 4) + P("M50 12C78 14 94 27 99 43C80 43 62 36 46 24z", R)
     o += P("M58-62C34-84-34-76-58-34C-84 16-96 86-150 150L-150 260H150C132 200 100 150 70 110C52 84 44 58 46 32C60 22 66 4 60-18C66-34 66-50 58-62z", B)
-    hackle = ((-72, 40, -118, 136), (-50, 30, -84, 158), (-26, 34, -50, 176), (0, 42, -14, 186), (22, 56, 22, 182), (38, 84, 58, 184))
-    for x, y, u, v in hackle:
-        o += P(f"M{x} {y}C{x - 14} {y + 44} {u - 10} {v - 54} {u} {v}C{u + 20} {v - 46} {x + 22} {y + 52} {x} {y}z", B, W, 3) + P(f"M{x} {y + 22}C{x - 4} {y + 60} {u + 2} {v - 50} {u + 2} {v - 20}", "none", W, 2)
-    o += P("M34 30C58 26 70 48 66 72C62 98 42 106 32 88C22 70 20 40 34 30z", R, W, 4)
+    # the hackle: one feather, fanned
+    feather = P("M0 0C-17 42-13 92 0 132C13 92 17 42 0 0z", B, W, 3) + P("M0 24V108", "none", W, 2)
+    o += "".join(at(-68 + 19 * i, 46 - 1.6 * (i - 2.5) ** 2, feather, 24 - 7.2 * i) for i in (0, 5, 1, 4, 2, 3))
+    o += P("M41 28C58 28 68 50 66 72C64 97 44 105 33 88C22 70 22 28 41 28z", R, W, 4)
     o += circ(14, -24, 21, W) + circ(19, -25, 11, B) + circ(23, -29, 3.6, W) + P("M-10-42C2-54 24-54 38-42", "none", W, 4)
     return o + f'<path class="lid" fill="{B}" stroke="{W}" stroke-width="3" d="M-7-24a21 21 0 0 1 42 0a21 21 0 0 1 -42 0z"/>'
 w, h = 540, 660
