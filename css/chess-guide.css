@@ -1,0 +1,36 @@
+/* chess.irl (chess_guide.py): posters on white, films on black, then a guide whose sections are boards, edge to edge. */
+.ch-bleed { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
+/* posters: each row at one height, the sheets square cornered */
+.ch-set { display: flex; gap: 12px; } .ch-set + .ch-set { margin-top: 12px; }
+.ch-set img { display: block; flex: var(--a) 1 0; min-width: 0; width: 0; height: auto; aspect-ratio: var(--a); }
+.ch-set.is-two { width: calc((100% - 24px) * var(--sum) / 2.2698 + 12px); } /* the pair as tall as the row above it */
+/* films */
+.ch-motion { padding-top: clamp(40px, 6vw, 90px); padding-bottom: clamp(40px, 6vw, 90px); } .ch-motion .sec-h { border-color: currentColor; }
+.ch-films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .ch-films video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #000; }
+/* guide */
+.ch-book h3 { margin: 0 0 clamp(20px, 2.6vw, 38px); font-size: clamp(30px, 3.2vw, 46px); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
+.ch-book button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .ch-book :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ch-logo-w { padding: 0; } .ch-logo { display: block; width: 100%; aspect-ratio: 2; max-height: var(--svh); cursor: pointer; } .is-blue { fill: #a8b0da; } .is-white { fill: #fff; }
+/* pieces: soft lit squares show where the chosen piece can go */
+.ch-moves { padding-top: clamp(60px, 8vw, 120px); padding-bottom: clamp(60px, 8vw, 120px); }
+.ch-board { --n: 12; --m: 6; --s: calc((100vw - 2 * var(--edge)) / var(--n)); position: relative; height: calc(var(--s) * var(--m)); background: radial-gradient(60% 50% at 8% 4%, #9fb1f2, transparent 70%), radial-gradient(40% 46% at 100% 40%, #3d7bea, transparent 75%), radial-gradient(52% 40% at 36% 104%, #9fb1f2, transparent 72%), radial-gradient(70% 60% at 70% 110%, #3d7bea, transparent 75%), #34437a; }
+.ch-sqs { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); } .ch-sqs button, .ch-sqs i { position: relative; display: block; aspect-ratio: 1; cursor: default; } .ch-sqs .d { background: rgba(7, 9, 12, .6); }
+.ch-sqs button::after { content: ""; position: absolute; inset: 24%; border-radius: 50%; background: #f1f2ff; filter: blur(calc(var(--s) * .13)); opacity: 0; transition: opacity .5s; } .ch-sqs .go { cursor: pointer; } .ch-sqs .go::after { opacity: .8; } .ch-sqs .go:hover::after { opacity: 1; }
+.ch-board > svg { position: absolute; left: 0; top: 0; width: calc(var(--s) * 1.35); aspect-ratio: 840 / 1160; overflow: visible; pointer-events: none; opacity: .62; transition: transform .9s cubic-bezier(.5, 0, .15, 1), opacity .5s;
+  transform: translate(calc(var(--s) * (var(--x) + .5) - 50%), calc(var(--s) * (var(--y) + .98) - 88%)); } .ch-board > svg.is-on { opacity: 1; } .ch-board .hz { fill: #fff; } .ch-board:not(.is-live) > svg { display: none; }
+.ch-board .st-core { stop-color: var(--core); } .ch-board .st-edge { stop-color: var(--edge-c); }
+/* color: the square poster itself, on its own paper */
+.ch-color { padding-top: clamp(60px, 8vw, 120px); padding-bottom: clamp(60px, 8vw, 120px); } .ch-cw { display: grid; grid-template-columns: minmax(0, auto) minmax(260px, 1fr); gap: clamp(24px, 4vw, 64px); }
+.ch-live { display: block; width: min(calc(var(--svh) - 220px), 60vw); height: auto; } .ch-live :is(rect, path, text), .ch-live stop { transition: fill .8s, stop-color .8s; }
+.ch-live .pp { fill: var(--paper); } .ch-live .sq { fill: var(--sq); } .ch-live .on { fill: var(--on); } .ch-live .off { fill: var(--off); } .ch-live .hz { fill: var(--haze); } .ch-live .st-core { stop-color: var(--core); } .ch-live .st-edge { stop-color: var(--edge); }
+.ch-info text { font-family: "CH Serif", "Times New Roman", serif; } .ch-fig { opacity: 0; transition: opacity .7s; } .ch-fig.is-on { opacity: 1; }
+.ch-side { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; } .ch-pick { display: grid; justify-items: start; gap: 6px; } .ch-pick button { display: flex; align-items: center; gap: .35em; font-size: clamp(24px, 2.5vw, 38px); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; opacity: .5; transition: opacity .3s; } .ch-pick button:is(:hover, [aria-pressed="true"]) { opacity: 1; }
+.ch-pick i { width: .72em; height: .72em; box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
+.ch-hexes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .ch-book .ch-hex { aspect-ratio: 1; padding: 8px 10px; font-size: 13px; font-variant-numeric: tabular-nums; color: #000; transition: background .8s; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent); } .ch-book .ch-hex.is-dark { color: #fff; } .ch-say { margin: -22px 0 0; font-size: 14px; }
+/* type */
+.ch-type { padding-top: clamp(60px, 8vw, 120px); } .ch-type > .ts + .ts { margin-top: clamp(36px, 5vw, 76px); } .ch-word { display: block; width: 100%; height: auto; margin-top: 18px; fill: currentColor; }
+@media (max-width: 760px) {
+  .ch-set { flex-wrap: wrap; gap: 8px; } .ch-set + .ch-set { margin-top: 8px; } .ch-set img:first-child { flex: none; width: 100%; } .ch-set img { flex-basis: 30%; } .ch-set.is-two { width: auto; flex-wrap: nowrap; } .ch-set.is-two img, .ch-set.is-two img:first-child { flex: var(--a) 1 0; width: 0; min-width: 0; }
+  .ch-films { display: flex; gap: 8px; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--edge); scrollbar-width: none; } .ch-films video { flex: none; width: 78vw; scroll-snap-align: start; }
+  .ch-logo { aspect-ratio: 4 / 3; } .ch-board { --n: 6; --m: 9; } .ch-cw { grid-template-columns: minmax(0, 1fr); } .ch-live { width: 100%; } .ch-pick { grid-template-columns: 1fr 1fr; }
+}

@@ -26,11 +26,11 @@ class Scene:
         V = s.V; a, u, w = V(at), V(add(at, across)), V(add(at, down)); iw, ih = size
         m = [(u[0]-a[0])/iw, (u[1]-a[1])/iw, (w[0]-a[0])/ih, (w[1]-a[1])/ih, a[0], a[1]]
         s.pics.append(f'<image href="{{r}}assets/willow-and-wu/{name}" width="{iw}" height="{ih}" preserveAspectRatio="none" transform="matrix({" ".join(f"{x:.5f}" for x in m)})"/>')
-    def poster(s, at, across, n, w, small=False):
+    def poster(s, at, across, n, w, small=False, name="poster"):
         """The poster, w wide, on a face; paper first, so it is white before the picture has loaded."""
         h = w*PH/PW; u = unit(across); A, Dn = tuple(t*w for t in u), (0, -h, 0)
         s.pics.append(f'<path fill="#fff" d="{path([s.V(p) for p in (at, add(at, A), add(add(at, A), Dn), add(at, Dn))])}"/>')
-        s.pic("poster-600.webp" if small else "poster-1200.webp", at, A, Dn, (600, 849) if small else (1200, 1697))
+        s.pic(f"{name}-600.webp" if small else f"{name}-1200.webp", at, A, Dn, (600, 849) if small else (1200, 1697))
     def title(s, at, w, n, color):
         """The title from its vector (identity_shapes.json), w wide, its top left corner at `at`."""
         T = json.load(open(os.path.join(HERE, "identity_shapes.json")))["willow"]["p"]
@@ -87,19 +87,19 @@ def window():
     return s.svg("Shop front with Willow and Wu as cut vinyl on its window: the title in white letters across the glass, two stills under it, the credits below. Line drawing seen from the left")
 
 def wall():
-    """A New York poster wall: a plywood hoarding, 8 ft high, under a sidewalk shed, the poster pasted edge to edge along it in two rows.
-    The shed stands on posts 8 ft apart, with a deck and a plywood parapet above."""
+    """A New York poster wall: a plywood hoarding, 8 ft high, under a sidewalk shed, the film poster and the three of the series
+    pasted edge to edge along it in two rows. The shed stands on posts 8 ft apart, with a deck and a plywood parapet above."""
     s = Scene(eye(2.25, 34, -12)); n, w, f = 9, 32, (0, 0, 1); h = w*PH/PW; L, Z, Y = n*w+32, 72, 114
     s.add(walk(-30, L+44, -26, Z+30), box(0, 0, -4, L, 96, 0, name="hoarding"))
     for r in range(2):
-        for i in range(n): s.poster((16+i*w, 3+(2-r)*h, 0), (1, 0, 0), f, w, small=True)
+        for i in range(n): s.poster((16+i*w, 3+(2-r)*h, 0), (1, 0, 0), f, w, small=True, name=("series-girl", "poster", "series-lamp", "series-man")[(i+2*r) % 4])   # the film poster and its series (willow_series.py) by turns
     X = [16+96*i for i in range(4)]
     for i, x in enumerate(X):
         for j, z in enumerate((2, Z-5)): s.over(box(x-1.5, 1.5, z, x+1.5, Y, z+3, name=f"post{i}{j}"), box(x-5, 0, z-1.5, x+5, 1.5, z+4.5, name=f"sill{i}{j}"))
         s.over(box(x-1.5, Y, 0, x+1.5, Y+4, Z, name=f"beam{i}"))
     s.over(box(8, Y+4, 0, L-8, Y+6, Z, name="deck"), box(8, Y+6, 0, L-8, Y+48, 1.5, name="back"), box(8, Y+6, 1.5, 9.5, Y+48, Z-1.5, name="end0"), box(L-9.5, Y+6, 1.5, L-8, Y+48, Z-1.5, name="end1"))
     p = s.over(box(8, Y+6, Z-1.5, L-8, Y+48, Z, name="parapet")); p.line(*[[(x, Y+6, Z), (x, Y+48, Z)] for x in X[1:3]], n=f)
-    return s.svg("New York poster wall: a plywood hoarding under a sidewalk shed, the Willow and Wu poster pasted edge to edge along it in two rows. Line drawing seen from the left")
+    return s.svg("New York poster wall: a plywood hoarding under a sidewalk shed, the Willow and Wu film poster and the poster series pasted edge to edge along it in two rows. Line drawing seen from the left")
 
 BW, BH = 272, 125                                                       # a 30-sheet board
 def billboard():

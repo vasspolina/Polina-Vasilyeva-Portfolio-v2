@@ -32,6 +32,7 @@ import applecare_guide  # the AppleCare brand guidelines, live, under the protot
 import applecare_phones  # the three prototypes on the AppleCare One page, each on its own phone
 import haworth_brief  # the short native guidelines section on the Haworth page
 import spiritual_page  # the Spiritual Labour page, whole
+import chess_guide  # the chess.irl posters, films and live guidelines
 import dada_page  # the Dada specimen, posters, wallpapers and neon
 import identity_guides  # Körber, WSJ, Pratt, Lenka Ilic, Literature Paper, Sarah Crowner, Willow and Wu, live
 import prattfolio_shapes  # the shapes of the Prattfolio cover, floating under it
@@ -253,7 +254,7 @@ def write(path, s):
 HERO = ["verizon", "alexander-wang", "haworth", "clinique", "chobani", "furniture"]
 # Home grid opens with the same lead as the Work page, then the other picks.
 SELECTED = LEAD + [s for s in ["furniture", "compass", "willow-and-wu", "wsj", "fadaa", "van-meekren", "haworth", "clinique", "chobani",
-                               "bts-advocaten", "pratt"] if s not in LEAD]   # under Compass: Willow and Wu beside WSJ, then Fadaa beside Van Meekren
+                               "bts-advocaten", "pratt", "chess-irl"] if s not in LEAD]   # under Compass: Willow and Wu beside WSJ, then Fadaa beside Van Meekren
 LAYOUT = ["half"] * len(SELECTED)
 
 slides = "".join(
@@ -362,6 +363,7 @@ def R(a, b): return list(range(a, b + 1))
 # Verizon's retail presentations (figs 40 to 55 and 69 to 94) are rebuilt live in verizon_store.py.
 VZ_RETAIL_DECK = R(40, 55) + R(69, 94)
 SECTIONS = {
+    "chess-irl": [("Posters", "chposters"), ("Animation", "chmotion"), ("Brand guidelines", "chguide")],
     "verizon": [("Verizon Ultra campaign guidelines", "uguide"),  # figs 56 to 59, the campaign in store, are its art direction; the Ultra walls (11, 10, 9, 5) are live in it
                 # the prints and digital slides (figs 2 to 14, 60, 65, 67, 95) are rebuilt live in verizon_print.py
                 ("Retail banners and pricing", "vprint"), ("Digital", "vdigital"),
@@ -422,7 +424,7 @@ STACKED = set()
 # The section that carries the script for them.
 TURN_LAST = {"isaac-howell": "Quite an Afternoon"}
 # Figs left out of a project page altogether on purpose.
-DROP = {"verizon": set(VZ_RETAIL_DECK) | set(R(0, 14)) | {34, 60, 65, 67, 95} | {39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
+DROP = {"chess-irl": {0}, "verizon": set(VZ_RETAIL_DECK) | set(R(0, 14)) | {34, 60, 65, 67, 95} | {39, 56, 57, 58, 59, 61, 62, 63, 64, 66, 68} | set(R(15, 33)) | set(R(35, 38)), "bts-advocaten": set(R(0, 6)), # 64 is the New York avatar again; 68 and 69 are the story cards and looks joined into strips
         "alexander-wang": {5, 6, 59} | set(R(12, 14)) | set(R(16, 20)) | {14, 15, 20, 51, 53, 54, 55, 57, 58, 60, 61, 63, 64, 68, 69, 71, 73, 74} | set(R(21, 31)) | set(R(32, 47)) | set(R(0, 4)) | set(R(7, 11)),  # 59: the street photo, in the Bodywear art direction campaign; 20: the display unit render, now in the guidelines; 21 to 31: the posters and campaign pictures in Art direction; 57, 58: the vault screens, now the live prototype
         # the wordmark is set live in the page's opening, and the card sheet is split into single cards
         # and the website screens are all in the live prototype
@@ -813,7 +815,7 @@ for i, p in enumerate(P):
     figs = p["figs"]
     # Typefaces show only their specimen (tester, waterfall, glyphs), no slide carousel.
     secs = [] if p["slug"] in TYPEFACES else SECTIONS.get(p["slug"], [("Presentation", list(range(len(figs))))])
-    used = {k for s in secs if s[1] not in ("site", "seals", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "fadaa", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault", "sbook") for k in s[1]}
+    used = {k for s in secs if s[1] not in ("chposters", "chmotion", "chguide", "site", "seals", "yalumni", "cards", "guide", "brief", "vguide", "rguide", "vstore", "uguide", "vprint", "vdigital", "fguide", "iguide", "mguide", "fadaa", "bguide", "cguide", "cprint", "cmarks", "ident", "wguide", "sguide", "qguide", "vault", "sbook") for k in s[1]}
     rest = [] if p["slug"] in TYPEFACES else [k for k in range(len(figs)) if k not in used and k not in DROP.get(p["slug"], ())]
     if rest: print(f"{p['slug']}: figs {rest} are in no section, so not on the page")
     out, first = [], True
@@ -828,6 +830,8 @@ for i, p in enumerate(P):
             out.append(banners_html(title, [figs[k] for k in idx], r)); continue
         if kind == "live":
             out.append(site_html(p["slug"], p["name"], r, note, f"{title}, live prototype", f"{title.lower()} prototype")); continue
+        if isinstance(idx, str) and idx in chess_guide.PART:
+            out.append(chess_guide.PART[idx](r, VER)); continue
         if idx == "seals":
             out.append(campus_banners.section(title, r)); continue
         if idx == "guide":

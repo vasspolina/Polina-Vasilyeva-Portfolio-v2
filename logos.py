@@ -57,7 +57,9 @@ def fadaa():
     w = J("fadaa_shapes.json")["word"]; return V(f'0 0 {w["w"]} {w["h"]}', f'<path class="lg-wipe" fill="currentColor" d="{w["d"]}"/>')
 
 # slug: (ground, ink, width of the logo in % of the tile, drawing)
+import chess_guide
 L = {
+    "chess-irl": ("#F9F8F6", "#A8B0DA", 100, chess_guide.tile),
     "verizon": ("#FFFFFF", "#000000", 62, verizon), "haworth": ("#2B313E", "#F5F0DF", 66, haworth), "alexander-wang": ("#E0271D", "#FFFFFF", 70, aw),
     "furniture": ("#6B59FF", "#FFFFFF", 66, furniture), "koerber": ("#0060FF", "#FFFFFF", 46, koerber), "bts-advocaten": ("#D8F1FA", "#5A000F", 52, bts),
     "clinique": ("#11852D", "#FFFFFF", 27, clinique), "indoor-plant-care": ("#FFFFFF", "#1A3C34", 70, indoor),
