@@ -1,4 +1,4 @@
-"""Pratt Young Alumni: the identity live. Three panels on the page's own guide frame (css/identity-guides.css), moved by js/young-alumni.js.
+"""Pratt Young Alumni: the identity live. Five panels on the page's own guide frame (css/identity-guides.css), moved by js/young-alumni.js.
 
     from young_alumni_axo.html(); python3 build.py writes it into the Pratt page.
 
@@ -19,8 +19,8 @@ def bar(k, x0, y0, x1, y1):
 
 def html(r, ver):
     ink = {"blk": "#FFFFFF", "yel": "#111111", "blu": "#111111", "wht": "#111111"}; hexa = {k: (v if len(v) == 7 else "#"+"".join(c*2 for c in v[1:])).upper() for k, v in COL.items()}
-    tabs = "".join(f'<button type="button" data-g="{g}" data-t="{hexa[g]}" data-k="{ink[g]}" aria-pressed="{"true" if g == "blk" else "false"}" aria-label="Young Alumni on {n}" style="background:{hexa[g]}"></button>' for g, n in zip(GROUNDS, ("black", "yellow", "blue", "white")))
-    name = (f'<div class="ip ya-name g-blk" data-tone="{hexa["blk"]}" data-ink="#FFFFFF" style="--b:{hexa["blk"]};--f:#FFFFFF"><svg class="ya-art" viewBox="176 176 360 316" role="img" aria-label="Young Alumni, in its turned letters">{"".join(glyph(*l) for l in A["shirt"])}</svg>'
+    tabs = "".join(f'<button type="button" data-g="{g}" data-t="{hexa[g]}" data-k="{ink[g]}" aria-pressed="{"true" if g == "blu" else "false"}" aria-label="Young Alumni on {n}" style="background:{hexa[g]}"></button>' for g, n in zip(GROUNDS, ("black", "yellow", "blue", "white")))
+    name = (f'<div class="ip ya-name g-blu" data-tone="{hexa["blu"]}" data-ink="#111111" style="--b:{hexa["blu"]};--f:#111111"><svg class="ya-art" viewBox="176 176 360 316" role="img" aria-label="Young Alumni, in its turned letters">{"".join(glyph(*l) for l in A["shirt"])}</svg>'
             f'<div class="ya-tools"><div class="ya-grounds" role="group" aria-label="Grounds">{tabs}</div><input class="ya-type" type="text" value="Young Alumni" maxlength="24" aria-label="Name" autocomplete="off" autocapitalize="words" spellcheck="false"><a class="ya-save" href="#" download="young-alumni.svg" aria-label="Download as SVG">SVG ↓</a></div></div>')
     x, y, w, h = A["pattern"]; cell = "".join(f'<path fill="{COL[k]}" stroke="{COL[k] if ABC[c][2] else "none"}" transform="matrix({sx} 0 0 {sy} {cx-ABC[c][0]/2*sx:.3f} {cy-350*sy:.3f})" stroke-width="{ABC[c][2]}" fill-rule="evenodd" d="{ABC[c][1]}"/>' for c, k, cx, cy, _, sx, sy in A["cell"])
     use = "".join(f'<use href="#ya-cell" x="{301*i}" y="{172.5*j:g}"/>' for i in range(4) for j in range(4))
@@ -31,6 +31,7 @@ def html(r, ver):
     cols = "".join(f'<button type="button" class="ip-col" style="background:{hexa[k]};color:{"#000" if lum(hexa[k]) > 140 else "#fff"}" data-copy="{hexa[k]}" aria-label="Copy {hexa[k]}"><span></span><span>{hexa[k]}</span></button>' for k in ("yel", "org", "blu", "nav", "blk", "wht"))
     col = f'<div class="ip ya-cols" data-tone="{hexa["yel"]}" data-ink="#111111" style="--b:{hexa["yel"]};--f:#111111"><div class="ip-cols">{cols}</div></div>'
     abc = json.dumps({c: [v[0], v[1], v[2]] for c, v in sorted(ABC.items())}, separators=(",", ":"))
-    return (f'<section class="sec idg idg-ya" aria-label="Young Alumni"><h2 class="sec-h">Young Alumni</h2>{name}{field}{col}'
+    import young_alumni_tumble as yt; fall, script = yt.html(r, ver)
+    return (f'<section class="sec idg idg-ya" aria-label="Young Alumni"><h2 class="sec-h">Young Alumni</h2>{fall}{name}{field}{col}{yt.steps()}'
             f'<p class="ya-cap">Pratt Young Alumni, identity and pattern for a global network of young professionals who graduated from Pratt</p>'
-            f'<script type="application/json" id="ya-abc">{abc}</script><script src="{r}js/young-alumni.js?v={ver}" defer></script></section>\n')
+            f'<script type="application/json" id="ya-abc">{abc}</script><script src="{r}js/young-alumni.js?v={ver}" defer></script>{script}</section>\n')

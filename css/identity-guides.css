@@ -276,4 +276,9 @@
 .yb { transition: transform 1.3s cubic-bezier(.65, 0, .2, 1), opacity .5s; } .ya-art { overflow: visible; } .ya-cols .ip-cols { height: 100%; } .ya-cols .ip-col { font-family: "Pratt Shows", sans-serif; font-size: 15px; letter-spacing: .04em; padding-bottom: 34px; }
 .idg-ya .ya-cap { margin: 14px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
 @media (max-width: 700px) { .ya-tools { grid-template-columns: 1fr auto; } .ya-type { grid-column: 1 / -1; grid-row: 1; } .ya-cols .ip-cols { flex-direction: column; } .ip.ya-cols .ip-col { align-items: flex-end; padding-bottom: 14px; } }
+/* the pile and the stepped words (young_alumni_tumble.py) */
+.idg-ya .yt-pile { padding: 0; display: block; min-height: 0; height: min(var(--svh), max(108vw, 400px)); } .yt-pile svg { width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.yt { cursor: grab; } .is-held .yt { cursor: grabbing; }
+.idg-ya .yt-steps { height: auto; min-height: 0; grid-template: auto / repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); align-items: start; padding-block: clamp(72px, 9vw, 130px); } .yt-steps svg { width: 100%; height: auto; }
+@media (max-width: 700px) { .idg-ya .yt-steps { grid-template-columns: minmax(0, 1fr); gap: 56px; } }
 @media (prefers-reduced-motion: reduce) { .yb, .idg-ya .ya-name { transition: none; } }

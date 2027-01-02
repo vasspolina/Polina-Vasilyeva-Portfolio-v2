@@ -1,6 +1,7 @@
 /* clinique iD brand guidelines on the project page. One idea: the campaign's half-and-half frame, colour or type on one side,
    product on the other. Sizes follow the book's own width (cqi), so it reads the same at any column width. */
 @keyframes cg-drop{from{transform:translateY(-22%)}to{transform:none}}
+@keyframes cg-pour{0%,18%{transform:none}48%,72%{transform:translateY(59.2%)}100%{transform:none}}
 @keyframes cg-word{from{transform:perspective(5em) rotateX(-90deg);opacity:0}30%{opacity:1}to{transform:perspective(5em) rotateX(0);opacity:1}}
 @keyframes cg-flip{to{transform:perspective(900px) rotateX(90deg)}}
 /* holographic: the five concern colours run together like foil, with two light flashes between them */
@@ -65,7 +66,6 @@
 @keyframes cg-drift{from{transform:scale(1)}to{transform:scale(1.14) translate(-2%,1.5%)}}
 @keyframes cg-drift2{from{transform:scale(1.35)}to{transform:scale(1.52)}}
 @keyframes cg-float{from{transform:translateY(-1.6%)}to{transform:translateY(1.6%)}}
-@keyframes cg-pour{0%,18%{transform:none}48%,72%{transform:translateY(59.2%)}100%{transform:none}}
 @media (prefers-reduced-motion:no-preference){
  .cg-liquid::after,.cg-ad-tex::after{animation:cg-foil 12s linear infinite}
  .cg-title span,.cg-type p b,.cg-type dd b{animation:cg-holo 9s linear infinite}
