@@ -40,6 +40,7 @@ import campus_banners  # the campus banners with the seal: a project of their ow
 import holiday_card  # the Pratt holiday card, its spheres moving
 import young_alumni_axo  # the Young Alumni pattern and drawings on the Pratt page
 import sedelnikov_book  # the two stripes and the photobook on the Sasha Sedelnikov page
+import research  # the Research section: Open Studios at Yale, in short clips
 import logos  # logo tiles for the front page, the hero and the Work page
 from fontTools.ttLib import TTFont
 VER = str(int(time.time()))
@@ -188,6 +189,7 @@ def header(root, current):
   <nav class="nav" aria-label="Primary">
     <ul class="nav-pill">
       <li class="has-menu"><a href="{root}work.html"{cur('work')}><span>Work</span></a></li>
+      <li><a href="{root}research.html"{cur('research')}><span>Research</span></a></li>
       <li><a href="{root}about.html"{cur('about')}><span>About</span></a></li>
       <li><a href="{root}resume.html"{cur('resume')}><span>Resume</span></a></li>
     </ul>
@@ -211,7 +213,7 @@ def footer(root):
   </div>
   <div class="footer-cols">
     <p>©2026 {esc(D.NAME)}</p>
-    <p><a href="{root}work.html">Work</a><br><a href="{root}about.html">About</a><br><a href="{root}resume.html">Resume</a></p>
+    <p><a href="{root}work.html">Work</a><br><a href="{root}research.html">Research</a><br><a href="{root}about.html">About</a><br><a href="{root}resume.html">Resume</a></p>
     <p><a href="{D.LINKEDIN}" rel="noopener">LinkedIn ↗</a><br><a href="mailto:{D.EMAIL}">Email ↗</a></p>
     <p>{esc(D.LOCATION)}<br>{esc(D.ROLE)}</p>
   </div>
@@ -275,7 +277,7 @@ def intro_html(text):
         out = re.sub(r"\b" + re.escape(esc(word)) + r"\b", f'<a class="intro-link" href="{href}">{esc(word)}</a>', out, count=1)
     return out
 
-write("index.html", head(f"{D.NAME}, {D.ROLE}", "", extra=LOGO_CSS + '\n<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ty")</script>') + header("", "home") + f"""<main id="main">
+write("index.html", head(f"{D.NAME}, {D.ROLE}", "", extra=LOGO_CSS + research.css("", VER, False) + '\n<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("ty")</script>') + header("", "home") + f"""<main id="main">
 <section class="hero">
   <h1 class="display hero-h">{intro_html(D.INTRO)}</h1>
   <div class="hero-stage" data-autoplay>
@@ -292,7 +294,7 @@ write("index.html", head(f"{D.NAME}, {D.ROLE}", "", extra=LOGO_CSS + '\n<script>
 {grid}
   </div>
 </section>
-</main>
+{research.home(VER)}</main>
 """ + footer(""))
 
 # ---------- work ----------
@@ -319,6 +321,11 @@ write("work.html", head(f"Work, {D.NAME}", "", extra=LOGO_CSS) + header("", "wor
 </div>
 </main>
 """ + footer(""))
+
+# ---------- research ----------
+write("research.html", head(f"Research, {D.NAME}", "", research.PAGES[0]["lead"], research.css("", VER)) + header("", "research") + research.index("", VER) + footer(""))
+for q in research.PAGES:
+    write(f"research/{q['slug']}.html", head(f"{q['name']}, {D.NAME}", "../", q["lead"], research.css("../", VER)) + header("../", "research") + research.page(q, "../", VER) + footer("../"))
 
 # ---------- about ----------
 def link(c):
