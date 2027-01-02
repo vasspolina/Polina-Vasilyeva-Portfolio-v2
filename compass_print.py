@@ -156,16 +156,19 @@ ASKED = [("Why should I choose<br>Compass over another<br>brokerage?", ["Compass
            "Created by our product and design teams, our Marketing Center tool helps me efficiently create dynamic, modern, and elegant marketing pieces to best showcase any property.",
            "Our personalized analytics dashboard, Insights, empowers me to make data-driven decisions based on how your listing is performing online."])]
 def brochure_inside():
-    """After a spread of OFFICE Vol. 2 (Joris Kritis): all the text on the left page in four narrow columns, one size, hung from the top and left to
-    end where it ends; on the right page one large line, white, and a single picture three columns wide with its name below. Words stay whole."""
-    M, C, G, R = 36, 182, 16.67, 850; X = [M + i * (C + G) for i in range(4)]; W3 = 3 * C + 2 * G
-    gap = '<p class="l">&nbsp;</p>'; flat = lambda t: t.replace("<br>", " ")
-    def column(x, head, *T):
-        return (f'<div class="abs tx bk rg of" style="left:{x:.2f}px;top:32px;width:{C}px"><p class="l" style="white-space:nowrap">{head or "&nbsp;"}</p>'
-                + "".join(f'{gap}<p class="l" data-s>{h}</p>{gap}{P(*a, *b)}' for h, a, b in T).replace(" – ", "&nbsp;– ") + "</div>")
-    return ("brochure-inside", 1700, 1100, False, f"""{column(X[0], "The Compass Advantage, Defined", *INSIDE[:2])}{column(X[1], "", *INSIDE[2:])}{column(X[2], "Your Questions, Answered", *ASKED[:2])}{column(X[3], "", *ASKED[2:])}{vhair(R, 0, 1100)}
-<div class="abs tx rg of" style="left:{R + M}px;top:27px;width:{W3:.2f}px;font-family:R;font-size:27px;line-height:33px"><p>Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</p></div>
-<img class="abs" src="{pic("la-queens")}" style="left:{R + M}px;top:472px;width:{W3:.2f}px;height:560px;object-fit:cover;object-position:50% 45%">{at(R + M, 1060, 13.5, "1401 Queens Way", "r")}""")
+    """After a spread of OFFICE Vol. 2 (Joris Kritis), its type measured and brought to this page: capitals of 9 on lines of 15, one weight, a margin of 33,
+    columns every 200.5, first baseline at 42, the large line at 26. Everything stands on one grid of lines: the texts at the head of the columns start
+    together whatever their titles take, and the picture hangs from the capitals of a line of text. Words stay whole."""
+    M, C, S, R, LH = 33, 184, 200.5, 850, 15; X = [M + i * S for i in range(4)]; W3 = 2 * S + C; RM = 35; base = lambda n: 42 + LH * n
+    def block(x, n, t): return f'<div class="abs tx bk rg of" style="left:{x:.2f}px;top:{base(n) - 12}px;width:{C}px">{t}</div>'
+    def label(x, t): return block(x, 0, f'<p class="l" style="white-space:nowrap">{t}</p>')
+    def topic(x, n, t, lines=3):  # the title, then the text, a fixed number of lines below
+        return block(x, n, f'<p class="l">{t[0]}</p>') + block(x, n + lines + 1, P(*t[1], *t[2]).replace(" – ", "&nbsp;– "))
+    px = f"{R + RM - ink('R', 'C', 26):.2f}"
+    return ("brochure-inside", 1700, 1100, False, f"""{label(X[0], "The Compass Advantage, Defined")}{label(X[2], "Your Questions, Answered")}
+{topic(X[0], 2, INSIDE[0])}{topic(X[0], 22, INSIDE[1], 2)}{topic(X[1], 2, INSIDE[2])}{topic(X[1], 22, INSIDE[3], 2)}{topic(X[2], 2, ASKED[0])}{topic(X[2], 30, ASKED[1])}{topic(X[3], 2, ASKED[2])}{vhair(R, 0, 1100, "#c8c8c8")}
+<div class="abs tx rg of" style="left:{px}px;top:30px;width:{W3:.2f}px;font-family:R;font-size:26px;line-height:31px"><p>Compass takes a high-tech, high-touch approach, combining the best agents, transformational tools, and unparalleled marketing and support services.</p></div>
+<img class="abs" src="{pic("la-queens")}" style="left:{R + RM}px;top:{base(27) - 9}px;width:{W3:.2f}px;height:{base(64) - base(27) + 9}px;object-fit:cover;object-position:50% 45%">{block(R + RM, 66, '<p class="l">1401 Queens Way</p>')}""")
 SALES = [("West 22nd Street", "", "$2,660,000"), ("520 W 23rd St, Unit 3B", "2 BD 2 BA", "$1,195,000"), ("West 22nd Street", "1 BD 1 BA", "$1,100,000"), ("West 20th Street", "1 BD 1 BA", "$1,095,000"),
          ("444 W 19th St, Unit 302", "1 BD 1 BA", "$1,080,000"), ("520 W 23rd St, Unit 6F", "1 BD 1 BA", "$800,000"), ("West 22nd Street", "1 BD 1 BA", "$775,000")]
 def erez_back():  # the sales as a table of contents, the life in two columns, the second one starting higher
@@ -573,7 +576,7 @@ body.pc{{background:{PAPER}}}body.dk{{background:{INK};color:{PAPER}}}
 .lg{{font-family:R;font-size:8.2px;line-height:10.4px;text-wrap:pretty}}
 .pp{{font-family:R;font-size:10.6px;line-height:12.6px}}.ph{{font-family:B;margin:12.6px 0 5px 34px}}.ph:first-child{{margin-top:0}}.pl{{position:relative;padding-left:34px}}.pl b{{position:absolute;left:0;top:0;width:15px;text-align:right;font-family:R;font-weight:400}}.pl i{{display:block;font-style:normal;padding-left:14px}}
 .tx,.cap,.fo,.ft,.key,.mk,.mc,.ml{{font-family:R}}.fo span+span,.cap b,.ph{{font-family:S}}
-.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.rg p+p,.tx.rg.go p{{text-indent:42px}}.tx.bk.of{{font-size:13.5px;line-height:17px}}.tx.bk.of p+p{{text-indent:14px}}.tx.bk.of p.l,.tx.bk.of p.l+p{{text-indent:0}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
+.tx.bk{{font-size:15px;line-height:19.5px}}.tx.bk p+p{{text-indent:18px}}.tx.b14{{font-size:14px;line-height:18.2px}}.tx.bk p.l{{margin:0}}.tx.bk p.l+p{{text-indent:0}}h6{{font-family:S;font-weight:400;font-size:14px;line-height:18.2px;text-align:center}}.tx.rg p+p,.tx.rg.go p{{text-indent:42px}}.tx.bk.of{{font-size:12.75px;line-height:15px}}.tx.bk.of p+p{{text-indent:12.75px}}.tx.bk.of p.l,.tx.bk.of p.l+p{{text-indent:0}}.tx.sb,.pr.sb{{font-family:S}}.pr{{font-family:R;font-size:11.5px;line-height:14px;white-space:nowrap}}.pr.inv{{color:#fff}}.tx.b12{{font-size:12.5px;line-height:16px}}.mid{{text-align:center}}.rv.in2 p+p{{margin-top:17px;text-indent:0}}
 .sr text{{font-family:R;font-size:7px;fill:{INK}}}
 """
 def sheets(): return [sale(1), sale(0), sale_new(1), sale_new(0), card_name(), card_news(), broker_logo(), broker_title(), ad(), billboard(), brochure(), brochure_back(), brochure_inside(), erez(), erez_back(), report_cover(), letter(), figures(), listings(), sold(), mailer(), reverse(), numbers(), numbers_plan(), neighborhood(), catalog(), la_josh(), la_anja(), la_commonwealth(), la_barn(), la_east(), la_dc(), la_reservoir(), la_glen()]
