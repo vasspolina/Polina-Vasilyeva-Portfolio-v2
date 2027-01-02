@@ -1,4 +1,6 @@
 /* Research: two studies from Open Studios at Yale, 2016. Black pages, no carousels. */
+@font-face { font-family: "Choreographed"; src: url("../fonts/Choreographed-Regular.woff2") format("woff2"); font-display: swap; }
+.rs { --sec: clamp(90px, 11vw, 170px); --rs-red: #ff3b2f; }
 .rs video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rs-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 60px var(--gap); }
 .rs-card { display: block; }
@@ -13,8 +15,8 @@
 .rs-head h1 { text-wrap: wrap; }
 
 /* every letter as a pose: three rows, three words, the painted letter over her */
-.rs-poses { display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: var(--gap); }
-.rs-poses figure, .rs-wall figure, .rs-poster { margin: 0; }
+.rs-poses { margin-top: var(--sec); display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: var(--gap); }
+.rs-poses figure, .rs-wall figure, .rs-shots figure, .rs-windows figure, .rs-poster { margin: 0; }
 .rs-poses figure { position: relative; grid-column: span 7; overflow: hidden; }
 @media (min-width: 701px) { .rs-poses figure:nth-child(n + 5):nth-child(-n + 11) { grid-column: span 4; } }
 .rs-poses img { display: block; width: 100%; height: auto; }
@@ -26,23 +28,30 @@
 .rs-wall figure { flex: var(--ar) 1 0; min-width: 0; aspect-ratio: var(--ar); overflow: hidden; }
 .rs-poster { margin-top: clamp(90px, 11vw, 170px); } .rs-poster img { display: block; width: 100%; height: auto; }
 
-.rs-text { max-width: 820px; margin: clamp(90px, 11vw, 170px) 0 0; }
-.rs-text h2 { margin: 0 0 1.5em; font-size: clamp(24px, 2.3vw, 34px); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; text-wrap: pretty; }
-.rs-text p { margin: 0 0 1em; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.28; text-wrap: pretty; }
-.rs-text p:last-child { margin-top: 2em; }
+/* as in the brand guidelines: the statement in the left half, the words in the right */
+.rs-text { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--gap); margin: clamp(90px, 11vw, 170px) 0 0; }
+.rs-text h2 { max-width: 17em; margin: 0; font-size: clamp(26px, 2.8vw, 44px); font-weight: 500; line-height: 1.06; letter-spacing: -0.035em; text-wrap: pretty; }
+.rs-text > div { max-width: 560px; padding-top: .3em; }
+.rs-text p { margin: 0 0 1em; font-size: clamp(17px, 1.45vw, 21px); line-height: 1.22; text-wrap: pretty; }
+.rs-text p:last-child { margin: 1.8em 0 0; }
 
 /* the word writes itself as the film goes from letter to letter */
 /* word and film together are never taller than the window */
-.rs-letters { max-width: max(560px, calc((100svh - 150px) / .69)); scroll-margin-top: 104px; margin-top: clamp(110px, 13vw, 210px); }
+.rs-letters { max-width: max(560px, calc((100svh - 150px) / .58)); scroll-margin-top: 104px; margin-top: clamp(110px, 13vw, 210px); }
 .rs-word { display: block; width: 100%; height: auto; overflow: visible; }
 .rs-l { cursor: pointer; outline: none; }
 .rs-l polygon { fill: transparent; }
-.rs-l use { fill: #3d3d3d; transition: fill .5s var(--ease); }
-.rs-l.is-written use { fill: #fff; }
-.rs-l:hover use, .rs-l:focus-visible use { fill: #a8a8a8; }
-.rs-l.is-written:hover use { fill: #fff; }
+.rs-l path { fill: #3d3d3d; transition: fill .5s var(--ease); }
+.rs-l.is-written path { fill: #fff; }
+.rs-l:hover path, .rs-l:focus-visible path { fill: #a8a8a8; }
+.rs-l.is-written:hover path { fill: #fff; }
 .rs-l:focus-visible polygon { stroke: #fff; stroke-width: 2; }
-.rs-film { margin-top: 30px; aspect-ratio: 1400 / 518; }
+/* Polina, the letter that writes itself beside her, and Ouliana painting it: one moment of the film in three pictures */
+.rs-film { margin-top: 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.rs-film > * { display: block; width: 100%; height: auto; aspect-ratio: 984 / 736; overflow: hidden; background: #000; cursor: pointer; }
+.rs-film .rs-half video { width: 202.04%; max-width: none; height: 100%; }
+.rs-film canvas { background-position: 100% 0; background-size: 202.04% 100%; }
+.rs-write path { fill: #fff; } .rs-write mask path { fill: none; }
 
 .rs-rel { margin-top: clamp(140px, 16vw, 260px); }
 .rs-rel .section-head { margin-bottom: 20px; }
@@ -50,7 +59,47 @@
 .rs-rel .section-head a { color: var(--muted); }
 .rs-rel .section-head a:hover { color: var(--fg); }
 
+/* stills of the film: the gesture on the left, the stroke on the right */
+.rs-shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.rs-shots figure:nth-child(-n + 2) { grid-column: span 2; }
+.rs-shots figure:only-child { grid-column: 1 / -1; }
+.rs-shots img, .rs-windows img { display: block; width: 100%; height: auto; }
+.rs-shots figure:not(:only-child) img { aspect-ratio: 984 / 736; object-fit: cover; }
+.rs-poster + .rs-windows { margin-top: var(--gap); } .rs-windows + .rs-shots { margin-top: var(--sec); } .rs-shots + .rs-letters { margin-top: var(--gap); }
+.rs-windows { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.rs-windows figure { flex: var(--ar) 1 0; min-width: 0; }
+.rs-windows p { flex: 1 0 100%; margin: 0; font-size: 12px; color: var(--muted); }
+
+/* the guide: fifteen gestures, and the one picked written out stroke by stroke */
+.rs-guide { margin-top: var(--sec); scroll-margin-top: 90px; }
+.rg-row { display: flex; gap: clamp(10px, 2vw, 34px); align-items: flex-end; }
+.rg-row > div { display: flex; flex: 1 1 auto; align-items: flex-end; }
+.rg-row > div:nth-child(1) { flex-grow: 911; } .rg-row > div:nth-child(2) { flex-grow: 1593; } .rg-row > div:nth-child(3) { flex-grow: 706; }
+.rg-row > div { flex-basis: 0; min-width: 0; }
+.rg-row button { flex: var(--w) 1 0; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.rg-row svg { display: block; width: 100%; height: auto; }
+.rg-c { fill: #8f8f8f; transition: fill .25s var(--ease); }
+.rg-row button:hover .rg-c { fill: #fff; } .rg-row button[aria-pressed=true] .rg-c { fill: var(--rs-red); }
+.rg-stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(30px, 4vw, 60px); }
+.rg-stage svg { display: block; width: 100%; height: clamp(300px, calc(100svh - 190px - 20vw), 53vw); overflow: hidden; }   /* frieze and letter together fill one window */
+.rg-h { stroke: #5a5a5a; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rg-stage text { fill: #8f8f8f; font-size: 26px; }
+.rg-ink { fill: #fff; }
+.rg-line { fill: none; stroke: var(--rs-red); stroke-width: 7; stroke-linecap: round; }
+.rg-parts { position: absolute; right: 0; bottom: 12.5%; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.35; color: #6f6f6f; font-variant-numeric: tabular-nums; }
+.rg-parts li { transition: color .25s var(--ease); } .rg-parts li.on { color: #fff; } .rg-parts span { display: inline-block; width: 1.4em; } .rg-parts .on span { color: var(--rs-red); }
+
+.rs-type { margin-top: var(--sec); }
+.rs-type .is-fit .ts-s { line-height: 1.25; padding: .12em 0 0; }
+
 @media (max-width: 700px) {
+  .rs-text { grid-template-columns: 1fr; row-gap: 28px; }
+  .rs-film { grid-template-columns: 1fr 1fr; } .rs-film canvas { grid-column: 1 / -1; }
+  .rs-wall > div { flex-direction: column; } .rs-wall figure { flex: none; }
   .rs-cards { grid-template-columns: 1fr; }
   .rs-poses { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rs-poses figure { grid-column: auto; }
+  .rs-shots { grid-template-columns: 1fr 1fr; } .rs-shots figure:nth-child(n) { grid-column: auto; } .rs-shots figure:only-child { grid-column: 1 / -1; }
+  .rs-windows figure { flex: 1 0 100%; }
+  .rg-row { display: grid; gap: 22px; } .rg-row > div:nth-child(1) { padding-right: 24%; } .rg-row > div:nth-child(3) { padding-right: 40%; }
+  .rg-stage svg { height: auto; aspect-ratio: 1050 / 1120; } .rg-stage text { font-size: 62px; } .rg-parts { position: static; grid-column: 1 / -1; margin-top: 14px; columns: 2; }
 }

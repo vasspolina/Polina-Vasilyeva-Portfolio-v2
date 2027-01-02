@@ -1,6 +1,7 @@
 """Stills for Choreographed Creation of a Font: Polina in the pose of each letter, one frame a letter from the letter clips, cropped to her and lit a little.
 
     python3 research_stills.py      # writes assets/research/pose-1..15.webp
+Replaced by research_grade.py, which takes the same frames from the full film; this one reads the compressed clips.
 """
 import os
 import cv2, numpy as np

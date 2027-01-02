@@ -1,10 +1,11 @@
 """The Research section: the index and its two pages, both from Open Studios at Yale School of Art, 2016.
 
-The words are Polina's own, from the 2017 website and portfolio. The clips are cut by research_clips.sh;
-research_lettering.json is the finished lettering traced from the poster, with an outline around each letter.
+The words are Polina's own, from the 2017 website and portfolio. The Open Studios clips are cut by research_open.py; the font film is
+graded and cut by research_grade.py. The lettering is the digitized font (research_font.py); research_lettering.json gives the area of each letter.
 """
 import json, os
 from PIL import Image
+import research_guide, specimen
 HERE = os.path.dirname(os.path.abspath(__file__))
 LET = json.load(open(os.path.join(HERE, "research_lettering.json")))
 VIMEO = "https://vimeo.com/"
@@ -16,13 +17,13 @@ PAGES = [
          text=["These letters were written by Ouliana Ermolova, the interpreter. She interpreted the components of each letter form by following my gestures as I articulated the serifs, stems, apertures, ascenders and descenders of each letter.",
                "The video documentation of this design process became a video invitation for the Open Studios event. The writing became a logo of the event and was used as its poster."]),
     dict(slug="open-studios", name="Open Studios", kind="Film", film="221669234",
-         cover="open-3", rows=((1, 2), (4, 3), (6, 7, 9), (5, 8), (11, 10)),
-         alt={"open-1": "An artist plays a theremin in the studio", "open-2": "An artist combs the side of the head with one hand, plastic bags hanging behind",
+         cover="open-3", rows=((1, 2), (3,), (4, 8), (6,), (7, 10), (11,)),
+         alt={"open-1": "An artist plays a theremin in the studio", "open-2": "An artist pulls on one ear, plastic bags hanging behind",
               "open-3": "An artist walks up in a clear plastic coat, opens it and bows", "open-4": "An artist climbs in the gap between two concrete walls",
-              "open-5": "An artist unpacks a tower of wooden boxes", "open-6": "An artist folds one arm over the head in a crowded studio",
+              "open-6": "An artist throws both arms over the head and looks out between the hands, in a crowded studio",
               "open-7": "An artist waves a hand in front of wire sculptures", "open-8": "An artist unrolls a red and blue textile",
-              "open-9": "An artist climbs in the light between two walls", "open-10": "An artist smiles at the camera",
-              "open-11": "An artist opens a small blue bead"},
+              "open-10": "An artist smiles at the camera",
+              "open-11": "An artist unwraps something small and blue, and holds it out on an open hand"},
          lead="The creative direction of the film was the word open.",
          text=["Each artist took a different approach with respect to their studio practices, however they all worked within the framework that I established around the word “open”.",
                "The commercial functioned as a vehicle to introduce student artists to visitors of the Open Studio weekend at Yale School of Art and to establish the concept of “open” in relationship to that event.",
@@ -64,33 +65,45 @@ def home(ver):
 """
 
 def letters(r):
-    L, a = LET["L"], f"{r}assets/research/letter-"
-    clips = "".join(f'<clipPath id="lt{i}"><polygon points="{p}"/></clipPath>' for i, (_, p) in enumerate(L))
-    gs = "".join(f'<g class="rs-l" role="button" tabindex="0" data-i="{i}" aria-label="{c}, letter {i + 1} of {len(L)}"><polygon points="{p}"/><use href="#ltp" clip-path="url(#lt{i})"/></g>'
+    L, a, W = LET["L"], f"{r}assets/research/letter-", [g["wall"] for g in research_guide.G.values()]
+    gs = "".join(f'<g class="rs-l" role="button" tabindex="0" data-i="{i}" aria-label="{c}, letter {i + 1} of {len(L)}"><polygon points="{p}"/><path d="{W[i]}"/></g>'
                  for i, (c, p) in enumerate(L))
     w, h = size("letter-1")
     return f"""<section class="rs-letters" aria-label="Letters">
-  <svg class="rs-word" viewBox="0 0 1500 470" role="group" aria-label="Open Studios 2016"><defs><path id="ltp" fill-rule="evenodd" d="{LET['d']}"/>{clips}</defs>{gs}</svg>
-  <div class="rs-film"><video muted playsinline preload="none" poster="{a}1.webp" data-src="{a}" data-n="{len(L)}" width="{w}" height="{h}" aria-label="Polina gestures a letter, Ouliana paints it"></video></div>
+  <svg class="rs-word" viewBox="0 0 1500 470" role="group" aria-label="Open Studios 2016">{gs}</svg>
+  <div class="rs-film">
+    <div class="rs-half"><video muted playsinline preload="none" poster="{a}1.webp" data-src="{a}" data-n="{len(L)}" width="{w}" height="{h}" aria-label="Polina gestures the letter"></video></div>
+    <svg class="rs-write" viewBox="0 -1010 1050 1120" role="img" aria-label="O, writing itself"></svg>
+    <canvas class="rs-half" width="984" height="736" role="img" aria-label="Ouliana paints the letter on the wall"></canvas>
+  </div>
 </section>"""
 
-# Each letter's own box in the lettering, without its drips: x0, y0, x1, y1. Its rows spell the three words.
-BOX = [(22, 86, 178, 265), (180, 80, 367, 285), (348, 57, 499, 267), (486, 28, 711, 262), (726, 77, 883, 245), (759, 17, 995, 255), (930, 98, 1057, 265), (1024, 45, 1173, 243),
-       (1138, 28, 1217, 278), (1198, 62, 1336, 248), (1269, 21, 1485, 245), (321, 257, 510, 392), (507, 246, 654, 358), (654, 258, 703, 395), (703, 240, 850, 392)]
 # Where she is in each still, hand to shoes, on a sheet 236 wide: the letter is fitted to it.
 BODY = [(42, 46, 200, 282), (72, 88, 228, 284), (58, 92, 216, 284), (52, 96, 232, 284), (34, 76, 200, 282), (14, 72, 226, 284), (48, 64, 206, 284), (44, 96, 200, 284), (80, 24, 164, 286), (58, 44, 218, 284), (44, 74, 232, 284), (22, 80, 226, 286), (30, 40, 206, 284), (82, 28, 150, 284), (44, 44, 216, 284)]
 POSES = ("one arm up, the other down", "bent forward over the legs", "in a deep squat, one arm out low", "legs apart, bent to the floor", "standing on one leg, a hand on the knee", "both arms straight out to the sides",
          "in a long lunge, one arm up", "bent over, both arms turning", "seen from the back, reaching straight up", "one arm up and back", "standing on one leg, holding a foot behind",
          "leaning forward, arms low", "on tiptoe, one arm over the head", "one arm straight up", "leaning back, one arm up")
 def poses(r):
-    """Polina in the pose of every letter, the painted letter traced over her, as tall as she is (stills: research_stills.py; the outlines are in the lettering below)."""
+    """Polina in the pose of every letter, the letter traced over her, as tall as she is (stills: research_grade.py)."""
     o = ""
-    for i, ((c, _), (x0, y0, x1, y1), body) in enumerate(zip(LET["L"], BOX, BODY)):
-        u0, v0, u1, v1 = (v * 390 / 236 for v in body); kx, ky = (u1 - u0) / (x1 - x0), (v1 - v0) / (y1 - y0); k = min(kx, ky); kx, ky = min(kx, k * 1.42), min(ky, k * 1.42)      # stretched by two fifths at most, as a body stretches
-        t = f"translate({(u0 + u1) / 2 - kx * (x0 + x1) / 2:.1f} {v1 - ky * y1:.1f}) scale({kx:.3f} {ky:.3f})"
-        o += (f'<figure><img src="{r}assets/research/pose-{i + 1}.webp" width="780" height="1036" alt="{c}: Polina {POSES[i]}, the painted letter drawn over her" decoding="async"{"" if i < 4 else " loading=" + chr(34) + "lazy" + chr(34)}>'
-              f'<svg viewBox="0 0 390 518" aria-hidden="true"><clipPath id="lw{i}"><path d="M{x0} 0H{x1}V470H{x0}z"/></clipPath><g transform="{t}" clip-path="url(#lw{i})"><use href="#ltp" clip-path="url(#lt{i})"/></g></svg></figure>')
+    for i, (k, (x0, y0, x1, y1), body) in enumerate(zip(research_guide.KEYS, research_guide.BOX, BODY)):
+        u0, v0, u1, v1 = (v * 390 / 236 for v in body); kx, ky = (u1 - u0) / (x1 - x0), (v1 - v0) / (y1 - y0); m = min(kx, ky); kx, ky = min(kx, m * 1.42), min(ky, m * 1.42)      # stretched by two fifths at most, as a body stretches
+        o += (f'<figure><img src="{r}assets/research/pose-{i + 1}.webp" width="780" height="1036" alt="{k[0]}: Polina {POSES[i]}, the letter drawn over her" decoding="async" loading="lazy">'
+              f'<svg viewBox="0 0 390 518" aria-hidden="true"><path transform="translate({(u0 + u1) / 2 - kx * (x0 + x1) / 2:.1f} {v1 - ky * y1:.1f}) scale({kx:.4f} {ky:.4f})" d="{research_guide.G[k]["d"]}"/></svg></figure>')
     return f'<section class="rs-poses" aria-label="Open Studios 2016, every letter as a pose">{o}</section>'
+SHOTS = (("1a", "Polina raises one arm, looking up"), ("1b", "Ouliana starts the P, a paint pot in the other hand"), ("2a", "Polina leans forward, one arm out"), ("2b", "Ouliana paints the E"),
+         ("3a", "Polina from the back, both arms out to the sides"), ("3b", "Ouliana paints the T"), ("4", "The finished wall, Ouliana walking away from it and Polina with a thumb up"))
+def shots(r, names):
+    """Moments of the film, Polina's gesture beside the stroke it became."""
+    im = lambda n, alt, e: '<figure><img src="{0}assets/research/shot-{1}.webp" width="{2}" height="{3}" alt="{4}" decoding="async"{5}></figure>'.format(r, n, *size("shot-" + n), alt, "" if e else ' loading="lazy"')
+    return f'<section class="rs-shots" aria-label="Stills of the film">{"".join(im(n, a, names[0] == "2a") for m in names for n, a in SHOTS if n == m)}</section>'
+def windows(r):
+    """The poster in the windows of Green Hall (research_window.py)."""
+    alt = {"front": "Open Studios 2016 in the front windows of the Yale School of Art at dusk, one word to a pane", "terrace": "Two Open Studios posters in the windows beside the entrance of the Yale School of Art"}
+    o = "".join('<figure style="--ar:{0:.4f}"><img src="{1}assets/research/window-{2}.webp" width="{3}" height="{4}" alt="{5}" loading="lazy" decoding="async"></figure>'.format(w / h, r, n, w, h, a) for n, a in alt.items() for w, h in [size("window-" + n)])
+    return f'<section class="rs-windows" aria-label="Poster at the Yale School of Art">{o}<p>Photographs courtesy of TenBerke Architects</p></section>'
+def tester():
+    return ('<section class="rs-type" aria-label="Typeface">' + specimen.html({"c": ("Choreographed", "Choreographed", "fonts/Choreographed-Regular.woff2", 400)}, [dict(kind="fit", face="c", text="Open Studios 2016")]) + "</section>")
 def wall(p, r):
     """All clips at once, in rows of one height."""
     row = lambda ns: "".join(f'<figure style="--ar:{w / h:.4f}">{clip(f"open-{n}", r, p["alt"][f"open-{n}"], n < 3)}</figure>' for n in ns for w, h in [size(f"open-{n}")])
@@ -98,15 +111,15 @@ def wall(p, r):
 
 def page(p, r, ver):
     font = p["slug"] == "choreographed-font"
-    poster = f'<figure class="rs-poster"><img src="{r}assets/research/poster.svg" alt="Poster: Open Studios 2016, Yale School of Art, April 2nd and 3rd, 12 to 6 pm" width="1580" height="630" loading="lazy"></figure>'
+    poster = f'<figure class="rs-poster"><img src="{r}assets/research/poster.svg" alt="Poster: Open Studios 2016, Yale School of Art, April 2nd and 3rd, 12 to 6 pm" width="1466" height="507" loading="lazy"></figure>'
     return f"""<main id="main" class="page rs rs-page">
 <header class="rs-head"><p><b>{p["kind"]}</b> <span>April 2016</span></p>
 <h1 class="display">{p["name"]}<br><span>Yale School of Art</span></h1></header>
-{poses(r) if font else wall(p, r)}
-<section class="rs-text"><h2>{p["lead"]}</h2>{"".join(f"<p>{t}</p>" for t in p["text"])}
-<p><a class="pill-link" href="{VIMEO}{p["film"]}" rel="noopener">Full film on Vimeo ↗</a></p></section>
-{letters(r) + chr(10) + poster if font else ""}
+{shots(r, ("2a", "2b", "1a", "1b", "3a", "3b")) if font else wall(p, r)}
+<section class="rs-text"><h2>{p["lead"]}</h2><div>{"".join(f"<p>{t}</p>" for t in p["text"])}
+<p><a class="pill-link" href="{VIMEO}{p["film"]}" rel="noopener">Full film on Vimeo ↗</a></p></div></section>
+{chr(10).join((research_guide.html(), tester(), poses(r), poster, windows(r), shots(r, ("4",)), letters(r))) if font else ""}
 <section class="rs-rel"><div class="section-head"><h2>Related</h2><a href="{r}research.html">View All</a></div>{cards(r, p["slug"])}</section>
 </main>
-<script src="{r}js/research.js?v={ver}" defer></script>
+<script src="{r}js/research.js?v={ver}" defer></script>{specimen.links(r, ver) if font else ""}
 """
