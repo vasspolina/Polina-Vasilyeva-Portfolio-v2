@@ -57,9 +57,6 @@ def mark(x, y, w):
     """The wordmark as vector, its ink starting at x, y and w wide."""
     d = re.search(r' d="([^"]+)"', open(os.path.join(HERE, "assets/alexander-wang/guide/wordmark-black.svg")).read()).group(1); k = w / 1000
     return f'<path transform="translate({x} {y}) scale({k:.4f}) translate(-5.81 74)" d="{d}"/>'
-def box(r, ver, n, alt):
-    """A mall light box: the clean photograph, the wordmark set over it live so it stays sharp at any size."""
-    return f'<div class="si-lb">{pic(r, ver, f"ifc-{n}-clean", alt)}<svg viewBox="0 0 2400 1101" aria-hidden="true">{mark(45, 45, 2310)}</svg></div>'
 
 def shelter(r, ver, n, alt, eye):
     """A bus shelter whose screen plays (js/aw-shelter.js): the corners of its glass, and a patch that puts the clock's colon out.
@@ -93,9 +90,7 @@ def campaign(r, ver):
         + row("four", p("post-40", "Post introducing Ashley Wang as Princess") + p("post-51", "Princess post, the name on top") + p("post-72", "Princess post, the name over the photograph") + p("post-53", "Princess post with a large date"), "Announcement posts")
         + row("four", p("story-90", "Story: ashley wang as PRINCESS") + p("story-91", "Story: She rules the school and leads by example") + p("story-92", "Story: SISTERS, 06. 07. 2021") + p("story-93", "Story: written and directed by Pavel Brenner"), "Story sequence")
         + letters(r, ver)
-        + row("one", box(r, ver, "bikes", "Light box: four riders in a garage under the alexanderwang wordmark"))
-        + row("two", box(r, ver, "table", "Light box: Mentor at the head of a boardroom table") + box(r, ver, "squad", "Light box: Princess and her friends in a paneled hall"))
-        + row("one", f'<svg class="si-lb is-red" viewBox="0 0 2400 689" role="img" aria-label="Light box: the wordmark in red on black">{mark(133, 246, 2134)}</svg>', "Screens and light boxes, IFC mall, Shanghai")
+        + row("one", f'<svg class="si-lb is-red" viewBox="0 0 2400 689" role="img" aria-label="Light box: the wordmark in red on black">{mark(133, 246, 2134)}</svg>', "Light box, IFC mall, Shanghai")
         + row("fit", f'<img src="{r}assets/alexander-wang/sisters-teaser-1170.webp?v={ver}" width="1170" height="2532" alt="Teaser on a phone" loading="lazy" decoding="async">' + p("email", "Launch email: sisters, now playing")
               + f'<div class="si-col">{p("still-couch", "The three sisters on a leather sofa")}{p("still-4", "Princess and Mentor on a staircase")}</div>', "Teaser, launch email, film stills"))
 
