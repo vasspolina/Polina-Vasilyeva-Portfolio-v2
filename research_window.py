@@ -1,119 +1,96 @@
-"""The Open Studios poster in the windows of Green Hall, 1156 Chapel Street, the Yale School of Art.
+"""Open Studios 2016 in cut vinyl across the windows of Green Hall, 1156 Chapel Street, the Yale School of Art.
 
-The lettering is the painted one of the 2016 sheet, drips and all, and the small words run down with the paint (research_poster.py).
+Every letter is cut out of the painted sheet with its own drips and stands straight on the glass, two to a bay; the film runs
+over the slim frames, the columns and the railing stay in front. The drips of the fourth bay run on through the window under it.
 
-    python3 research_window.py <front.jpg> <terrace.jpg>     writes assets/research/window-front.webp, window-terrace.webp, poster-tall.svg
-    python3 research_window.py again                         new sheets in the same panes of the two pictures, without the photographs
-Photographs: the front from Architect Magazine (Deborah Berke Partners), the terrace from the school's history page (TenBerke).
+    python3 research_window.py            assets/research/green-hall.webp (the building, windows empty) -> window-vinyl.webp
+    python3 research_window.py clean <f>  green-hall.webp again, from the picture that had paper posters in two of its bays
+Photograph: Architect Magazine (Deborah Berke Partners, now TenBerke).
 """
 import json, os, sys
 import cv2, fitz, numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "assets/research/")
-
 A = json.loads(open(os.path.join(HERE, "js/research-lettering.js")).read()[len("window.LETTERING="):-2])
-OPEN, STUDIOS, YEAR = list("OPEN"), list("STUDI") + ["O.end", "S.end"], list("2016"); BOX = {}
 
-def word(keys, x, y, w, foot):
-    """A word of the sheet as it was painted, as wide as w, its top at y; the paint runs on to the foot of the paper."""
-    from research_guide import bounds
-    ids = [i for i, s in enumerate(A["s"]) if s["l"] in keys]; b = [bounds(A["s"][i]["o"]) for i in ids]; x0, y0, x1 = min(v[0] for v in b), min(v[1] for v in b), max(v[2] for v in b); k = w / (x1 - x0); o = "".join(A["s"][i]["o"] for i in ids)
-    o = f'<path transform="translate({x - x0 * k:.1f} {y - y0 * k:.1f}) scale({k:.4f})" d="{o}"/>'; runs = []
+# glass of a bay: left, right, then the heights of its top and its foot at the left and at the right
+UP = [(28, 194, 328, 296, 541, 522), (225, 410, 284, 251, 512, 491), (443, 651, 238, 194, 482, 457), (686, 924, 189, 138, 447, 418), (964, 1237, 136, 79, 405, 375), (1278, 1593, 66, 6, 359, 323)]
+LOW = [(684, 917, 625, 600, 882, 874), (965, 1230, 596, 567, 871, 861), (1279, 1586, 561, 533, 860, 850)]
+RAIL = lambda x: np.interp(x, [585, 1540], [875, 832])
+
+def quad(b, foot=None): x0, x1, a, c, d, e = b; return np.float32([(x0, a), (x1, c), (x1, e), (x0, d)])
+def bounds(d):
+    from research_guide import bounds as f
+    return f(d)
+
+def letter(key, x, base, w, foot):
+    """One letter of the sheet with its drips: left edge x, standing on base, as wide as w. The long drips run down to about foot."""
+    ids = [i for i, s in enumerate(A["s"]) if s["l"] == key]; b = [bounds(A["s"][i]["o"]) for i in ids]; x0, x1, y1 = min(v[0] for v in b), max(v[2] for v in b), max(v[3] for v in b); k = w / (x1 - x0)
+    o = "".join(f'<path transform="translate({x - x0 * k:.1f} {base - y1 * k:.1f}) scale({k:.4f})" d="{A["s"][i]["o"]}"/>' for i in ids); ends = []
     for r in A["r"]:
         if r["p"] not in ids: continue
-        bx, by, bw, bh = r["b"]; top = y + (by - y0) * k; px = x + (bx - x0) * k; s = 1; long = r["h"] > 90
-        if long: s = max(1, (foot - top) * (.62 + .38 * ((bx * 7919) % 100) / 100) / (bh * k)); runs.append((px + bw * k / 2, top, top + bh * k * s))
-        o += f'<path transform="translate({x - x0 * k:.1f} {top - by * k * s:.1f}) scale({k:.4f} {k * s:.4f})" d="{r["d"]}"/>'
-    return o, runs
-def falls(words, size):
-    """Small words running down, letter under letter: [(x, y of the first, the word)]."""
-    o = ""
-    for x, y, w in words:
-        for i, c in enumerate(w):
-            g = next((t for t in A["t"] if t["c"] == c), None); d = g["d"] if g else ""; k = size / 27 * g["m"][0] / 1.4792 if g else 0
-            from research_guide import bounds
-            b = bounds(d); o += f'<path transform="translate({x - k * (b[0] + b[2]) / 2:.2f} {y + i * size * 1.04:.1f}) scale({k:.4f} {-abs(k) if g["m"][1] < 0 else abs(k):.4f})" d="{d}"/>'
-    return o
-WORDS = ["Yale", "School", "of", "art", "April", "2nd", "and", "3rd"]
-def sheet(W, H, o): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><path fill="#fff" d="M0 0H{W}V{H}H0z"/>{o}</svg>'
+        bx, by, bw, bh = r["b"]; top = base + (by - y1) * k; s = 1
+        if r["h"] > 60: s = max(1, (foot - top) * (.6 + .5 * ((bx * 7919) % 100) / 100) / (bh * k)); ends.append((x + (bx - x0 + bw / 2) * k, top + bh * k * s, bw * k))
+        o += f'<path transform="translate({x - x0 * k:.1f} {top - by * k * s:.1f}) scale({k:.4f})" d="{r["d"]}"/>' if r["h"] <= 60 else f'<path transform="translate({x - x0 * k:.1f} {top - by * k * s:.1f}) scale({k:.4f} {k * s:.4f})" stroke="#000" stroke-width="{3.2 / k:.2f}" vector-effect="non-scaling-stroke" d="{r["d"]}"/>'
+    return o, ends
+def span(key):
+    b = [bounds(s["o"]) for s in A["s"] if s["l"] == key]; return max(v[2] for v in b) - min(v[0] for v in b), max(v[3] for v in b) - min(v[1] for v in b)
 
-def tall():
-    """The portrait poster: the three words one under the other, all of it running down."""
-    a, ra = word(OPEN, 34, 34, 632, 560); b, rb = word(STUDIOS, 34, 300, 632, 800); c, rc = word(YEAR, 34, 560, 632, 985)
-    xs = sorted(r[0] for r in rc + rb if r[2] > 800); return sheet(700, 1000, a + b + c + falls([(84, 800, "Yale"), (146, 838, "School"), (214, 880, "of"), (284, 822, "art"), (420, 800, "April"), (506, 838, "2nd"), (598, 812, "and"), (652, 850, "3rd")], 26))
-def panes():
-    """The same words for the front windows, one to a pane."""
-    return [sheet(1060, 560, word(OPEN, 50, 60, 960, 560)[0]), sheet(1230, 590, word(STUDIOS, 50, 50, 1130, 590)[0]), sheet(1060, 510, word(YEAR, 120, 40, 820, 510)[0]),
-            sheet(1230, 600, falls(list(zip((110, 250, 390, 500, 660, 800, 940, 1090), (110, 70, 190, 130, 90, 170, 110, 200), WORDS)), 68))]
+W, H = 1150, 1000                                                                                   # a bay, flat
+def bay(keys, base, tall, foot, H=H, wide=.93):
+    """One or two letters side by side, as large as the glass lets them be."""
+    S = [span(k) for k in keys]; gap = 26 * (len(keys) - 1); k = min((W * wide - gap) / sum(s[0] for s in S), tall / max(s[1] for s in S)); x = (W - gap - k * sum(s[0] for s in S)) / 2; o, e = "", []
+    for key, s in zip(keys, S): p, q = letter(key, x, base, s[0] * k, foot); o += p; e += q; x += s[0] * k + gap
+    return o, e
 
-def raster(svg, k): p = fitz.open(stream=svg.encode(), filetype="svg")[0].get_pixmap(matrix=fitz.Matrix(k, k)); return np.frombuffer(p.samples, "uint8").reshape(p.height, p.width, -1)[:, :, :1].astype("float32") / 255
+def raster(o, h=H, k=2):
+    p = fitz.open(stream=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}"><path fill="#fff" d="M0 0H{W}V{h}H0z"/>{o}</svg>'.encode(), filetype="svg")[0].get_pixmap(matrix=fitz.Matrix(k, k))
+    return 1 - np.frombuffer(p.samples, "uint8").reshape(p.height, p.width, -1)[:, :, 0].astype("float32") / 255
 
-def hang(photo, art, quad, paper, ink, glass, mask=None, soft=.8, shade=None):
-    """art: 0 ink, 1 paper. quad: its corners in the photo. glass: how much of the street still shows on the pane in front of it."""
-    H, W = photo.shape[:2]; h, w = art.shape[:2]; q = np.float32(quad)
-    M = cv2.getPerspectiveTransform(np.float32([(0, 0), (w, 0), (w, h), (0, h)]), q * 2)
-    d = lambda im: cv2.resize(cv2.warpPerspective(im, M, (W * 2, H * 2), flags=cv2.INTER_AREA), (W, H), interpolation=cv2.INTER_AREA)
-    a = cv2.GaussianBlur(d(art), (0, 0), soft)[..., None]; c = cv2.GaussianBlur(d(np.ones_like(art)), (0, 0), .7)[..., None]
-    a = np.where(c > .02, a / np.maximum(c, .02), 0); col = np.float32(ink) + (np.float32(paper) - np.float32(ink)) * a
-    if shade is not None: col = col * shade
-    sh = cv2.GaussianBlur(c[..., 0], (0, 0), 9)[..., None] * .35                       # it stands a little off the wall behind it
-    base = photo * (1 - sh * (1 - c)); col = 255 - (255 - col) * (255 - glass * photo) / 255
-    m = c if mask is None else c * mask[..., None]
-    return np.where(m > 0, base * (1 - m) + col * m, photo * (1 - m) + (base * m if mask is None else 0)) if mask is not None else base * (1 - c) + col * c
+def glass(shape):
+    """1 inside the bays, behind the railing, drawn at four times the size."""
+    z = 4; m = np.zeros((shape[0] * z, shape[1] * z), "uint8"); P = lambda p: np.int32(np.float32(p) * z)
+    for b in UP + LOW: cv2.fillPoly(m, [P(quad(b))], 255)
+    yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]] / z; m[(xx > 585) & (yy > RAIL(xx) - 4)] = 0
+    return cv2.resize(m, shape[::-1], interpolation=cv2.INTER_AREA).astype("float32") / 255
 
-def front(path):
-    X, Y = 1900, 1600; im = np.asarray(Image.open(path).convert("RGB")).astype("float32"); q = im[Y:Y + 850, X:X + 1450].copy()
-    line = lambda p: np.interp(np.arange(1450), *zip(*p)); yy = np.mgrid[0:850, 0:1450][0]; m = np.zeros((850, 1450), "float32")
-    m[:, 485:750] = 1; m[:, 799:1106] = 1                                             # two bays; the mullion stays in front
-    for a, b in (((485, 319), (750, 309)), ((799, 293), (1106, 272))):                 # and the transoms
-        t = line([a, b]); m[(np.abs(yy - t) < 5.5)] *= np.where((np.arange(1450)[None].repeat(850, 0)[np.abs(yy - t) < 5.5] >= a[0] - 1) & (np.arange(1450)[None].repeat(850, 0)[np.abs(yy - t) < 5.5] <= b[0] + 1), 0, 1)
-    rail = line([(105, 455), (1060, 412)]); m[np.abs(yy - rail) < 3] = 0; panel = line([(204, 461), (1040, 431)]); m[yy > panel - 1] = 0
-    for x in (503, 677, 865): m[:, x - 2:x + 3] *= (yy[:, x - 2:x + 3] < rail[x])
-    top = line([(485, 171), (750, 147), (799, 139), (1106, 110)]); m[yy < top + 4] = 0
-    m[408:, 1054:] = 0                                                                # the corner post of the railing
-    m = cv2.GaussianBlur(m, (0, 0), .8)
-    gone = np.zeros((850, 1450), "uint8"); gone[278:437, 425:440] = gone[444:458, 425:440] = 1                     # the edge of the 2001 banner in the next bay
-    q = cv2.inpaint(q.astype("uint8"), gone, 5, cv2.INPAINT_TELEA).astype("float32")
-    yg, xg = np.mgrid[0:850, 0:1450].astype("float32"); glow = .93 + .1 * np.exp(-((xg - 620) / 190) ** 2 - ((yg - 170) / 150) ** 2) + .1 * np.exp(-((xg - 960) / 190) ** 2 - ((yg - 140) / 150) ** 2)
-    up, mid, low = (lambda x: np.interp(x, [485, 1106], [171, 110])), (lambda x: np.interp(x, [485, 750, 799, 1106], [319, 309, 293, 272])), (lambda x: np.interp(x, [485, 1106], [452, 428]))
-    for art, (x0, x1), (t, b) in zip(panes(), ((485, 750), (799, 1106)) * 2, ((up, mid), (up, mid), (mid, low), (mid, low))):
-        m1 = m.copy(); m1[:, :x0 - 3] = 0; m1[:, x1 + 3:] = 0; c = mid(np.arange(1450))[None]; m1 *= (yg < c) if t is up else (yg >= c)
-        q = hang(q, raster(art, 1), [(x0, t(x0)), (x1, t(x1)), (x1, b(x1)), (x0, b(x0))], (250, 238, 214), (30, 24, 26), .08, m1, .6, glow[..., None])
-    im[Y:Y + 850, X:X + 1450] = q; return im[1180:2480, 1420:3600]
+def vinyl():
+    im = np.asarray(Image.open(OUT + "green-hall.webp").convert("RGB")).astype("float32"); h, w = im.shape[:2]; a = np.zeros((h, w), "float32")
+    def hang(art, b):
+        M = cv2.getPerspectiveTransform(np.float32([(0, 0), (art.shape[1], 0), (art.shape[1], art.shape[0]), (0, art.shape[0])]), quad(b) * 3)
+        np.maximum(a, cv2.resize(cv2.warpPerspective(art, M, (w * 3, h * 3), flags=cv2.INTER_AREA), (w, h), interpolation=cv2.INTER_AREA), out=a)
+    drop = ((232, 700, 420), (322, 790, 250), (690, 790, 600), (905, 738, 330))                     # in the fourth bay the paint runs on: x, from, and how far down the window below
+    run = lambda x, y0, y1, t=7: f'<path d="M{x - t * .8:.1f} {y0}L{x + t * .8:.1f} {y0}L{x + t * .42:.1f} {y1 - 14}A{t * .62:.1f} {t * .9:.1f} 0 1 1 {x - t * .42:.1f} {y1 - 14}Z"/>'
+    for i, (b, keys) in enumerate(zip(UP, (["O", "P"], ["E", "N"], ["S", "T"], ["U", "D"], ["I", "O.end"], ["S.end"]))):
+        o = bay(keys, 800, 745, 1120, wide=.97)[0]; hang(raster(o + ("".join(run(x, y, 1030) for x, y, _ in drop) if i == 3 else "")), b)
+    hang(raster("".join(run(x, -30, y) for x, _, y in drop)), LOW[0])
+    for b, keys in zip(LOW[1:], (["2", "0"], ["1", "6"])): hang(raster(bay(keys, 690, 640, 1000, wide=.93)[0]), b)
+    a = (a * glass((h, w)))[..., None]
+    # cut film on the outside of the glass: dense, a little gloss from the evening sky, a light edge where it was cut
+    yy = np.mgrid[0:h, 0:w][0]; sky = np.float32([62, 62, 92]) * (.30 + .30 * np.clip(1 - yy / 900, 0, 1))[..., None]; ink = np.float32([9, 8, 13]) + sky * .55 + cv2.GaussianBlur(im, (0, 0), 14) * .05
+    rim = np.clip(a - np.roll(np.roll(a, 1, 0), 1, 1), 0, 1) * 20
+    return np.clip(im * (1 - a * .975) + (ink + rim) * a * .975, 0, 255)
 
-def terrace(path):
-    im = np.asarray(Image.open(path).convert("RGB")).astype("float32"); t = raster(tall(), 2)
-    def pane(c, u0, u1, v0, v1):
-        M = cv2.getPerspectiveTransform(np.float32([(0, 0), (1, 0), (1, 1), (0, 1)]), np.float32([(x + 900, y + 300) for x, y in c])); return cv2.perspectiveTransform(np.float32([[(u0, v0), (u1, v0), (u1, v1), (u0, v1)]]), M)[0]
-    a = pane([(512, 1062), (900, 930), (900, 1945), (512, 1800)], .2, .93, .07, .9); b = pane([(215, 1160), (432, 1095), (432, 1755), (215, 1660)], .2, .9, .07, .9)
-    im = hang(im, t, b, (250, 232, 196), (34, 27, 24), .1, soft=.8); im = hang(im, t, a, (236, 224, 214), (30, 26, 30), .2, soft=1)
-    return im[360:2332]
-
-def relay(im, art, quad, ink, keep=None):
-    """A new sheet over an old one: the old ink is lifted, the light on the paper and the glass stay."""
-    H, W = im.shape[:2]; h, w = art.shape[:2]; M = cv2.getPerspectiveTransform(np.float32([(0, 0), (w, 0), (w, h), (0, h)]), np.float32(quad) * 2); d = lambda a: cv2.resize(cv2.warpPerspective(a, M, (W * 2, H * 2), flags=cv2.INTER_AREA), (W, H), interpolation=cv2.INTER_AREA)
-    c = d(np.ones_like(art)); a = np.where(c > .02, cv2.GaussianBlur(d(art), (0, 0), .7) / np.maximum(c, .02), 1); q = np.zeros((H, W), "uint8"); cv2.fillPoly(q, [np.int32(quad)], 1); core = cv2.erode(q, np.ones((5, 5), "uint8"))
-    if keep is not None: core &= (keep > .97).astype("uint8")
-    y = im.mean(2); g = lambda v: cv2.GaussianBlur(v, (0, 0), 14); lit = np.percentile(y[core > 0], 70); ok = core * (y > lit * .80); ok = cv2.erode(ok.astype("uint8"), np.ones((3, 3), "uint8")).astype("float32"); paper = np.stack([g(im[..., i] * ok) / np.maximum(g(ok), 1e-3) for i in range(3)], 2)
-    old = cv2.dilate((core * (y < lit * .92)).astype("uint8"), np.ones((5, 5), "uint8")) & core; old = cv2.GaussianBlur(old.astype("float32"), (0, 0), .8)[..., None] * core[..., None]; n = im * (1 - old) + paper * old
-    return n * (1 - (1 - a) * core)[..., None] + np.float32(ink) * ((1 - a) * core)[..., None]
-
-def again():
-    rd = lambda n: np.asarray(Image.open(OUT + n + ".webp").convert("RGB")).astype("float32")
-    f = rd("window-front"); ox, oy = 1900 - 1420, 1600 - 1180
-    up, mid, low = (lambda x: np.interp(x, [485, 1106], [171, 110])), (lambda x: np.interp(x, [485, 750, 799, 1106], [319, 309, 293, 272])), (lambda x: np.interp(x, [485, 1106], [452, 428])); rail = lambda x: np.interp(x, [105, 1060], [455, 412])
-    yy, xx = np.mgrid[0:f.shape[0], 0:f.shape[1]]; X, Y = xx - ox, yy - oy; keep = ((Y < rail(X) - 5) & ~((Y > 406) & (X > 1052))).astype("float32")
-    for art, (x0, x1), (t, b) in zip(panes(), ((485, 750), (799, 1106)) * 2, ((up, mid), (up, mid), (mid, low), (mid, low))):
-        e = 5 if t is up else 7; b1 = (lambda x: b(x) - 6) if b is mid else (lambda x: rail(x) - 2); f = relay(f, raster(art, 1), [(x0 + ox, t(x0) + oy + e), (x1 + ox, t(x1) + oy + e), (x1 + ox, (b(x1) - 6 if b is mid else b(x1)) + oy), (x0 + ox, (b(x0) - 6 if b is mid else b(x0)) + oy)], (30, 24, 26), keep)
-    r = rd("window-terrace"); t = raster(tall(), 2)
-    def pane(c, u0, u1, v0, v1): M = cv2.getPerspectiveTransform(np.float32([(0, 0), (1, 0), (1, 1), (0, 1)]), np.float32([(x + 900, y + 300 - 360) for x, y in c])); return cv2.perspectiveTransform(np.float32([[(u0, v0), (u1, v0), (u1, v1), (u0, v1)]]), M)[0]
-    r = relay(r, t, pane([(215, 1160), (432, 1095), (432, 1755), (215, 1660)], .2, .9, .07, .9), (40, 33, 30)); r = relay(r, t, pane([(512, 1062), (900, 930), (900, 1945), (512, 1800)], .2, .93, .07, .9), (38, 33, 36)); return (("window-front", f), ("window-terrace", r))
+def clean(path):
+    """The two bays that held paper: the room shows again, taken from the bay beside them, which has the same light and the same wall."""
+    im = np.asarray(Image.open(path).convert("RGB")).astype("float32"); h, w = im.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; R = float
+    src = np.float32([(690, 627), (908, 603), (908, RAIL(908) - 5), (690, RAIL(690) - 5)])
+    for (x0, x1, a, c, _, _), flip in zip(LOW[1:], (False, True)):
+        q = np.float32([(x0 - 2, a - 2), (x1 + 3, c - 2), (x1 + 3, RAIL(x1) - 2), (x0 - 2, RAIL(x0) - 2)]); s = src[[1, 0, 3, 2]] if flip else src
+        p = cv2.warpPerspective(im, cv2.getPerspectiveTransform(s, q), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); m = np.zeros((h, w), "float32"); cv2.fillPoly(m, [np.int32(q)], 1)
+        m = cv2.GaussianBlur(m, (0, 0), .7)[..., None]; im = im * (1 - m) + p * m
+    # the railing in front of them, where the paper had eaten into it
+    def poly(pts, col, soft=.7):
+        nonlocal im
+        m = np.zeros((h * 4, w * 4), "uint8"); cv2.fillPoly(m, [np.int32(np.float32(pts) * 4)], 255); m = cv2.GaussianBlur(cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype("float32") / 255, (0, 0), soft)[..., None]; im = im * (1 - m) + col * m
+    under = cv2.GaussianBlur(im[np.clip(RAIL(np.arange(w)) - 9, 0, h - 1).astype(int), np.arange(w)][None], (0, 0), 6) * .9; top, foot = (lambda x: np.interp(x, [965, 1542], [858, 833])), (lambda x: np.interp(x, [960, 1535], [873, 854])); blue = np.float32([58, 62, 122])
+    for x0, x1 in ((965, 1231), (1279, 1541)): poly([(x0, top(x0) - 4), (x1, top(x1) - 4), (x1, foot(x1)), (x0, foot(x0))], under)
+    poly([(1558, 836), (1592, 849), (1592, 872), (1558, 862)], blue * .9); line = lambda a, b, t=1.7: poly([(a[0], a[1] - t), (b[0], b[1] - t), (b[0], b[1] + t), (a[0], a[1] + t)], blue, .5)
+    line((960, top(960)), (1545, top(1545))); line((1556, 834), (1594, 848), 2.2)
+    for x in (983, 1157, 1345, 1462): poly([(x - 1.6, top(x)), (x + 1.6, top(x)), (x + 1.6, foot(x) + 1), (x - 1.6, foot(x) + 1)], blue, .5)
+    return im
 
 if __name__ == "__main__":
-    if sys.argv[1] == "again":
-        open(OUT + "poster-tall.svg", "w").write(tall())
-        for n, im in again(): Image.fromarray(np.clip(im, 0, 255).astype("uint8")).save((sys.argv[2] + "/" if len(sys.argv) > 2 else OUT) + n + ".webp", quality=92, method=6)
-        sys.exit()
-    open(OUT + "poster-tall.svg", "w").write(tall())
-    for n, f, p in (("window-front", front, sys.argv[1]), ("window-terrace", terrace, sys.argv[2])):
-        Image.fromarray(np.clip(f(p), 0, 255).astype("uint8")).save(OUT + n + ".webp", quality=86, method=6)
+    save = lambda im, n: Image.fromarray(np.clip(im, 0, 255).astype("uint8")).save(OUT + n + ".webp", quality=92, method=6)
+    if sys.argv[1:2] == ["clean"]: save(clean(sys.argv[2]), "green-hall")
+    save(vinyl(), "window-vinyl")

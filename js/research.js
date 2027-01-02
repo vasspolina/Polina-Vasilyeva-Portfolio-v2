@@ -24,33 +24,27 @@
   };
   const run = v => 1 - (1 - clamp(v)) ** 1.7;                      // a drip starts fast and slows down
 
-  /* Polina, the letter, Ouliana: one clock for all three, the film */
-  const film = document.querySelector(".rs-film video");
-  if (film && A) {
-    const box = film.closest(".rs-film"), pen = box.querySelector(".rs-write"), wall = box.querySelector("canvas"), g2 = wall.getContext("2d"), n = A.k.length, ver = film.dataset.v.split(" "), src = (i, x) => `${film.dataset.src}${i + 1}.${x}?v=${ver[i]}`;
-    let held = false, on = false, raf = 0, now = 0, S = [], R = [], T = [], draw = () => {}, over = 0;   // over: the film has ended, the paint still runs
-    const letter = i => {
-      const ids = A.s.map((s, k) => k).filter(k => A.s[k].l === A.k[i]); S = ids.map(k => A.s[k]); R = A.r.filter(r => ids.includes(r.p)).map(r => ({ ...r, k: ids.indexOf(r.p) }));
-      draw = ink(pen, S, R, "rw"); pen.setAttribute("aria-label", A.k[i][0] + ", writing itself");
-      const b = S.map((s, k) => pen.querySelectorAll("mask + path")[k].getBBox()), x0 = Math.min(...b.map(v => v.x)), y0 = Math.min(...b.map(v => v.y)), w = Math.max(...b.map(v => v.x + v.width)) - x0, h = Math.max(...b.map(v => v.y + v.height)) - y0;
-      const H = Math.max(w * 1.28 * 4 / 3, h * 1.72), W = H * .75; pen.setAttribute("viewBox", `${x0 + w / 2 - W / 2} ${y0 + h * .46 - H / 2} ${W} ${H}`);
-      T = R.map(r => { const s = S[r.k]; for (let t = s.t[0]; t < s.t[s.t.length - 1]; t += .05) if (at(s, t) >= r.s) return t; return s.t[s.t.length - 1]; });      // when the brush was where the drip begins
-    };
+  /* letter by letter: Polina, the letter, Ouliana. Each three run on the clock of their own film, over and over, while they are on screen */
+  if (A) document.querySelectorAll(".rs-trio").forEach((box, i) => {
+    const film = box.querySelector("video"), pen = box.querySelector(".rs-write"), wall = box.querySelector("canvas"), g2 = wall.getContext("2d"), t0 = A.c[i][0];
+    const ids = A.s.map((s, k) => k).filter(k => A.s[k].l === A.k[i]), S = ids.map(k => A.s[k]), R = A.r.filter(r => ids.includes(r.p)).map(r => ({ ...r, k: ids.indexOf(r.p) })), draw = ink(pen, S, R, `rw${i}`);
+    const b = [...pen.querySelectorAll("mask + path")].map(p => p.getBBox()), x0 = Math.min(...b.map(v => v.x)), y0 = Math.min(...b.map(v => v.y)), w = Math.max(...b.map(v => v.x + v.width)) - x0, h = Math.max(...b.map(v => v.y + v.height)) - y0, H = Math.max(w * 1.3, h * 1.6);
+    pen.setAttribute("viewBox", `${x0 + w / 2 - H / 2} ${y0 + h * .48 - H / 2} ${H} ${H}`);
+    const T = R.map(r => { const s = S[r.k]; for (let t = s.t[0]; t < s.t[s.t.length - 1]; t += .05) if (at(s, t) >= r.s) return t; return s.t[s.t.length - 1]; });      // when the brush was where the drip begins
+    let held = false, on = false, raf = 0, over = 0, begun = false;                          // over: the film has ended, the paint still runs
     const frame = () => {
-      const t = still && film.paused ? 1e9 : film.currentTime + A.c[now][0] + (over ? (performance.now() - over) / 1000 : 0);
+      const t = begun ? film.currentTime + t0 + (over ? (performance.now() - over) / 1000 : 0) : 1e9;   // until the film starts the letter stands there finished
       draw(S.map(s => at(s, t)), R.map((r, k) => run((t - T[k] - .35) / (.5 + r.h / 70))));
-      if (film.readyState > 1) { const w = film.videoWidth / 2, h = film.videoHeight; g2.drawImage(film, w, 0, w, h, 0, 0, wall.width, wall.height); }
+      if (film.readyState > 1) g2.drawImage(film, film.videoWidth - 720, 0, 720, 720, 0, 0, 720, 720);
     };
-    const roll = () => { frame(); if (over && performance.now() - over > 1800) return raf = 0, show((now + 1) % n, on && !held); raf = film.paused && !over ? 0 : requestAnimationFrame(roll); };
-    film.addEventListener("play", () => { if (!raf) raf = requestAnimationFrame(roll); });
-    ["loadeddata", "seeked", "pause"].forEach(e => film.addEventListener(e, frame));
-    wall.style.backgroundImage = `url(${film.poster})`;
-    const show = (i, go = true) => { now = i; over = 0; film.poster = src(i, "webp"); film.src = src(i, "mp4"); letter(i); frame(); if (go) play(film); };
+    const roll = () => { frame(); if (over && performance.now() - over > 1800) { over = raf = 0; film.currentTime = 0; if (on && !held) play(film); return; } raf = film.paused && !over ? 0 : requestAnimationFrame(roll); };
+    film.addEventListener("play", () => { begun = true; if (!raf) raf = requestAnimationFrame(roll); });
+    ["seeked", "pause"].forEach(e => film.addEventListener(e, frame));
     film.addEventListener("ended", () => { over = performance.now(); if (!raf) raf = requestAnimationFrame(roll); });
-    box.addEventListener("click", () => { if (over) return show((now + 1) % n); held = !film.paused; film.paused ? play(film) : film.pause(); });
-    show(0, false);
-    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (!on) film.pause(); else if (!still && !held) play(film); }, { threshold: .3 }).observe(film);
-  }
+    box.addEventListener("click", () => { if (over) return; held = !film.paused; film.paused ? play(film) : film.pause(); });
+    frame();
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (!on) film.pause(); else if (!still && !held && !over) play(film); }, { threshold: .3 }).observe(box);
+  });
 
   /* the poster is written in the same hand, without the pauses; then the paint runs and the small letters run down with it */
   const sheet = document.querySelector(".rs-poster");
@@ -74,35 +68,4 @@
     paint(0); img.replaceWith(svg);
     new IntersectionObserver(([e]) => { on = e.isIntersecting; last = performance.now(); if (on && !raf) raf = requestAnimationFrame(tick); }, { threshold: .25 }).observe(sheet);
   }
-
-  /* the guide: the picked letter writes itself, one stroke after another, then the next letter does */
-  const guide = document.querySelector(".rs-guide");
-  if (guide) {
-    const data = JSON.parse(document.getElementById("rg-data").textContent), bs = [...guide.querySelectorAll("button")];
-    const fig = guide.querySelector(".rg-fig g"), svg = guide.querySelector(".rg-let"), let_ = svg.querySelector("g"), parts = guide.querySelector(".rg-parts");
-    let now = -1, held = still, on = false, raf = 0, t = 0, last = 0, L = [], M = [], R = [], li = [];
-    const draw = () => {
-      let u = t;
-      L.forEach((len, k) => { const p = Math.max(0, Math.min(1, u / len)); u -= len; M[k].style.strokeDashoffset = R[k].style.strokeDashoffset = 1 - p; M[k].style.visibility = R[k].style.visibility = p ? "" : "hidden"; li[k].classList.toggle("on", p > 0); });
-      return u;                                                                              // what is left over after the last stroke
-    };
-    const pick = i => {
-      const g = data[i]; now = i; t = still ? 1e9 : 0;
-      bs.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-      fig.innerHTML = `<use href="#fg${i}" transform="translate(${525 - g.f * 2.32} -923.400) scale(2.32)"/>`;
-      let_.innerHTML = `<g transform="translate(${g.x} 0)">${g.s.map((s, k) => `<mask id="rg-m${k}" maskUnits="userSpaceOnUse" x="-100" y="-1100" width="1300" height="1300"><path d="${s.d}" pathLength="1" fill="none" stroke="#fff" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1"/></mask><path class="rg-ink" mask="url(#rg-m${k})" d="${s.o}"/>`).join("")}`
-        + `${g.s.map(s => `<path class="rg-line" d="${s.d}" pathLength="1" stroke-dasharray="1 1"/>`).join("")}</g>`;
-      svg.setAttribute("aria-label", g.n + ", written stroke by stroke");
-      M = [...let_.querySelectorAll("mask path")]; R = [...let_.querySelectorAll(".rg-line")]; L = M.map(p => 260 + p.getTotalLength() * .62);
-      parts.innerHTML = g.s.map((s, k) => `<li><span>${k + 1}</span>${s.p}</li>`).join(""); li = [...parts.children]; draw();
-    };
-    const tick = s => { raf = 0; t += Math.min(50, s - last); last = s; if (draw() > 1100) { if (held) return; pick((now + 1) % data.length); } go(); };
-    const go = () => { if (on && !still && !raf) raf = requestAnimationFrame(tick); };
-    bs.forEach((b, i) => b.addEventListener("click", () => { held = true; pick(i); last = performance.now(); go(); }));
-    pick(0);
-    new IntersectionObserver(([e]) => { on = e.isIntersecting; last = performance.now(); if (on) go(); else { cancelAnimationFrame(raf); raf = 0; } }, { threshold: .3 }).observe(guide.querySelector(".rg-stage"));
-  }
-
-  /* the font has the letters of Open Studios 2016 and no others */
-  document.querySelector(".rs-type .ts-s")?.addEventListener("beforeinput", e => { if (e.data && /[^openstudi2016 ]/i.test(e.data)) e.preventDefault(); });
 })();
