@@ -10,7 +10,7 @@
   /* hero: the poster, as wide as the window */
   const hero = $(".hero"), LINES = [[["12/05/2026", 0, 1, 1], [" at ", 1, .74], ["7 PM", 0, 1]], [["A night of chess", 1, 1.22]], [["and deep listening", 1, 1.22]], [["Live music by  ", 1, .74], ["Anya Tran", 0, 1.36]], [["and  ", 1, .74], ["Daren Ho", 0, 1.36]], [["DJ sets by  ", 1, .74], ["Iggy Nuclear", 0, 1.36]], [["and  ", 1, .74], ["Sofiya V", 0, 1.36]], [["RSVP for the address", 0, 1]], [["Greenpoint, Brooklyn", 0, 1]]];
   const U = 125;
-  /* the site opens on the game, then the poster; once the night is over one large piece stands on a board of its own between them. ?today=2026-12-01 shows the other state */
+  /* the site opens on the poster, then the game; once the night is over one large piece on a board of its own comes before them. ?today=2026-12-01 shows the other state */
   const open = $("#open"), day = new URLSearchParams(location.search).get("today"), past = (day ? new Date(day) : new Date()) > new Date(open.dataset.until); open.hidden = !past;
   /* the large piece: dark, drawn as on the playing board, the queen on the first visit, then another one with every load; it glows from inside and pulses */
   const layer = (p, cls, box, dev, fill, defs = "") => `<img class="${cls}" alt="" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="504" height="${504 * box.split(" ")[3] / box.split(" ")[2]}"><defs><filter id="f" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${dev}"/></filter>${defs}</defs><path filter="url(#f)" fill="${fill}" d="${D.pieces[p]}"/></svg>`)}">`;
@@ -46,7 +46,7 @@
   const ink = () => { const s = $$("main section").findLast(s => s.getBoundingClientRect().top <= 40); if (s) $("header").style.color = s.dataset.ink; }; addEventListener("scroll", ink, { passive: true }); ink();
 
   /* links scroll this page only, also when it stands in a frame */
-  $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); scrollTo({ top: a.hash === "#top" ? 0 : $(a.hash).offsetTop, behavior: still ? "auto" : "smooth" }); }));
+  $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); const b = $("#board"), mid = b.getBoundingClientRect(); scrollTo({ top: a.hash === "#top" ? 0 : a.hash === "#play" ? Math.max($("#play").offsetTop, scrollY + mid.top - (innerHeight - mid.height) / 2 - 20) : $(a.hash).offsetTop, behavior: still ? "auto" : "smooth" }); }));
 
   /* sound, off until asked for: every move is a slow glide between two tones */
   let au = null; const snd = $("#sound"); snd.addEventListener("click", () => { const on = snd.getAttribute("aria-pressed") !== "true"; snd.setAttribute("aria-pressed", on); if (on) { au ||= new AudioContext(); au.resume(); tone(27, 36); } });

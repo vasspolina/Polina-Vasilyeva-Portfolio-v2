@@ -1,13 +1,12 @@
 /* chess.irl (chess_guide.py): posters on white, films on black, then a guide whose sections are boards, edge to edge. */
 .ch-bleed { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
-/* posters: one panel, all sheets at one size, the sheets square cornered */
-.ch-set { display: flex; gap: 12px; } .ch-set + .ch-set { margin-top: 12px; }
-.ch-set > * { display: block; flex: var(--a) 1 0; min-width: 0; width: 0; height: auto; aspect-ratio: var(--a); }
+/* posters: one sheet, as tall as the screen, that turns into the next; the page takes its color */
+.ch-posters { padding-block: clamp(40px, 7vw, 110px); } body.is-turning { transition-duration: 2.6s; transition-timing-function: cubic-bezier(.45, 0, .2, 1); }
+.ch-live { position: relative; overflow: hidden; display: block; width: min(100%, calc((var(--svh) - 110px) * .75)); aspect-ratio: 3 / 4; margin-inline: auto; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; } .ch-live:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 /* films */
-.ch-motion { padding-top: clamp(40px, 6vw, 90px); padding-bottom: clamp(40px, 6vw, 90px); } .ch-motion .sec-h { border-color: currentColor; }
-.ch-films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .ch-films video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #000; }
+.ch-motion { padding-top: clamp(40px, 6vw, 90px); padding-bottom: clamp(40px, 6vw, 90px); }
+.ch-by { margin: 16px 0 0; } .ch-films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .ch-films video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #000; }
 /* guide */
-.ch-book h3 { margin: 0 0 clamp(20px, 2.6vw, 38px); font-size: clamp(30px, 3.2vw, 46px); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
 .ch-book button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .ch-book :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .ch-logo-w { padding: 0; } .ch-logo { display: block; width: 100%; aspect-ratio: 2; max-height: var(--svh); cursor: pointer; } .is-blue { fill: #a8b0da; } .is-white { fill: #fff; }
 /* pieces: soft lit squares show where the chosen piece can go */
@@ -25,17 +24,17 @@
 .ch-solo i { position: absolute; width: 20%; height: 20%; background: var(--l); } .ch-solo i.d { background: var(--d); } .ch-solo i::after { content: ""; position: absolute; inset: 0; background: var(--go); opacity: 0; transition: opacity .5s; transition-delay: var(--wait, 0ms); } .ch-solo i.go::after { opacity: .6; }
 .ch-solo svg { position: absolute; left: 0; top: 0; width: 30cqw; aspect-ratio: 840 / 1160; overflow: visible; will-change: transform; transition: transform 1.1s cubic-bezier(.5, 0, .15, 1), opacity .5s; transform: translate(calc(20cqw * (var(--x, 2) + .5) - 50%), calc(20cqw * (var(--y, 3) + .98) - 88%)); } .ch-solo svg.is-out { opacity: 0; } .ch-solo svg.is-set { transition: opacity .5s; }
 .ch-solo .hz { fill: #fff; } .ch-solo .st-core { stop-color: var(--core); } .ch-solo .st-edge { stop-color: var(--edge-c); }
-/* posters drawn live: the board slides a square under letters that stay put, the piece's light swells slowly */
-.ch-set > .ch-live { position: relative; overflow: hidden; } .ch-live > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* the poster drawn live: the board slides a square under letters that stay put, the colors turn and one piece melts into the next */
+.ch-live > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ch-live :is(.pp, .sq, .on, .off) { transition: fill 2.6s cubic-bezier(.45, 0, .2, 1); } .ch-night { opacity: var(--night); transition: opacity 2.6s cubic-bezier(.45, 0, .2, 1); }
 .ch-live .pp { fill: var(--paper); } .ch-live .sq { fill: var(--sq); } .ch-live .on { fill: var(--on); } .ch-live .off { fill: var(--off); } .ch-live .hz { fill: var(--haze); } .ch-live .st-core { stop-color: var(--core); } .ch-live .st-edge { stop-color: var(--edge); }
 .ch-info text { font-family: "CH Serif", "Times New Roman", serif; } .ch-live .ch-info .on { fill: var(--ion, var(--on)); } .ch-live .ch-info .off { fill: var(--ioff, var(--off)); }
-.ch-pc { transform-origin: 27% 80%; will-change: transform; } .ch-set > :nth-child(even) .ch-pc { animation-delay: -2.6s; }
+.ch-pc { transform-origin: 27% 80%; will-change: transform, opacity; opacity: 0; transition: opacity 1.9s .7s ease-in-out; } .ch-pc.is-on { opacity: 1; transition: opacity 1.7s ease-in-out; }
 @media (prefers-reduced-motion: no-preference) { .ch-pc { animation: ch-swell 5.2s ease-in-out infinite alternate; } } @keyframes ch-swell { to { transform: scale(1.06); } }
 /* type */
 .ch-type { padding-top: clamp(60px, 8vw, 120px); } .ch-type > .ts + .ts { margin-top: clamp(36px, 5vw, 76px); } .ch-word { display: block; width: 100%; height: auto; margin-top: 18px; fill: currentColor; }
 @media (max-width: 760px) {
-  .ch-solos { grid-template-columns: 1fr 1fr; } .ch-set { flex-wrap: wrap; gap: 8px; } .ch-set + .ch-set { margin-top: 8px; }
-  .ch-set > * { flex: var(--a) 1 calc(var(--a) * 45%); width: auto; } /* two and two, each pair at one height */
+  .ch-solos { grid-template-columns: 1fr 1fr; }
   .ch-films { display: flex; gap: 8px; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--edge); scrollbar-width: none; } .ch-films video { flex: none; width: 78vw; scroll-snap-align: start; }
   .ch-logo { aspect-ratio: 4 / 3; } .ch-board { --n: 6; --m: 9; }
 }

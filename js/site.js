@@ -179,6 +179,8 @@
         const base = Math.min((W - GAP - c0) / (1 + a), (maxH - C) / DR);
         ph = PH * (C + base * DR);
         bw = Math.min(W, base * 1.15);
+        // .site-wide: as wide as the page while the window still fits the screen, the phone larger with it
+        if (site.classList.contains("site-wide")) { bw = Math.max(bw, Math.min(W, (innerHeight - 40 - C) / DR)); ph = Math.max(ph, Math.min(856, innerHeight - 90)); }
       }
       else if (stacked) { bw = W; ph = Math.min(640, maxH); }
       else {

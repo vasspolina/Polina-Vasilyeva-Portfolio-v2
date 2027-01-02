@@ -49,51 +49,46 @@ def styles(r, ver):
             f'@font-face {{ font-family: "CH Serif"; font-style: italic; src: url("{r}fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-display: swap; }}'
             f'@font-face {{ font-family: "CH Italic"; src: url("{r}fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-display: swap; }}</style>')
 
-def live(i, colors, k, alt, tall=False, ground="", css="", glow=""):
-    """A poster drawn from the same outlines and lines of text: the square one, or the 900 x 1200 one placed as in the delivered file.
-    Ground, board with letters, and piece are layers of their own, so the board can slide (.ch-sh, js/chess-guide.js) without the blurs being drawn again."""
-    w, h, u, clip = 900 if tall else 1000, 1200 if tall else 1000, 112.5 if tall else 125, f"{i}-c"
+# the posters on the page, in the order they turn into one another: name, colors, piece, page ground, page ink, letters of the information (on, off)
+SHOW = (("pale blue, with a queen", BLUE, "queen", "#a8b0da", "#34437a", ()),
+        ("night blue, with a glowing queen", NIGHT, "queen", "#34437a", "#f1f2ff", ("#c2ccf8", "rgb(7 9 12 / .9)")),
+        ("pale blue, with a knight", BLUE, "knight", "#a8b0da", "#34437a", ()),
+        ("beige, with a queen", GRAY, "queen", "#cfcfbc", "#3c3c30", ()))
+# drawn and set aside, not on the page (Polina, 2027-01-02): add a line to SHOW to bring one back
+ASIDE = (("black and white, with a queen", BW, "queen", "#ffffff", "#000000", ()),
+         ("violet and black, with a rook", VIOLET, "rook", "#0b0a14", "#dcd6ff", ()))
+
+def posters(r, ver):
+    """One 900 x 1200 poster, drawn from the delivered outlines and lines of text, that turns into the next one: the board slides a square,
+    the colors change and the pieces melt together (js/chess-guide.js). Each piece is a layer of its own, so its blur is drawn only once."""
+    u, clip = 112.5, "cw-c"
     # a board longer than the sheet by two squares on every side
-    bp = "".join(f"M{c*u:g} {r*u-(75 if tall else 0):g}h{u}v{u}h-{u}z" for r in range(-2, 14) for c in range(-2, 10) if (r + c) % 2)
-    at = ("translate(33.8 2) scale(.841)", "translate(0 292.6) scale(.9)", "translate(250.5 729) scale(.59)") if tall else ("scale(1)", "scale(1)", "translate(219.2 676.3) scale(.5008)")
+    bp = "".join(f"M{c*u:g} {r_*u-75:g}h{u}v{u}h-{u}z" for r_ in range(-2, 14) for c in range(-2, 10) if (r_ + c) % 2)
     # the clip stays on the board's own grid, so the letters are scaled inside it
     two = lambda t, f: f'<g transform="{t}">{f("off")}</g><g clip-path="url(#{clip})"><g transform="{t}">{f("on")}</g></g>'
     info = {"off": [], "on": []}
     for t in re.findall(r"<text.*?</text>", A["info"]): info["on" if 'class="on"' in t else "off"].append(t)
-    box = f'viewBox="0 0 {w} {h}" aria-hidden="true"'
-    return (f'<div class="ch-live" data-u="{u}" style="--a:{w/h:g};{";".join(f"--{n}:{v}" for n, v in zip(KEYS, colors))}{css}" role="img" aria-label="{_h.escape(alt)}">{ground}'
-            f'<svg {box}><defs><clipPath id="{clip}"><path class="ch-sh" d="{bp}"/></clipPath></defs><rect class="pp" width="{w}" height="{h}"/><path class="sq ch-sh" d="{bp}"/>{glow}'
-            f'{two(at[0], lambda c: letters(c, "translate(11 0)" if tall else ""))}<g class="ch-info">{two(at[1], lambda c: "".join(info[c]))}</g></svg>'
-            f'<svg class="ch-pc" {box}><defs>{blur(i)}</defs><g transform="{at[2]}">{piece(i, k)}</g></svg></div>')
-
-def pics(r, L):
-    out = []
-    for stem, w, h, alt in L:
-        ws = [x for x in (600, 1200, w) if x <= w]
-        ss = ", ".join(f"{r}assets/chess-irl/{stem}-{x}.webp {x}w" for x in dict.fromkeys(ws))
-        out.append(f'<img style="--a:{w/h:.4f}" src="{r}assets/chess-irl/{stem}-{w}.webp" srcset="{ss}" sizes="(max-width: 760px) 100vw, 40vw" width="{w}" height="{h}" alt="{_h.escape(alt)}" loading="lazy" decoding="async">')
-    return out
-
-def posters(r, ver):
-    """One panel: eight sheets in two rows of nearly the same width, so every sheet stands at the same size; delivered and live ones mixed."""
-    final = [("poster-ra", 1440, 2036, "Poster for chess.irl №4: a blurred white queen on a pale blue and white chessboard, the letters changing color from square to square"),
-             ("poster-square", 1000, 1000, "Square poster for chess.irl №4"), ("poster-story", 1080, 1920, "Story poster for chess.irl №4")]
-    more = [live("cn", NIGHT, "queen", "Night version of the poster: a glowing queen on dark blue squares over blue light", True,
-                 ground=f'<img src="{r}assets/chess-irl/night-ground.svg" alt="" width="900" height="1200" loading="lazy" decoding="async">', css=";--ion:#c2ccf8;--ioff:rgb(7 9 12 / .9)",
-                 glow='<defs><radialGradient id="cn-g"><stop offset="0" stop-color="#e8e4d8" stop-opacity=".34"/><stop offset=".5" stop-color="#e8e4d8" stop-opacity=".17"/><stop offset="1" stop-color="#e8e4d8" stop-opacity="0"/></radialGradient></defs><circle cx="720" cy="850" r="400" fill="url(#cn-g)"/>'),
-            live("cv", VIOLET, "rook", "Violet version of the poster: a glowing rook on a black and violet chessboard"),
-            live("cg", GRAY, "queen", "Gray version of the poster", True),
-            live("cb", BW, "queen", "Black and white version of the poster", True),
-            live("ck", BLUE, "knight", "Pale blue version of the poster with a knight", True)]
-    (ra, square, story), (night, violet, gray, bw, knight) = pics(r, final), more; rows = (ra, night, violet, story), (knight, square, bw, gray)
-    wall = "".join('<div class="ch-set">' + "".join(x) + "</div>" for x in rows)
-    return f'{styles(r, ver)}<section class="sec ch-posters" aria-label="Posters"><h2 class="sec-h">Posters</h2>{wall}</section>'
+    box = 'viewBox="0 0 900 1200" aria-hidden="true"'
+    looks = []
+    for name, c, k, tone, ink, inf in SHOW:
+        v = dict(zip(KEYS, c)); night = v["paper"] == "none"
+        ion, ioff = inf or (v["on"], v["off"])
+        looks.append({"name": name, "tone": tone, "ink": ink, "css": {"--paper": "rgb(249 248 246 / 0)" if night else v["paper"], "--sq": v["sq"], "--on": v["on"], "--off": v["off"], "--ion": ion, "--ioff": ioff, "--night": int(night)}})
+    pcs = "".join(f'<svg class="ch-pc{"" if n else " is-on"}" {box} style="--edge:{c[4]};--core:{c[5]};--haze:{c[6]}"><defs>{blur(f"cw{n}")}</defs><g transform="translate(250.5 729) scale(.59)">{piece(f"cw{n}", k)}</g></svg>'
+                  for n, (_, c, k, *_r) in enumerate(SHOW))
+    first = looks[0]
+    return (f'{styles(r, ver)}<section class="sec ch-posters" data-tone="{first["tone"]}" data-ink="{first["ink"]}" aria-label="Posters">'
+            f'<button type="button" class="ch-live" data-u="{u}" data-looks="{_h.escape(json.dumps(looks))}" style="{";".join(f"{a}:{b}" for a, b in first["css"].items())}" aria-label="Poster for chess.irl №4, {first["name"]}. Next poster">'
+            f'<img class="ch-night" src="{r}assets/chess-irl/night-ground.svg" alt="" width="900" height="1200" decoding="async">'
+            f'<svg {box}><defs><clipPath id="{clip}"><path class="ch-sh" d="{bp}"/></clipPath><radialGradient id="cw-g"><stop offset="0" stop-color="#e8e4d8" stop-opacity=".34"/><stop offset=".5" stop-color="#e8e4d8" stop-opacity=".17"/><stop offset="1" stop-color="#e8e4d8" stop-opacity="0"/></radialGradient></defs>'
+            f'<rect class="pp" width="900" height="1200"/><path class="sq ch-sh" d="{bp}"/><circle class="ch-night" cx="720" cy="850" r="400" fill="url(#cw-g)"/>'
+            f'{two("translate(33.8 2) scale(.841)", lambda c: letters(c, "translate(11 0)"))}<g class="ch-info">{two("translate(0 292.6) scale(.9)", lambda c: "".join(info[c]))}</g></svg>{pcs}</button></section>')
 
 def motion(r, ver):
     alts = ("blue and white", "white light on black", "pale blue on black")
     v = "".join(f'<video src="{r}assets/chess-irl/motion-{i}.mp4" poster="{r}assets/chess-irl/motion-{i}.webp" width="1080" height="1920" muted loop playsinline preload="none" '
                 f'aria-label="Animated poster, {a}: hands playing chess seen from above"></video>' for i, a in enumerate(alts, 1))
-    return f'<section class="sec ch-bleed ch-motion" data-tone="#000000" data-ink="#ffffff" aria-label="Animation"><h2 class="sec-h">Animation by Anya Tran</h2><div class="ch-films">{v}</div></section>'
+    return f'<section class="sec ch-bleed ch-motion" data-tone="#000000" data-ink="#ffffff" aria-label="Animation"><div class="ch-films">{v}</div><p class="ch-by">Animation by Anya Tran</p></section>'
 
 FACES = {"serif": ("Instrument Serif Regular", "'CH Serif'", "fonts/InstrumentSerif-Regular.woff2", 400),
          "italic": ("Instrument Serif Italic", "'CH Italic'", "fonts/InstrumentSerif-Italic.woff2", 400)}
@@ -102,8 +97,8 @@ TYPE = [{"kind": "fit", "face": "italic", "text": "A night of chess and deep lis
         {"kind": "fit", "face": "serif", "text": "Greenpoint, Brooklyn"}]
 
 # each piece on a board of its own, in the colors of the posters: light squares, dark squares, piece edge, piece core, lit squares
-SOLO = (("queen", "#34437a", "#171f38", "#a3b4f4", "#f1f2ff", "#7f95f0"), ("rook", "#f9f8f6", "#a8b0da", "#a9abb8", "#ffffff", "#6878c8"), ("king", "#2e2380", "#0b0a14", "#6a57f0", "#dcd6ff", "#6a57f0"),
-        ("knight", "#ffffff", "#000000", "#8c8c8c", "#ffffff", "#8c8c8c"), ("pawn", "#a8b0da", "#6c78c6", "#dfe3fa", "#ffffff", "#34437a"), ("bishop", "#f9f8f6", "#cfcfbc", "#aaaa96", "#ffffff", "#96967c"))
+SOLO = (("queen", "#34437a", "#171f38", "#a3b4f4", "#f1f2ff", "#7f95f0"), ("rook", "#f9f8f6", "#a8b0da", "#a9abb8", "#ffffff", "#6878c8"), ("bishop", "#f9f8f6", "#cfcfbc", "#aaaa96", "#ffffff", "#96967c"),
+        ("pawn", "#a8b0da", "#6c78c6", "#dfe3fa", "#ffffff", "#34437a"), ("king", "#34437a", "#171f38", "#a3b4f4", "#f1f2ff", "#7f95f0"), ("knight", "#f9f8f6", "#a8b0da", "#a9abb8", "#ffffff", "#6878c8"))
 def solos():
     """Six boards of five squares by five that join into one; js/chess-guide.js lights the squares a piece can reach and moves it."""
     return '<div class="ch-bleed ch-solos" data-tone="#34437a" data-ink="#f1f2ff">' + "".join(
@@ -120,12 +115,11 @@ def guide(r, ver):
     title = (f'<div class="ch-tb"><p class="ts-l"><span>Panell Compressed Bold</span><span></span></p>'
              f'<svg class="ch-word" viewBox="58 13 879 183" role="img" aria-label="CHESS.IRL">{"".join(f"<path d={chr(34)}{d}{chr(34)}/>" for d in A["title"])}</svg></div>')
     return f"""<section class="sec ch-book" aria-label="Brand guidelines">{specimen.links(r, ver)}
-<h2 class="sec-h">Brand guidelines</h2>
 <div class="ch-bleed ch-logo-w" data-tone="#a8b0da" data-ink="#34437a">{logo}</div>
-<div class="ch-bleed ch-moves" data-tone="#34437a" data-ink="#f1f2ff"><h3>Pieces</h3>
+<div class="ch-bleed ch-moves" data-tone="#34437a" data-ink="#f1f2ff">
   <div class="ch-board" style="--edge-c:#a3b4f4;--core:#f1f2ff"><div class="ch-sqs"></div>{pcs}</div><p class="vh" role="status"></p></div>
 {solos()}
-<div class="ch-bleed ch-type" data-tone="#ffffff" data-ink="#34437a"><h3>Type</h3><div class="ts">{title}</div>{specimen.html(FACES, TYPE)}</div>
+<div class="ch-bleed ch-type" data-tone="#ffffff" data-ink="#34437a"><div class="ts">{title}</div>{specimen.html(FACES, TYPE)}</div>
 <script src="{r}js/chess-guide.js?v={ver}" defer></script></section>"""
 
 PART = {"chposters": posters, "chmotion": motion, "chguide": guide}
