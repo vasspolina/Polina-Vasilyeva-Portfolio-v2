@@ -31,6 +31,23 @@ body:has(.ig) { background: #fff; }
 .ig-steps button { padding: 10px 0; opacity: .4; transition: opacity .3s; }
 .ig-steps button:is([aria-pressed="true"], :hover) { opacity: 1; }
 
+/* the living mark: js/indoor-mark.js draws on a canvas over the still one */
+.ig-stage, .ig-mo, .ig-fs, .ig-fd { position: relative; }
+.ig-book canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ig-stage.is-live .ig-all, .is-live > .ig-still { visibility: hidden; }
+.ig-still { position: absolute; left: 50%; top: 50%; height: 53.7%; width: auto; transform: translate(-50%, -50%); }
+/* eight animations, one for each word on the website */
+.ig-mos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.ig-book .ig-mo { aspect-ratio: 1; min-width: 0; border-radius: 20px; overflow: hidden; box-shadow: inset 0 0 0 1.5px #027725; -webkit-tap-highlight-color: transparent; }
+.ig-book .ig-mo.is-on { color: #fff; box-shadow: none; }
+.ig-mo > span { position: absolute; left: 18px; top: 16px; z-index: 1; }
+/* variations: one grid, every form on the lattice of the mark */
+.ig-fs { height: calc(var(--svh) - 170px); min-height: 440px; touch-action: manipulation; }
+/* pattern, white drops on green to the edges of the card */
+.ig-field { background: #027725; border-color: #027725; }
+.ig-field > h3 { color: #fff; }
+.ig-fd { height: calc(var(--svh) - 170px); min-height: 400px; }
+
 /* colour */
 .ig-cols { display: flex; height: min(62vh, 560px); border-radius: 20px; overflow: hidden; }
 .ig-cols .ig-c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 18px; color: #fff; transition: flex-grow .8s cubic-bezier(.2, .7, .1, 1); }
@@ -122,6 +139,8 @@ body:has(.ig) { background: #fff; }
   .ig-all { transform: translate(0, -150px) scale(4); }
   [data-s="drop"] .ig-all { transform: translate(0, -150px) scale(6.4); }
   .ig-word { transform: translate(-117.6px, 420px) scale(1.2); }
+  .ig-mos { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ig-book .ig-mo { border-radius: 14px; } .ig-mo > span { left: 12px; top: 10px; }
   .f-aa { font-size: 62vw; } .f-name { font-size: 20vw; } .f-line { font-size: 7.2vw; }
   .ig-cols { flex-direction: column; height: 500px; border-radius: 12px; }
   .ig-cols .ig-c { flex-direction: row; padding: 16px; }

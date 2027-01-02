@@ -21,6 +21,10 @@ def mark(cls, fill=None, attrs=""):
     d = "".join(f'<path fill="{fill or c}" transform="translate({x} {y})" d="{OL["drop"]}"/>' for c, x, y in DROPS)
     return f'<svg class="{cls}" viewBox="-76.9 -88.7 153.8 177.4" {attrs or "aria-hidden=true"}>{d}</svg>'
 
+# the eight words that run across the website, each with its own animation of the mark; the ground, and one ink on a colour
+MOTION = [("Stabilize", GREEN, "#fff"), ("Replenish", "", ""), ("Refresh", "#F37702", "#fff"), ("Rejuvenate", "", ""),
+          ("Imbue", "", ""), ("Harmonize", "#0589CA", "#fff"), ("Brighten", "", ""), ("Soothe", "#009C1F", "#fff")]
+
 def html(r, ver):
     a = f"{r}assets/indoor-plant-care/guide/"
     drops = "".join(f'<g class="ig-d" style="--x:{x}px;--y:{y}px;--i:{i}"><g class="ig-grow"><g class="ig-lean"><path fill="{c}" d="{OL["drop"]}"/></g></g></g>'
@@ -38,6 +42,8 @@ def html(r, ver):
     film = (f'<span class="f-aa" aria-hidden="true"><i>A</i><i>a</i></span><span class="f-name" aria-hidden="true">{letters("PP Radio", "Grotesk")}</span>'
             '<span class="f-line" aria-hidden="true">Weekly service for office<br>and home plants.</span>')
     ink = "".join(f'<button type="button" style="--c:{h}" data-hex="{h}" aria-label="Print in {n.lower()}" aria-pressed="{"true" if h == GREEN else "false"}"></button>' for n, h in COLORS)
+    motion = "".join('<button type="button" class="ig-mo%s"%s data-m="%s" data-ink="%s" aria-pressed="false" aria-label="%s, animation of the mark, pause"><span>%s</span>%s</button>'
+                     % (" is-on" if g else "", f' style="background:{g}"' if g else "", n.lower(), i, n, n, mark("ig-still", i or None)) for n, g, i in MOTION)
     # print positions are the ones in the identity file: page units, the photo sits at 223, 100.6
     def ink_mark(cx, cy, k):
         return "".join(f'<path transform="translate({cx + x * k:.2f} {cy + y * k:.2f}) scale({k})" d="{OL["drop"]}"/>' for _, x, y in DROPS)
@@ -55,6 +61,9 @@ def html(r, ver):
   <button type="button" class="ig-stage" data-s="mark" aria-label="Indoor Plant Care mark, switch between one drop and four"><svg viewBox="-504.5 -270 1009 540" aria-hidden="true"><g class="ig-all">{drops}</g><g class="ig-word">{words}</g></svg></button>
   <div class="ig-steps" role="group" aria-label="Drop or mark">{steps}</div></div>
 <div class="ig-ch ig-full"><svg viewBox="-504.5 -88.7 1009 177.4" role="img" aria-label="Indoor Plant Care logo">{flat}<path fill="{GREEN}" d="{OL["word"]}"/></svg></div>
+<div class="ig-ch ig-motion"><h3>Logo animation</h3><div class="ig-mos">{motion}</div></div>
+<div class="ig-ch ig-forms"><h3>Logo variations</h3><div class="ig-fs" role="img" aria-label="Variations of the mark: drops on the mark's own grid, joined in different ways">{mark("ig-still", GREEN)}</div></div>
+<div class="ig-ch ig-field"><h3>Pattern</h3><div class="ig-fd" role="img" aria-label="Pattern of white drops on green, joining and parting">{mark("ig-still", "#fff")}</div></div>
 <div class="ig-ch"><h3>Color</h3><div class="ig-cols">{cols}</div><p class="ig-say" role="status">Select a color to copy it</p></div>
 <div class="ig-ch ig-type"><h3>Type</h3><p class="ig-name">PP Radio Grotesk Regular</p>
   <button type="button" class="ig-film" data-f="aa" aria-label="PP Radio Grotesk set large, pause or play">{film}</button></div>
@@ -79,4 +88,4 @@ def html(r, ver):
   {blank("bag-back", f'<g transform="rotate(2 371 520)">{ink_text(204, 480, .82)}</g>', "Cotton tote bag, service and contact details on the back", 131, 480)}
   {blank("apron", ink_mark(371, 400, .95) + ink_text(180, 672, .7), "Cotton apron, the mark on the chest and the contact details at the bottom", 0, 662)}</div>
   <div class="ig-inks" role="group" aria-label="Print color">{ink}</div></div>
-</div><script src="{r}js/indoor-guide.js?v={ver}" defer></script></section>"""
+</div><script src="{r}js/indoor-mark.js?v={ver}" defer></script><script src="{r}js/indoor-guide.js?v={ver}" defer></script></section>"""
