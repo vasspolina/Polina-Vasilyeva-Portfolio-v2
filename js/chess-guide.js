@@ -1,4 +1,4 @@
-/* chess.irl page: films run on screen, the boards of the logo and the posters move a square and pieces go where the rules let them. */
+/* chess.irl page: films run on screen, the logo's board moves a square, one poster turns into the next and pieces go where the rules let them. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -7,20 +7,29 @@
 
   /* a board slides one square under letters that stay put, so every letter changes color where the squares pass */
   const TURN = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  const slider = (els, u, k = 0) => {
+  const slider = (els, u, k = 0, ms = 1300) => {
     let at = [0, 0], busy = false;
     return () => {
-      if (busy) return; busy = true;
-      const a = at, [dx, dy] = TURN[k++ % 4], t0 = performance.now(), T = still ? 1 : 1300; at = [a[0] + dx, a[1] + dy];
+      if (busy) return false; busy = true;
+      const a = at, [dx, dy] = TURN[k++ % 4], t0 = performance.now(), T = still ? 1 : ms; at = [a[0] + dx, a[1] + dy];
       const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / T)), e = p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
         els.forEach(s => s.setAttribute("transform", `translate(${(a[0] + dx * e) * u} ${(a[1] + dy * e) * u})`)); p < 1 ? requestAnimationFrame(f) : busy = false; };
-      requestAnimationFrame(f);
+      requestAnimationFrame(f); return true;
     };
   };
-  const play = (el, fn) => { let on = false; seen(el, v => on = v, { threshold: .35 }); if (!still) setInterval(() => on && !document.hidden && fn(), 4200); };
+  const play = (el, fn, ms = 4200) => { let on = false; seen(el, v => on = v, { threshold: .35 }); if (!still) setInterval(() => on && !document.hidden && fn(), ms); };
   const logo = $(".ch-logo"), step = slider($$(".ch-step"), 125); logo.addEventListener("click", step); play(logo, step);
-  /* posters: one after another along the panel, each in its own direction */
-  const row = $(".ch-posters"), go = $$(".ch-live", row).map((p, i) => slider($$(".ch-sh", p), +p.dataset.u, i)); play(row, () => go.forEach((f, i) => setTimeout(f, i * 220)));
+  /* one poster that turns into the next: the board slides a square while the colors, the piece and the page's ground change */
+  const row = $(".ch-posters"), sheet = $(".ch-live", row), looks = JSON.parse(sheet.dataset.looks), pcs = $$(".ch-pc", sheet), slide = slider($$(".ch-sh", sheet), +sheet.dataset.u, 0, 2600);
+  let look = 0;
+  const turn = () => {
+    if (!slide()) return; look = (look + 1) % looks.length; const l = looks[look];
+    for (const k in l.css) sheet.style.setProperty(k, l.css[k]);
+    pcs.forEach((p, i) => p.classList.toggle("is-on", i === look)); sheet.setAttribute("aria-label", `Poster for chess.irl №4, ${l.name}. Next poster`);
+    document.body.classList.add("is-turning"); setTimeout(() => document.body.classList.remove("is-turning"), 2700);      // the page keeps the poster's pace
+    row.dataset.tone = l.tone; row.dataset.ink = l.ink; dispatchEvent(new Event("tone"));
+  };
+  sheet.addEventListener("click", turn); play(row, turn, 5400);
 
   /* pieces */
   const bd = $(".ch-board"), sqs = $(".ch-sqs"), P = $$(".ch-board > svg"), say = $(".ch-moves [role=status]");

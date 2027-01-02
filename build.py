@@ -750,7 +750,8 @@ def flow_html(title, figs, idx, slug, r, kind, note):
             + (f'<p class="sec-note">{esc(note)}</p>' if note else "") + f'<div class="flow-items">{items}</div></section>')
 
 # desktop window height at 1440 wide, where the original screens are not 1440x900
-SITE_H = {"pratt": 811}
+SITE_H = {"pratt": 811, "chess-irl": 810}
+SITE_WIDE = {"chess-irl"}  # the browser window as wide as the page, no title over it
 # prototypes whose phone opens on another page than the browser, so the two never show the same pictures
 SITE_PHONE = {"fadaa": "home.html", "furniture": "sofa.html", "alexander-wang": "newsletter.html"}
 # a second page of the prototype that the browser can switch to: (page, button label)
@@ -792,8 +793,8 @@ def site_html(slug, name, r, page="index.html", heading="Website, live prototype
     src = f"{r}prototypes/{slug}/{page}"
     fh = f' data-h="{SITE_H[slug]}"' if slug in SITE_H and page == "index.html" else ""
     phone = f"{r}prototypes/{slug}/{SITE_PHONE[slug]}" if slug in SITE_PHONE and page == "index.html" else src
-    return f"""<section class="sec site site-tall" aria-label="{esc(name)} {what}">
-  <h2 class="sec-h">{esc(heading)}</h2>
+    return f"""<section class="sec site site-tall{" site-wide" if slug in SITE_WIDE else ""}" aria-label="{esc(name)} {what}">
+  {"" if slug in SITE_WIDE else f'<h2 class="sec-h">{esc(heading)}</h2>'}
   <div class="site-bar">
     <div class="site-views">{extra}</div>
     <a class="pill-btn" href="{src}?v={VER}" target="_blank" rel="noopener">Open in new tab ↗</a>
