@@ -35,6 +35,11 @@
     put(one, q / z, ph ? 0 : vw / 20, (V - q - 6) / z + up * sq); const by = Math.min(foot, vh - 12) - BH * .895; if (mesh) mesh.place(vw / 2, by + BH * 620 / 1160, BH / 1160); else if (fig) put(fig, BH, (vw - BH * R) / 2, by); boards();
   };
 
+  /* on a phone the nights carry the title too, its letters changing color with the squares behind them */
+  const NT = { n4: ["#f1f2ff", "#9fb1f2"], s1: ["#dcd6ff", "#6a57f0"] };
+  $$(".night").forEach(a => { const id = a.classList[1], [even, odd] = NT[id], t = `<g transform="translate(${750 * .0225 - 58 * .815} ${-13 * .815}) scale(.815)">${D.title.map(d => `<path d="${d}"/>`).join("")}</g>`; let q = ""; for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) if (!((r + c) % 2)) q += `M${c * 125} ${r * 125}h125v125h-125z`;
+    $("canvas", a).insertAdjacentHTML("afterend", `<svg class="nt" viewBox="0 0 750 250" aria-hidden="true"><defs><clipPath id="nt-${id}"><path d="${q}"/></clipPath></defs><g fill="${even}">${t}</g><g clip-path="url(#nt-${id})" fill="${odd}">${t}</g></svg>`); });
+
   /* boards behind the nights and the form, with the night poster's light */
   const PAL = { n4: ["#34437a", "rgb(7 9 12 / .6)", [[.08, .04, .6, "#9fb1f2"], [1, .4, .5, "#3d7bea"], [.3, 1.05, .6, "#9fb1f2"]]], s1: ["#2e2380", "#0b0a14", []], rsvp: ["#3d7bea", "rgb(10 24 78 / .62)", [[.75, .7, .6, "#9fb1f2"], [0, 0, .5, "#34437a"]]] };
   const boards = () => $$(".night canvas, #rsvp canvas").forEach(c => {
