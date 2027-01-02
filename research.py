@@ -1,6 +1,6 @@
 """The Research section: the index and its two pages, both from Open Studios at Yale School of Art, 2016.
 
-The words are Polina's own, from the 2017 website and portfolio. The Open Studios clips are cut by research_open.py; the font film is
+The words are Polina's own, from the 2017 portfolio (polinaportfolio2017.pdf on the drive): keep them as she wrote them. The Open Studios clips are cut by research_open.py; the font film is
 cut from its master by research_film.py. The poster is the 2016 sheet (research_poster.py); the typeface drawn from it is research_font.py.
 """
 import hashlib, json, os
@@ -9,12 +9,12 @@ import research_guide, specimen
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIMEO = "https://vimeo.com/"
 PAGES = [
-    dict(slug="choreographed-font", name="Choreographed Creation of a Font", kind="Typography", film="225516253",
+    dict(slug="choreographed-font", name="Choreographed creation of a font", kind="Typography", film="225516253",
          cover="letter-15",
          alt={"letter-15": "Polina gestures the last figure of Open Studios 2016 and Ouliana paints it on the wall"},
          lead="I directed the realtime creation of a font by using my anatomy and gestures to articulate the anatomy of the letter forms.",
-         text=["These letters were written by Ouliana Ermolova, the interpreter. She interpreted the components of each letter form by following my gestures as I articulated the serifs, stems, apertures, ascenders and descenders of each letter.",
-               "The video documentation of this design process became a video invitation for the Open Studios event. The writing became a logo of the event and was used as its poster."]),
+         text=["These letters were written by designer, Ouliana, the interpreter. She interpreted the components of each letter form by following my gestures as I articulated the serifs, stems, apertures, ascenders, descenders etc. of each letter.",
+               "The video documentation of this design process became a video invitation for the open studios event, the writing became a logo of the event and was used as poster for the event."]),
     dict(slug="open-studios", name="Open Studios", kind="Film", film="221669234",
          cover="open-3", rows=((1, 2), (3,), (4, 8), (6,), (7, 10), (11,)),
          alt={"open-1": "An artist plays a theremin in the studio", "open-2": "An artist pulls on one ear, plastic bags hanging behind",
@@ -66,14 +66,14 @@ def home(ver):
 """
 
 def letters(r):
-    """One moment in three pictures: Polina shows the letter, it writes itself as Ouliana's hand goes, Ouliana paints it
-    (film: research_film.py, hand and ink: research_poster.py, js/research-lettering.js)."""
-    w, h = size("letter-1"); v = " ".join(stamp(f"letter-{i}.mp4") for i in range(1, 16))
-    return f"""<section class="rs-film" aria-label="Every letter: the gesture, the letter and the brush">
-  <div class="rs-half"><video muted playsinline preload="auto" poster="{src(r, "letter-1.webp")}" data-src="{r}assets/research/letter-" data-v="{v}" width="{w}" height="{h}" aria-label="Polina shows the letter"></video></div>
-  <svg class="rs-write" viewBox="0 0 300 400" role="img" aria-label="O, writing itself"></svg>
-  <canvas width="{w // 2}" height="{h}" role="img" aria-label="Ouliana paints the letter on the wall"></canvas>
-</section>"""
+    """Letter by letter, two in a row, six squares across: Polina shows the letter, it writes itself as Ouliana's hand goes, Ouliana
+    paints it (film: research_film.py squares, hand and ink: js/research-lettering.js)."""
+    o = ""
+    for i, k in enumerate(research_guide.KEYS, 1):
+        o += (f'<div class="rs-trio"><div class="rs-half"><video muted playsinline preload="none" poster="{src(r, f"square-{i}.webp")}" src="{src(r, f"square-{i}.mp4")}" width="1456" height="720" aria-label="Polina shows the letter {k[0]}"></video></div>'
+              f'<svg class="rs-write" viewBox="0 0 300 300" role="img" aria-label="{k[0]}, writing itself"></svg>'
+              f'<canvas width="720" height="720" role="img" aria-label="Ouliana paints the {k[0]} on the wall" style="background-image:url({src(r, f"square-{i}.webp")})"></canvas></div>')
+    return f'<section class="rs-film" aria-label="Every letter: the gesture, the letter and the brush">{o}</section>'
 
 def poster(r):
     return f'<figure class="rs-poster"><img src="{src(r, "poster.svg")}" alt="Poster: Open Studios 2016, Yale School of Art, April 2nd and 3rd. The small words run down the drips of the paint, letter by letter" width="1761" height="645"></figure>'
@@ -91,12 +91,12 @@ def poses(r):
               f'<svg viewBox="0 0 500 667" aria-hidden="true"><path transform="translate({cx - kx * (x0 + x1) / 2:.1f} {v1 - ky * y1:.1f}) scale({kx:.4f} {ky:.4f})" d="{research_guide.G[k]["d"]}"/></svg></figure>')
     return f'<section class="rs-poses" aria-label="Open Studios 2016, every letter as a pose">{o}</section>'
 def windows(r):
-    """The poster in the windows of Green Hall (research_window.py)."""
-    alt = {"front": "Open Studios 2016 in the front windows of the Yale School of Art at dusk, one word to a pane", "terrace": "Two Open Studios posters in the windows beside the entrance of the Yale School of Art"}
-    o = "".join('<figure style="--ar:{0:.4f}"><img src="{1}" width="{3}" height="{4}" alt="{5}" loading="lazy" decoding="async"></figure>'.format(w / h, src(r, f"window-{n}.webp"), n, w, h, a) for n, a in alt.items() for w, h in [size("window-" + n)])
-    return f'<section class="rs-windows" aria-label="Poster at the Yale School of Art">{o}<p>Photographs courtesy of TenBerke Architects</p></section>'
+    """The letters in cut vinyl on the building (research_window.py)."""
+    w, h = size("window-vinyl")
+    return f'<figure class="rs-windows"><img src="{src(r, "window-vinyl.webp")}" width="{w}" height="{h}" alt="Open Studios 2016 in black vinyl letters across the front windows of the Yale School of Art at dusk, two letters to a window, the paint running down the glass" loading="lazy" decoding="async"><figcaption>Photograph courtesy of TenBerke Architects</figcaption></figure>'
 def tester():
-    return ('<section class="rs-type" aria-label="Typeface">' + specimen.html({"c": ("Choreographed", "Choreographed", "fonts/Choreographed-Regular.woff2", 400)}, [dict(kind="fit", face="c", text="Open Studios 2016")]) + "</section>")
+    """The typeface, one line across the page and nothing else (S and T kerned, the last O and S in their second form)."""
+    f, t = "fonts/Choreographed-Regular.woff2", "Open Studios 2016"; return f'<p class="rs-type" style="--w:{specimen.width(f, t) - .26 + .203:.3f}"><span>{t}</span></p>'
 def wall(p, r):
     """All clips at once, in rows of one height."""
     row = lambda ns: "".join(f'<figure style="--ar:{w / h:.4f}">{clip(f"open-{n}", r, p["alt"][f"open-{n}"], n < 3)}</figure>' for n in ns for w, h in [size(f"open-{n}")])
@@ -105,13 +105,13 @@ def wall(p, r):
 def page(p, r, ver):
     font = p["slug"] == "choreographed-font"
     return f"""<main id="main" class="page rs rs-page">
-<header class="rs-head"><p><b>{p["kind"]}</b> <span>April 2016</span></p>
-<h1 class="display">{p["name"]}<br><span>Yale School of Art</span></h1></header>
+<header class="rs-head">{"" if font else f'<p><b>{p["kind"]}</b> <span>April 2016</span></p>'}
+<h1 class="display">{p["name"]}<br><span>{"2016 Open Studio commercial" if font else "Yale School of Art"}</span></h1></header>
 {letters(r) if font else wall(p, r)}
 <section class="rs-text"><h2>{p["lead"]}</h2><div>{"".join(f"<p>{t}</p>" for t in p["text"])}
 <p><a class="pill-link" href="{VIMEO}{p["film"]}" rel="noopener">Full film on Vimeo ↗</a></p></div></section>
-{chr(10).join((research_guide.html(), tester(), poses(r), poster(r), windows(r))) if font else ""}
+{chr(10).join((tester(), poses(r), poster(r), windows(r))) if font else ""}
 <section class="rs-rel"><div class="section-head"><h2>Related</h2><a href="{r}research.html">View All</a></div>{cards(r, p["slug"])}</section>
 </main>
-{f'<script src="{r}js/research-lettering.js?v={ver}" defer></script>' if font else ""}<script src="{r}js/research.js?v={ver}" defer></script>{specimen.links(r, ver) if font else ""}
+{f'<script src="{r}js/research-lettering.js?v={ver}" defer></script>' if font else ""}<script src="{r}js/research.js?v={ver}" defer></script>
 """

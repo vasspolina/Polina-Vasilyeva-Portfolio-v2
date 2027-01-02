@@ -16,7 +16,7 @@
 
 /* every letter as a pose: fifteen stills of one size, edge to edge */
 .rs-poses { margin-top: var(--sec); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
-.rs-poses figure, .rs-wall figure, .rs-windows figure, .rs-poster { margin: 0; }
+.rs-poses figure, .rs-wall figure, .rs-poster { margin: 0; }
 .rs-poses figure { position: relative; overflow: hidden; }
 .rs-poses img { display: block; width: 100%; height: auto; }
 .rs-poses svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; transition: opacity .25s var(--ease); }
@@ -34,11 +34,12 @@
 .rs-text p { margin: 0 0 1em; font-size: clamp(17px, 1.45vw, 21px); line-height: 1.22; text-wrap: pretty; }
 .rs-text p:last-child { margin: 1.8em 0 0; }
 
-/* Polina, the letter that writes itself, and Ouliana painting it: one moment of the film in three upright pictures, all of it in one window */
-.rs-film { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: max(560px, calc((100svh - 130px) * 2.25)); cursor: pointer; }
-.rs-film > * { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; overflow: hidden; background: #000; }
-.rs-film .rs-half video { width: 200%; max-width: none; height: 100%; }
-.rs-film canvas { background-position: 100% 0; background-size: 200% 100%; }
+/* letter by letter, six squares across: Polina, the letter that writes itself, Ouliana painting it, and the next letter beside them */
+.rs-film { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.rs-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); cursor: pointer; }
+.rs-trio > * { display: block; width: 100%; height: auto; aspect-ratio: 1; overflow: hidden; background: #000; }
+.rs-trio .rs-half video { width: 202.222%; max-width: none; height: 100%; }   /* 720 of 1456: the strip between the two pictures stays out of sight */
+.rs-trio canvas { background-position: 100% 0; background-size: 202.222% 100%; }
 .rs-write { fill: #fff; }
 
 .rs-rel { margin-top: clamp(140px, 16vw, 260px); }
@@ -47,41 +48,17 @@
 .rs-rel .section-head a { color: var(--muted); }
 .rs-rel .section-head a:hover { color: var(--fg); }
 
+.rs-windows { margin: var(--gap) 0 0; }
 .rs-windows img { display: block; width: 100%; height: auto; }
-.rs-poster + .rs-windows { margin-top: var(--gap); }
-.rs-windows { display: flex; flex-wrap: wrap; gap: var(--gap); }
-.rs-windows figure { flex: var(--ar) 1 0; min-width: 0; }
-.rs-windows p { flex: 1 0 100%; margin: 0; font-size: 12px; color: var(--muted); }
+.rs-windows figcaption { margin-top: 12px; font-size: 12px; color: var(--muted); }
 
-/* the guide: fifteen gestures, and the one picked written out stroke by stroke */
-.rs-guide { margin-top: var(--sec); scroll-margin-top: 90px; }
-.rg-row { display: flex; gap: clamp(10px, 2vw, 34px); align-items: flex-end; }
-.rg-row > div { display: flex; flex: 1 1 auto; align-items: flex-end; }
-.rg-row > div:nth-child(1) { flex-grow: 911; } .rg-row > div:nth-child(2) { flex-grow: 1593; } .rg-row > div:nth-child(3) { flex-grow: 706; }
-.rg-row > div { flex-basis: 0; min-width: 0; }
-.rg-row button { flex: var(--w) 1 0; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
-.rg-row svg { display: block; width: 100%; height: auto; }
-.rg-c { fill: #8f8f8f; transition: fill .25s var(--ease); }
-.rg-row button:hover .rg-c { fill: #fff; } .rg-row button[aria-pressed=true] .rg-c { fill: var(--rs-red); }
-.rg-stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(30px, 4vw, 60px); }
-.rg-stage svg { display: block; width: 100%; height: clamp(300px, calc(100svh - 190px - 20vw), 53vw); overflow: hidden; }   /* frieze and letter together fill one window */
-.rg-h { stroke: #5a5a5a; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.rg-stage text { fill: #8f8f8f; font-size: 26px; }
-.rg-ink { fill: #fff; }
-.rg-line { fill: none; stroke: var(--rs-red); stroke-width: 7; stroke-linecap: round; }
-.rg-parts { position: absolute; right: 0; bottom: 12.5%; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.35; color: #6f6f6f; font-variant-numeric: tabular-nums; }
-.rg-parts li { transition: color .25s var(--ease); } .rg-parts li.on { color: #fff; } .rg-parts span { display: inline-block; width: 1.4em; } .rg-parts .on span { color: var(--rs-red); }
-
-.rs-type { margin-top: var(--sec); }
-.rs-type .is-fit .ts-s { line-height: 1.25; padding: .12em 0 0; }
+.rs-type { container-type: inline-size; margin: var(--sec) 0 0; }
+.rs-type span { display: block; font: 400 calc(98cqw / var(--w)) / 1.25 "Choreographed"; letter-spacing: 0; white-space: nowrap; }
 
 @media (max-width: 700px) {
   .rs-text { grid-template-columns: 1fr; row-gap: 28px; }
-  .rs-film { max-width: none; }
+  .rs-film { grid-template-columns: 1fr; }
   .rs-wall > div { flex-direction: column; } .rs-wall figure { flex: none; }
   .rs-cards { grid-template-columns: 1fr; }
   .rs-poses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .rs-windows figure { flex: 1 0 100%; }
-  .rg-row { display: grid; gap: 22px; } .rg-row > div:nth-child(1) { padding-right: 24%; } .rg-row > div:nth-child(3) { padding-right: 40%; }
-  .rg-stage svg { height: auto; aspect-ratio: 1050 / 1120; } .rg-stage text { font-size: 62px; } .rg-parts { position: static; grid-column: 1 / -1; margin-top: 14px; columns: 2; }
 }

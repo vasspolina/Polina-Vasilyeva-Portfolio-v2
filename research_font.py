@@ -255,6 +255,7 @@ def main():
     fb.addOpenTypeFeatures("""
 feature calt { sub I O' by O.end; } calt;
 feature calt { sub O.end S' by S.end; } calt;
+feature kern { pos S T -260; } kern;
 feature ss01 { sub O by O.end; sub S by S.end; } ss01;
 """)
     out = os.path.join(HERE, "fonts", "Choreographed-Regular"); fb.save(out + ".otf"); fb.font.flavor = "woff2"; fb.save(out + ".woff2")
