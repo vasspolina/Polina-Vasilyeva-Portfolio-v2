@@ -102,8 +102,8 @@ TYPE = [{"kind": "fit", "face": "italic", "text": "A night of chess and deep lis
         {"kind": "fit", "face": "serif", "text": "Greenpoint, Brooklyn"}]
 
 # each piece on a board of its own, in the colors of the posters: light squares, dark squares, piece edge, piece core, lit squares
-SOLO = (("queen", "#34437a", "#171f38", "#a3b4f4", "#f1f2ff", "#dfe4ff"), ("rook", "#f9f8f6", "#a8b0da", "#a9abb8", "#ffffff", "#6878c8"), ("king", "#2e2380", "#0b0a14", "#6a57f0", "#dcd6ff", "#b9aeff"),
-        ("knight", "#ffffff", "#000000", "#8c8c8c", "#ffffff", "#8c8c8c"), ("pawn", "#3d7bea", "#0d1f4d", "#9fb1f2", "#ffffff", "#e6ecff"), ("bishop", "#f9f8f6", "#cfcfbc", "#aaaa96", "#ffffff", "#96967c"))
+SOLO = (("queen", "#34437a", "#171f38", "#a3b4f4", "#f1f2ff", "#7f95f0"), ("rook", "#f9f8f6", "#a8b0da", "#a9abb8", "#ffffff", "#6878c8"), ("king", "#2e2380", "#0b0a14", "#6a57f0", "#dcd6ff", "#6a57f0"),
+        ("knight", "#ffffff", "#000000", "#8c8c8c", "#ffffff", "#8c8c8c"), ("pawn", "#3d7bea", "#0d1f4d", "#9fb1f2", "#ffffff", "#8fabfa"), ("bishop", "#f9f8f6", "#cfcfbc", "#aaaa96", "#ffffff", "#96967c"))
 def solos():
     """Six boards of five squares by five that join into one; js/chess-guide.js lights the squares a piece can reach and moves it."""
     return '<div class="ch-bleed ch-solos" data-tone="#34437a" data-ink="#f1f2ff">' + "".join(
