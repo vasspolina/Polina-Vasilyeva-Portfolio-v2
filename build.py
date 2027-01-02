@@ -363,7 +363,7 @@ def R(a, b): return list(range(a, b + 1))
 # Verizon's retail presentations (figs 40 to 55 and 69 to 94) are rebuilt live in verizon_store.py.
 VZ_RETAIL_DECK = R(40, 55) + R(69, 94)
 SECTIONS = {
-    "chess-irl": [("Posters", "chposters"), ("Animation", "chmotion"), ("Brand guidelines", "chguide")],
+    "chess-irl": [("Website", "site"), ("Posters", "chposters"), ("Animation", "chmotion"), ("Brand guidelines", "chguide")],
     "verizon": [("Verizon Ultra campaign guidelines", "uguide"),  # figs 56 to 59, the campaign in store, are its art direction; the Ultra walls (11, 10, 9, 5) are live in it
                 # the prints and digital slides (figs 2 to 14, 60, 65, 67, 95) are rebuilt live in verizon_print.py
                 ("Retail banners and pricing", "vprint"), ("Digital", "vdigital"),
