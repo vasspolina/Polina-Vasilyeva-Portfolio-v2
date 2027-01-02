@@ -10,15 +10,15 @@
   /* hero: the poster, as wide as the window */
   const hero = $(".hero"), LINES = [[["12/05/2026", 0, 1, 1], [" at ", 1, .74], ["7 PM", 0, 1]], [["A night of chess", 1, 1.22]], [["and deep listening", 1, 1.22]], [["Live music by  ", 1, .74], ["Anya Tran", 0, 1.36]], [["and  ", 1, .74], ["Daren Ho", 0, 1.36]], [["DJ sets by  ", 1, .74], ["Iggy Nuclear", 0, 1.36]], [["and  ", 1, .74], ["Sofiya V", 0, 1.36]], [["RSVP for the address", 0, 1]], [["Greenpoint, Brooklyn", 0, 1]]];
   const U = 125;
-  /* before a night the site opens on its poster; once the night is over two large pieces stand on a board of their own before it. ?today=2026-12-01 shows the other state */
+  /* before a night the site opens on its poster; once the night is over one large piece stands on a board of its own before it. ?today=2026-12-01 shows the other state */
   const open = $("#open"), day = new URLSearchParams(location.search).get("today"), past = (day ? new Date(day) : new Date()) > new Date(open.dataset.until); open.hidden = !past; if (past) $("header a").hash = "open";
-  /* the large pieces: dark, drawn as on the playing board, queen and knight on the first visit, then another pair with every load; each glows from inside and pulses */
+  /* the large piece: dark, drawn as on the playing board, the queen on the first visit, then another one with every load; it glows from inside and pulses */
   const layer = (p, cls, box, dev, fill, defs = "") => `<img class="${cls}" alt="" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="504" height="${504 * box.split(" ")[3] / box.split(" ")[2]}"><defs><filter id="f" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${dev}"/></filter>${defs}</defs><path filter="url(#f)" fill="${fill}" d="${D.pieces[p]}"/></svg>`)}">`;
   const light = (p, cls, y, r, core) => layer(p, cls, "-420 -620 840 1160", 22, "url(#r)", `<radialGradient id="r" gradientUnits="userSpaceOnUse" cx="0" cy="${y}" r="${r}"><stop offset="0" stop-color="${core}"/><stop offset=".4" stop-color="#6a57f0" stop-opacity=".8"/><stop offset="1" stop-color="#3a2fa0" stop-opacity="0"/></radialGradient>`);
   const figure = p => `<span>${layer(p, "shade", "-620 -820 1240 1560", 62, "#0b0a14")}<img alt="" src="${img(p, "b", .72)}">${light(p, "l1", 90, 400, "#8d7cff")}${light(p, "l2", 110, 250, "#d3cbff")}</span>`;
-  const one = $("#top .pc"), GAP = .88, BIG = 1.3; let figs = [];
-  if (past) { const key = "chess.irl opening"; let last = ""; try { last = localStorage.getItem(key) || ""; } catch {} const all = Object.keys(D.pieces), pairs = all.flatMap(a => all.filter(b => b !== a).map(b => [a, b])).filter(p => !p.some(k => last.split(" ").includes(k))), pair = last ? pairs[Math.random() * pairs.length | 0] : ["queen", "knight"]; try { localStorage.setItem(key, pair.join(" ")); } catch {}
-    figs = pair.map(() => { const e = document.createElement("i"); e.className = "pc"; return e; }); open.append(...figs); figs.forEach((e, i) => { e.innerHTML = figure(pair[i]); if (!i && pair[i] === "knight") e.firstChild.style.scale = "-1 1"; }); }
+  const one = $("#top .pc"), GAP = .88, BIG = 1.495; let fig;
+  if (past) { const key = "chess.irl opening"; let last = ""; try { last = localStorage.getItem(key) || ""; } catch {} const all = Object.keys(D.pieces).filter(p => !last.split(" ").includes(p)), piece = last ? all[Math.random() * all.length | 0] : "queen"; try { localStorage.setItem(key, piece); } catch {}
+    fig = document.createElement("i"); fig.className = "pc"; fig.innerHTML = figure(piece); open.append(fig); }
   const fold = document.createElement("div"); fold.className = "fold"; document.body.append(fold);
   const lay = () => {
     /* everything stands inside the first screen: V is the window's height in the drawing's units; only the board runs on, to the end of its last square */
@@ -30,9 +30,9 @@
     const info = LINES.map((l, i) => `<text x="${x}" y="${top + i * lead}" text-anchor="end" xml:space="preserve">${l.map(([s, it, z, u]) => `<tspan font-size="${fs * z}"${it ? ' font-style="italic"' : ""}${u ? ' text-decoration="underline"' : ""}>${s}</tspan>`).join("")}</text>`).join("");
     hero.innerHTML = `<defs><clipPath id="c"><path d="${bd}"/></clipPath></defs><rect fill="#f9f8f6" width="${W}" height="${H}"/><path fill="#a8b0da" d="${bd}"/><g class="words" fill="#a8b0da">${t}${no}<g fill="#7480c4">${info}</g></g><g class="words" clip-path="url(#c)" fill="#fff">${t}${no}${info}</g>`;
     if (past) { const b = $("svg", open) || open.insertAdjacentElement("afterbegin", hero.cloneNode()); b.removeAttribute("role"); b.removeAttribute("aria-label"); b.setAttribute("viewBox", `0 0 ${W} ${H}`); b.innerHTML = `<rect fill="#6c78c6" width="${W}" height="${H}"/><path fill="#a8b0da" d="${bd}"/>`; }
-    const nb = $(".no", hero).getBBox(), nm = $(".no", hero).transform.baseVal.consolidate().matrix, free = V - (ph ? nm.f + (nb.y + nb.height) * nm.d : end), q = Math.min(U * (ph ? 4.2 : 4.3), free * .95); const vw = root.clientWidth, vh = fold.offsetHeight, R = 840 / 1160, sq = vw / n, B0 = Math.min(sq * 2 / GAP / R, vh * .72), BH = B0 * BIG, step = BH * R * GAP, foot = Math.round((vh + BH * .84) / 2 / sq) * sq;      // each stands on two squares, its foot on a line of the board
+    const nb = $(".no", hero).getBBox(), nm = $(".no", hero).transform.baseVal.consolidate().matrix, free = V - (ph ? nm.f + (nb.y + nb.height) * nm.d : end), q = Math.min(U * (ph ? 4.2 : 4.3), free * .95); const vw = root.clientWidth, vh = fold.offsetHeight, R = 840 / 1160, sq = vw / n, B0 = Math.min(sq * 2 / GAP / R, vh * .72), BH = B0 * BIG, foot = Math.round((vh + BH * .84) / 2 / sq) * sq;      // it stands in the middle, its foot on a line of the board
     const put = (f, h, x, y) => { f.style.height = h + "px"; f.style.transform = `translate(${x}px, ${y}px)`; };
-    put(one, q / z, ph ? 0 : vw / 20, (V - q - 6) / z); figs.forEach((f, i) => put(f, BH, (vw - BH * R - step) / 2 + i * step, Math.min(foot, vh - 12) - BH * .895)); boards();
+    put(one, q / z, ph ? 0 : vw / 20, (V - q - 6) / z); if (fig) put(fig, BH, (vw - BH * R) / 2, Math.min(foot, vh - 12) - BH * .895); boards();
   };
 
   /* boards behind the nights and the form, with the night poster's light */
