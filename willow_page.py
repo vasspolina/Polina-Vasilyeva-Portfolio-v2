@@ -54,7 +54,6 @@ def html(r, ver, p, shots, h1, meta, nav):
   {meta}
 </section>
 <section class="wk-wall" aria-label="Title in motion and stills from the film">{wall}</section>
-<section class="wk-sheet" aria-label="Stills and title"><div class="wk-over">{still(r, "girl", "100vw")}<div class="wk-line is-burn" data-wk="line" aria-hidden="true"></div><div class="wk-line" data-wk="line" role="img" aria-label="Willow and Wu"></div></div>{still(r, "man", "100vw")}</section>
 <section class="idg idg-willow-and-wu" aria-label="Titles, cards and displays">{parts["titles"]}{parts["cards"]}{parts["street"]}</section>
 {nav}
 <script src="{r}js/identity-guides.js?v={ver}" defer></script><script src="{r}js/willow.js?v={ver}" defer></script>
