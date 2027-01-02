@@ -1,4 +1,4 @@
-/* Furniture.com brand guidelines: one-time reveals, the dot-matrix mark, mark into icons, stories to tap through, campaign pieces to enlarge. */
+/* Furniture.com brand guidelines: one-time reveals, mark into icons, stories to tap through, campaign pieces to enlarge. */
 (() => {
   const site = document.querySelector(".fg-site");
   if (!site) return;
@@ -27,7 +27,7 @@
     }, i * 2400)));
     frames.forEach(f => { if (f !== frames[last]) f.classList.remove("on"); f.style.zIndex = 0; });
   };
-  site.querySelector(".fg-play").addEventListener("click", play);
+  site.querySelector(".fg-morph").addEventListener("click", play);
 
   if (!still && "IntersectionObserver" in window) {
     site.classList.add("is-live");
@@ -36,39 +36,8 @@
     }), { rootMargin: "100000px 0px -12% 0px" });
     $$(".fg-grid,.fg-fabs").forEach(g => [...g.children].forEach((c, i) => c.style.setProperty("--n", i % 10)));
     $$(".fg-title .fg-line").forEach((l, i) => l.style.setProperty("--n", i));
-    const start = () => $$("[data-split],.fg-title,.fg-rule,.fg-card,.fg-stage").forEach(e => io.observe(e));
+    const start = () => $$("[data-split],.fg-title,.fg-card,.fg-stage").forEach(e => io.observe(e));
     Promise.race([document.fonts.load('500 40px "FG Axiforma"'), new Promise(r => setTimeout(r, 1500))]).then(start, start);
-  }
-
-  /* the mark in dots: written outward from its eye; near the pointer the dots swell */
-  const c = site.querySelector(".fg-dots"), mark = new Path2D(c.dataset.mark);
-  let x, W, H, pts = [], t0 = 0, raf = 0, on = false, mx = -999, my = -999, heat = 0, want = 0;
-  const build = () => {
-    const d = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d;
-    x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); pts = [];
-    const small = W < 700, s = (small ? Math.min(W * .84, H * .62) : H * .84) / 270, ox = small ? W / 2 : W - H * .5 - W * .03, oy = small ? H * .38 : H / 2, g = small ? 8 : 12;
-    for (let py = g / 2; py < H; py += g) for (let px = (W % g) / 2; px < W; px += g) {
-      const u = (px - ox) / s + 214, v = (py - oy) / s + 204;
-      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); const inside = x.isPointInPath(mark, u, v, "evenodd"); x.restore();
-      pts.push([px, py, inside, Math.hypot(u - 309, v - 213) / 250]);
-    }
-  };
-  const ask = () => { raf = raf || requestAnimationFrame(paint); };
-  const paint = now => {
-    raf = 0; const t = still ? 20 : (now - t0) / 1000; heat += (want - heat) * .06; x.clearRect(0, 0, W, H); x.fillStyle = "#fff";
-    for (const [px, py, inside, o] of pts) {
-      const a = Math.min(1, Math.max(0, (t - o * 3) / 1.4)); if (!a) continue;
-      const near = heat * Math.max(0, 1 - Math.hypot(px - mx, py - my) / 150);
-      x.globalAlpha = a * (inside ? .95 : .2 + near * .5); x.beginPath(); x.arc(px, py, (inside ? (W < 700 ? 2.1 : 3.1) : .8) + near * 1.4, 0, 6.3); x.fill();
-    }
-    if (on && (t < 9 || Math.abs(want - heat) > .01)) ask();
-  };
-  build();
-  new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; if (on) { t0 = t0 || performance.now(); ask(); } }, { threshold: .15 }).observe(c);
-  new ResizeObserver(() => { if (c.clientWidth !== W || c.clientHeight !== H) { build(); if (t0) ask(); } }).observe(c);
-  if (!still && matchMedia("(hover: hover)").matches) {
-    c.parentElement.addEventListener("pointermove", e => { const b = c.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; want = 1; ask(); });
-    c.parentElement.addEventListener("pointerleave", () => { want = 0; ask(); });
   }
 
   $$(".fg-disc").forEach(b => b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
