@@ -32,7 +32,7 @@ S = {  # name: ground, drawing, alt
  "rays": (R, at(300, 200, rays()) + circ(300, 200, 150, R) + mark(300, 112, 150, W, W), "The letter a over bodywear, white on red, in white rays"),
  "crab": (W, at(300, 420, sc(1.95, s.crab())) + lock(300, 62, 300, R, B), "alexanderwang bodywear logo, red over blue, between the raised claws of a red crab"),
  "line": (B, line() + lock(300, 282, 330, W, W), "alexanderwang bodywear logo, white on blue, under white briefs on a washing line"),
- "cow": (W, at(136, 262, sc(2, s.cow(B))) + mark(502, 126, 128, R, B), "The letter a over bodywear, red over blue, beside a large cow with a flower in its mouth"),
+ "cow": (W, at(220, 209, sc(1.36, s.cow(B))) + mark(502, 126, 128, R, B), "The letter a over bodywear, red over blue, beside a large cow with a flower in its mouth"),
  "tomato": (K, "".join(at(x, 400, sc(2.1, s.half())) for x in (0, 200, 400, 600)) + lock(300, 130, 330, W, W), "alexanderwang bodywear logo, white on black, over a row of cut tomatoes"),
  "swan": (W, at(300, 372, sc(.98, swan())) + lock(300, 325, 250, B, B), "alexanderwang bodywear logo, all blue, under a blue swan"),
  "cap": (B, at(300, 200, cap()) + mark(300, 84, 198, B, B), "The letter a over bodywear, all blue, inside a red bottle cap"),
