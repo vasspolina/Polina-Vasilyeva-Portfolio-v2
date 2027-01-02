@@ -169,6 +169,8 @@ def head(title, root, desc="", extra=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="chrome" content="nointentdetection">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc or D.INTRO)}">
 <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
